@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace KioskDesigner.Server;
 
@@ -63,12 +65,15 @@ public class DesignStore
     private readonly string mediaDir;
     private readonly long maxMediaBytes;
     private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly ILogger logger;
 
     /// <param name="root">The folder that holds designs/ and media/.</param>
     /// <param name="maxMediaBytes">The largest picture or video kept (100 MB; smaller in tests).</param>
-    public DesignStore(string root, long maxMediaBytes = DefaultMaxMediaBytes)
+    /// <param name="logger">Where a file that could not be deleted is reported (none in tests that do not ask).</param>
+    public DesignStore(string root, long maxMediaBytes = DefaultMaxMediaBytes, ILogger<DesignStore>? logger = null)
     {
         this.maxMediaBytes = maxMediaBytes;
+        this.logger = logger ?? (ILogger)NullLogger.Instance;
         designsDir = Path.Combine(root, "designs");
         mediaDir = Path.Combine(root, "media");
         Directory.CreateDirectory(designsDir);
@@ -140,8 +145,18 @@ public class DesignStore
             if (Guid.TryParse(Path.GetFileNameWithoutExtension(f), out var m) && !used.Contains(m)
                 && DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > MediaGracePeriod)
             {
-                File.Delete(f);
-                File.Delete(MediaPath(m));
+                // The bytes first and the details last: the details are how a file is found, so a file
+                // whose bytes could not go keeps them and is tried again at the next delete. Windows
+                // cannot delete a file a kiosk is playing; that is no reason to fail the design's delete.
+                try
+                {
+                    File.Delete(MediaPath(m));
+                    File.Delete(f);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    logger.LogWarning(e, "Media {MediaId} is in use; it will be deleted at the next delete.", m);
+                }
             }
     }
 

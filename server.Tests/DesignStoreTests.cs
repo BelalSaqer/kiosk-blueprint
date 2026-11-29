@@ -58,6 +58,41 @@ public sealed class DesignStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task An_orphan_a_kiosk_is_playing_does_not_fail_the_delete_is_logged_and_goes_at_the_next_delete()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to delete a file that is open; elsewhere it is deleted at once.");
+        var log = new ListLogger<DesignStore>();
+        var logged = new DesignStore(dir.Path, logger: log);
+        var playing = (await logged.UploadAsync(Bytes.FormFile(Bytes.Png(), "image/png", "a.png"), null, null, null)).MediaId;
+        Age(playing, TimeSpan.FromDays(2));
+
+        await using (File.OpenRead(logged.MediaPath(playing)))      // as /media/{id} holds it while it plays
+        {
+            await logged.DeleteAsync(await logged.CreateAsync("A", null, null, new JsonObject()));   // no exception
+            Assert.NotNull(await logged.MediaInfoAsync(playing));    // kept, with its details, so it is found again
+            var warning = Assert.Single(log.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
+            Assert.Contains(playing.ToString(), warning.Message);
+        }
+
+        await logged.DeleteAsync(await logged.CreateAsync("B", null, null, new JsonObject()));       // the kiosk has let go
+        Assert.Null(await logged.MediaInfoAsync(playing));
+        Assert.False(File.Exists(logged.MediaPath(playing)));
+    }
+
+    [Fact]
+    public async Task One_orphan_in_use_does_not_stop_the_others_from_going()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to delete a file that is open.");
+        Guid playing = await Upload(), other = await Upload();
+        Age(playing, TimeSpan.FromDays(2));
+        Age(other, TimeSpan.FromDays(2));
+        await using (File.OpenRead(store.MediaPath(playing)))
+            await store.DeleteAsync(await store.CreateAsync("A", null, null, new JsonObject()));
+        Assert.NotNull(await store.MediaInfoAsync(playing));
+        Assert.Null(await store.MediaInfoAsync(other));
+    }
+
+    [Fact]
     public async Task Deleting_a_missing_design_is_a_404_and_touches_no_media()
     {
         var orphan = await Upload();

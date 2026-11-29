@@ -108,6 +108,18 @@ public static class Api
         (await r.Content.ReadFromJsonAsync<JsonObject>(Ct))?["error"]?.GetValue<string>() ?? "";
 }
 
+/// <summary>A logger that keeps what is written to it, so a test can check a warning was given.</summary>
+public sealed class ListLogger<T> : Microsoft.Extensions.Logging.ILogger<T>
+{
+    public List<(Microsoft.Extensions.Logging.LogLevel Level, string Message)> Entries { get; } = [];
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+    public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+    public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+    {
+        lock (Entries) Entries.Add((logLevel, formatter(state, exception)));
+    }
+}
+
 /// <summary>The first bytes of real files of each kind (what the server's type check reads), padded.</summary>
 public static class Bytes
 {

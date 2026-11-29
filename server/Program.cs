@@ -16,7 +16,7 @@ builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = MaxUpload);
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = MaxUpload);
 
 var dataPath = Path.GetFullPath(builder.Configuration["Designer:DataPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data"));
-builder.Services.AddSingleton(new DesignStore(dataPath));
+builder.Services.AddSingleton(sp => new DesignStore(dataPath, logger: sp.GetRequiredService<ILogger<DesignStore>>()));
 
 var app = builder.Build();
 var store = app.Services.GetRequiredService<DesignStore>();
