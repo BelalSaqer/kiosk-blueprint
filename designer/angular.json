@@ -82,6 +82,10 @@
                 {
                   "replace": "src/app/designer/state/store.provider.ts",
                   "with": "src/app/designer/state/store.provider.demo.ts"
+                },
+                {
+                  "replace": "src/app/designer/pages/kf-demo-bar.component.ts",
+                  "with": "src/app/designer/pages/kf-demo-bar.component.demo.ts"
                 }
               ],
               "outputPath": {

@@ -1,59 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
-import { Lang } from '../state/lang';
-import { KF_DEMO } from '../state/demo';
+import { Component } from '@angular/core';
 
 /**
- * The demo build's notice above the page: designs live in this browser only, and a
- * reset clears them. In the normal build KF_DEMO is null and this shows nothing.
+ * The demo build's notice, as the normal build has it: nothing. The demo build
+ * replaces this file with kf-demo-bar.component.demo.ts (angular.json, "demo"
+ * configuration), so the normal build carries none of the notice or its reset.
  */
-@Component({
-  selector: 'kf-demo-bar',
-  template: `
-    @if (demo; as d) {
-      <div class="kd-demo" role="note" [attr.dir]="s.arabic() ? 'rtl' : 'ltr'">
-        <span class="kd-demo-text">
-          <b>{{ s.t('نسخة تجريبية:', 'Demo —') }}</b>
-          {{ s.t('التصاميم محفوظة في هذا المتصفح فقط.', 'designs are saved in this browser only.') }}
-          @if (!d.persistent) {
-            <span class="kd-demo-warn">{{ s.t('التخزين غير متاح في هذا المتصفح، فستضيع التصاميم عند إعادة التحميل.', 'Storage is not available in this browser, so designs will be lost on reload.') }}</span>
-          }
-          @if (note()) { <span class="kd-demo-warn" role="status">{{ note() }}</span> }
-        </span>
-        <button type="button" class="kd-demo-reset" (click)="reset()" [disabled]="busy()">{{ s.t('إعادة ضبط الديمو', 'Reset demo') }}</button>
-      </div>
-    }
-  `,
-  styles: `
-    .kd-demo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 24px; background: #fff7e6;
-      border-bottom: 1px solid #f3d9a4; color: #5c4210; font-size: var(--ui-fs-small); line-height: 1.5; }
-    .kd-demo-text { flex: 1; min-width: 0; }
-    .kd-demo-warn { display: block; color: #9a3412; font-weight: var(--ui-fw-semibold); }
-    .kd-demo-reset { flex: none; border: 1px solid #e0b866; background: #fff; color: #5c4210; border-radius: 8px; padding: 5px 12px;
-      font: inherit; font-weight: var(--ui-fw-semibold); cursor: pointer; }
-    .kd-demo-reset:hover:not(:disabled) { background: #fdecc8; }
-    .kd-demo-reset:disabled { opacity: .6; cursor: default; }
-    @media (max-width: 960px) { .kd-demo { padding: 8px 12px; } }
-  `,
-})
-export class KfDemoBarComponent {
-  readonly s = inject(Lang);
-  readonly demo = inject(KF_DEMO);
-  readonly busy = signal(false);
-  readonly note = signal('');
-
-  async reset() {
-    const d = this.demo;
-    if (!d || !confirm(this.s.t('حذف كل تصاميم الديمو وصوره وفيديوهاته من هذا المتصفح؟ لا يمكن التراجع.',
-      'Delete every demo design, picture and video from this browser? This cannot be undone.'))) return;
-    this.busy.set(true);
-    const result = await d.reset();
-    if (result === 'blocked') {
-      // The designs are gone; the files go once the other tab lets go. Reloading now would wait on it.
-      this.note.set(this.s.t('حُذفت التصاميم. أغلق تبويبات الديمو الأخرى ثم أعد تحميل الصفحة لإكمال حذف الصور والفيديوهات.',
-        'The designs were deleted. Close the other demo tabs, then reload the page to finish deleting the pictures and videos.'));
-      this.busy.set(false);
-      return;
-    }
-    location.reload();
-  }
-}
+@Component({ selector: 'kf-demo-bar', template: '' })
+export class KfDemoBarComponent {}
