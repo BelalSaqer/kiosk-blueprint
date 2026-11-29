@@ -21,6 +21,12 @@ builder.Services.AddSingleton(new DesignStore(dataPath));
 var app = builder.Build();
 var store = app.Services.GetRequiredService<DesignStore>();
 var allowRemoteEdits = builder.Configuration.GetValue("Designer:AllowRemoteEdits", false);
+// The host names a change may arrive under: this machine's own, and with remote edits on, the
+// server's network names given in Designer:EditHosts (for example "192.168.1.20;kiosk-server").
+var editHosts = new HashSet<string>(["localhost", "127.0.0.1", "::1", "[::1]"], StringComparer.OrdinalIgnoreCase);
+if (allowRemoteEdits)
+    foreach (var h in (builder.Configuration["Designer:EditHosts"] ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        editHosts.Add(h);
 
 // Errors the store refuses come back as { "error": "…" }.
 app.Use(async (ctx, next) =>
@@ -39,8 +45,12 @@ app.Use(async (ctx, next) =>
 });
 
 // Changes come only from the designer page on this machine (unless allowed
-// for the network), and only with the header a page's script adds, which a
-// form on another site cannot send. Kiosks only read.
+// for the network), only under one of the server's own host names, and only
+// with the header a page's script adds, which a form on another site cannot
+// send. The host check stops DNS rebinding: a page on another site whose name
+// is made to point at 127.0.0.1 counts as same-origin and comes from this
+// machine, but its requests still carry that site's name as the Host.
+// Kiosks only read, under any name.
 app.Use(async (ctx, next) =>
 {
     var write = !HttpMethods.IsGet(ctx.Request.Method) && !HttpMethods.IsHead(ctx.Request.Method);
@@ -51,6 +61,12 @@ app.Use(async (ctx, next) =>
         {
             ctx.Response.StatusCode = 403;
             await ctx.Response.WriteAsJsonAsync(new { error = "Designs can be changed only on the server's own computer." });
+            return;
+        }
+        if (!editHosts.Contains(ctx.Request.Host.Host))
+        {
+            ctx.Response.StatusCode = 403;
+            await ctx.Response.WriteAsJsonAsync(new { error = "Request refused: unexpected host." });
             return;
         }
         if (ctx.Request.Headers["X-Requested-With"] != "XMLHttpRequest")

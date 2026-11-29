@@ -51,15 +51,24 @@ public class DesignStore
     /// <summary>WebM and MKV: the EBML header.</summary>
     private static bool IsEbml(byte[] b) => b.Length > 4 && b[0] == 0x1A && b[1] == 0x45 && b[2] == 0xDF && b[3] == 0xA3;
 
-    public const long MaxMediaBytes = 100L * 1024 * 1024;
+    public const long DefaultMaxMediaBytes = 100L * 1024 * 1024;
+    /// <summary>
+    /// How long a picture or video no design uses is kept. An upload belongs to a design only once
+    /// the design is saved, so a file uploaded in an editing session still open is kept this long.
+    /// </summary>
+    public static readonly TimeSpan MediaGracePeriod = TimeSpan.FromHours(24);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private readonly string designsDir;
     private readonly string mediaDir;
+    private readonly long maxMediaBytes;
     private readonly SemaphoreSlim gate = new(1, 1);
 
-    public DesignStore(string root)
+    /// <param name="root">The folder that holds designs/ and media/.</param>
+    /// <param name="maxMediaBytes">The largest picture or video kept (100 MB; smaller in tests).</param>
+    public DesignStore(string root, long maxMediaBytes = DefaultMaxMediaBytes)
     {
+        this.maxMediaBytes = maxMediaBytes;
         designsDir = Path.Combine(root, "designs");
         mediaDir = Path.Combine(root, "media");
         Directory.CreateDirectory(designsDir);
@@ -117,7 +126,7 @@ public class DesignStore
         return copy.Id;
     }
 
-    /// <summary>Deletes a design, and the media no other design uses.</summary>
+    /// <summary>Deletes a design, and the media no other design uses (once older than the grace period).</summary>
     public async Task DeleteAsync(Guid id)
     {
         await GetAsync(id);
@@ -128,7 +137,8 @@ public class DesignStore
         foreach (var f in Directory.EnumerateFiles(designsDir, "*.json"))
             if (await ReadAsync(f) is { } other) MediaIds(other.Draft, used);
         foreach (var f in Directory.EnumerateFiles(mediaDir, "*.json"))
-            if (Guid.TryParse(Path.GetFileNameWithoutExtension(f), out var m) && !used.Contains(m))
+            if (Guid.TryParse(Path.GetFileNameWithoutExtension(f), out var m) && !used.Contains(m)
+                && DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > MediaGracePeriod)
             {
                 File.Delete(f);
                 File.Delete(MediaPath(m));
@@ -164,28 +174,27 @@ public class DesignStore
     /// <summary>Adds a design from a downloaded file; returns its id.</summary>
     public async Task<Guid> ImportAsync(JsonObject? file)
     {
-        if (file is null || file["format"]?.GetValue<string>() != "kiosk-design" || file["config"] is not JsonObject config)
+        if (file is null || Str(file["format"]) != "kiosk-design" || file["config"] is not JsonObject config)
             throw new StoreException("This file is not a kiosk design.");
         if (file["media"] is JsonObject media)
             foreach (var (key, value) in media)
             {
-                if (!Guid.TryParse(key, out var mid) || value is not JsonObject m || m["data"]?.GetValue<string>() is not { } data) continue;
+                if (!Guid.TryParse(key, out var mid) || value is not JsonObject m || Str(m["data"]) is not { } data) continue;
                 var comma = data.IndexOf(',');
                 if (!data.StartsWith("data:") || comma < 0 || !data[..comma].EndsWith(";base64")) continue;
                 byte[] bytes;
                 try { bytes = Convert.FromBase64String(data[(comma + 1)..]); } catch (FormatException) { continue; }
                 var type = data[5..data.IndexOf(';')];
-                await PutMediaAsync(mid, m["fileName"]?.GetValue<string>() ?? "file", type, bytes, null, null, null);
+                await PutMediaAsync(mid, Str(m["fileName"]) ?? "file", type, bytes, null, null, null);
             }
-        return await CreateAsync(file["name"]?.GetValue<string>(), file["description"]?.GetValue<string>(),
-            file["basePreset"]?.GetValue<string>(), (JsonObject)config.DeepClone());
+        return await CreateAsync(Str(file["name"]), Str(file["description"]), Str(file["basePreset"]), (JsonObject)config.DeepClone());
     }
 
     // ── Media ──
 
     public async Task<MediaInfo> UploadAsync(IFormFile file, int? width, int? height, double? duration)
     {
-        if (file.Length > MaxMediaBytes) throw new StoreException($"The file is over {MaxMediaBytes / 1024 / 1024} MB.");
+        if (file.Length > maxMediaBytes) throw new StoreException($"The file is over {maxMediaBytes / 1024 / 1024} MB.");
         using var ms = new MemoryStream();
         await file.CopyToAsync(ms);
         return await PutMediaAsync(Guid.NewGuid(), file.FileName, file.ContentType, ms.ToArray(), width, height, duration);
@@ -193,9 +202,9 @@ public class DesignStore
 
     public async Task<MediaInfo?> MediaInfoAsync(Guid id)
     {
-        var p = MediaPath(id) + ".json";
-        if (!File.Exists(p)) return null;
-        return JsonSerializer.Deserialize<MediaInfo>(await File.ReadAllTextAsync(p), Json);
+        await gate.WaitAsync();
+        try { return await ReadMediaInfoAsync(id); }
+        finally { gate.Release(); }
     }
 
     public string MediaPath(Guid id) => Path.Combine(mediaDir, id.ToString("N"));
@@ -205,12 +214,16 @@ public class DesignStore
         contentType = contentType.Split(';')[0].Trim().ToLowerInvariant();
         if (!MediaTypes.TryGetValue(contentType, out var t)) throw new StoreException("Choose a PNG, JPEG, WebP or GIF picture, or an MP4, MOV, M4V, WebM, MKV or AVI video.");
         if (!t.Looks(bytes)) throw new StoreException("The file is not what its type says.");
-        if (bytes.Length > MaxMediaBytes) throw new StoreException($"The file is over {MaxMediaBytes / 1024 / 1024} MB.");
+        if (bytes.Length > maxMediaBytes) throw new StoreException($"The file is over {maxMediaBytes / 1024 / 1024} MB.");
         var info = new MediaInfo(id, $"media/{id:N}", Path.GetFileName(fileName).Trim() is { Length: > 0 } n ? n[..Math.Min(n.Length, 200)] : "file",
             contentType, bytes.Length, t.Kind, Positive(width), Positive(height), duration is > 0 and < 86400 ? duration : null);
         await gate.WaitAsync();
         try
         {
+            // A design file opened again brings media this server already keeps under the same id (ids
+            // are GUIDs: the same id is the same file). It is kept as it is, so a kiosk that is playing
+            // it meanwhile is not in the way of a replace (Windows cannot replace an open file).
+            if (File.Exists(MediaPath(id)) && await ReadMediaInfoAsync(id) is { } kept) return kept;
             await WriteAtomicAsync(MediaPath(id), bytes);
             await WriteAtomicAsync(MediaPath(id) + ".json", JsonSerializer.SerializeToUtf8Bytes(info, Json));
         }
@@ -218,15 +231,36 @@ public class DesignStore
         return info;
     }
 
+    /// <summary>A file's details as kept; call it inside the gate.</summary>
+    private async Task<MediaInfo?> ReadMediaInfoAsync(Guid id)
+    {
+        var p = MediaPath(id) + ".json";
+        if (!File.Exists(p)) return null;
+        return JsonSerializer.Deserialize<MediaInfo>(await File.ReadAllTextAsync(p), Json);
+    }
+
     // ── Helpers ──
+
+    /// <summary>A JSON value as text, or null when it is missing or not text (a number, an object…), so a wrongly typed field is a refusal, not a crash.</summary>
+    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
     private string DesignPath(Guid id) => Path.Combine(designsDir, id.ToString("N") + ".json");
 
-    private static async Task<Design?> ReadAsync(string path)
+    /// <summary>
+    /// One design file, read inside the gate: a save replaces the file by moving a new one over it,
+    /// and Windows refuses that move while the file is open, so a read and a save must not overlap.
+    /// The gate is held for this one file only (a few milliseconds), not for a whole list.
+    /// </summary>
+    private async Task<Design?> ReadAsync(string path)
     {
-        if (!File.Exists(path)) return null;
-        try { return JsonSerializer.Deserialize<Design>(await File.ReadAllTextAsync(path), Json); }
+        await gate.WaitAsync();
+        try
+        {
+            if (!File.Exists(path)) return null;
+            return JsonSerializer.Deserialize<Design>(await File.ReadAllTextAsync(path), Json);
+        }
         catch (JsonException) { return null; }
+        finally { gate.Release(); }
     }
 
     private async Task WriteAsync(Design d)
