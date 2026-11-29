@@ -2,7 +2,6 @@ import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { KfDesignsPage } from './designer/pages/designs/kf-designs.page';
 import { kfUnsavedGuard } from './designer/state/session';
 import { DEFAULT_MODE } from './designer/core/steps';
-import { KfEditorPage } from './designer/pages/kf-editor.page';
 import { KfGuidedPage } from './designer/pages/guided/kf-guided.page';
 
 /**
@@ -20,7 +19,5 @@ export const routes: Routes = [
   { path: 'designs', component: KfDesignsPage, title: 'Kiosk designer' },
   { path: 'designs/:id', pathMatch: 'full', redirectTo: DEFAULT_MODE === 'guided' ? 'designs/:id/guided/brand' : 'designs/:id/all/brand' },
   { matcher: designModes, component: KfGuidedPage, title: 'Kiosk designer', canDeactivate: [kfUnsavedGuard] },
-  // The old editor, by its own URL only (until the old editor is removed).
-  { path: 'designs/:id/:section', component: KfEditorPage, title: 'Kiosk designer', canDeactivate: [kfUnsavedGuard] },
   { path: '**', redirectTo: 'designs' },
 ];

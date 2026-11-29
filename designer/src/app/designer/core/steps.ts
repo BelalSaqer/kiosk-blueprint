@@ -79,7 +79,7 @@ function stepById(id: KfStepId): KfStep {
   return STEPS.find((s) => s.id === id)!;
 }
 
-/** A step's settings in catalog order, its texts included (unlike groupsOf). */
+/** A step's settings in catalog order, its texts included. */
 export function propsOfStep(catalog: KfCatalog, stepId: KfStepId): KfProperty[] {
   return catalog.properties.filter((p) => inGroups(p, stepById(stepId).groups));
 }

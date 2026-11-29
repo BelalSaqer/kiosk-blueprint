@@ -2,11 +2,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KfCatalog, KfIssue, KfObject } from './models';
 import { normalize } from './design';
-import { groupsOf, sectionsOf, textGroupsOf } from './catalog';
+import { ALL_PAGES, pageSections } from './all-settings';
 import { isSaudiVat, validateDesign } from './validator';
 import { CATALOG_LATER, HIDDEN_GROUPS, KfStepId, STEPS, hiddenErrorSides, inStepMain, isHiddenSetting, isTaxInvoice, isTaxInvoiceOnly, issuesByStep, mainOfStep, okSteps, parseVisited, propsOfStep, shownInStep, stepAria, stepDot, stepOfPath, stepStatus, stepStatuses } from './steps';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
+
+/** Every setting the All settings page shows, on any of its pages: what a user can reach there. */
+const IN_ALL_SETTINGS = new Set(ALL_PAGES.flatMap((p) => pageSections(catalog, p.id)).flatMap((s) => s.props.map((p) => p.path)));
 
 /** Settings with no home in a step or the staff groups, and not hidden on purpose (should be none). */
 const unassigned = (c: KfCatalog) => c.properties.filter((p) => stepOfPath(c, p.path) === null && !isHiddenSetting(p));
@@ -76,7 +79,7 @@ describe('propsOfStep', () => {
 
 describe('mainOfStep', () => {
   it('keeps every required setting editable: in its step, or in All settings', () => {
-    const allSettings = new Set(sectionsOf(catalog).flatMap((sec) => groupsOf(catalog, sec)).concat(textGroupsOf(catalog)).flatMap((g) => g.props.map((p) => p.path)));
+    const allSettings = IN_ALL_SETTINGS;
     for (const s of STEPS) {
       const main = mainOfStep(catalog, s.id).map((p) => p.path);
       const required = propsOfStep(catalog, s.id).filter((p) => p.required).map((p) => p.path);
@@ -117,7 +120,7 @@ describe('step contents', () => {
   });
 
   it('puts every setting in a step, in All settings, or among the hidden ones', () => {
-    const allSettings = new Set(sectionsOf(catalog).flatMap((sec) => groupsOf(catalog, sec)).concat(textGroupsOf(catalog)).flatMap((g) => g.props.map((p) => p.path)));
+    const allSettings = IN_ALL_SETTINGS;
     const nowhere = catalog.properties.filter((p) => !inStepMain(catalog, p.path) && !allSettings.has(p.path) && !isHiddenSetting(p)).map((p) => p.path);
     expect(nowhere).toEqual([]);
   });

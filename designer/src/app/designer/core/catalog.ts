@@ -1,4 +1,4 @@
-import { KfCatalog, KfIssue, KfJson, KfObject, KfProperty, KfSection, KfWords } from './models';
+import { KfCatalog, KfIssue, KfJson, KfObject, KfProperty, KfWords } from './models';
 
 // ── Dotted paths in a configuration ────────────────────────────────────────
 
@@ -55,23 +55,7 @@ export function issueOwner(catalog: KfCatalog, issue: KfIssue): KfProperty | und
   return propertyOf(catalog, issue.path) ?? catalog.properties.find((p) => p.path.startsWith(issue.path + '.'));
 }
 
-// ── Sections and groups (the editor's tabs and cards) ─────────────────────
-
-export const SECTION_ORDER: KfSection[] = ['userScreens', 'supervisorScreens', 'hardware', 'data'];
-
-export const SECTION_LABEL: Record<KfSection, KfWords & { helpAr: string; helpEn: string }> = {
-  userScreens: { ar: 'شاشات الزبون', en: 'User screens',
-    helpAr: 'ما يراه الزبون: العلامة والألوان والترحيب والمنيو والدفع والتأكيد.',
-    helpEn: 'What the customer sees: brand, colours, welcome, menu, payment and confirmation.' },
-  texts: { ar: 'النصوص', en: 'Texts',
-    helpAr: 'كل الكلام الذي يظهر على شاشات الكشك، في مكان واحد.', helpEn: 'Every text the kiosk shows, in one place.' },
-  supervisorScreens: { ar: 'شاشات المشرف', en: 'Supervisor screens',
-    helpAr: 'دخول الموظف وشاشة حالة الكشك وأقسامها.', helpEn: 'Staff sign-in and the kiosk status screen with its sections.' },
-  hardware: { ar: 'الأجهزة', en: 'Hardware',
-    helpAr: 'الطابعة وضوء الحالة والحساسات والماسح.', helpEn: 'Printer, status light, sensors and scanner.' },
-  data: { ar: 'الفاتورة', en: 'Receipt',
-    helpAr: 'الفاتورة المطبوعة وبيانات البائع.', helpEn: 'The printed invoice and the seller details.' },
-};
+// ── Group names (the titles of the All settings cards) ────────────────────
 
 const GROUP_LABEL: Record<string, KfWords & { hintAr?: string; hintEn?: string }> = {
   brand: { ar: 'العلامة', en: 'Brand' },
@@ -105,54 +89,6 @@ const GROUP_LABEL: Record<string, KfWords & { hintAr?: string; hintEn?: string }
 
 export function groupLabel(section: string, group: string): KfWords & { hintAr?: string; hintEn?: string } {
   return GROUP_LABEL[`${section}.${group}`] ?? GROUP_LABEL[group] ?? { ar: group, en: group };
-}
-
-/** The sections in the catalog, in the editor's order (an unknown one goes last). */
-export function sectionsOf(catalog: KfCatalog): KfSection[] {
-  const found = [...new Set(catalog.properties.map((p) => p.section))];
-  return [...SECTION_ORDER.filter((s) => found.includes(s)), ...found.filter((s) => !SECTION_ORDER.includes(s))];
-}
-
-/**
- * Words a customer or the receipt shows: they are edited in the Texts tab
- * only, one screen at a time. The brand's own names stay on the Brand page
- * and the seller's legal details on the Data tab.
- */
-export function isScreenText(p: KfProperty): boolean {
-  return p.type === 'i18n' && p.group !== 'brand' && !(p.section === 'data' && p.group === 'seller');
-}
-
-/** A tab's pages: its groups, without the words the Texts tab holds. */
-export function groupsOf(catalog: KfCatalog, section: string): { id: string; props: KfProperty[] }[] {
-  const out: { id: string; props: KfProperty[] }[] = [];
-  for (const p of catalog.properties) {
-    if (p.section !== section || isScreenText(p)) continue;
-    let g = out.find((x) => x.id === p.group);
-    if (!g) out.push((g = { id: p.group, props: [] }));
-    g.props.push(p);
-  }
-  return out;
-}
-
-/** The screen the simulator opens for a section's tab. */
-export const SECTION_SCREEN: Record<string, string> = {
-  userScreens: 'welcome', texts: 'welcome', supervisorScreens: 'diagnostics', hardware: 'statusLight', data: 'receipt',
-};
-
-/** The editor's "Texts" tab: every text the kiosk shows, from every section. */
-export const TEXTS_TAB: KfSection = 'texts';
-
-/** Every text setting, grouped as in its own section (ids "section:group"). */
-export function textGroupsOf(catalog: KfCatalog): { id: string; props: KfProperty[] }[] {
-  const out: { id: string; props: KfProperty[] }[] = [];
-  for (const p of catalog.properties) {
-    if (!isScreenText(p)) continue;
-    const id = `${p.section}:${p.group}`;
-    let g = out.find((x) => x.id === id);
-    if (!g) out.push((g = { id, props: [] }));
-    g.props.push(p);
-  }
-  return out;
 }
 
 // ── Texts as the kiosk picks them ──────────────────────────────────────────
