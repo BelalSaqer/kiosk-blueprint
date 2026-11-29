@@ -41,8 +41,8 @@ export const LOCAL_ERRORS = {
   notFound: { ar: 'هذا التصميم غير موجود.', en: 'This design does not exist.' },
   nameRequired: { ar: 'الاسم مطلوب.', en: 'The name is required.' },
   storageFull: {
-    ar: 'امتلأت مساحة التخزين في هذا المتصفح، فلم يُحفظ التغيير. احذف تصميماً لتفريغ مساحة ثم حاول مرة أخرى.',
-    en: "This browser's storage is full, so the change was not saved. Delete a design to make room, then try again.",
+    ar: 'امتلأت مساحة التخزين في هذا المتصفح، فلم يُحفظ التغيير. احذف تصميماً أو أعد ضبط الديمو، ثم حاول مرة أخرى.',
+    en: "This browser's storage is full, so the change was not saved. Delete a design or reset the demo, then try again.",
   },
   storageRefused: {
     ar: 'رفض المتصفح الحفظ (قد تمنعه إعدادات الخصوصية أو التصفح الخاص).',
@@ -184,6 +184,16 @@ export class KfLocalDesigns {
     if (this.kv.getItem(SEEDED_KEY) !== null) return;
     if (!this.ids().length) await this.create(name, 'demo', null);
     this.set(SEEDED_KEY, '1');
+  }
+
+  /** Deletes every key the demo wrote (designs and the first-visit mark); other keys, such as the language, stay. */
+  clearAll(): void {
+    const keys: string[] = [];
+    for (let i = 0; i < this.kv.length; i++) {
+      const k = this.kv.key(i);
+      if (k?.startsWith(DEMO_PREFIX)) keys.push(k);
+    }
+    for (const k of keys) this.kv.removeItem(k);
   }
 
   private ids(): string[] {

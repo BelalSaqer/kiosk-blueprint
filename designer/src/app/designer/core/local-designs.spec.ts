@@ -266,3 +266,28 @@ describe('the first visit', () => {
     await expect(store.seedOnce('Sample restaurant')).rejects.toMatchObject({ words: LOCAL_ERRORS.storageFull });
   });
 });
+
+describe('clearAll (the reset)', () => {
+  it('deletes every demo design and the first-visit mark, and nothing else', async () => {
+    kv.setItem('kiosk-designer.lang', 'en');
+    kv.setItem('kiosk-designer.howto', 'hidden');
+    await store.seedOnce('Sample restaurant');
+    await store.create('Mine', 'neutral', null);
+    kv.setItem(DESIGN + 'broken', '{not json');
+    store.clearAll();
+    expect(store.rows()).toEqual([]);
+    expect([...Array(kv.length).keys()].map((i) => kv.key(i)).sort()).toEqual(['kiosk-designer.howto', 'kiosk-designer.lang']);
+  });
+
+  it('brings the Restaurant design back on the next visit', async () => {
+    await store.seedOnce('Sample restaurant');
+    store.clearAll();
+    await store.seedOnce('Sample restaurant');
+    expect(store.rows().map((r) => r.name)).toEqual(['Sample restaurant']);
+  });
+
+  it('does nothing harmful on an empty storage', () => {
+    store.clearAll();
+    expect(kv.length).toBe(0);
+  });
+});

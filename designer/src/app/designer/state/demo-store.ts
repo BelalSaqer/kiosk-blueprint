@@ -2,13 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { Lang } from './lang';
 import { DesignStore } from './store';
 import { KfDemoControls } from './demo';
-import { IdbBlobStore, openMediaDb } from './idb-blob-store';
+import { IdbBlobStore, deleteMediaDb, openMediaDb } from './idb-blob-store';
 import { imageSize, videoSize } from './media-measure';
 import { mediaIdsOf } from '../core/design';
 import { KfKeyValue, KfLocalDesigns, KfLocalError, KfMemoryStorage } from '../core/local-designs';
 import { KfLocalMedia, base64ToBytes, bytesToBase64 } from '../core/local-media';
 import { KfFileMedia, buildDesignFile, designFileName, parseDesignFile } from '../core/design-file';
-import { mediaTypeOf } from '../core/media';
+import { DEMO_MEDIA_LIMITS_MB, mediaTypeOf } from '../core/media';
 import { KfDesign, KfDesignRow, KfMediaInfo, KfMediaUpload, KfObject, KfPreset } from '../core/models';
 
 /**
@@ -22,6 +22,7 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
   private readonly s = inject(Lang);
   private readonly kv = browserStorage();
   readonly persistent = !(this.kv instanceof KfMemoryStorage);
+  readonly mediaLimitsMb = DEMO_MEDIA_LIMITS_MB;
   private readonly local = new KfLocalDesigns(this.kv, () => this.catalog());
   /** The IndexedDB connection, opened on first use; null when the browser offers none. */
   private idb: Promise<IdbBlobStore | null> | null = null;
@@ -135,6 +136,21 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
   /** What each media file a configuration uses is (missing ones are left out). */
   async mediaInfo(config: unknown): Promise<Map<string, KfMediaInfo>> {
     return (await this.media()).info(mediaIdsOf(config));
+  }
+
+  // ── Reset ──
+
+  /**
+   * Deletes every design and file the demo kept. The designs go at once; the files go
+   * with the database, after this page's own connection is closed (deleteMediaDb).
+   */
+  async reset(): Promise<'deleted' | 'blocked' | 'failed'> {
+    this.local.clearAll();
+    for (const id of [...this.urls.keys()]) this.forget(id);
+    const open = this.idb ? await this.idb : null;
+    this.idb = null;
+    this.mediaP = null;
+    return deleteMediaDb(typeof indexedDB === 'undefined' ? undefined : indexedDB, open);
   }
 
   // ── Helpers ──

@@ -205,3 +205,36 @@ export function sniffMedia(type: string, head: Uint8Array): 'image' | 'video' | 
   if (!t) return 'badType';
   return t.looks(head) ? t.kind : 'mismatch';
 }
+
+// ── The upload limit a box shows and checks ──
+
+/** The demo's limits in megabytes; null in the normal build. */
+export type KfDemoLimitsMb = { image: number; video: number };
+export const DEMO_MEDIA_LIMITS_MB: KfDemoLimitsMb = { image: DEMO_MEDIA_LIMITS.image / MB, video: DEMO_MEDIA_LIMITS.video / MB };
+
+/**
+ * The largest file of a kind a setting takes, in MB: the catalog's own limit in the
+ * normal build; in the demo the smaller of that and the demo's, so a box never
+ * promises more than the demo keeps.
+ */
+export function uploadLimitMb(rule: KfAssetRule | undefined, kind: 'image' | 'video', demo: KfDemoLimitsMb | null): number | undefined {
+  const own = rule?.maxMb;
+  if (!demo) return own;
+  return own ? Math.min(own, demo[kind]) : demo[kind];
+}
+
+/**
+ * The limits a box's hint shows: one for the whole box when every kind it takes has the
+ * same limit (kind null), else one per kind (a pictures-or-videos box in the demo).
+ */
+export function uploadLimits(rule: KfAssetRule | undefined, only: 'image' | 'video' | null, demo: KfDemoLimitsMb | null): { kind: 'image' | 'video' | null; mb: number }[] {
+  const kind = only ?? (rule?.kind === 'image' || rule?.kind === 'video' ? rule.kind : null);
+  if (kind) {
+    const mb = uploadLimitMb(rule, kind, demo);
+    return mb ? [{ kind: null, mb }] : [];
+  }
+  const image = uploadLimitMb(rule, 'image', demo);
+  const video = uploadLimitMb(rule, 'video', demo);
+  if (image === video) return image ? [{ kind: null, mb: image }] : [];
+  return [...(image ? [{ kind: 'image' as const, mb: image }] : []), ...(video ? [{ kind: 'video' as const, mb: video }] : [])];
+}

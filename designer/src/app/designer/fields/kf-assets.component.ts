@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Lang, errorText } from '../state/lang';
 import { getPath, setPath } from '../core/catalog';
-import { KfMediaBook, VIDEO_ACCEPT, mediaIdOf, mediaTypeOf, recommendedLine } from '../core/media';
+import { KfMediaBook, VIDEO_ACCEPT, mediaIdOf, mediaTypeOf, recommendedLine, uploadLimitMb, uploadLimits } from '../core/media';
 import { KfJson, KfObject, KfProperty } from '../core/models';
 import { localNumber } from '../core/numbers';
 import { DesignStore } from '../state/store';
+import { KF_DEMO } from '../state/demo';
 import { KfAssetsHandle } from './field-handle';
 import { KgLogoCardComponent } from './guided/kg-logo-card.component';
 import { KgUploadBoxComponent } from './guided/kg-upload-box.component';
@@ -59,6 +60,8 @@ import { KgUploadBoxComponent } from './guided/kg-upload-box.component';
 export class KfAssetsComponent implements KfAssetsHandle {
   readonly s = inject(Lang);
   private readonly store = inject(DesignStore);
+  /** The demo's smaller upload limits; null in the normal build, where the catalog's apply. */
+  private readonly demoLimits = inject(KF_DEMO)?.mediaLimitsMb ?? null;
   @Input({ required: true }) prop!: KfProperty;
   @Input({ required: true }) model!: KfObject;
   @Input({ required: true }) media!: KfMediaBook;
@@ -120,7 +123,11 @@ export class KfAssetsComponent implements KfAssetsHandle {
     // The guided looks write numbers as the UI does (Arabic-Indic in Arabic); the old editor's rows stay as they were.
     const n = (x: number) => (this.look === 'plain' ? String(x) : localNumber(x, this.s.arabic()));
     const parts: string[] = [];
-    if (a.maxMb) parts.push(this.s.t(`حتى ${n(a.maxMb)} ميجا`, `up to ${a.maxMb} MB`));
+    for (const { kind, mb } of uploadLimits(a, this.only, this.demoLimits)) {
+      parts.push(kind === 'image' ? this.s.t(`صور حتى ${n(mb)} ميجا`, `pictures up to ${mb} MB`)
+        : kind === 'video' ? this.s.t(`فيديو حتى ${n(mb)} ميجا`, `videos up to ${mb} MB`)
+        : this.s.t(`حتى ${n(mb)} ميجا`, `up to ${mb} MB`));
+    }
     if (a.minWidth && a.minHeight) parts.push(this.s.t(`على الأقل ${n(a.minWidth)}×${n(a.minHeight)}`, `at least ${a.minWidth}×${a.minHeight}`));
     if (a.maxWidth && a.maxHeight) parts.push(this.s.t(`حتى ${n(a.maxWidth)}×${n(a.maxHeight)}`, `up to ${a.maxWidth}×${a.maxHeight}`));
     if (this.list && a.maxItems) parts.push(this.s.t(`${n(a.maxItems)} ملفات كحد أقصى`, `at most ${a.maxItems} files`));
@@ -182,11 +189,12 @@ export class KfAssetsComponent implements KfAssetsHandle {
     this.busy = true;
     try {
       for (const f of take) {
-        if (a?.maxMb && f.size > a.maxMb * 1024 * 1024) {
-          this.error = this.s.t(`${f.name} أكبر من ${a.maxMb} ميجا.`, `${f.name} is over ${a.maxMb} MB.`);
+        const isVideo = mediaTypeOf(f.name, f.type).startsWith('video/');
+        const maxMb = uploadLimitMb(a, isVideo ? 'video' : 'image', this.demoLimits);
+        if (maxMb && f.size > maxMb * 1024 * 1024) {
+          this.error = this.s.t(`${f.name} أكبر من ${maxMb} ميجا.`, `${f.name} is over ${maxMb} MB.`);
           continue;
         }
-        const isVideo = mediaTypeOf(f.name, f.type).startsWith('video/');
         if ((a?.kind === 'image' && isVideo) || (a?.kind === 'video' && !isVideo) || (this.only === 'image' && isVideo) || (this.only === 'video' && !isVideo)) {
           this.error = this.s.t(`${f.name}: نوع الملف غير مناسب.`, `${f.name}: not the right kind of file.`);
           continue;

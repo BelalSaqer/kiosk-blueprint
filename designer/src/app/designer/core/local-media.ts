@@ -40,8 +40,8 @@ export const MEDIA_ERRORS = {
     en: 'This video is over the demo limit (20 MB). The full version takes up to 100 MB.',
   },
   storageFull: {
-    ar: 'امتلأت مساحة الصور والفيديوهات في هذا المتصفح. احذف تصميماً لتفريغ مساحة ثم حاول مرة أخرى.',
-    en: "This browser's space for pictures and videos is full. Delete a design to make room, then try again.",
+    ar: 'امتلأت مساحة الصور والفيديوهات في هذا المتصفح. احذف تصميماً أو أعد ضبط الديمو، ثم حاول مرة أخرى.',
+    en: "This browser's space for pictures and videos is full. Delete a design or reset the demo, then try again.",
   },
   storageRefused: {
     ar: 'رفض المتصفح حفظ الملف.',
