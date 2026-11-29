@@ -236,7 +236,7 @@ export class KfEditorSession {
   async download() {
     const id = this.id;
     if (!id || !(await this.save())) return;
-    try { this.store.download(id); } catch (e) { this.error.set(errorText(e)); }
+    try { await this.store.download(id); } catch (e) { this.error.set(errorText(e)); }
   }
 
   // ── The live check ──

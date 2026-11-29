@@ -2,6 +2,8 @@
 
 A guided web designer for a restaurant's self-order kiosk, a small server that keeps the designs, and a Flutter kiosk app that downloads a design and shows it.
 
+**Live demo:** [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (the designer alone, saving in your browser; see [Demo mode](#demo-mode))
+
 ![The guided designer: the Colours step with the live kiosk preview](docs/screenshots/02-designer-colours.png)
 
 ## What it is
@@ -81,12 +83,31 @@ flutter run -d windows        # or an Android device
 
 On the kiosk: long-press the logo → **Staff sign-in** → PIN **1234** → **Load a design from the server** → `http://localhost:5100` → **Show designs** → touch a design. With nothing chosen, the kiosk shows the built-in Restaurant preset.
 
+## Demo mode
+
+The live demo is the designer on its own, built to run without the server:
+
+- **No server.** Designs are kept in the browser (localStorage) and pictures and videos in IndexedDB. Nothing leaves the visitor's browser, and **Reset demo** in the top bar clears it.
+- **Smaller files.** Up to 5 MB per picture and 20 MB per video (the full version takes up to 100 MB).
+- **Same design files.** Download and **Open file** use the same `.kiosk-design.json` format, so a design moves between the demo and the full version.
+- **No kiosk.** A real kiosk loads its design from the server, so it needs the full version.
+
+The build chooses the store, not a check at run time: `npm run build:demo` (`ng build --configuration demo`) swaps in the in-browser store and writes the demo to `designer/dist/demo`. `npm run build` is unchanged and still writes into `server/wwwroot`.
+
+```bash
+cd designer
+npm run build:demo
+npx http-server dist/demo -p 8080    # or any static file server
+```
+
+`designer/firebase.json` hosts `dist/demo` on Firebase Hosting (`firebase deploy --only hosting`).
+
 ## Tests
 
 | Suite | Tests | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 397 in 14 files | `cd designer && npm test` |
-| Designer layer check | 58 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
+| Designer (Vitest) | 484 in 18 files | `cd designer && npm test` |
+| Designer layer check | 69 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Kiosk app (flutter_test) | 35 in 3 files | `cd kiosk_app && flutter test` |
 | Server | build check | `cd server && dotnet build` |
 
@@ -111,7 +132,7 @@ On the kiosk: long-press the logo → **Staff sign-in** → PIN **1234** → **L
 
 ## My role
 
-I turned the editor into a guided seven-step designer with a live preview, a four-colour palette with derived shades and contrast checks, manual save, and an in-preview test order. I cleaned the designer's architecture into a pure core layer with a layer-check script (`npm run check:layers`). Later I integrated a production kiosk app with this designer through a single data-source interface, a local-only network guard and theme getters, verified with pixel comparison; that integration code is not included here.
+I turned the editor into a guided seven-step designer with a live preview, a four-colour palette with derived shades and contrast checks, manual save, and an in-preview test order. I cleaned the designer's architecture into a pure core layer with a layer-check script (`npm run check:layers`). Later I integrated a production kiosk app with this designer through a single data-source interface, a local-only network guard and theme getters, verified with pixel comparison; that integration code is not included here. Added a server-less demo build (browser storage, IndexedDB media) for the live demo.
 
 ---
 

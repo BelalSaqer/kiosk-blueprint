@@ -1,13 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Lang } from './designer/state/lang';
+import { KfDemoBarComponent } from './designer/pages/kf-demo-bar.component';
 
-/** The frame: a slim bar with the name and the language, then the page. */
+/** The frame: the demo's notice (demo build only), a slim bar with the name and the language, then the page. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, KfDemoBarComponent],
   template: `
     <div class="kd-shell">
+      <kf-demo-bar />
       <header class="kd-top">
         <a class="kd-brand" routerLink="/designs"><i>▣</i>{{ s.t('مصمم الكشك', 'Kiosk designer') }}</a>
         <span class="kd-grow"></span>
