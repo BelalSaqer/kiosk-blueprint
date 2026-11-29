@@ -107,7 +107,7 @@ npx http-server dist/demo -p 8080    # or any static file server
 | Suite | Tests | Run |
 | --- | --- | --- |
 | Designer (Vitest) | 484 in 18 files | `cd designer && npm test` |
-| Designer layer check | 69 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
+| Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Kiosk app (flutter_test) | 35 in 3 files | `cd kiosk_app && flutter test` |
 | Server | build check | `cd server && dotnet build` |
 
@@ -132,7 +132,7 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 ## My role
 
-I turned the editor into a guided seven-step designer with a live preview, a four-colour palette with derived shades and contrast checks, manual save, and an in-preview test order. I cleaned the designer's architecture into a pure core layer with a layer-check script (`npm run check:layers`). Later I integrated a production kiosk app with this designer through a single data-source interface, a local-only network guard and theme getters, verified with pixel comparison; that integration code is not included here. Added a server-less demo build (browser storage, IndexedDB media) for the live demo.
+I turned the editor into a guided seven-step designer with a live preview, a four-colour palette with derived shades and contrast checks, manual save, and an in-preview test order. I cleaned the designer's architecture into a pure core layer with a layer-check script (`npm run check:layers`). Later I integrated a production kiosk app with this designer through a single data-source interface, a local-only network guard and theme getters, verified with pixel comparison; that integration code is not included here. I also added a server-less demo build (browser storage, IndexedDB media) for the live demo.
 
 ---
 
