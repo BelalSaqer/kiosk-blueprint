@@ -2,7 +2,7 @@
 
 A guided web designer for a restaurant's self-order kiosk, a small server that keeps the designs, and a Flutter kiosk app that downloads a design and shows it.
 
-**Live demo:** <!-- LINK --> (the designer alone, saving in your browser; see [Demo mode](#demo-mode))
+**Live demo:** [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (the designer alone, saving in your browser; see [Demo mode](#demo-mode))
 
 ![The guided designer: the Colours step with the live kiosk preview](docs/screenshots/02-designer-colours.png)
 
