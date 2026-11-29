@@ -35,7 +35,7 @@ const ZOOM_MIN = 0.5, ZOOM_MAX = 2, ZOOM_STEP = 0.25;
     </div>
     <div class="kg-stage">
       <kf-simulator [bare]="true" [zoom]="zoom()" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [focus]="focus()"
-        [en]="en()" [screen]="screen()" [mode]="mode()" [pickable]="pickAll() ? null : pickable" (pick)="picked($event)" (screenChange)="screenChange.emit($event)" (enChange)="session.en.set($event)" />
+        [en]="en()" [screen]="screen()" [mode]="mode()" [pickable]="pickAll() ? null : pickable" (pick)="picked($event)" (screenChange)="screenChange.emit($event)" />
     </div>
     @if (mode() === 'play') {
       <p class="kg-demo" role="note"><b>{{ s.t('تجربة', 'Demo') }}</b>{{ hint() }}</p>

@@ -24,7 +24,7 @@ import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
         <div class="kg-dev-screen">
           <div class="kg-stage">
             <kf-simulator [bare]="true" [fill]="true" mode="play" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [en]="session.en()"
-              [screen]="screen()" [ledState]="ledState()" (screenChange)="screenChange.emit($event)" (enChange)="session.en.set($event)" />
+              [screen]="screen()" [ledState]="ledState()" (screenChange)="screenChange.emit($event)" />
           </div>
         </div>
         <button type="button" class="kg-dev-part kg-dev-sensor" [class.kg-dev-off]="!on('sensor')" [class.kg-dev-sel]="sel('sensor')" (click)="tap('sensor')"
