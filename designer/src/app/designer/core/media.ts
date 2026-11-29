@@ -165,3 +165,43 @@ export function welcomeMediaNote(mode: string, ids: readonly string[], book: Pic
   const left = mediaLeftOut(mode, ids, kindOf);
   return left ? mediaLeftOutNote(left, arabic) : '';
 }
+
+// ── What a file really is (the server's check, for the demo build that has no server) ──
+
+const MB = 1024 * 1024;
+/** The demo keeps files in the browser, so it takes smaller ones than the server's 100 MB. */
+export const DEMO_MEDIA_LIMITS = { image: 5 * MB, video: 20 * MB } as const;
+/** How many bytes from a file's start sniffMedia needs. */
+export const SNIFF_BYTES = 16;
+
+const at = (b: Uint8Array, i: number, text: string) => [...text].every((c, j) => b[i + j] === c.charCodeAt(0));
+/** MP4, M4V and most MOV files: an "ftyp" box first. */
+const isoMedia = (b: Uint8Array) => b.length > 12 && at(b, 4, 'ftyp');
+/** Older MOV files start with another QuickTime box. */
+const quickTime = (b: Uint8Array) => b.length > 12 && ['moov', 'mdat', 'wide', 'free', 'skip'].some((box) => at(b, 4, box));
+/** WebM and MKV: the EBML header. */
+const ebml = (b: Uint8Array) => b.length > 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
+
+/** The kinds of file a design may use, and how each one starts: the same list as server/DesignStore.cs. */
+const MEDIA_TYPES: Record<string, { kind: 'image' | 'video'; looks: (b: Uint8Array) => boolean }> = {
+  'image/png': { kind: 'image', looks: (b) => b.length > 8 && b[0] === 0x89 && at(b, 1, 'PNG') },
+  'image/jpeg': { kind: 'image', looks: (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  'image/gif': { kind: 'image', looks: (b) => b.length > 6 && at(b, 0, 'GIF8') },
+  'image/webp': { kind: 'image', looks: (b) => b.length > 12 && at(b, 0, 'RIFF') && at(b, 8, 'WEBP') },
+  'video/mp4': { kind: 'video', looks: isoMedia },
+  'video/quicktime': { kind: 'video', looks: (b) => isoMedia(b) || quickTime(b) },
+  'video/x-m4v': { kind: 'video', looks: isoMedia },
+  'video/webm': { kind: 'video', looks: ebml },
+  'video/x-matroska': { kind: 'video', looks: ebml },
+  'video/x-msvideo': { kind: 'video', looks: (b) => b.length > 12 && at(b, 0, 'RIFF') && at(b, 8, 'AVI ') },
+};
+
+/**
+ * What a file is, from its type and its first bytes (SNIFF_BYTES of them): a picture,
+ * a video, a type the designer does not take, or a file that is not what its type says.
+ */
+export function sniffMedia(type: string, head: Uint8Array): 'image' | 'video' | 'badType' | 'mismatch' {
+  const t = MEDIA_TYPES[type.split(';')[0].trim().toLowerCase()];
+  if (!t) return 'badType';
+  return t.looks(head) ? t.kind : 'mismatch';
+}

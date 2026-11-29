@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KfMediaBook, VIDEO_ACCEPT, mediaBoxesFor, mediaLeftOut, mediaLeftOutNote, mediaTypeOf, recommendedLine, welcomeMediaNote, welcomePlays } from './media';
+import { DEMO_MEDIA_LIMITS, KfMediaBook, VIDEO_ACCEPT, mediaBoxesFor, mediaLeftOut, mediaLeftOutNote, mediaTypeOf, recommendedLine, sniffMedia, welcomeMediaNote, welcomePlays } from './media';
 
 const kinds: Record<string, 'image' | 'video'> = { i1: 'image', i2: 'image', v1: 'video', v2: 'video' };
 const kindOf = (id: string) => kinds[id];
@@ -90,5 +90,71 @@ describe('the welcome media note waits for the details', () => {
     expect(b.known(VIDEO)).toBe(true);
     expect(changes).toBe(2);
     expect(welcomeMediaNote('mixed', [VIDEO, PIC], b, true)).toBe('');
+  });
+});
+
+// ── sniffMedia: the server's type list and first-byte check ──
+
+/** Bytes from numbers and text, padded to 16 like the start of a real file. */
+function head(...parts: (number | string)[]): Uint8Array {
+  const out: number[] = [];
+  for (const p of parts) typeof p === 'number' ? out.push(p) : out.push(...[...p].map((c) => c.charCodeAt(0)));
+  while (out.length < 16) out.push(0);
+  return new Uint8Array(out);
+}
+
+const HEADS = {
+  png: head(0x89, 'PNG', 0x0d, 0x0a, 0x1a, 0x0a),
+  jpeg: head(0xff, 0xd8, 0xff, 0xe0),
+  gif: head('GIF89a'),
+  webp: head('RIFF', 0, 0, 0, 0, 'WEBPVP8 '),
+  mp4: head(0, 0, 0, 0x18, 'ftypisom'),
+  oldMov: head(0, 0, 0, 8, 'wide'),
+  webm: head(0x1a, 0x45, 0xdf, 0xa3),
+  avi: head('RIFF', 0, 0, 0, 0, 'AVI LIST'),
+};
+
+describe('sniffMedia', () => {
+  it('knows each picture the server takes by its first bytes', () => {
+    expect(sniffMedia('image/png', HEADS.png)).toBe('image');
+    expect(sniffMedia('image/jpeg', HEADS.jpeg)).toBe('image');
+    expect(sniffMedia('image/gif', HEADS.gif)).toBe('image');
+    expect(sniffMedia('image/webp', HEADS.webp)).toBe('image');
+  });
+
+  it('knows each video the server takes by its first bytes', () => {
+    expect(sniffMedia('video/mp4', HEADS.mp4)).toBe('video');
+    expect(sniffMedia('video/x-m4v', HEADS.mp4)).toBe('video');
+    expect(sniffMedia('video/quicktime', HEADS.mp4)).toBe('video');
+    expect(sniffMedia('video/quicktime', HEADS.oldMov)).toBe('video');
+    expect(sniffMedia('video/webm', HEADS.webm)).toBe('video');
+    expect(sniffMedia('video/x-matroska', HEADS.webm)).toBe('video');
+    expect(sniffMedia('video/x-msvideo', HEADS.avi)).toBe('video');
+  });
+
+  it('reads the type as the server does: parameters and case do not matter', () => {
+    expect(sniffMedia('IMAGE/PNG; charset=binary', HEADS.png)).toBe('image');
+  });
+
+  it('refuses a type the designer does not take', () => {
+    expect(sniffMedia('image/svg+xml', head('<svg'))).toBe('badType');
+    expect(sniffMedia('application/pdf', head('%PDF'))).toBe('badType');
+    expect(sniffMedia('', HEADS.png)).toBe('badType');
+  });
+
+  it('refuses a file that is not what its type says', () => {
+    expect(sniffMedia('image/png', HEADS.jpeg)).toBe('mismatch');
+    expect(sniffMedia('image/webp', HEADS.avi)).toBe('mismatch');
+    expect(sniffMedia('video/mp4', HEADS.oldMov)).toBe('mismatch');
+    expect(sniffMedia('video/x-msvideo', HEADS.webp)).toBe('mismatch');
+  });
+
+  it('refuses a file too short to show its first bytes', () => {
+    expect(sniffMedia('image/png', new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe('mismatch');
+    expect(sniffMedia('image/jpeg', new Uint8Array([]))).toBe('mismatch');
+  });
+
+  it('has the demo limits: 5 MB for a picture, 20 MB for a video', () => {
+    expect(DEMO_MEDIA_LIMITS).toEqual({ image: 5 * 1024 * 1024, video: 20 * 1024 * 1024 });
   });
 });
