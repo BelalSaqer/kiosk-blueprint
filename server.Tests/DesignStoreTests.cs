@@ -1,0 +1,185 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace KioskDesigner.Server.Tests;
+
+/// <summary>DesignStore on a temporary folder: deleting and its media, the size limit, and writes that never leave a half file.</summary>
+public sealed class DesignStoreTests : IDisposable
+{
+    private readonly TempDir dir = new();
+    private readonly DesignStore store;
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public DesignStoreTests() => store = new DesignStore(dir.Path);
+    public void Dispose() => dir.Dispose();
+
+    private string MediaJson(Guid id) => Path.Combine(dir.Path, "media", id.ToString("N") + ".json");
+    private string DesignFile(Guid id) => Path.Combine(dir.Path, "designs", id.ToString("N") + ".json");
+
+    private async Task<Guid> Upload(byte[]? bytes = null) =>
+        (await store.UploadAsync(Bytes.FormFile(bytes ?? Bytes.Png(), "image/png", "a.png"), null, null, null)).MediaId;
+
+    /// <summary>Makes a kept file look uploaded long ago.</summary>
+    private void Age(Guid mediaId, TimeSpan age) => File.SetLastWriteTimeUtc(MediaJson(mediaId), DateTime.UtcNow - age);
+
+    private static JsonObject DraftUsing(params Guid[] media) => new()
+    {
+        ["userScreens"] = new JsonObject { ["welcome"] = new JsonObject { ["media"] = new JsonArray(media.Select(m => (JsonNode)new JsonObject { ["mediaId"] = m.ToString() }).ToArray()) } },
+    };
+
+    // ── Deleting a design and its media ──
+
+    [Fact]
+    public async Task Deleting_a_design_keeps_the_media_another_design_uses_and_drops_old_orphans()
+    {
+        Guid shared = await Upload(), onlyMine = await Upload(), oldOrphan = await Upload(), freshOrphan = await Upload();
+        foreach (var m in new[] { shared, onlyMine, oldOrphan }) Age(m, TimeSpan.FromDays(2));
+        var mine = await store.CreateAsync("Mine", null, "neutral", DraftUsing(shared, onlyMine));
+        await store.CreateAsync("Other", null, "neutral", DraftUsing(shared));
+
+        await store.DeleteAsync(mine);
+
+        Assert.NotNull(await store.MediaInfoAsync(shared));       // another design uses it
+        Assert.Null(await store.MediaInfoAsync(onlyMine));        // nobody uses it now, and it is old
+        Assert.Null(await store.MediaInfoAsync(oldOrphan));       // nobody used it, and it is old
+        Assert.NotNull(await store.MediaInfoAsync(freshOrphan));  // nobody uses it yet: an editing session may still save it
+        Assert.False(File.Exists(store.MediaPath(onlyMine)));     // the bytes go with the details
+    }
+
+    [Fact]
+    public async Task An_orphan_just_inside_the_grace_period_is_kept_and_one_just_past_it_is_dropped()
+    {
+        Guid inside = await Upload(), past = await Upload();
+        Age(inside, DesignStore.MediaGracePeriod - TimeSpan.FromMinutes(5));
+        Age(past, DesignStore.MediaGracePeriod + TimeSpan.FromMinutes(5));
+        await store.DeleteAsync(await store.CreateAsync("Any", null, null, new JsonObject()));
+        Assert.NotNull(await store.MediaInfoAsync(inside));
+        Assert.Null(await store.MediaInfoAsync(past));
+    }
+
+    [Fact]
+    public async Task Deleting_a_missing_design_is_a_404_and_touches_no_media()
+    {
+        var orphan = await Upload();
+        Age(orphan, TimeSpan.FromDays(2));
+        var e = await Assert.ThrowsAsync<StoreException>(() => store.DeleteAsync(Guid.NewGuid()));
+        Assert.Equal(404, e.Status);
+        Assert.NotNull(await store.MediaInfoAsync(orphan));
+    }
+
+    // ── The size limit ──
+
+    [Fact]
+    public async Task The_size_limit_takes_a_file_of_exactly_the_limit_and_refuses_one_byte_more()
+    {
+        var small = new DesignStore(dir.Path, maxMediaBytes: 1024 * 1024);
+        await small.UploadAsync(Bytes.FormFile(Bytes.Png(1024 * 1024), "image/png", "a.png"), null, null, null);
+        var e = await Assert.ThrowsAsync<StoreException>(() => small.UploadAsync(Bytes.FormFile(Bytes.Png(1024 * 1024 + 1), "image/png", "b.png"), null, null, null));
+        Assert.Equal("The file is over 1 MB.", e.Message);
+    }
+
+    [Fact]
+    public async Task The_size_limit_also_holds_for_media_inside_an_opened_design_file()
+    {
+        var small = new DesignStore(dir.Path, maxMediaBytes: 1024 * 1024);
+        var id = Guid.NewGuid();
+        var file = new JsonObject
+        {
+            ["format"] = "kiosk-design", ["name"] = "N", ["config"] = new JsonObject(),
+            ["media"] = new JsonObject { [id.ToString()] = new JsonObject { ["data"] = $"data:image/png;base64,{Convert.ToBase64String(Bytes.Png(1024 * 1024 + 1))}" } },
+        };
+        var e = await Assert.ThrowsAsync<StoreException>(() => small.ImportAsync(file));
+        Assert.Equal("The file is over 1 MB.", e.Message);
+    }
+
+    [Fact]
+    public void The_default_limit_is_100_MB() => Assert.Equal(100L * 1024 * 1024, DesignStore.DefaultMaxMediaBytes);
+
+    // ── Writes that never leave a half file ──
+
+    [Fact]
+    public async Task A_save_leaves_no_temporary_file_behind()
+    {
+        var id = await store.CreateAsync("A", null, null, new JsonObject());
+        await store.SaveAsync(id, new JsonObject { ["x"] = 1 });
+        await Upload();
+        Assert.Empty(Directory.GetFiles(dir.Path, "*.tmp", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public async Task A_save_that_cannot_finish_leaves_the_previous_design_whole()
+    {
+        var id = await store.CreateAsync("A", null, null, new JsonObject { ["v"] = "old" });
+        // Something in the way of the new file (as a full disk or a crash would be): the save fails part-way.
+        Directory.CreateDirectory(DesignFile(id) + ".tmp");
+        await Assert.ThrowsAnyAsync<Exception>(() => store.SaveAsync(id, new JsonObject { ["v"] = "new" }));
+        Assert.Equal("old", (await store.GetAsync(id)).Draft["v"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task A_temporary_file_left_by_a_crash_does_not_disturb_the_list()
+    {
+        var id = await store.CreateAsync("A", null, null, new JsonObject());
+        await File.WriteAllTextAsync(DesignFile(id) + ".tmp", "{ half a fi", Ct);
+        var rows = await store.RowsAsync();
+        Assert.Equal([id], rows.Select(r => r.Id));
+        Assert.Equal("A", (await store.GetAsync(id)).Name);
+    }
+
+    [Fact]
+    public async Task A_broken_design_file_is_left_out_of_the_list_and_reads_as_missing()
+    {
+        var good = await store.CreateAsync("Good", null, null, new JsonObject());
+        var broken = Guid.NewGuid();
+        await File.WriteAllTextAsync(DesignFile(broken), "{not json", Ct);
+        Assert.Equal([good], (await store.RowsAsync()).Select(r => r.Id));
+        Assert.Equal(404, (await Assert.ThrowsAsync<StoreException>(() => store.GetAsync(broken))).Status);
+    }
+
+    [Fact]
+    public async Task Many_saves_at_once_leave_one_whole_design()
+    {
+        var id = await store.CreateAsync("A", null, null, new JsonObject());
+        await Task.WhenAll(Enumerable.Range(0, 20).Select(i => store.SaveAsync(id, new JsonObject { ["n"] = i, ["pad"] = new string('x', 20_000) })));
+        using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(DesignFile(id), Ct)); // a whole JSON file
+        var n = (await store.GetAsync(id)).Draft["n"]!.GetValue<int>();
+        Assert.InRange(n, 0, 19);
+    }
+
+    [Fact]
+    public async Task Opening_a_design_file_again_while_its_picture_is_being_served_keeps_the_picture_and_succeeds()
+    {
+        var id = Guid.NewGuid();
+        JsonObject FileWith(byte[] png) => new()
+        {
+            ["format"] = "kiosk-design", ["name"] = "N", ["config"] = new JsonObject(),
+            ["media"] = new JsonObject { [id.ToString()] = new JsonObject { ["data"] = $"data:image/png;base64,{Convert.ToBase64String(png)}" } },
+        };
+        byte[] first = Bytes.Png(100), second = Bytes.Png(300);
+        await store.ImportAsync(FileWith(first));
+
+        await using (File.OpenRead(store.MediaPath(id)))       // a kiosk is downloading it, as /media/{id} does
+            await store.ImportAsync(FileWith(second));        // the same file opened again: no replace, no error
+
+        Assert.Equal(first, await File.ReadAllBytesAsync(store.MediaPath(id), Ct));
+        Assert.Equal(2, (await store.RowsAsync()).Count);     // both designs were added
+    }
+
+    [Fact]
+    public async Task A_reader_never_sees_a_half_written_design_while_it_is_saved()
+    {
+        var id = await store.CreateAsync("A", null, null, new JsonObject());
+        var big = new string('x', 400_000);
+        using var stop = new CancellationTokenSource();
+        var missing = 0;
+        var reader = Task.Run(async () =>
+        {
+            while (!stop.IsCancellationRequested)
+                if ((await store.RowsAsync()).Count != 1) Interlocked.Increment(ref missing);
+        }, Ct);
+        for (var i = 0; i < 40; i++) await store.SaveAsync(id, new JsonObject { ["n"] = i, ["pad"] = big });
+        stop.Cancel();
+        await reader;
+        Assert.Equal(0, missing);
+    }
+}
