@@ -1,0 +1,135 @@
+import 'json_path.dart';
+
+/// The design presets a configuration starts from.
+class Preset {
+  static const neutral = 'neutral';
+  static const restaurant = 'demo';
+  static const cafe = 'cafe';
+  static const all = [neutral, restaurant, cafe];
+
+  /// An unknown preset is read as neutral, as the designer does.
+  static String of(Object? v) => v == restaurant || v == cafe ? v as String : neutral;
+}
+
+/// Arabic and English words from the catalog ({"ar", "en"}).
+class Words {
+  const Words(this.ar, this.en);
+  final String ar;
+  final String en;
+
+  factory Words.of(Object? v) {
+    if (v is Map) return Words('${v['ar'] ?? ''}', '${v['en'] ?? ''}');
+    return const Words('', '');
+  }
+
+  String pick(bool english) => english ? (en.isNotEmpty ? en : ar) : (ar.isNotEmpty ? ar : en);
+}
+
+/// One setting a design may set: its path, type, and preset values.
+class CatalogProperty {
+  CatalogProperty({
+    required this.path,
+    required this.type,
+    required this.section,
+    required this.group,
+    required this.label,
+    this.defaultValue,
+    this.demo,
+    this.cafe,
+    this.screens = const [],
+  });
+
+  final String path;
+  final String type;
+  final String section;
+  final String group;
+  final Words label;
+  final Object? defaultValue;
+  final Object? demo;
+  final Object? cafe;
+  final List<String> screens;
+
+  factory CatalogProperty.fromJson(Map<String, Object?> j) => CatalogProperty(
+        path: '${j['path']}',
+        type: '${j['type']}',
+        section: '${j['section'] ?? ''}',
+        group: '${j['group'] ?? ''}',
+        label: Words.of(j['label']),
+        defaultValue: j['default'],
+        demo: j['demo'],
+        cafe: j['cafe'],
+        screens: [for (final s in (j['screens'] as List? ?? const [])) '$s'],
+      );
+}
+
+/// The catalog (assets/catalog.json): everything a design may set.
+class Catalog {
+  Catalog({
+    required this.schemaVersion,
+    required this.properties,
+    required this.ledConditions,
+    required this.adapters,
+  }) : _byPath = {for (final p in properties) p.path: p};
+
+  final int schemaVersion;
+  final List<CatalogProperty> properties;
+  final List<String> ledConditions;
+
+  /// Adapter id → its name in both languages.
+  final Map<String, Words> adapters;
+  final Map<String, CatalogProperty> _byPath;
+
+  CatalogProperty? prop(String path) => _byPath[path];
+
+  factory Catalog.fromJson(Map<String, Object?> j) => Catalog(
+        schemaVersion: (j['schemaVersion'] as num?)?.toInt() ?? 1,
+        properties: [
+          for (final p in (j['properties'] as List? ?? const []))
+            if (p is Map) CatalogProperty.fromJson(asObject(p)),
+        ],
+        ledConditions: [for (final c in (j['ledConditions'] as List? ?? const [])) '$c'],
+        adapters: {
+          for (final a in (j['adapters'] as List? ?? const []))
+            if (a is Map) '${a['id']}': Words.of(a['label']),
+        },
+      );
+}
+
+/// A setting's value in a preset: Restaurant's ("demo"), Café's ("cafe"), else the neutral default.
+Object? presetValue(CatalogProperty p, String preset) {
+  switch (preset) {
+    case Preset.restaurant:
+      return p.demo ?? p.defaultValue;
+    case Preset.cafe:
+      return p.cafe ?? p.defaultValue;
+    default:
+      return p.defaultValue;
+  }
+}
+
+/// A design brought up to the catalog: missing settings get the preset's
+/// value, unknown ones are dropped.
+Map<String, Object?> normalize(Catalog catalog, Map<String, Object?> draft, String preset) {
+  final o = <String, Object?>{'schemaVersion': catalog.schemaVersion};
+  for (final p in catalog.properties) {
+    final v = getPath(draft, p.path) ?? presetValue(p, preset);
+    if (v != null) setPath(o, p.path, deepCopy(v));
+  }
+  return o;
+}
+
+/// {ar, en}: the shown language, else the other one. A plain string is itself.
+String pickWords(Object? v, bool en) {
+  if (v is String) return v;
+  if (v is! Map) return '';
+  final a = '${v['ar'] ?? ''}'.trim();
+  final e = '${v['en'] ?? ''}'.trim();
+  return en ? (e.isNotEmpty ? e : a) : (a.isNotEmpty ? a : e);
+}
+
+/// The font family for one of the kiosk's faces (the catalog names Cairo "cairo").
+String fontFamily(Object? name, String fallback) {
+  final n = name is String && name.isNotEmpty ? name : fallback;
+  const names = {'cairo': 'Cairo'};
+  return names[n] ?? n;
+}

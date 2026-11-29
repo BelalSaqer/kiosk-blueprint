@@ -1,0 +1,41 @@
+import 'package:flutter/widgets.dart';
+
+import '../kiosk_flow.dart';
+import 'r_confirmation.dart';
+import 'r_menu.dart';
+import 'r_overlays.dart';
+import 'r_parts.dart';
+import 'r_payment.dart';
+import 'r_welcome.dart';
+
+/// The restaurant layout: the screen being shown and the pop-ups over it.
+class RestaurantScreens extends StatelessWidget {
+  const RestaurantScreens({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = flow.screen;
+    final (String id, Widget base) = switch (s) {
+      KScreen.menu || KScreen.cart || KScreen.customise => ('menu', RMenu(flow: flow)),
+      KScreen.payment => ('payment', RPaymentPage(flow: flow)),
+      KScreen.confirmation => ('confirmation', RConfirmation(flow: flow)),
+      _ => ('welcome', RWelcome(flow: flow)),
+    };
+    return Stack(children: [
+      Positioned.fill(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: SizedBox.expand(key: ValueKey(id), child: base),
+        ),
+      ),
+      if (s == KScreen.cart) ...[Scrim(onTap: flow.backToMenu), RCartSheet(flow: flow)],
+      if (s == KScreen.menu && flow.addOnsOpen) ...[Scrim(onTap: flow.skipAddOns), RAddOns(flow: flow)],
+      if (s == KScreen.payment && flow.pay != PayStage.page) ...[
+        const Scrim(share: .45),
+        flow.pay == PayStage.failed ? RPayFailed(flow: flow) : RPayModal(flow: flow),
+      ],
+      if (flow.idleWarning) ...[const Scrim(), RIdle(flow: flow)],
+    ]);
+  }
+}

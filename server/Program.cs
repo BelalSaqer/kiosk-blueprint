@@ -1,0 +1,113 @@
+using System.Net;
+using System.Text.Json.Nodes;
+using KioskDesigner.Server;
+using Microsoft.AspNetCore.Http.Features;
+
+// The kiosk designer's server: it saves designs and their media, serves the
+// designer (wwwroot) and gives each design to kiosks as one file. Nothing
+// else: no accounts, no menus, no sales, no payments.
+
+var builder = WebApplication.CreateBuilder(args);
+if (string.IsNullOrEmpty(builder.Configuration["urls"]) && string.IsNullOrEmpty(builder.Configuration["ASPNETCORE_URLS"]))
+    builder.WebHost.UseUrls("http://localhost:5100");
+
+const long MaxUpload = 200L * 1024 * 1024;
+builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = MaxUpload);
+builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = MaxUpload);
+
+var dataPath = Path.GetFullPath(builder.Configuration["Designer:DataPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data"));
+builder.Services.AddSingleton(new DesignStore(dataPath));
+
+var app = builder.Build();
+var store = app.Services.GetRequiredService<DesignStore>();
+var allowRemoteEdits = builder.Configuration.GetValue("Designer:AllowRemoteEdits", false);
+
+// Errors the store refuses come back as { "error": "…" }.
+app.Use(async (ctx, next) =>
+{
+    try { await next(); }
+    catch (StoreException e)
+    {
+        ctx.Response.StatusCode = e.Status;
+        await ctx.Response.WriteAsJsonAsync(new { error = e.Message });
+    }
+    catch (BadHttpRequestException e)
+    {
+        ctx.Response.StatusCode = e.StatusCode;
+        await ctx.Response.WriteAsJsonAsync(new { error = "The request was too large or not readable." });
+    }
+});
+
+// Changes come only from the designer page on this machine (unless allowed
+// for the network), and only with the header a page's script adds, which a
+// form on another site cannot send. Kiosks only read.
+app.Use(async (ctx, next) =>
+{
+    var write = !HttpMethods.IsGet(ctx.Request.Method) && !HttpMethods.IsHead(ctx.Request.Method);
+    if (write && ctx.Request.Path.StartsWithSegments("/api"))
+    {
+        var local = ctx.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip);
+        if (!local && !allowRemoteEdits)
+        {
+            ctx.Response.StatusCode = 403;
+            await ctx.Response.WriteAsJsonAsync(new { error = "Designs can be changed only on the server's own computer." });
+            return;
+        }
+        if (ctx.Request.Headers["X-Requested-With"] != "XMLHttpRequest")
+        {
+            ctx.Response.StatusCode = 403;
+            await ctx.Response.WriteAsJsonAsync(new { error = "Request refused." });
+            return;
+        }
+    }
+    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    await next();
+});
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+var api = app.MapGroup("/api");
+
+api.MapGet("/designs", () => store.RowsAsync());
+api.MapPost("/designs", async (CreateInput i) => new { id = await store.CreateAsync(i.Name, i.Description, i.BasePreset, i.Draft) });
+api.MapGet("/designs/{id:guid}", (Guid id) => store.GetAsync(id));
+api.MapPut("/designs/{id:guid}", async (Guid id, SaveInput i) => new { updatedAtUtc = await store.SaveAsync(id, i.Draft) });
+api.MapPost("/designs/{id:guid}/rename", async (Guid id, RenameInput i) => { await store.RenameAsync(id, i.Name, i.Description); return Results.NoContent(); });
+api.MapPost("/designs/{id:guid}/duplicate", async (Guid id, RenameInput i) => new { id = await store.DuplicateAsync(id, i.Name) });
+api.MapDelete("/designs/{id:guid}", async (Guid id) => { await store.DeleteAsync(id); return Results.NoContent(); });
+
+// One file per design, for kiosks and for keeping a copy.
+api.MapGet("/designs/{id:guid}/file", async (Guid id, HttpContext ctx) =>
+{
+    var file = await store.FileAsync(id);
+    var name = string.Concat((file["name"]?.GetValue<string>() ?? "design").Select(c => Path.GetInvalidFileNameChars().Contains(c) ? ' ' : c)).Trim();
+    ctx.Response.Headers.ContentDisposition = new System.Net.Mime.ContentDisposition { FileName = $"{name}.kiosk-design.json" }.ToString();
+    return Results.Text(file.ToJsonString(), "application/json");
+});
+api.MapPost("/designs/file", async (JsonObject file) => new { id = await store.ImportAsync(file) });
+
+// Media: the designer measures pictures and videos and sends the sizes with the file.
+api.MapPost("/media", async (HttpRequest req) =>
+{
+    var form = await req.ReadFormAsync();
+    var file = form.Files.GetFile("file") ?? throw new StoreException("No file was sent.");
+    int? Int(string k) => int.TryParse(form[k], out var v) ? v : null;
+    double? Num(string k) => double.TryParse(form[k], System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : null;
+    return await store.UploadAsync(file, Int("width"), Int("height"), Num("duration"));
+}).DisableAntiforgery();
+api.MapGet("/media/{id:guid}", async (Guid id) => await store.MediaInfoAsync(id) is { } m ? Results.Ok(m) : Results.NotFound());
+app.MapGet("/media/{id:guid}", async (Guid id) =>
+{
+    var m = await store.MediaInfoAsync(id);
+    return m is null ? Results.NotFound() : Results.File(store.MediaPath(id), m.ContentType, enableRangeProcessing: true);
+});
+
+api.MapFallback(() => Results.NotFound(new { error = "Not found." }));
+app.MapFallbackToFile("index.html");
+app.Logger.LogInformation("Designs are kept in {Path}", dataPath);
+app.Run();
+
+record CreateInput(string? Name, string? Description, string? BasePreset, JsonObject? Draft);
+record SaveInput(JsonObject? Draft);
+record RenameInput(string? Name, string? Description);

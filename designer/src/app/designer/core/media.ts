@@ -1,0 +1,167 @@
+import { KfAssetRule, KfJson, KfMediaInfo, KfMediaUpload } from './models';
+import { localNumber } from './numbers';
+export interface KfMediaFacts {
+  kind: 'image' | 'video' | null;
+  width?: number | null; height?: number | null; durationSeconds?: number | null;
+  fileName?: string | null; size?: number | null; videoCodec?: string | null;
+}
+
+/** The upload boxes the welcome step shows for a media mode: pictures, videos, both, or none. */
+export function mediaBoxesFor(mode: string): ('image' | 'video')[] {
+  return mode === 'images' ? ['image'] : mode === 'video' ? ['video'] : mode === 'mixed' ? ['image', 'video'] : [];
+}
+
+/**
+ * The welcome items the kiosk plays, as kiosk_app's welcomeMediaFor picks them:
+ * pictures for "images", videos for "video", everything for "mixed", nothing for
+ * posters or none; when the chosen kind has none, the kiosk plays the whole list.
+ */
+export function welcomePlays(mode: string, ids: readonly string[], kindOf: (id: string) => 'image' | 'video'): string[] {
+  if (mode !== 'images' && mode !== 'video' && mode !== 'mixed') return [];
+  const picked = mode === 'mixed' ? [...ids] : ids.filter((id) => kindOf(id) === (mode === 'images' ? 'image' : 'video'));
+  return picked.length ? picked : [...ids];
+}
+
+/** The mediaId of an asset value ({ "mediaId": "…" }), or null. */
+export function mediaIdOf(v: KfJson | undefined): string | null {
+  if (v && typeof v === 'object' && !Array.isArray(v) && typeof v['mediaId'] === 'string') return v['mediaId'];
+  return null;
+}
+
+/**
+ * Where a design's media are and what they are, for the editor and the
+ * simulator: addresses of the files on the designer server and of new
+ * uploads, and the kind and size learnt from the file or from loading it.
+ */
+export class KfMediaBook {
+  private readonly urls = new Map<string, string>();
+  private readonly facts = new Map<string, KfMediaFacts>();
+  /** Called whenever a file's details change, so what is worked out from them can be worked out again. */
+  onChange: (() => void) | null = null;
+
+  setUrls(map: Record<string, string | null> | null | undefined) {
+    for (const [id, url] of Object.entries(map ?? {})) if (url) this.urls.set(id.toLowerCase(), url);
+  }
+
+  addUpload(m: KfMediaUpload) {
+    const id = m.mediaId.toLowerCase();
+    if (m.url) this.urls.set(id, m.url);
+    const kind = m.kind === 'video' || m.contentType?.startsWith('video/') ? 'video' : 'image';
+    this.facts.set(id, { kind, width: m.width, height: m.height, durationSeconds: m.durationSeconds,
+      fileName: m.fileName, size: m.size, videoCodec: m.videoCodec });
+    this.onChange?.();
+  }
+
+  /**
+   * The server's details of the saved files. What the browser already learnt stays;
+   * a file the server does not have counts as known (failed), so nothing waits for it.
+   */
+  setInfo(info: ReadonlyMap<string, KfMediaInfo>, ids: readonly string[]) {
+    for (const raw of ids) {
+      const id = raw.toLowerCase();
+      if (this.facts.has(id)) continue;
+      const m = info.get(raw) ?? info.get(id);
+      this.facts.set(id, m ? { kind: m.kind, width: m.width, height: m.height, durationSeconds: m.durationSeconds, fileName: m.fileName, size: m.size } : { kind: null });
+    }
+    this.onChange?.();
+  }
+
+  /** Whether the file's details are in (found or failed). */
+  known(id: string | null): boolean { return !!id && this.facts.has(id.toLowerCase()); }
+
+  url(id: string | null): string | null {
+    if (!id) return null;
+    return this.urls.get(id.toLowerCase()) ?? null;
+  }
+
+  /** What the file is; an unknown one is tried as a picture first. */
+  kind(id: string | null): 'image' | 'video' {
+    return (id && this.facts.get(id.toLowerCase())?.kind) || 'image';
+  }
+
+  facts$(id: string | null): KfMediaFacts | null { return id ? this.facts.get(id.toLowerCase()) ?? null : null; }
+
+  /** A picture that would not load is tried as a video. */
+  notImage(id: string) {
+    const k = id.toLowerCase();
+    const f = this.facts.get(k);
+    if (f?.kind === 'video') return;
+    this.facts.set(k, { ...(f ?? {}), kind: 'video' });
+    this.onChange?.();
+  }
+
+  /** The browser loaded it: its real size (and length). */
+  loaded(id: string, kind: 'image' | 'video', width: number, height: number, duration?: number) {
+    const k = id.toLowerCase();
+    const f = this.facts.get(k) ?? { kind };
+    this.facts.set(k, { ...f, kind, width: f.width ?? width, height: f.height ?? height,
+      durationSeconds: f.durationSeconds ?? (duration && isFinite(duration) ? duration : null) });
+    this.onChange?.();
+  }
+}
+
+/**
+ * Welcome media the kiosk plays although the mode's box doesn't show it: when
+ * the chosen kind has none, the kiosk plays the whole list (see welcomePlays).
+ */
+export function mediaLeftOut(mode: string, ids: readonly string[], kindOf: (id: string) => 'image' | 'video'): { kind: 'image' | 'video'; count: number } | null {
+  if (mode !== 'images' && mode !== 'video') return null;
+  const shownKind = mode === 'images' ? 'image' : 'video';
+  if (ids.some((id) => kindOf(id) === shownKind)) return null;
+  const count = ids.filter((id) => kindOf(id) !== shownKind).length;
+  return count ? { kind: shownKind === 'image' ? 'video' : 'image', count } : null;
+}
+
+/** The note for media the kiosk plays that the box hides. */
+export function mediaLeftOutNote(left: { kind: 'image' | 'video'; count: number }, arabic: boolean): string {
+  const n = localNumber(left.count, arabic);
+  if (left.kind === 'video')
+    return arabic ? `لا توجد صور، لذا يعرض الكشك ${n} فيديو محفوظ. ارفع صورًا أو احذف الفيديو من «صور وفيديوهات».`
+      : `No pictures, so the kiosk shows the ${n} saved video${left.count === 1 ? '' : 's'}. Upload pictures, or delete ${left.count === 1 ? 'it' : 'them'} in "Pictures and videos".`;
+  return arabic ? `لا توجد فيديوهات، لذا يعرض الكشك ${n} ${left.count === 1 ? 'صورة محفوظة' : 'صور محفوظة'}. ارفع فيديو أو احذف الصور من «صور وفيديوهات».`
+    : `No videos, so the kiosk shows the ${n} saved picture${left.count === 1 ? '' : 's'}. Upload a video, or delete ${left.count === 1 ? 'it' : 'them'} in "Pictures and videos".`;
+}
+
+/** The video files the designer takes, by type and by name. */
+export const VIDEO_FILES: readonly { type: string; ext: readonly string[] }[] = [
+  { type: 'video/mp4', ext: ['mp4'] },
+  { type: 'video/quicktime', ext: ['mov'] },
+  { type: 'video/x-m4v', ext: ['m4v'] },
+  { type: 'video/webm', ext: ['webm'] },
+  { type: 'video/x-matroska', ext: ['mkv'] },
+  { type: 'video/x-msvideo', ext: ['avi'] },
+];
+/** The file picker's list for videos. */
+export const VIDEO_ACCEPT = VIDEO_FILES.flatMap((v) => [v.type, ...v.ext.map((e) => '.' + e)]).join(',');
+
+/** A file's type as the server takes it: the browser's, or from its name when the browser gives none or another spelling (AVI, MKV). */
+export function mediaTypeOf(name: string, type: string): string {
+  if (type.startsWith('image/') || VIDEO_FILES.some((v) => v.type === type)) return type;
+  const ext = name.toLowerCase().split('.').pop() ?? '';
+  return VIDEO_FILES.find((v) => v.ext.includes(ext))?.type ?? type;
+}
+
+/** The guided upload box's line: the suggested size and what to upload; '' when the rule gives no size. */
+export function recommendedLine(rule: KfAssetRule | undefined, only: 'image' | 'video' | null, arabic: boolean): string {
+  if (!rule?.recommendedWidth || !rule.recommendedHeight) return '';
+  // A size has no thousands mark: ١٠٨٠×١٩٢٠.
+  const digits = (n: number) => (arabic ? String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(n));
+  const size = `${digits(rule.recommendedWidth)}×${digits(rule.recommendedHeight)}`;
+  const kind = only ?? (rule.kind === 'media' ? null : rule.kind);
+  const what = kind === 'image' ? (arabic ? 'صور JPG أو PNG' : 'JPG or PNG pictures')
+    : kind === 'video' ? (arabic ? 'فيديو MP4 بدون صوت' : 'an MP4 video without sound')
+    : (arabic ? 'صور أو فيديو MP4 بدون صوت' : 'pictures or an MP4 video without sound');
+  return arabic ? `المقاس المقترح: ${size} · ${what}` : `Suggested size: ${size} · ${what}`;
+}
+
+/**
+ * The welcome step's note about media the kiosk plays although the box hides them.
+ * While any file's details are still loading there is no note, rather than a wrong one.
+ */
+export function welcomeMediaNote(mode: string, ids: readonly string[], book: Pick<KfMediaBook, 'kind' | 'known'>, arabic: boolean): string {
+  if (ids.some((id) => !book.known(id))) return '';
+  const kindOf = (id: string) => book.kind(id);
+  if (!welcomePlays(mode, ids, kindOf).length) return '';
+  const left = mediaLeftOut(mode, ids, kindOf);
+  return left ? mediaLeftOutNote(left, arabic) : '';
+}

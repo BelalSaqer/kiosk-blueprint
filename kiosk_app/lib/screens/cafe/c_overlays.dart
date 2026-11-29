@@ -1,0 +1,313 @@
+import 'package:flutter/widgets.dart';
+
+import '../../design/kiosk_look.dart';
+import '../../design/palette.dart';
+import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_flow.dart';
+import 'c_parts.dart';
+import '../../design/kiosk_type.dart';
+
+const _white = Color(0xFFFFFFFF);
+
+/// The café cart: a cream sheet over the menu.
+class CCartSheet extends StatelessWidget {
+  const CCartSheet({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final cart = flow.cart;
+    return Positioned(
+      top: 2.9.em,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: down(cmix(_white, .7, p.background), p.surface),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(1.05.em, .9.em, 1.05.em, .55.em),
+            child: SizedBox(
+              height: 1.9.em,
+              child: Stack(alignment: Alignment.center, children: [
+                Text('${kx.t('userScreens.cart.title')} (${cart.count})', style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
+                PositionedDirectional(
+                  start: 0,
+                  child: CRound(label: '✕', light: true, border: false, shadow: true, onTap: flow.backToMenu),
+                ),
+              ]),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.symmetric(horizontal: 1.05.em),
+              itemCount: cart.lines.length,
+              itemBuilder: (context, i) => _Line(flow: flow, index: i),
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.fromLTRB(1.05.em, .9.em, 1.05.em, 1.em),
+            decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em))),
+            child: Column(children: [
+              Row(children: [
+                Text(kx.L('إجمالي الطلب', 'Order total'), style: kx.f(KType.body.em, c: p.textMuted)),
+                const Spacer(),
+                CPrice(cart.total, size: .75.em * 1.3),
+              ]),
+              SizedBox(height: .35.em),
+              Text(kx.L('تُحتسب الضريبة والعروض عند الدفع.', 'Tax and offers are worked out at payment.'),
+                  style: kx.f(KType.caption.em, c: p.textMuted)),
+              if (kx.b('hardware.scanner.enabled')) ...[
+                SizedBox(height: .35.em),
+                Text('▦ ${kx.t('userScreens.cart.couponPrompt')}', style: kx.f(KType.small.em, c: p.textMuted)),
+              ],
+              SizedBox(height: .35.em),
+              Row(children: [
+                Expanded(
+                  flex: 3,
+                  child: CBtn(key: const ValueKey('checkout'), label: kx.t('userScreens.cart.checkout'), onTap: flow.checkout),
+                ),
+                SizedBox(width: .5.em),
+                Expanded(
+                  flex: 2,
+                  child: CBtn(
+                    key: const ValueKey('back-to-menu'),
+                    label: kx.t('userScreens.cart.backToMenu'),
+                    kind: CBtnKind.cream,
+                    onTap: flow.backToMenu,
+                  ),
+                ),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.flow, required this.index});
+  final KioskFlow flow;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final l = flow.cart.lines[index];
+    final qtyFs = .55.em;
+    Widget qty(String sign, int delta, String key) => Tap(
+          key: ValueKey(key),
+          onTap: () => flow.changeQty(index, delta),
+          child: Container(
+            width: 1.4 * qtyFs,
+            height: 1.4 * qtyFs,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: p.surface, border: Border.all(width: 1.5, color: p.border)),
+            child: Text(sign, style: kx.f(qtyFs, height: 1, font: KFont.latin)),
+          ),
+        );
+    final link = kx.f(KType.caption.em, c: p.textMuted);
+    return Container(
+      margin: EdgeInsets.only(bottom: .55.em),
+      padding: EdgeInsets.symmetric(horizontal: .7.em, vertical: .6.em),
+      decoration: BoxDecoration(
+        color: _white,
+        borderRadius: BorderRadius.circular(.6.em),
+        border: Border.all(width: 1.5, color: p.border),
+      ),
+      child: Row(children: [
+        Cup(width: 2.em, height: 2.3.em),
+        SizedBox(width: .6.em),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.name.pick(kx.en), maxLines: 2, overflow: TextOverflow.ellipsis, style: kx.f(KType.body.em, w: FontWeight.w700)),
+            SizedBox(height: .15.em),
+            Text(l.options.map((o) => o.pick(kx.en)).join(' · '),
+                maxLines: 2, overflow: TextOverflow.ellipsis, style: kx.f(KType.caption.em, c: p.textMuted)),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: .2.em),
+              child: Row(children: [
+                qty('−', -1, 'minus-$index'),
+                SizedBox(width: .6.em),
+                Text('${l.qty}', style: kx.f(KType.body.em, font: KFont.display)),
+                SizedBox(width: .6.em),
+                qty('+', 1, 'plus-$index'),
+              ]),
+            ),
+            Row(children: [
+              Tap(key: ValueKey('edit-$index'), onTap: () => flow.editLine(index), child: Text('⚙ ${kx.L('تعديل', 'Edit')}', style: link)),
+              SizedBox(width: .4.em),
+              Tap(
+                key: ValueKey('remove-$index'),
+                onTap: () => flow.removeLine(index),
+                child: Text('🗑 ${kx.L('إزالة', 'Remove')}', style: link.copyWith(color: p.primary)),
+              ),
+            ]),
+          ]),
+        ),
+        CPrice(l.total),
+      ]),
+    );
+  }
+}
+
+/// A café pop-up box (`.kc-modal`), centred over the screen.
+class CModal extends StatelessWidget {
+  const CModal({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    return Positioned(
+      left: 2.4.em,
+      right: 2.4.em,
+      top: 0,
+      bottom: 0,
+      child: Center(
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 1.2.em, vertical: 1.4.em),
+          decoration: BoxDecoration(
+            gradient: down(_white, kx.p.background),
+            borderRadius: BorderRadius.circular(1.2.em),
+            boxShadow: [drop(.6.em, 1.6.em, const Color(0x40000000))],
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: .45.em), children[i]],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Present your card" (demo): a touch on the card picture approves.
+class CPayModal extends StatelessWidget {
+  const CPayModal({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final processing = flow.pay == PayStage.processing;
+    return CModal(children: [
+      Tap(
+        key: const ValueKey('demo-card'),
+        onTap: processing ? null : flow.presentCard,
+        child: Container(
+          width: 3.em,
+          height: 3.em,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: cmix(p.primary, .1, _white)),
+          child: RotatedBox(
+            quarterTurns: 1,
+            child: Text(')))', style: kx.f(KType.subtitle.em, w: FontWeight.w800, c: p.primary, font: KFont.latin, height: 1)),
+          ),
+        ),
+      ),
+      Text(processing ? kx.L('جارٍ إتمام الدفع…', 'Completing the payment…') : kx.t('userScreens.payment.paying'),
+          textAlign: TextAlign.center, style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
+      Text(processing ? kx.L('لا تسحب البطاقة', 'Keep your card on the reader') : kx.t('userScreens.payment.presentCard'),
+          textAlign: TextAlign.center, style: kx.f(KType.small.em, c: p.textMuted)),
+      Padding(
+        padding: EdgeInsets.only(top: .3.em),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          CPrice(flow.cart.total, size: 1.1.em),
+          SizedBox(width: 1.em),
+          CountRing(
+            flow.payLeft,
+            ring: p.accent,
+            text: p.secondary,
+            style: kx.f(KType.subtitle.em, w: FontWeight.w800, font: KFont.latin),
+            size: .85.em,
+          ),
+        ]),
+      ),
+      if (!processing)
+        Text(
+          kx.L('عرض تجريبي: المس صورة البطاقة للدفع. لا يُخصم أي مبلغ.', 'Demo: touch the card picture to pay. No money is taken.'),
+          textAlign: TextAlign.center,
+          style: kx.f(KType.caption.em, c: p.textFaint),
+        ),
+    ]);
+  }
+}
+
+/// "Payment not completed".
+class CPayFailed extends StatelessWidget {
+  const CPayFailed({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    return CModal(children: [
+      Container(
+        width: 2.2.em,
+        height: 2.2.em,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: cmix(p.primary, .12, _white)),
+        child: Text('✕', style: kx.f(KType.subtitle.em, w: FontWeight.w800, c: p.primary, height: 1)),
+      ),
+      Text(kx.L('لم تتم عملية الدفع', 'Payment not completed'), textAlign: TextAlign.center, style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
+      SizedBox(
+        width: double.infinity,
+        child: CBtn(key: const ValueKey('pay-retry'), label: kx.L('حاول مرة أخرى', 'Try again'), onTap: flow.retryPayment),
+      ),
+      SizedBox(
+        width: double.infinity,
+        child: CBtn(
+          key: const ValueKey('pay-back-to-order'),
+          label: kx.L('الرجوع إلى طلبي', 'Back to my order'),
+          kind: CBtnKind.cream,
+          onTap: flow.backToOrder,
+        ),
+      ),
+    ]);
+  }
+}
+
+/// "Still there?"
+class CIdle extends StatelessWidget {
+  const CIdle({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    return CModal(children: [
+      Text(kx.t('userScreens.idle.title'), textAlign: TextAlign.center, style: kx.f(KType.subtitle.em, w: FontWeight.w800)),
+      Text(
+        '${kx.L('سيتم مسح طلبك خلال', 'Your order will be cleared in')} ${flow.idleLeft} ${kx.L('ثانية.', 'seconds.')}',
+        textAlign: TextAlign.center,
+        style: kx.f(KType.small.em, c: p.textMuted),
+      ),
+      Row(children: [
+        Expanded(
+          flex: 3,
+          child: CBtn(key: const ValueKey('idle-continue'), label: kx.t('userScreens.idle.continueButton'), onTap: flow.stillHere),
+        ),
+        SizedBox(width: .5.em),
+        Expanded(
+          flex: 2,
+          child: CBtn(
+            key: const ValueKey('idle-start-over'),
+            label: kx.t('userScreens.menu.startOver'),
+            kind: CBtnKind.cream,
+            onTap: flow.startOver,
+          ),
+        ),
+      ]),
+    ]);
+  }
+}

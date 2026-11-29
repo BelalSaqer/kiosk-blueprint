@@ -1,0 +1,855 @@
+# Kiosk Blueprint — technical documentation
+
+This document describes the code in this repository: the Angular designer, the ASP.NET Core server and the Flutter kiosk app. Paths are relative to the repository root. Code excerpts are copied from the files; `…` marks lines left out. "BC" in some code comments is the guided editor's working name (Brand Configurator).
+
+## Contents
+
+1. [Overview](#1-overview)
+2. [The shared contract](#2-the-shared-contract)
+3. [Designer (Angular)](#3-designer-angular)
+4. [Server (ASP.NET Core)](#4-server-aspnet-core)
+5. [Kiosk app (Flutter)](#5-kiosk-app-flutter)
+6. [Testing](#6-testing)
+7. [Running and building](#7-running-and-building)
+8. [Design decisions](#8-design-decisions)
+9. [Limitations and possible next steps](#9-limitations-and-possible-next-steps)
+
+---
+
+## 1. Overview
+
+Three parts work together:
+
+| Part | Folder | Job |
+| --- | --- | --- |
+| Designer | `designer/` | A restaurant designs its self-order kiosk: brand, colours, welcome screen, menu texts, payment and receipt, kiosk devices. A live preview shows the kiosk as it will look. |
+| Server | `server/` | Stores designs and media as plain files, serves the built designer, and gives each design to kiosks as one self-contained file. |
+| Kiosk app | `kiosk_app/` | Downloads a design (or uses a built-in preset), applies it to the customer screens, and keeps it for the next start. Menu and payment are demos. |
+
+```mermaid
+flowchart LR
+    subgraph Browser
+      D["Designer (Angular)<br/>core · state · fields · simulator · pages"]
+    end
+    subgraph Server["Server (ASP.NET Core, :5100)"]
+      API["/api/designs · /api/media"]
+      W["wwwroot<br/>built designer"]
+      FS[("App_Data<br/>designs/{id}.json<br/>media/{id} + {id}.json")]
+    end
+    subgraph Kiosk["Kiosk app (Flutter)"]
+      L["DesignLibrary<br/>server · cache · built-in"]
+      UI["Customer and staff screens"]
+    end
+    CAT{{"catalog.json"}}
+    D -- "PUT /api/designs/{id}" --> API
+    API --> FS
+    W -- "serves" --> D
+    L -- "GET /api/designs/{id}/file" --> API
+    L --> UI
+    CAT -.-> D
+    CAT -.-> L
+```
+
+### A design's journey
+
+From a click in the designer to a kiosk screen:
+
+```mermaid
+sequenceDiagram
+    actor Owner as Restaurant owner
+    participant Des as Designer (KfEditorSession)
+    participant Srv as Server (DesignStore)
+    participant Kio as Kiosk app (DesignLibrary)
+    actor Staff
+    Owner->>Des: change a colour in the Colours step
+    Des->>Des: setFourColor() updates the draft and its derived shades
+    Des->>Des: validateDesign() (live check, 400 ms after the edit)
+    Owner->>Des: Save
+    Des->>Srv: PUT /api/designs/{id} { draft }
+    Srv->>Srv: write App_Data/designs/{id}.json (atomic)
+    Srv-->>Des: { updatedAtUtc }
+    Staff->>Kio: Staff menu › Load a design from the server
+    Kio->>Srv: GET /api/designs
+    Srv-->>Kio: rows (id, name, preset, colours)
+    Staff->>Kio: touch a design
+    Kio->>Srv: GET /api/designs/{id}/file
+    Srv-->>Kio: .kiosk-design.json (config + media as data: URLs)
+    Kio->>Kio: KioskDesign.fromFile() → normalize() → paletteOf()
+    Kio->>Kio: write design-cache.kiosk-design.json, settings.design = "cache"
+    Kio-->>Staff: the welcome screen in the new design
+```
+
+---
+
+## 2. The shared contract
+
+### 2.1 catalog.json
+
+`designer/public/catalog.json` describes every setting a design can have. The same file is shipped with the kiosk app as `kiosk_app/assets/catalog.json` (the two copies are byte for byte identical), and the designer build copies it into `server/wwwroot/catalog.json`.
+
+Top level:
+
+| Key | What it holds |
+| --- | --- |
+| `schemaVersion` | `1` |
+| `screens` | The 13 kiosk screens a setting can belong to (`welcome`, `menu`, `payment`, …), each with Arabic and English labels |
+| `fonts`, `resolutions` | The font roles (`latin`, `arabic`) and the four supported screen sizes (1080×1920 portrait first) |
+| `ledConditions` | The 11 conditions the status light can show |
+| `properties` | The 131 settings |
+| `adapters` | The 7 hardware adapters (printers, status light, presence sensor, …) and their platforms |
+
+A **property** is one setting. Its `path` is where the value lives in a design's `config`:
+
+```json
+{
+ "path": "hardware.payment.provider",
+ "type": "enum",
+ "section": "hardware",
+ "group": "payment",
+ "screens": ["payment"],
+ "visibleWhen": "hardware.payment.enabled=true",
+ "label": { "ar": "نوع جهاز الدفع", "en": "Payment device type" },
+ "options": [
+  { "value": "terminal-a", "label": { "ar": "جهاز الدفع أ", "en": "Card terminal A" }, "platforms": ["windows", "android"] },
+  { "value": "built-in-reader", "label": { "ar": "قارئ البطاقات المدمج", "en": "Built-in card reader" }, "platforms": ["android"] }
+ ],
+ "default": "terminal-a"
+}
+```
+
+- **Sections** group the settings: `userScreens` (82), `hardware` (28), `data` (11, the receipt and seller details), `supervisorScreens` (10).
+- **Types**: `i18n` (Arabic and English text, 42), `color` (25), `bool` (21), `enum` (14), `ledSignal` (11), `int` (8), `text` (4), `asset` / `assetList` (pictures and videos, 4), `enumList`, `ledPriority`.
+- **Defaults per preset**: `default` is the Neutral value, `demo` the Restaurant value and `cafe` the Café value. A missing preset value falls back to `default`.
+- **Validation hints**: `required`, `min` / `max`, `maxLength`, the `options` of an enum, the `asset` rules (types, sizes, aspect), and `visibleWhen` (`path=value`, joined with `&`), which hides a setting that does not apply.
+
+### 2.2 The design file
+
+A design is stored by the server as `{ id, name, description, basePreset, createdAtUtc, updatedAtUtc, draft }`. Kiosks receive it as one file, built by `DesignStore.FileAsync` (`server/DesignStore.cs`):
+
+```csharp
+return new JsonObject
+{
+    ["format"] = "kiosk-design", ["version"] = 1, ["name"] = d.Name, ["description"] = d.Description,
+    ["basePreset"] = d.BasePreset, ["config"] = d.Draft.DeepClone(), ["media"] = media,
+};
+```
+
+A trimmed example, taken from a design saved by the designer:
+
+```json
+{
+  "format": "kiosk-design",
+  "version": 1,
+  "name": "Demo Restaurant",
+  "description": null,
+  "basePreset": "demo",
+  "config": {
+    "schemaVersion": 1,
+    "branding": {
+      "brandName": { "ar": "مطعم تجريبي", "en": "Demo Restaurant" },
+      "layout": "restaurant",
+      "colors": { "primary": "#0F6B6B", "secondary": "#17323A", "surface": "#F5F2EC", "accent": "#E3A23B" }
+    },
+    "localization": { "languages": ["ar", "en"], "defaultLanguage": "en" },
+    "hardware": { "payment": { "enabled": true, "provider": "terminal-a" } }
+  },
+  "media": {
+    "<mediaId>": { "fileName": "logo.png", "contentType": "image/png", "data": "data:image/png;base64,…" }
+  }
+}
+```
+
+`media` holds every picture and video the configuration refers to (any object with a `mediaId`), inlined as `data:` URLs, so a kiosk needs one request and nothing else.
+
+### 2.3 How both sides read the same catalog
+
+Both sides **normalise** a draft against the catalog before using it: every property takes the design's own value, or else the value of the design's preset. The designer does it in `designer/src/app/designer/core/design.ts`:
+
+```ts
+export function normalize(catalog: KfCatalog, draft: KfObject, preset: KfPreset): KfObject {
+  const o: KfObject = { schemaVersion: catalog.schemaVersion };
+  for (const p of catalog.properties) {
+    const own = getPath(draft, p.path);
+    // A saved font the catalog no longer offers (fonts are hidden in BC) takes the default, leaving no error nobody can see.
+    const badFont = p.group === 'fonts' && own !== undefined && own !== null && !(p.options ?? []).some((x) => x.value === own);
+    const v = own === undefined || own === null || badFont ? presetValue(p, preset) : own;
+    if (v !== undefined && v !== null) setPath(o, p.path, JSON.parse(JSON.stringify(v)) as KfJson);
+  }
+  return o;
+}
+```
+
+The kiosk app has the same function in Dart, `normalize()` in `kiosk_app/lib/design/catalog.dart`. As a result, a design file written by an older designer still opens: a setting it lacks takes its preset's value.
+
+---
+
+## 3. Designer (Angular)
+
+### 3.1 Folder structure
+
+```
+designer/
+├── public/catalog.json          the shared contract
+├── proxy.conf.json              /api and /media → http://localhost:5100 in development
+├── scripts/check-layers.mjs     the layer check (npm run check:layers)
+└── src/app/
+    ├── app.routes.ts            designs list, guided editor, All settings
+    └── designer/
+        ├── core/        pure TypeScript: catalog, steps, palettes, validator, media rules, numbers, tips
+        ├── state/       injectable services: the editing session, the server store, the language
+        ├── shared/      icons, the row menu, the keyboard-safe directive
+        ├── fields/      one setting on screen (kf-field), the guided field looks, the link to the preview
+        ├── simulator/   the kiosk preview: customer, café, receipt and staff screens; play mode
+        ├── pages/       designs list, guided editor and its panels, All settings
+        └── styles/      base.styles.scss (.ui-*), designer.styles.scss (.kf-*, .kg-*, .kx-*)
+```
+
+### 3.2 The layers
+
+The designer is split into layers, and each layer may import only the layers below it:
+
+| Layer | May import |
+| --- | --- |
+| `core/` | `core` only, and no Angular |
+| `state/` | `core` |
+| `shared/` | nothing from the other layers |
+| `fields/` | `core`, `state`, `shared` |
+| `simulator/` | `core`, `state` (the language service only), `shared` |
+| `pages/` | everything |
+
+**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Almost all of the 397 designer tests are on `core/`.
+
+### 3.3 The guided seven steps
+
+`designer/src/app/designer/core/steps.ts` defines the steps. Each one lists the catalog groups it shows, the screen the preview opens on, and its main settings (the rest sit behind "more"):
+
+```ts
+export const STEPS: readonly KfStep[] = [
+  { id: 'brand', label: { ar: 'العلامة', en: 'Brand' }, short: { ar: 'العلامة', en: 'Brand' }, screen: 'welcome',
+    title: { ar: 'الشعار والاسم', en: 'Logo and name' },
+    groups: ['userScreens.brand', 'userScreens.languages'],
+    main: ['branding.logo', 'branding.brandName', 'branding.layout'] },
+  { id: 'colors', label: { ar: 'الألوان', en: 'Colours' }, short: { ar: 'الألوان', en: 'Colours' }, screen: 'welcome',
+    title: { ar: 'ألوان الكشك', en: 'Kiosk colours' },
+    // The shades belong to this step (their issues mark it) but are never shown: they are worked out from the four colours.
+    groups: ['userScreens.colors', 'userScreens.advancedColors'] },
+  // … welcome, menu, payment, device, review
+];
+```
+
+The steps are **Brand**, **Colours**, **Welcome**, **Menu**, **Payment & receipt**, **Kiosk device** and **Review & publish**. A step's mark in the step bar comes from the validator: a tick when it has no issues, a number or a warning sign when it has. Settings for staff and hardware details stay in **All settings**, which shows the whole catalog on nine pages.
+
+![The new-design dialog: Neutral, Restaurant and Café presets](screenshots/01-designer-presets.png)
+
+### 3.4 The editing session: one draft
+
+`designer/src/app/designer/state/session.ts` holds one open design as **one mutable draft object**. The fields change it in place and the simulator reads it in place; a `tick` signal moves on every change so whatever reads the draft can react:
+
+```ts
+@Injectable()
+export class KfEditorSession {
+  readonly catalog = signal<KfCatalog | null>(null);
+  readonly design = signal<KfDesign | null>(null);
+  /** The draft: one object, changed in place by the fields and read by the simulator. */
+  draft: KfObject = {};
+  private readonly saved = signal('');
+  /** Moves on each change of the draft, for whatever reads it in place. */
+  readonly tick = signal(0);
+  readonly dirty = computed(() => { this.tick(); return !!this.design() && JSON.stringify(this.draft) !== this.saved(); });
+```
+
+`dirty` compares the draft with the JSON of the last save, so undoing a change by hand clears it. The guided editor turns on the live check: `validateDesign` runs 400 ms after the last edit (`LIVE_CHECK_MS`).
+
+### 3.5 The four-colour palette
+
+The client edits four colours: **brand** (`branding.colors.primary`), **dark** (`secondary`), **background** (`surface`) and **accent**. `core/palettes.ts` works out the other main colours from them (`paletteColors`), and `core/catalog.ts` works out 14 advanced shades in `paletteOf`:
+
+```ts
+export function paletteOf(config: unknown): Record<string, string> {
+  // … the main colours, each from the design or a fallback …
+  return {
+    primary, onPrimary, secondary, accent, background, surface, textMuted, border,
+    primaryDeep: adv('primaryDeep', shade(primary, -0.24)),
+    primaryShade: adv('primaryShade', shade(primary, -0.15)),
+    accentSoft: adv('accentSoft', mix(accent, '#FFFFFF', 0.55)),
+    secondaryDeep: adv('secondaryDeep', shade(secondary, -0.25)),
+    surface2: adv('surface2', shade(surface, -0.04)),
+    menuGround: adv('menuGround', mix(surface, background, 0.5)),
+    textFaint: adv('textFaint', mix(textMuted, background, 0.12)),
+    shadow: adv('shadow', shade(secondary, -0.6)),
+    // … surface3, edge, decoration, glow, secondaryLift, secondaryLift2
+  };
+}
+```
+
+`shade` moves a colour's HSL lightness toward black or white; `mix` blends two colours in RGB. A shade stored in the design wins over the worked-out one.
+
+Changing one of the four uses `setFourColor`. It never overwrites a colour the client set by hand:
+
+```ts
+export function setFourColor(draft: KfObject, key: FourKey, hex: string): boolean {
+  const code = wholeColor(hex);
+  if (!code) return false;
+  const before = fourColors(draft);
+  const after = { ...before, [key]: code };
+  // …
+  const wasAdvanced = workedAdvanced(draft);
+  const followingAdvanced = ADVANCED.filter((k) => follows(`branding.advancedColors.${k}`, wasAdvanced[k]));
+  for (const k of Object.keys(nowMain))
+    if (follows(`branding.colors.${k}`, wasMain[k])) setPath(draft, `branding.colors.${k}`, nowMain[k]);
+  setPath(draft, FOUR_PATHS[key], code);
+  const nowAdvanced = workedAdvanced(draft);
+  for (const k of followingAdvanced) setPath(draft, `branding.advancedColors.${k}`, nowAdvanced[k]);
+  return true;
+}
+```
+
+A colour still equal to the value worked out from the old four follows the new four; one chosen by hand keeps its value. Changing a colour back therefore gives back the design it had.
+
+![The Colours step: the four colours, the two text colours, the readability note and the live preview](screenshots/02-designer-colours.png)
+
+### 3.6 The validator and contrast
+
+`core/validator.ts` → `validateDesign(catalog, config, media)` returns a list of issues, each an `error` or a `warning` with Arabic and English text and the setting it belongs to:
+
+- **Per setting**, by type: colours must be `#RRGGBB`; texts must stay within `maxLength`; Arabic and English must both be present; ints must lie between `min` and `max`; enums must be one of the options; status-light signals must be valid; and pictures and videos must have the right type, size, resolution and shape for their place (with a "near the limit" warning).
+- **Across settings**, in order: contrast, languages (the default language must be one of the kiosk's), welcome media (the chosen mode needs files), printing, VAT, the tax-invoice details, the network printer's address and the status light.
+
+Contrast follows WCAG. The pairs the designer checks are:
+
+```ts
+export const CONTRAST_PAIRS: readonly { fg: string; bg: string; what: string; whatAr: string }[] = [
+  { fg: 'branding.colors.text', bg: 'branding.colors.background', what: 'The text colour', whatAr: 'لون النص' },
+  { fg: 'branding.colors.text', bg: 'branding.colors.surface', what: 'The text colour on the light surfaces', whatAr: 'لون النص على الأسطح الفاتحة' },
+  { fg: 'branding.colors.onPrimary', bg: 'branding.colors.primary', what: 'Text on the primary colour', whatAr: 'النص على اللون الأساسي' },
+  { fg: 'branding.colors.onPrimary', bg: 'branding.colors.secondary', what: 'Text on the secondary colour', whatAr: 'النص على اللون الثانوي' },
+];
+/** WCAG contrast: below 3 the text is hard to read, below 4.5 it may be from a distance. */
+const CONTRAST_HARD = 3, CONTRAST_FAR = 4.5;
+```
+
+Below 3:1 is an error; below 4.5:1 is a warning. On the Review step a contrast issue offers a fix: `planContrastFix` first tries to move the text colour alone to the nearest colour that reaches 4.5:1 (else 3:1); if no text colour can, it darkens the failing background as little as possible. `applyContrastFix` applies it, and a new brand colour takes its shades with it.
+
+Both built-in palettes pass every pair at 4.5:1 or more, including the derived faint text on the light surface:
+
+| Preset | primary | secondary | accent | surface | text |
+| --- | --- | --- | --- | --- | --- |
+| Restaurant | `#0F6B6B` | `#17323A` | `#E3A23B` | `#F5F2EC` | `#1E2B31` |
+| Café | `#6B4632` | `#2F2420` | `#7E9C76` | `#F3EDE4` | `#2B211D` |
+
+### 3.7 The live preview and the test order
+
+`simulator/` draws the kiosk inside the designer at the kiosk's own 1080×1920 canvas, scaled to fit. It reads the same draft, so every edit shows at once, in Arabic or English. Tapping a part of the preview jumps to the setting behind it ("pick" mode).
+
+On the Review step the preview switches to **play** mode: the visitor can place a test order. The cart logic is pure, in `simulator/sim-demo.ts`. Each tap is an action that gives the next state:
+
+```ts
+/** Adds one of an item; the same item with the same choice adds to its line. */
+export function addLine(cart: readonly DemoLine[], item: DemoItem, note: KfWords | null = null): DemoLine[] {
+  const i = cart.findIndex((l) => l.id === item.id && l.note?.en === note?.en);
+  if (i >= 0) return cart.map((l, k) => (k === i ? { ...l, qty: l.qty + 1 } : l));
+  return [...cart, { id: item.id, ar: item.ar, en: item.en, unit: item.price, qty: 1, art: item.art, note }];
+}
+export const cartCount = (cart: readonly DemoLine[]) => cart.reduce((n, l) => n + l.qty, 0);
+export const cartTotal = (cart: readonly DemoLine[]) => cart.reduce((s, l) => s + l.unit * l.qty, 0);
+```
+
+`demoStep(state, action)` takes actions such as `start`, `cat:<n>`, `add:<id>`, `qty:<i>:<±1>`, `remove:<i>`, `checkout`, `pay` and `print`, and returns the next state.
+
+The demo menu matches the kiosk app's (`kiosk_app/lib/demo/menu_data.dart`), so the preview and the kiosk show the same items and prices.
+
+![A test order in the preview on the Review step](screenshots/03-designer-test-order.png)
+
+### 3.8 Saving
+
+Saving is manual. The header shows `Saved`, `Not saved`, `Saving…` or `Couldn't save`, and the Save button is active only when there are changes:
+
+```ts
+async save(): Promise<boolean> {
+  const id = this.id;
+  if (!id || !this.dirty()) return true;
+  this.saving.set(true);
+  // …
+  try {
+    const snapshot = JSON.stringify(this.draft);
+    await this.store.save(id, this.draft);
+    this.saved.set(snapshot);
+    this.failedDraft.set(null);
+    this.info.set(this.s.t('تم الحفظ.', 'Saved.'));
+    return true;
+  } catch (e) {
+    …   // the server's message (or the network error) is shown; the draft is kept
+    this.failedDraft.set(JSON.stringify(this.draft));
+    return false;
+  }
+}
+```
+
+Leaving the editor with unsaved changes is guarded twice:
+
+- a route guard (`kfUnsavedGuard`) opens a dialog: save and leave, leave without saving, or stay;
+- `beforeunload` covers closing the tab.
+
+Moving between steps of the same design never asks, because the draft stays open.
+
+![An unsaved change: the header says "Not saved" and Save is ready](screenshots/04-designer-save.png)
+
+### 3.9 The layer check
+
+`designer/scripts/check-layers.mjs` (Node only, no dependencies) enforces the table in 3.2. It reads every non-spec `.ts` file under `src/app/designer`, resolves each relative import to a layer, and reports three things:
+
+- imports that cross the rules,
+- any `@angular/*` import in `core/`,
+- import cycles, found by a depth-first walk over the file graph.
+
+```js
+const ALLOWED = {
+  core: [],
+  state: ['core'],
+  shared: [],
+  fields: ['core', 'state', 'shared'],
+  simulator: ['core', 'state', 'shared'],
+  pages: ['core', 'state', 'shared', 'fields', 'simulator'],
+};
+/** Narrower rules inside an allowed layer: the simulator reads only the language from state. */
+const ONLY = { simulator: { state: ['state/lang.ts'] } };
+```
+
+```
+$ npm run check:layers
+58 files | crossing imports: 0 | cycles: 0
+```
+
+It exits with 1 on any finding, so it can run in CI. **Why it exists:** the layering is what keeps `core/` testable and the components thin, and a rule nobody checks erodes one convenient import at a time.
+
+### 3.10 Type and spacing
+
+The designer's own interface takes every size, weight, line height and gap from CSS custom properties in `:root` (`designer/src/app/designer/styles/base.styles.scss`). It uses no literal values.
+
+| Token | Size | Used for |
+| --- | --- | --- |
+| `--ui-fs-micro` | 11px | badges, counters |
+| `--ui-fs-caption` | 12px | help and hints |
+| `--ui-fs-small` | 13px | labels, buttons, chips |
+| `--ui-fs-body` | 14px | body text (the `.ui-root` default) |
+| `--ui-fs-lead` | 16px | field and card titles |
+| `--ui-fs-title` | 18px | section titles |
+| `--ui-fs-h1` | 24px | page titles |
+| `--ui-fs-hero` | 32px | step headings, big figures |
+
+- **Faces:** Poppins for Latin and Almarai for Arabic (`--ui-font-latin`, `--ui-font-arabic`), both loaded in `designer/src/index.html`.
+- **Weights:** `--ui-fw-regular` 400, `-medium` 500, `-semibold` 600, `-bold` 700, which are the weights those fonts ship, so no bold is synthesised.
+- **Line heights:** `--ui-lh-heading` and `--ui-lh-body` are 1.25 and 1.5. Arabic gets more room: `html[dir='rtl']` sets them to 1.45 and 1.7.
+- **Letter spacing:** none. Spacing Arabic would break its joined letters.
+- **Spacing:** `--sp-0` … `--sp-8` (2 hairline, then 4, 8, 12, 16, 24, 32 px). Label to field uses `--sp-2`, field to field `--sp-4`, and section to section `--sp-6`.
+- **Kept outside the scale:** the simulated receipt paper, drawn at printer scale, and icon glyphs keep their own sizes.
+
+The live preview uses the kiosk's scale instead (section 5.8). `.kx-canvas` defines it with the same values as the Flutter constants, so the preview and the kiosk set text identically:
+
+```scss
+.ui-root .kx-canvas {
+  // The kiosk's type scale (em of the 1080×1920 canvas), the same values as KType
+  // in kiosk_app/lib/design/kiosk_type.dart, so the preview and the kiosk match.
+  --kt-micro: .32em; --kt-caption: .4em; --kt-small: .5em; --kt-body: .6em; --kt-body-large: .75em;
+  --kt-subtitle: .9em; --kt-title: 1.15em; --kt-heading: 1.4em; --kt-display: 2em; --kt-hero: 3.2em;
+  // Line heights (KLine): Arabic gets more room. Letter spacing applies to Latin text only.
+  --klh-body: 1.3; --klh-heading: 1.15; --kt-latin: 1;
+  &[lang='ar'] { --klh-body: 1.5; --klh-heading: 1.35; --kt-latin: 0; }
+  …
+  line-height: var(--klh-body); user-select: none; text-align: start;
+```
+
+Letter spacing in the preview is written as `calc(<value> * var(--kt-latin))`, so it disappears when the preview shows Arabic.
+
+---
+
+## 4. Server (ASP.NET Core)
+
+`server/Program.cs` (a minimal API) and `server/DesignStore.cs` (the storage). By default it listens on `http://localhost:5100`.
+
+### 4.1 Endpoints
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/api/designs` | The designs list: id, name, description, preset, last change, main colours |
+| `POST` | `/api/designs` | Create `{ name, description, basePreset, draft }` → `{ id }` |
+| `GET` | `/api/designs/{id}` | One design with its `draft` |
+| `PUT` | `/api/designs/{id}` | Save `{ draft }` → `{ updatedAtUtc }` |
+| `POST` | `/api/designs/{id}/rename` | `{ name, description }` → 204 |
+| `POST` | `/api/designs/{id}/duplicate` | `{ name }` → `{ id }` |
+| `DELETE` | `/api/designs/{id}` | Delete the design, and the media no other design uses → 204 |
+| `GET` | `/api/designs/{id}/file` | The design as one `.kiosk-design.json` file, media inside (what kiosks load) |
+| `POST` | `/api/designs/file` | Import such a file → `{ id }` |
+| `POST` | `/api/media` | Upload a picture or video (form field `file`, plus `width`, `height`, `duration` measured by the designer) |
+| `GET` | `/api/media/{id}` | What a media file is (name, type, size, kind, dimensions) |
+| `GET` | `/media/{id}` | The media bytes, with range requests for video |
+| — | anything else | `/api/*` → 404 JSON; other paths → `index.html` (the designer's routes) |
+
+Errors come back as `{ "error": "…" }` with the right status code.
+
+### 4.2 Storage in App_Data
+
+```
+App_Data/            (or --Designer:DataPath=<folder>)
+├── designs/{id}.json     one design: id, name, description, basePreset, createdAtUtc, updatedAtUtc, draft
+└── media/{id}            the bytes of one picture or video
+    media/{id}.json       what it is: fileName, contentType, size, kind, width, height, durationSeconds
+```
+
+Writes go to a temporary file first and are then moved into place, so a crash never leaves half a design. Plain files keep the server dependency-free and make a backup a folder copy.
+
+### 4.3 The same-machine write rule
+
+```csharp
+app.Use(async (ctx, next) =>
+{
+    var write = !HttpMethods.IsGet(ctx.Request.Method) && !HttpMethods.IsHead(ctx.Request.Method);
+    if (write && ctx.Request.Path.StartsWithSegments("/api"))
+    {
+        var local = ctx.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip);
+        if (!local && !allowRemoteEdits)
+        {
+            ctx.Response.StatusCode = 403;
+            await ctx.Response.WriteAsJsonAsync(new { error = "Designs can be changed only on the server's own computer." });
+            return;
+        }
+        if (ctx.Request.Headers["X-Requested-With"] != "XMLHttpRequest")
+        {
+            ctx.Response.StatusCode = 403;
+            await ctx.Response.WriteAsJsonAsync(new { error = "Request refused." });
+            return;
+        }
+    }
+    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    await next();
+});
+```
+
+Kiosks only read, so they work from anywhere on the network, while changes come from the designer on the server's own computer. `--Designer:AllowRemoteEdits=true` opens editing to a trusted network. The `X-Requested-With` header is one a page's script adds and a plain form on another site cannot, which blocks cross-site form posts.
+
+### 4.4 Media handling
+
+- **Size limits:** request bodies up to 200 MB; one media file up to 100 MB (`DesignStore.MaxMediaBytes`).
+- **Type check:** a file is accepted only when its declared type is on the list **and** its first bytes match that type:
+  - PNG, JPEG, GIF and WebP pictures;
+  - MP4, MOV, M4V, WebM, MKV and AVI videos (`DesignStore.MediaTypes`).
+- **Measured in the browser:** the designer measures the width, height and duration before uploading. The server stores them, and the validator uses them to check shape and resolution.
+- **Shared files:** media are shared between designs (a duplicate keeps the same ids). Deleting a design removes only the media no other design still uses.
+
+### 4.5 Serving the designer
+
+`npm run build` in `designer/` writes the built app into `server/wwwroot` (`angular.json` → `outputPath.base: ../server/wwwroot`). The server serves it with `UseDefaultFiles` / `UseStaticFiles` and falls back to `index.html` for the designer's own routes. Running only the server is therefore enough to use the designer.
+
+---
+
+## 5. Kiosk app (Flutter)
+
+### 5.1 Folder structure
+
+```
+kiosk_app/
+├── assets/catalog.json            the shared contract (same bytes as the designer's)
+├── lib/
+│   ├── main.dart, app.dart        start-up: catalog, settings, the design to show
+│   ├── design/
+│   │   ├── catalog.dart           presets, presetValue(), normalize()
+│   │   ├── kiosk_design.dart      a design: config, media, palette; fromFile(), builtIn()
+│   │   ├── palette.dart           paletteOf(), shade(), mix(), KioskPalette
+│   │   ├── kiosk_look.dart        Kx: the design's colours, fonts, words, logo and text styles for the screens
+│   │   ├── kiosk_type.dart        KType, KLine, KGap: the type and spacing scale
+│   │   ├── design_source.dart     LocalStore, KioskSettings, DesignServer, DesignLibrary
+│   │   └── json_path.dart         dotted paths in a configuration
+│   ├── demo/menu_data.dart        the demo menus (restaurant and café)
+│   ├── order/cart.dart            the cart and a café line's choices
+│   ├── payment/payment_device.dart   the payment plug-in point (demo reader)
+│   ├── screens/
+│   │   ├── kiosk_flow.dart, kiosk_shell.dart     the state machine and the scaled canvas
+│   │   ├── restaurant/   welcome, menu, add-ons and cart overlays, payment, confirmation
+│   │   ├── cafe/         welcome, menu, customise, cart, payment, confirmation
+│   │   ├── common/       the on-screen receipt, the welcome media player
+│   │   └── staff/        PIN, staff menu, status, load a design, built-ins, change PIN
+│   └── widgets/kiosk_widgets.dart
+└── test/   design_test.dart · kiosk_flow_test.dart · welcome_media_test.dart
+```
+
+### 5.2 How it gets a design
+
+`DesignLibrary.startup()` in `kiosk_app/lib/design/design_source.dart` decides what to show:
+
+```dart
+Future<KioskDesign> startup() async {
+  final d = settings.design ?? '';
+  if (d.startsWith('builtin:')) return KioskDesign.builtIn(catalog, Preset.of(d.substring(8)));
+  if (d == 'cache') {
+    final cached = await _readCache();
+    if (cached != null) return cached;
+  }
+  return KioskDesign.builtIn(catalog, Preset.restaurant);
+}
+```
+
+There are three sources:
+1. **The server.** In the staff menu, choose *Load a design from the server*, enter the address, and touch a design. The kiosk reads `GET /api/designs`, then `GET /api/designs/{id}/file`. The file is checked (`format == "kiosk-design"`, a `config` object) and its media are decoded from their `data:` URLs.
+2. **The cache.** A downloaded design is written to the app support folder as `design-cache.kiosk-design.json`, and the settings remember `design: "cache"`. The next start shows it again, also without a network.
+3. **Built-in presets.** *Restaurant*, *Café* and *Neutral* are worked out from the catalog's `demo`, `cafe` and `default` values. With nothing chosen, the kiosk shows Restaurant.
+
+### 5.3 Applying the design to the screens
+
+`KioskDesign` holds the normalised `config`, the media and a `KioskPalette`. The palette is built from the same `paletteOf` rules as the designer's (`kiosk_app/lib/design/palette.dart`), so the kiosk works out the same 14 shades:
+
+```dart
+class KioskPalette {
+  KioskPalette(this.hex)
+      : primary = hexColor(hex['primary']!),
+        onPrimary = hexColor(hex['onPrimary']!),
+        secondary = hexColor(hex['secondary']!),
+        accent = hexColor(hex['accent']!),
+        background = hexColor(hex['background']!),
+        surface = hexColor(hex['surface']!),
+        // … textMuted, border, text, success, highlightAccent and the 14 advanced shades
+```
+
+The screens never read the configuration directly. They read `Kx` (`kiosk_look.dart`), provided by `KxScope`:
+
+- the palette as `kx.p`;
+- the language and text direction;
+- words with `kx.t(path)` / `kx.L(ar, en)`;
+- switches with `kx.b(path)`;
+- the logo and media, and the Latin and Arabic font faces (Google Fonts, cached on the device);
+- text styles with `kx.f(KType.<size>.em, …)`, which chooses the line height and letter spacing by script (section 5.8).
+
+`kiosk_shell.dart` draws a fixed 1080×1920 canvas scaled to the window, so the layout matches the designer's preview.
+
+### 5.4 The customer flow
+
+`KScreen` in `kiosk_app/lib/screens/kiosk_flow.dart` lists every screen: `welcome`, `menu`, `customise`, `cart`, `payment`, `confirmation`, then the staff screens. `branding.layout` chooses one of two sets of screens:
+
+| Restaurant | Café |
+| --- | --- |
+| Welcome with featured items, order type (dine in / take away) | Welcome with the brand in a serif, order type |
+| Menu: campaign band, category column, item cards | Menu: category rail, drink cards |
+| Suggested add-ons after an item | Customise step by step: size, sugar, ice, extras |
+| Cart sheet, payment, confirmation with the order number | Cart sheet, payment, confirmation |
+
+| | | | |
+| --- | --- | --- | --- |
+| ![Welcome](screenshots/05-kiosk-welcome.png) | ![Menu](screenshots/06-kiosk-menu.png) | ![Add-ons](screenshots/07-kiosk-add-ons.png) | ![Cart](screenshots/08-kiosk-cart.png) |
+| Welcome | Menu | Add-ons | Cart |
+| ![Payment](screenshots/09-kiosk-payment.png) | ![Confirmation](screenshots/10-kiosk-confirmation.png) | ![Café welcome](screenshots/13-kiosk-cafe-welcome.png) | ![Café customise](screenshots/14-kiosk-cafe-customise.png) |
+| Payment | Confirmation | Café welcome | Café customise |
+
+After the payment, the receipt is shown on the screen instead of being printed (`screens/common/receipt_preview.dart`). It is a bilingual order receipt with the totals and VAT. When the design has complete seller details, it becomes a simplified tax invoice.
+
+![The receipt preview](screenshots/11-kiosk-receipt.png)
+
+### 5.5 Staff screens and the PIN
+
+A long press on the logo opens **Kiosk status**: what the design shows and where it came from, plus the status light, printer, presence sensor, scanner, camera, card reader and a short log. The design decides which sections appear. A **Staff** button on the welcome screen, when the design shows one, or *Staff sign-in* from the status screen asks for the PIN.
+
+The staff menu offers:
+- **Kiosk status**;
+- **Load a design from the server**;
+- **Use a built-in starting design**;
+- **Change PIN** (4 to 8 digits, typed twice);
+- **Close the app** (Windows);
+- **Back to the kiosk**.
+
+The default PIN is `1234`. The staff screens use their own plain look, not the design's colours, so they stay readable whatever the design is.
+
+![Kiosk status](screenshots/12-kiosk-staff-status.png)
+
+### 5.6 Demo payment
+
+`kiosk_app/lib/payment/payment_device.dart` is the plug-in point for card readers:
+
+```dart
+/// The plug-in point: the reader for a design's provider, or null when card
+/// payment cannot run here (the built-in reader works on Android only). Replace the demo
+/// readers with the real ones when their SDKs are connected.
+PaymentDevice? paymentDeviceFor(String provider, {required bool android}) => switch (provider) {
+  'built-in-reader' => android ? DemoPaymentDevice('built-in-reader') : null,
+  _ => DemoPaymentDevice('terminal-a'),
+};
+```
+
+The demo reader approves a short time after the card picture is touched; no card is read and nothing is charged. When no reader can run (the built-in reader off Android), customers are sent to the cashier, and the status screen says why.
+
+### 5.7 Settings on the device
+
+`KioskSettings` keeps a small JSON file, `kiosk-settings.json`, in the app support folder: the design to show (`builtin:<preset>` or `cache`), the server address, the staff PIN and the last order number. Order numbers run from A-001 to A-999 and then start again. The cached design sits next to it.
+
+### 5.8 Type and spacing
+
+Every text size on the kiosk comes from `KType` in `kiosk_app/lib/design/kiosk_type.dart`. Sizes are in em of the 1080×1920 canvas, where 1em = 40 design pixels.
+
+| `KType` | em | Design px | Used for |
+| --- | --- | --- | --- |
+| `micro` | .32 | 13 | tiny chips and counters (kcal, step counters) |
+| `caption` | .4 | 16 | captions, small print |
+| `small` | .5 | 20 | secondary text, labels |
+| `body` | .6 | 24 | body text |
+| `bodyLarge` | .75 | 30 | large body, buttons |
+| `subtitle` | .9 | 36 | subtitles |
+| `title` | 1.15 | 46 | titles |
+| `heading` | 1.4 | 56 | screen headings, large figures |
+| `display` | 2.0 | 80 | the welcome item, totals, the order number |
+| `hero` | 3.2 | 128 | the café's amount and order number |
+
+`KGap` gives the staff screens' gaps: `xs` .1em, `s` .2, `m` .3, `l` .4, `xl` .6, `xxl` .8 (4 to 32 design px). The customer screens keep their designed spacing.
+
+Line height and letter spacing are decided in one place, `Kx.f()` in `kiosk_look.dart`:
+
+```dart
+  }) {
+    final latin = latinText(font, other: other, latin: latinScript);
+    final heading = size >= KType.title.em;
+    final line = height ?? (heading ? (latin ? KLine.headingLatin : KLine.headingArabic) : (latin ? KLine.bodyLatin : KLine.bodyArabic));
+    return KioskFonts.style(
+      families(font),
+      TextStyle(
+        fontSize: size,
+        fontWeight: w,
+        color: c ?? p.text,
+        height: line,
+        letterSpacing: latin ? spacing : null,
+        fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+      ),
+    );
+  }
+```
+
+Letter spacing is applied only when `latin` is true: spacing Arabic breaks its joined letters.
+
+- **Line heights (`KLine`):** body text gets 1.3 in Latin and 1.5 in Arabic; headings get 1.15 and 1.35. Numbers and one-line labels keep an explicit `height: KLine.none` (1.0).
+- **Which script:** the Latin and display faces count as Latin. The main face follows the kiosk's language.
+- **Second-language lines:** the café's second line is in the other language. It passes `other: true`, so an English line shown under Arabic still gets Latin metrics.
+- **Text whose script depends on its content:** the brand name and the tagline check the text itself (`Kx.hasArabic`). An Arabic brand name is therefore never letter-spaced.
+
+---
+
+## 6. Testing
+
+| Suite | Tests | Command |
+| --- | --- | --- |
+| Designer (Vitest) | 397 in 14 files | `cd designer && npm test` |
+| Designer layers | — | `cd designer && npm run check:layers` |
+| Kiosk app (flutter_test) | 35 in 3 files | `cd kiosk_app && flutter test` |
+| Server | build | `cd server && dotnet build` |
+
+**Designer** (`designer/src/app/designer/**/*.spec.ts`):
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `core/steps.spec.ts` | 74 | What each step shows, step status from issues, visited steps |
+| `core/all-settings.spec.ts` | 50 | The All settings pages and their order, against the real catalog |
+| `core/numbers.spec.ts` | 46 | Arabic-Indic digits, seconds, steppers, dates |
+| `core/palettes.spec.ts` | 44 | The four colours, derived shades, hand-set colours kept, contrast fixes |
+| `core/validator.spec.ts` | 38 | Every validator rule, with a snapshot of the messages per preset and per rule |
+| `simulator/sim-demo.spec.ts` | 30 | The test-order state machine and cart arithmetic |
+| `core/check.spec.ts`, `core/media.spec.ts` | 22 + 22 | The check panel's lists; media rules per welcome mode |
+| `state/session.spec.ts` | 19 | Save states, the leave dialog's rules |
+| `core/fields.spec.ts`, `core/tips.spec.ts` | 15 + 13 | Guided field wording; tips |
+| `shared/kg-keyboard-safe.directive.spec.ts` | 11 | Keeping a field visible above the on-screen keyboard |
+| `core/catalog.spec.ts`, `core/device.spec.ts` | 8 + 5 | Paths, presets and colour maths; the device step |
+
+**Kiosk app** (`kiosk_app/test/`):
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `design_test.dart` | 17 | Normalising against the catalog, presets, reading a design file, the cache, the server list, the palette |
+| `kiosk_flow_test.dart` | 14 | Widget tests through both flows (restaurant and café, welcome to confirmation); payment timeout and a declined card; the idle "Still there?" prompt; card on and off and the provider's line; printer modes; device settings; the staff PIN, status and built-in designs |
+| `welcome_media_test.dart` | 4 | Which pictures and videos the welcome screen plays per language |
+
+**The same shades on both sides.** The palette rules exist twice: TypeScript in the designer and Dart in the kiosk. A design must look the same in the preview and on the kiosk, so `kiosk_app/test/design_test.dart` pins the Dart results to the values the designer's `paletteOf` gives for the default palette:
+
+```dart
+test('works out the advanced colours as the designer does', () {
+  final p = paletteOf(const {});
+  expect(p['primary'], '#0F6B6B');
+  expect(p['primaryDeep'], '#0B5151');
+  expect(p['primaryShade'], '#0D5B5B');
+  expect(p['accentSoft'], '#F2D5A7');
+  expect(p['secondaryDeep'], '#11262C');
+  // … every one of the 14 shades
+});
+```
+
+The expected values come from running the designer's TypeScript, so a change to either implementation that makes them drift apart fails this test.
+
+---
+
+## 7. Running and building
+
+**Requirements:** the .NET 10 SDK, Node 20+, and the Flutter SDK (Dart ^3.13; tested with Flutter 3.50). Windows builds need Visual Studio with the C++ desktop workload; Android builds need the Android SDK.
+
+**Development:**
+
+| What | Command | Address |
+| --- | --- | --- |
+| Server | `cd server && dotnet run` | http://localhost:5100 (also serves the last built designer) |
+| Designer with live reload | `cd designer && npm install && npm start` | http://localhost:4200; `/api` and `/media` are proxied to :5100 |
+| Kiosk on Windows | `cd kiosk_app && flutter pub get && flutter run -d windows` | load designs from `http://localhost:5100` |
+
+**Server options:**
+- `--urls http://0.0.0.0:5100` lets kiosks on the network reach the server.
+- `--Designer:DataPath=<folder>` keeps the designs elsewhere.
+- `--Designer:AllowRemoteEdits=true` allows editing from other computers on a trusted network.
+
+**Building:**
+
+```bash
+cd designer && npm run build                 # → server/wwwroot (copies catalog.json too)
+cd server && dotnet publish -c Release       # the server with the built designer
+cd kiosk_app && flutter build windows --release   # build/windows/x64/runner/Release/kiosk_app.exe
+cd kiosk_app && flutter build apk --release       # Android
+```
+
+The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window opens at 540×960; maximise it, or run the kiosk full screen, to see the real size.
+
+---
+
+## 8. Design decisions
+
+1. **One catalog file as the contract.**
+   - **Why:** every setting is described once (path, type, limits, words, preset values), and both the designer and the kiosk read the same file. Adding a setting is mostly a catalog change, and the editor, the validator and the normalising follow on their own.
+   - **Trade-off:** the catalog has to be copied into the kiosk app and kept identical. A setting's meaning on the kiosk still needs Dart code.
+2. **A self-contained design file.**
+   - **Why:** the kiosk gets settings and media in one request, can cache them as one file, and keeps working offline. The same file doubles as a backup and an import format.
+   - **Trade-off:** media are base64 inside JSON (about a third larger) and downloaded whole, even when only a colour changed.
+3. **Normalise on read, not migrate on save.**
+   - **Why:** a design file from an older designer still opens, because a missing setting takes its preset's value. Old files never need a migration step.
+   - **Trade-off:** a renamed setting looks like a new one; its old value is not carried over without explicit code.
+4. **Four colours, shades worked out.**
+   - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
+   - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
+5. **A pure core layer, checked by a script.**
+   - **Why:** logic in plain functions is fast to test (397 tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
+6. **One mutable draft per open design.**
+   - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.
+   - **Trade-off:** changes must go through the session's tick, and "dirty" is a JSON comparison of the whole draft.
+7. **Manual save.**
+   - **Why:** the owner decides when a version is real. A half-finished change is never what a kiosk downloads, and the leave guard prevents losing work.
+   - **Trade-off:** one more click, and work is lost if the browser crashes before saving.
+8. **Plain files, same-machine writes.**
+   - **Why:** no database or accounts to set up; a backup is a folder copy. Writing only from the server's own computer is a simple safe default for a shop.
+   - **Trade-off:** no users, roles or history, and no concurrent editing; not meant for the internet.
+
+---
+
+## 9. Limitations and possible next steps
+
+**Limitations:**
+- **No accounts or history.** The server has no sign-in, roles, version history or undo across saves. It is meant for a trusted local network.
+- **Demo menu and payment.** The kiosk's menu comes from `menu_data.dart`, and the card reader is a demo. Real menus and real readers would plug in behind the data and `PaymentDevice` seams.
+- **Pull, not push.** Kiosks load a design when staff ask, and keep the last one. Nothing tells a kiosk that a design changed.
+- **Two palette implementations.** The TypeScript and Dart palette rules are kept equal by tests, not by shared code.
+- **Whole-file downloads.** Every load fetches all media again, even when only a text changed.
+- **Fonts on first run.** Fonts come from Google Fonts on first use; without a network, the system fonts are used until the next start with a connection.
+
+**Possible next steps:**
+- Version history and restore on the server, plus optional sign-in for remote editing.
+- A "design changed" notice or periodic check on the kiosk, and download by media id so unchanged files are reused.
+- Generating the Dart palette rules and the catalog copy from one source in the build.
+- CI that runs the three suites and `npm run check:layers` on every push.
+- More end-to-end tests that load a saved design into the kiosk and compare it with the preview.

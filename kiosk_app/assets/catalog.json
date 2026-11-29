@@ -1,0 +1,2941 @@
+{
+ "schemaVersion": 1,
+ "screens": [
+  {
+   "id": "welcome",
+   "audience": "user",
+   "label": {
+    "ar": "الترحيب ونوع الطلب",
+    "en": "Welcome and order type"
+   }
+  },
+  {
+   "id": "menu",
+   "audience": "user",
+   "label": {
+    "ar": "المنيو",
+    "en": "Menu"
+   }
+  },
+  {
+   "id": "addOns",
+   "audience": "user",
+   "label": {
+    "ar": "الإضافات / اختيار المشروب",
+    "en": "Add-ons / choosing the drink"
+   }
+  },
+  {
+   "id": "cart",
+   "audience": "user",
+   "label": {
+    "ar": "طلبي",
+    "en": "My order"
+   }
+  },
+  {
+   "id": "payment",
+   "audience": "user",
+   "label": {
+    "ar": "الدفع",
+    "en": "Payment"
+   }
+  },
+  {
+   "id": "paymentFailed",
+   "audience": "user",
+   "label": {
+    "ar": "تعذّر الدفع",
+    "en": "Payment problem"
+   }
+  },
+  {
+   "id": "confirmation",
+   "audience": "user",
+   "label": {
+    "ar": "تأكيد الطلب",
+    "en": "Order confirmed"
+   }
+  },
+  {
+   "id": "idle",
+   "audience": "user",
+   "label": {
+    "ar": "هل ما زلت معنا؟",
+    "en": "Still there?"
+   }
+  },
+  {
+   "id": "receipt",
+   "audience": "user",
+   "label": {
+    "ar": "الفاتورة المطبوعة",
+    "en": "Printed invoice"
+   }
+  },
+  {
+   "id": "diagnostics",
+   "audience": "supervisor",
+   "label": {
+    "ar": "حالة الكشك",
+    "en": "Kiosk status"
+   }
+  },
+  {
+   "id": "staffLogin",
+   "audience": "supervisor",
+   "label": {
+    "ar": "دخول الموظف",
+    "en": "Staff sign-in"
+   }
+  },
+  {
+   "id": "cashier",
+   "audience": "supervisor",
+   "label": {
+    "ar": "شاشة الكاشير",
+    "en": "Cashier screen"
+   }
+  },
+  {
+   "id": "statusLight",
+   "audience": "hardware",
+   "label": {
+    "ar": "ضوء الحالة",
+    "en": "Status light"
+   }
+  }
+ ],
+ "fonts": {
+  "latin": [
+   "Rubik",
+   "Outfit"
+  ],
+  "arabic": [
+   "Almarai",
+   "cairo"
+  ]
+ },
+ "resolutions": [
+  {
+   "id": "1080x1920",
+   "width": 1080,
+   "height": 1920,
+   "label": {
+    "ar": "طولي 1080×1920 (شاشة الكشك 32 بوصة)",
+    "en": "Portrait 1080×1920 (32\" kiosk)"
+   }
+  },
+  {
+   "id": "768x1366",
+   "width": 768,
+   "height": 1366,
+   "label": {
+    "ar": "طولي 768×1366",
+    "en": "Portrait 768×1366"
+   }
+  },
+  {
+   "id": "720x1280",
+   "width": 720,
+   "height": 1280,
+   "label": {
+    "ar": "طولي 720×1280 (أندرويد)",
+    "en": "Portrait 720×1280 (Android)"
+   }
+  },
+  {
+   "id": "1920x1080",
+   "width": 1920,
+   "height": 1080,
+   "label": {
+    "ar": "عرضي 1920×1080 (يُصغَّر التصميم)",
+    "en": "Landscape 1920×1080 (design scaled down)"
+   }
+  }
+ ],
+ "ledConditions": [
+  "criticalError",
+  "hardwareFailure",
+  "deviceUnavailable",
+  "backOfficeUnreachable",
+  "printerError",
+  "paperOut",
+  "offline",
+  "paymentProcessing",
+  "busy",
+  "ready",
+  "idle"
+ ],
+ "properties": [
+  {
+   "path": "branding.layout",
+   "type": "enum",
+   "section": "userScreens",
+   "group": "brand",
+   "screens": [
+    "welcome",
+    "menu",
+    "addOns",
+    "cart",
+    "payment",
+    "confirmation",
+    "idle"
+   ],
+   "required": true,
+   "label": {
+    "ar": "شكل الشاشات",
+    "en": "Screen layout"
+   },
+   "help": {
+    "ar": "مطعم: شاشات المطاعم (عروض الأصناف، الشريط البني، صور الوجبات، نافذة الإضافات). كافيه: شاشات الكافيهات (الأحمر والكريمي، الأكواب، اختيار الحجم والسكر والثلج خطوة بخطوة).",
+    "en": "Restaurant: the restaurant screens (menu posters, the brown band, meal photos, the add-ons pop-up). Café: the café screens (crimson and cream, cups, size, sugar and ice chosen step by step)."
+   },
+   "options": [
+    {
+     "value": "restaurant",
+     "label": {
+      "ar": "مطعم",
+      "en": "Restaurant"
+     }
+    },
+    {
+     "value": "cafe",
+     "label": {
+      "ar": "كافيه",
+      "en": "Café"
+     }
+    }
+   ],
+   "default": "restaurant",
+   "demo": "restaurant",
+   "cafe": "cafe"
+  },
+  {
+   "path": "branding.appName",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "brand",
+   "screens": [
+    "welcome"
+   ],
+   "maxLength": 40,
+   "required": true,
+   "label": {
+    "ar": "اسم التطبيق",
+    "en": "App name"
+   },
+   "help": {
+    "ar": "اسم النافذة على ويندوز والأيقونة على أندرويد. تغييره يحتاج نسخة جديدة.",
+    "en": "The Windows window title and the Android launcher name. Changing it needs a new build."
+   },
+   "default": {
+    "ar": "الكشك",
+    "en": "Kiosk"
+   },
+   "demo": {
+    "ar": "مطعم",
+    "en": "Restaurant"
+   },
+   "cafe": {
+    "ar": "كافيه",
+    "en": "Café"
+   }
+  },
+  {
+   "path": "branding.brandName",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "brand",
+   "screens": [
+    "receipt",
+    "welcome"
+   ],
+   "maxLength": 60,
+   "required": true,
+   "label": {
+    "ar": "اسم العلامة",
+    "en": "Brand name"
+   },
+   "help": {
+    "ar": "يُكتب بدل الشعار إذا لم يُرفع شعار.",
+    "en": "Written in place of the logo when no logo is uploaded."
+   },
+   "default": {
+    "ar": "الكشك",
+    "en": "KIOSK"
+   },
+   "demo": {
+    "ar": "مطعم",
+    "en": "Restaurant"
+   },
+   "cafe": {
+    "ar": "كافيه",
+    "en": "Café"
+   }
+  },
+  {
+   "path": "branding.tagline",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "brand",
+   "screens": [
+    "welcome",
+    "confirmation"
+   ],
+   "maxLength": 48,
+   "label": {
+    "ar": "السطر تحت اسم العلامة",
+    "en": "Tagline under the brand name"
+   },
+   "help": {
+    "ar": "يظهر في شاشات الكافيه: تحت الاسم في الترحيب، وأسفل التأكيد.",
+    "en": "Shown by the café layout: under the name on the welcome screen, and at the foot of the confirmation."
+   },
+   "default": {
+    "ar": "",
+    "en": ""
+   },
+   "cafe": {
+    "ar": "مشروبك كما تحبه",
+    "en": "Your drink, just as you like it"
+   }
+  },
+  {
+   "path": "branding.logo",
+   "type": "asset",
+   "section": "userScreens",
+   "group": "brand",
+   "screens": [
+    "welcome",
+    "menu",
+    "confirmation"
+   ],
+   "asset": {
+    "kind": "image",
+    "maxMb": 5,
+    "minWidth": 256,
+    "minHeight": 128,
+    "maxWidth": 2048,
+    "maxHeight": 2048
+   },
+   "label": {
+    "ar": "الشعار (PNG شفاف)",
+    "en": "Logo (transparent PNG)"
+   },
+   "help": {
+    "ar": "يظهر في الترحيب وشريط المنيو والتأكيد. بدونه يُكتب اسم العلامة.",
+    "en": "On the welcome screen, the menu band and the confirmation. Without it the brand name is written."
+   }
+  },
+  {
+   "path": "branding.logoPrint",
+   "type": "asset",
+   "section": "data",
+   "group": "receipt",
+   "screens": [
+    "receipt"
+   ],
+   "asset": {
+    "kind": "image",
+    "maxMb": 2,
+    "minWidth": 200,
+    "minHeight": 80,
+    "maxWidth": 1200,
+    "maxHeight": 800
+   },
+   "label": {
+    "ar": "شعار الطباعة (أسود على أبيض)",
+    "en": "Print logo (black on white)"
+   },
+   "help": {
+    "ar": "للفاتورة المطبوعة. بدونه يُطبع الشعار الملوّن وتحوّله الطابعة لأبيض وأسود.",
+    "en": "For the printed invoice. Without it the colour logo is printed and the printer turns it black and white."
+   }
+  },
+  {
+   "path": "branding.colors.primary",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "welcome",
+    "menu",
+    "cart",
+    "payment",
+    "confirmation"
+   ],
+   "required": true,
+   "label": {
+    "ar": "اللون الأساسي (الأزرار والأسعار)",
+    "en": "Primary (actions, prices)"
+   },
+   "default": "#111111",
+   "demo": "#0F6B6B",
+   "cafe": "#6B4632"
+  },
+  {
+   "path": "branding.colors.onPrimary",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "menu",
+    "payment"
+   ],
+   "required": true,
+   "label": {
+    "ar": "النص على اللون الأساسي",
+    "en": "Text on primary"
+   },
+   "default": "#FFFFFF",
+   "demo": "#FFFFFF",
+   "cafe": "#FFFFFF"
+  },
+  {
+   "path": "branding.colors.secondary",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "menu",
+    "payment",
+    "confirmation"
+   ],
+   "required": true,
+   "label": {
+    "ar": "اللون الثانوي (الأسطح الداكنة والعناوين)",
+    "en": "Secondary (dark surfaces, headlines)"
+   },
+   "default": "#000000",
+   "demo": "#17323A",
+   "cafe": "#2F2420"
+  },
+  {
+   "path": "branding.colors.accent",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "welcome",
+    "menu"
+   ],
+   "required": true,
+   "label": {
+    "ar": "لون التمييز",
+    "en": "Accent"
+   },
+   "default": "#444444",
+   "demo": "#E3A23B",
+   "cafe": "#7E9C76"
+  },
+  {
+   "path": "branding.colors.background",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "menu",
+    "cart",
+    "confirmation"
+   ],
+   "required": true,
+   "label": {
+    "ar": "خلفية الصفحات",
+    "en": "Page background"
+   },
+   "default": "#FFFFFF",
+   "demo": "#FFFFFF",
+   "cafe": "#FCFAF6"
+  },
+  {
+   "path": "branding.colors.surface",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "welcome",
+    "menu",
+    "cart"
+   ],
+   "required": true,
+   "label": {
+    "ar": "الأسطح الفاتحة",
+    "en": "Light surfaces"
+   },
+   "default": "#F4F4F4",
+   "demo": "#F5F2EC",
+   "cafe": "#F3EDE4"
+  },
+  {
+   "path": "branding.colors.text",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "menu",
+    "cart",
+    "confirmation"
+   ],
+   "required": true,
+   "label": {
+    "ar": "لون النص",
+    "en": "Text"
+   },
+   "default": "#111111",
+   "demo": "#1E2B31",
+   "cafe": "#2B211D"
+  },
+  {
+   "path": "branding.colors.textMuted",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "menu",
+    "cart"
+   ],
+   "required": true,
+   "label": {
+    "ar": "النص الثانوي",
+    "en": "Secondary text"
+   },
+   "default": "#555555",
+   "demo": "#4C5960",
+   "cafe": "#5E524B"
+  },
+  {
+   "path": "branding.colors.border",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "menu",
+    "cart"
+   ],
+   "required": true,
+   "label": {
+    "ar": "الفواصل",
+    "en": "Separators"
+   },
+   "default": "#DDDDDD",
+   "demo": "#E2DDD3",
+   "cafe": "#E4DACD"
+  },
+  {
+   "path": "branding.colors.success",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "confirmation"
+   ],
+   "required": true,
+   "label": {
+    "ar": "لون النجاح",
+    "en": "Success"
+   },
+   "default": "#222222",
+   "demo": "#2C7A51",
+   "cafe": "#3F7D5A"
+  },
+  {
+   "path": "branding.colors.highlightAccent",
+   "type": "color",
+   "section": "userScreens",
+   "group": "colors",
+   "screens": [
+    "menu"
+   ],
+   "required": true,
+   "label": {
+    "ar": "لمسات صغيرة",
+    "en": "Small accents"
+   },
+   "default": "#888888",
+   "demo": "#E07A5F",
+   "cafe": "#C4704F"
+  },
+  {
+   "path": "branding.advancedColors.primaryDeep",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "الأساسي الداكن",
+    "en": "Primary, deep"
+   },
+   "demo": "#0B5151",
+   "cafe": "#513526"
+  },
+  {
+   "path": "branding.advancedColors.primaryShade",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "ظل الأساسي",
+    "en": "Primary, shade"
+   },
+   "demo": "#0D5B5B",
+   "cafe": "#5B3C2B"
+  },
+  {
+   "path": "branding.advancedColors.accentSoft",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "التمييز الفاتح",
+    "en": "Accent, soft"
+   },
+   "demo": "#F2D5A7",
+   "cafe": "#C5D2C1"
+  },
+  {
+   "path": "branding.advancedColors.secondaryDeep",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "payment"
+   ],
+   "label": {
+    "ar": "الثانوي الأعمق",
+    "en": "Secondary, deep"
+   },
+   "demo": "#11262C",
+   "cafe": "#231B18"
+  },
+  {
+   "path": "branding.advancedColors.surface2",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "welcome"
+   ],
+   "label": {
+    "ar": "سطح 2",
+    "en": "Surface 2"
+   },
+   "demo": "#EEE9DF",
+   "cafe": "#EDE4D7"
+  },
+  {
+   "path": "branding.advancedColors.surface3",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "cart"
+   ],
+   "label": {
+    "ar": "سطح 3",
+    "en": "Surface 3"
+   },
+   "demo": "#E8E1D3",
+   "cafe": "#E7DCCA"
+  },
+  {
+   "path": "branding.advancedColors.menuGround",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "أرضية المنيو",
+    "en": "Menu ground"
+   },
+   "demo": "#FAF9F6",
+   "cafe": "#F8F4ED"
+  },
+  {
+   "path": "branding.advancedColors.textFaint",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "النص الباهت",
+    "en": "Faint text"
+   },
+   "demo": "#616D73",
+   "cafe": "#716660"
+  },
+  {
+   "path": "branding.advancedColors.edge",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "حافة البطاقات",
+    "en": "Card edge"
+   },
+   "demo": "#D9D3C6",
+   "cafe": "#DCD0BF"
+  },
+  {
+   "path": "branding.advancedColors.decoration",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "زخرفة",
+    "en": "Decoration"
+   },
+   "demo": "#F4DAB1",
+   "cafe": "#CBD7C8"
+  },
+  {
+   "path": "branding.advancedColors.glow",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "الوهج",
+    "en": "Glow"
+   },
+   "demo": "#FBFAF7",
+   "cafe": "#FAF8F4"
+  },
+  {
+   "path": "branding.advancedColors.shadow",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "الظلال",
+    "en": "Shadows"
+   },
+   "demo": "#091417",
+   "cafe": "#130E0D"
+  },
+  {
+   "path": "branding.advancedColors.secondaryLift",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "payment"
+   ],
+   "label": {
+    "ar": "تدرّج الثانوي 1",
+    "en": "Secondary gradient 1"
+   },
+   "demo": "#214753",
+   "cafe": "#44342E"
+  },
+  {
+   "path": "branding.advancedColors.secondaryLift2",
+   "type": "color",
+   "section": "userScreens",
+   "group": "advancedColors",
+   "screens": [
+    "confirmation"
+   ],
+   "label": {
+    "ar": "تدرّج الثانوي 2",
+    "en": "Secondary gradient 2"
+   },
+   "demo": "#26525F",
+   "cafe": "#4E3C35"
+  },
+  {
+   "path": "branding.fonts.latin",
+   "type": "enum",
+   "section": "userScreens",
+   "group": "fonts",
+   "screens": [
+    "welcome",
+    "menu",
+    "cart",
+    "payment",
+    "confirmation"
+   ],
+   "required": true,
+   "label": {
+    "ar": "الخط الإنجليزي",
+    "en": "Latin font"
+   },
+   "options": [
+    {
+     "value": "Rubik",
+     "label": {
+      "ar": "Rubik",
+      "en": "Rubik"
+     }
+    },
+    {
+     "value": "Outfit",
+     "label": {
+      "ar": "Outfit",
+      "en": "Outfit"
+     }
+    }
+   ],
+   "default": "Rubik",
+   "demo": "Rubik",
+   "cafe": "Outfit"
+  },
+  {
+   "path": "branding.fonts.arabic",
+   "type": "enum",
+   "section": "userScreens",
+   "group": "fonts",
+   "screens": [
+    "welcome",
+    "menu",
+    "cart",
+    "payment",
+    "confirmation"
+   ],
+   "required": true,
+   "label": {
+    "ar": "الخط العربي",
+    "en": "Arabic font"
+   },
+   "help": {
+    "ar": "الخطوط المضمّنة في التطبيق فقط. الفاتورة تُطبع دائماً بخط المراعي لأنه مجرّب على الطابعة.",
+    "en": "Only the fonts bundled with the app. The invoice is always printed in Almarai, the face tested on the printer."
+   },
+   "options": [
+    {
+     "value": "Almarai",
+     "label": {
+      "ar": "المراعي",
+      "en": "Almarai"
+     }
+    },
+    {
+     "value": "cairo",
+     "label": {
+      "ar": "القاهرة",
+      "en": "Cairo"
+     }
+    }
+   ],
+   "default": "Almarai",
+   "demo": "Almarai",
+   "cafe": "Almarai"
+  },
+  {
+   "path": "userScreens.welcome.mediaMode",
+   "type": "enum",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "required": true,
+   "label": {
+    "ar": "ما يعرض أعلى شاشة الترحيب",
+    "en": "What the welcome screen shows"
+   },
+   "options": [
+    {
+     "value": "posters",
+     "label": {
+      "ar": "ملصقات من أصناف المنيو",
+      "en": "Posters made from the menu's items"
+     }
+    },
+    {
+     "value": "images",
+     "label": {
+      "ar": "صور مرفوعة",
+      "en": "Uploaded pictures"
+     }
+    },
+    {
+     "value": "video",
+     "label": {
+      "ar": "فيديوهات مرفوعة",
+      "en": "Uploaded videos"
+     }
+    },
+    {
+     "value": "mixed",
+     "label": {
+      "ar": "صور وفيديوهات مرفوعة",
+      "en": "Uploaded pictures and videos"
+     }
+    },
+    {
+     "value": "none",
+     "label": {
+      "ar": "لا شيء (لون الخلفية فقط)",
+      "en": "Nothing (the background colour only)"
+     }
+    }
+   ],
+   "default": "posters",
+   "cafe": "none"
+  },
+  {
+   "path": "userScreens.welcome.media",
+   "type": "assetList",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "visibleWhen": "userScreens.welcome.mediaMode=images|video|mixed",
+   "asset": {
+    "kind": "media",
+    "maxMb": 100,
+    "minWidth": 720,
+    "minHeight": 400,
+    "maxWidth": 2160,
+    "maxHeight": 3840,
+    "recommendedWidth": 1080,
+    "recommendedHeight": 1920,
+    "aspect": 0.5625,
+    "aspectTolerance": 0.15,
+    "maxItems": 8,
+    "videoCodecs": [
+     "avc1"
+    ]
+   },
+   "label": {
+    "ar": "صور وفيديوهات الترحيب (بالترتيب)",
+    "en": "Welcome pictures and videos (in order)"
+   },
+   "help": {
+    "ar": "MP4 بترميز H.264 حتى 100 ميجا، أو صور JPG/PNG. تُنزَّل للجهاز وتُعرض منه بلا إنترنت؛ إذا تعذّر تشغيل فيديو يظهر التالي.",
+    "en": "MP4 (H.264) up to 100 MB, or JPG/PNG pictures. Downloaded to the kiosk and played from it offline; a video that cannot play is skipped."
+   },
+   "default": []
+  },
+  {
+   "path": "userScreens.welcome.mediaEn",
+   "type": "assetList",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "visibleWhen": "userScreens.welcome.mediaMode=images|video|mixed",
+   "asset": {
+    "kind": "media",
+    "maxMb": 100,
+    "minWidth": 720,
+    "minHeight": 400,
+    "maxWidth": 2160,
+    "maxHeight": 3840,
+    "recommendedWidth": 1080,
+    "recommendedHeight": 1920,
+    "aspect": 0.5625,
+    "aspectTolerance": 0.15,
+    "maxItems": 8,
+    "videoCodecs": [
+     "avc1"
+    ]
+   },
+   "label": {
+    "ar": "صور وفيديوهات الترحيب للإنجليزية (اختياري)",
+    "en": "Welcome pictures and videos in English (optional)"
+   },
+   "help": {
+    "ar": "تُعرض بدل القائمة الأولى عندما تكون لغة الزبون الإنجليزية، للوسائط التي عليها كتابة. فارغة: نفس الوسائط للغتين.",
+    "en": "Shown instead of the list above when the customer's language is English, for media with words on them. Empty: the same media in both languages."
+   },
+   "default": []
+  },
+  {
+   "path": "userScreens.welcome.slideSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "min": 3,
+   "max": 30,
+   "required": true,
+   "label": {
+    "ar": "مدة كل صورة (ثانية)",
+    "en": "Seconds per picture"
+   },
+   "default": 6
+  },
+  {
+   "path": "userScreens.welcome.title",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "maxLength": 48,
+   "required": true,
+   "label": {
+    "ar": "عنوان اختيار نوع الطلب",
+    "en": "Order-type title"
+   },
+   "default": {
+    "ar": "كيف تحب طلبك؟",
+    "en": "How would you like your order?"
+   },
+   "demo": {
+    "ar": "وين حاب تاكل اليوم؟",
+    "en": "Where are you eating today?"
+   },
+   "cafe": {
+    "ar": "اختر طريقة الاستلام للبدء",
+    "en": "Touch an option to begin"
+   }
+  },
+  {
+   "path": "userScreens.welcome.subtitle",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "maxLength": 60,
+   "label": {
+    "ar": "السطر تحت العنوان",
+    "en": "Line under the title"
+   },
+   "default": {
+    "ar": "اختر طريقة طلبك",
+    "en": "Choose how you'd like your order"
+   }
+  },
+  {
+   "path": "userScreens.welcome.showLanguageSwitch",
+   "type": "bool",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "label": {
+    "ar": "زر اللغة",
+    "en": "Language switch"
+   },
+   "help": {
+    "ar": "يظهر فقط إذا كان للكشك لغتان.",
+    "en": "Shown only when the kiosk has two languages."
+   },
+   "default": true
+  },
+  {
+   "path": "userScreens.menu.sloganPrimary",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu"
+   ],
+   "maxLength": 32,
+   "label": {
+    "ar": "العبارة الأولى في شريط المنيو",
+    "en": "Menu band, first line"
+   },
+   "default": {
+    "ar": "اطلب من هنا",
+    "en": "Order here."
+   },
+   "demo": {
+    "ar": "طازج ومحضّر لك.",
+    "en": "Fresh, made for you."
+   },
+   "cafe": {
+    "ar": "اطلب بنفسك",
+    "en": "Self order"
+   }
+  },
+  {
+   "path": "userScreens.menu.sloganSecondary",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu"
+   ],
+   "maxLength": 40,
+   "label": {
+    "ar": "العبارة الثانية في شريط المنيو",
+    "en": "Menu band, second line"
+   },
+   "default": {
+    "ar": "طازج ومحضّر لك",
+    "en": "Fresh, made for you"
+   },
+   "demo": {
+    "ar": "اطلب من هنا وادفع بالبطاقة",
+    "en": "Order here, pay by card"
+   },
+   "cafe": {
+    "ar": "مشروبك كما تحبه",
+    "en": "Your drink, just as you like it"
+   }
+  },
+  {
+   "path": "userScreens.menu.bandSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu"
+   ],
+   "min": 3,
+   "max": 30,
+   "required": true,
+   "label": {
+    "ar": "تبديل صور شريط المنيو كل (ثانية)",
+    "en": "Menu band changes every (seconds)"
+   },
+   "default": 6
+  },
+  {
+   "path": "userScreens.menu.showCalories",
+   "type": "bool",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "السعرات تحت الأصناف",
+    "en": "Calories under items"
+   },
+   "default": true
+  },
+  {
+   "path": "userScreens.menu.addOnsSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "addOns"
+   ],
+   "min": 5,
+   "max": 60,
+   "required": true,
+   "label": {
+    "ar": "نافذة الإضافات تُغلق بعد (ثانية)",
+    "en": "Add-ons window closes after (seconds)"
+   },
+   "default": 15
+  },
+  {
+   "path": "userScreens.payment.title",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "payment",
+   "screens": [
+    "payment"
+   ],
+   "maxLength": 24,
+   "required": true,
+   "label": {
+    "ar": "عنوان صفحة الدفع",
+    "en": "Payment page title"
+   },
+   "default": {
+    "ar": "الدفع",
+    "en": "Payment"
+   }
+  },
+  {
+   "path": "userScreens.payment.instruction",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "payment",
+   "screens": [
+    "payment"
+   ],
+   "maxLength": 60,
+   "required": true,
+   "label": {
+    "ar": "تعليمات الدفع",
+    "en": "Payment instruction"
+   },
+   "default": {
+    "ar": "قرّب بطاقتك أو جوالك من جهاز الدفع",
+    "en": "Tap your card or phone on the terminal"
+   },
+   "cafe": {
+    "ar": "اتبع التعليمات على جهاز الدفع",
+    "en": "Follow the instructions on the terminal"
+   }
+  },
+  {
+   "path": "userScreens.confirmation.title",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "confirmation",
+   "screens": [
+    "confirmation"
+   ],
+   "maxLength": 32,
+   "required": true,
+   "label": {
+    "ar": "عنوان التأكيد",
+    "en": "Confirmation title"
+   },
+   "default": {
+    "ar": "تم تأكيد طلبك",
+    "en": "Order confirmed"
+   }
+  },
+  {
+   "path": "userScreens.confirmation.collectLine",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "confirmation",
+   "screens": [
+    "confirmation"
+   ],
+   "maxLength": 48,
+   "required": true,
+   "label": {
+    "ar": "سطر الاستلام",
+    "en": "Collection line"
+   },
+   "default": {
+    "ar": "توجّه إلى منطقة الاستلام",
+    "en": "Collect at the pick-up counter"
+   }
+  },
+  {
+   "path": "userScreens.welcome.pickUpLine",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "maxLength": 40,
+   "label": {
+    "ar": "سطر بطاقة الاستلام",
+    "en": "Pick-up card line"
+   },
+   "default": {
+    "ar": "استلم طلبك من الكاونتر",
+    "en": "Pick up at the counter"
+   }
+  },
+  {
+   "path": "userScreens.welcome.deliveryLine",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "maxLength": 40,
+   "label": {
+    "ar": "سطر بطاقة التوصيل",
+    "en": "Delivery card line"
+   },
+   "default": {
+    "ar": "يوصلك لين باب بيتك",
+    "en": "Delivered to your door"
+   }
+  },
+  {
+   "path": "userScreens.welcome.dineInLine",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "welcome",
+   "screens": [
+    "welcome"
+   ],
+   "maxLength": 40,
+   "label": {
+    "ar": "سطر بطاقة المحلي",
+    "en": "Dine-in card line"
+   },
+   "default": {
+    "ar": "استمتع بوجبتك في المطعم",
+    "en": "Enjoy your meal in-store"
+   }
+  },
+  {
+   "path": "userScreens.menu.orderButton",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu"
+   ],
+   "maxLength": 14,
+   "label": {
+    "ar": "زر «اطلب» في الشريط",
+    "en": "\"Order\" button on the band"
+   },
+   "default": {
+    "ar": "اطلب",
+    "en": "Order"
+   }
+  },
+  {
+   "path": "userScreens.menu.startOver",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu",
+    "idle"
+   ],
+   "maxLength": 20,
+   "label": {
+    "ar": "زر «ابدأ من جديد»",
+    "en": "\"Start over\" button"
+   },
+   "default": {
+    "ar": "ابدأ من جديد",
+    "en": "Start over"
+   }
+  },
+  {
+   "path": "userScreens.menu.reviewOrder",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu"
+   ],
+   "maxLength": 22,
+   "label": {
+    "ar": "زر مراجعة الطلب",
+    "en": "\"Review order\" button"
+   },
+   "default": {
+    "ar": "مراجعة الطلب",
+    "en": "Review Order"
+   }
+  },
+  {
+   "path": "userScreens.cart.title",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "cart",
+   "screens": [
+    "cart"
+   ],
+   "maxLength": 16,
+   "label": {
+    "ar": "عنوان السلة",
+    "en": "Cart title"
+   },
+   "default": {
+    "ar": "طلبي",
+    "en": "My Order"
+   },
+   "cafe": {
+    "ar": "طلبك",
+    "en": "Your order"
+   }
+  },
+  {
+   "path": "userScreens.cart.checkout",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "cart",
+   "screens": [
+    "cart"
+   ],
+   "maxLength": 26,
+   "label": {
+    "ar": "زر المتابعة للدفع",
+    "en": "\"Continue to payment\" button"
+   },
+   "default": {
+    "ar": "المتابعة للدفع",
+    "en": "Continue to payment"
+   },
+   "cafe": {
+    "ar": "المتابعة للدفع",
+    "en": "Continue to payment"
+   }
+  },
+  {
+   "path": "userScreens.cart.backToMenu",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "cart",
+   "screens": [
+    "cart"
+   ],
+   "maxLength": 24,
+   "label": {
+    "ar": "رابط العودة للقائمة",
+    "en": "\"Back to menu\" link"
+   },
+   "default": {
+    "ar": "العودة للقائمة",
+    "en": "Back to menu"
+   }
+  },
+  {
+   "path": "userScreens.cart.couponPrompt",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "cart",
+   "screens": [
+    "cart"
+   ],
+   "maxLength": 28,
+   "label": {
+    "ar": "سطر مسح الكوبون",
+    "en": "Coupon scan line"
+   },
+   "default": {
+    "ar": "امسح كوبون الخصم",
+    "en": "Scan a coupon"
+   }
+  },
+  {
+   "path": "userScreens.addOns.title",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "addOns",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 28,
+   "label": {
+    "ar": "عنوان نافذة الإضافات",
+    "en": "Add-ons pop-up title"
+   },
+   "default": {
+    "ar": "كمّل طلبك؟",
+    "en": "Complete your order?"
+   }
+  },
+  {
+   "path": "userScreens.addOns.addButton",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "addOns",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 20,
+   "label": {
+    "ar": "زر الإضافة",
+    "en": "\"Add\" button"
+   },
+   "default": {
+    "ar": "أضف إلى الطلب",
+    "en": "Add to order"
+   }
+  },
+  {
+   "path": "userScreens.addOns.skipButton",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "addOns",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 20,
+   "label": {
+    "ar": "زر الرفض",
+    "en": "\"No thanks\" button"
+   },
+   "default": {
+    "ar": "لا، شكراً",
+    "en": "No, thanks"
+   }
+  },
+  {
+   "path": "userScreens.customise.stepOf",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "customise",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 30,
+   "label": {
+    "ar": "رقم الخطوة",
+    "en": "Step number"
+   },
+   "help": {
+    "ar": "{n} رقم الخطوة و{total} عدد الخطوات. عناوين السكر والثلج تأتي من أسماء مجموعات الإضافات في المنيو.",
+    "en": "{n} is the step and {total} the number of steps. The sugar and ice titles are the names of the menu's modifier groups."
+   },
+   "default": {
+    "ar": "الخطوة {n} من {total}",
+    "en": "Step {n} of {total}"
+   }
+  },
+  {
+   "path": "userScreens.customise.sizeTitle",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "customise",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 28,
+   "label": {
+    "ar": "عنوان خطوة الحجم",
+    "en": "Size step title"
+   },
+   "default": {
+    "ar": "اختر الحجم",
+    "en": "Choose your size"
+   }
+  },
+  {
+   "path": "userScreens.customise.extrasTitle",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "customise",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 28,
+   "label": {
+    "ar": "عنوان خطوة الإضافات",
+    "en": "Extras step title"
+   },
+   "default": {
+    "ar": "الإضافات",
+    "en": "Add extras"
+   }
+  },
+  {
+   "path": "userScreens.customise.confirmTitle",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "customise",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 28,
+   "label": {
+    "ar": "عنوان الخطوة الأخيرة بلا إضافات",
+    "en": "Last step title, no extras"
+   },
+   "default": {
+    "ar": "أكّد مشروبك",
+    "en": "Confirm your drink"
+   }
+  },
+  {
+   "path": "userScreens.customise.continue",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "customise",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 18,
+   "label": {
+    "ar": "زر المتابعة",
+    "en": "\"Continue\" button"
+   },
+   "default": {
+    "ar": "متابعة",
+    "en": "Continue"
+   }
+  },
+  {
+   "path": "userScreens.customise.pickOne",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "customise",
+   "screens": [
+    "addOns"
+   ],
+   "maxLength": 36,
+   "label": {
+    "ar": "تنبيه اختيار خيار",
+    "en": "\"Choose an option\" note"
+   },
+   "default": {
+    "ar": "اختر خياراً للمتابعة",
+    "en": "Choose an option to continue"
+   }
+  },
+  {
+   "path": "userScreens.menu.inCart",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "menu",
+   "screens": [
+    "menu"
+   ],
+   "maxLength": 26,
+   "label": {
+    "ar": "سطر شريط السلة",
+    "en": "Cart bar line"
+   },
+   "default": {
+    "ar": "في السلة",
+    "en": "In the cart"
+   },
+   "cafe": {
+    "ar": "مشروبات في السلة",
+    "en": "Drinks in the cart"
+   }
+  },
+  {
+   "path": "userScreens.idle.title",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "idle",
+   "screens": [
+    "idle"
+   ],
+   "maxLength": 28,
+   "label": {
+    "ar": "سؤال «هل ما زلت معنا؟»",
+    "en": "\"Still there?\" question"
+   },
+   "default": {
+    "ar": "هل ما زلت معنا؟",
+    "en": "Still there?"
+   }
+  },
+  {
+   "path": "userScreens.idle.continueButton",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "idle",
+   "screens": [
+    "idle"
+   ],
+   "maxLength": 24,
+   "label": {
+    "ar": "زر المتابعة",
+    "en": "\"Keep ordering\" button"
+   },
+   "default": {
+    "ar": "ما زلت أطلب",
+    "en": "I'm still ordering"
+   }
+  },
+  {
+   "path": "userScreens.payment.paying",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "payment",
+   "screens": [
+    "payment"
+   ],
+   "maxLength": 24,
+   "label": {
+    "ar": "نص «جارٍ الدفع»",
+    "en": "\"Paying\" text"
+   },
+   "default": {
+    "ar": "جارٍ الدفع…",
+    "en": "Paying…"
+   }
+  },
+  {
+   "path": "userScreens.payment.presentCard",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "payment",
+   "screens": [
+    "payment"
+   ],
+   "maxLength": 48,
+   "label": {
+    "ar": "تعليمات تقديم البطاقة",
+    "en": "Present-your-card line"
+   },
+   "default": {
+    "ar": "قدّم بطاقتك على جهاز البطاقة",
+    "en": "Present your card on the reader"
+   }
+  },
+  {
+   "path": "userScreens.confirmation.printButton",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "confirmation",
+   "screens": [
+    "confirmation"
+   ],
+   "maxLength": 22,
+   "label": {
+    "ar": "زر طباعة الفاتورة",
+    "en": "\"Print receipt\" button"
+   },
+   "default": {
+    "ar": "طباعة الفاتورة",
+    "en": "Print receipt"
+   }
+  },
+  {
+   "path": "userScreens.confirmation.printHint",
+   "type": "i18n",
+   "section": "userScreens",
+   "group": "confirmation",
+   "screens": [
+    "confirmation"
+   ],
+   "maxLength": 40,
+   "label": {
+    "ar": "سطر تحت زر الطباعة",
+    "en": "Line under the print button"
+   },
+   "default": {
+    "ar": "اضغط لطباعة إيصال طلبك",
+    "en": "Tap to print your receipt"
+   }
+  },
+  {
+   "path": "kioskBehavior.idleSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "behavior",
+   "screens": [
+    "idle",
+    "menu"
+   ],
+   "min": 15,
+   "max": 600,
+   "required": true,
+   "label": {
+    "ar": "ثواني بلا لمس قبل «هل ما زلت معنا؟»",
+    "en": "Seconds without a touch before \"Still there?\""
+   },
+   "default": 30
+  },
+  {
+   "path": "kioskBehavior.idleWarningSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "behavior",
+   "screens": [
+    "idle"
+   ],
+   "min": 5,
+   "max": 60,
+   "required": true,
+   "label": {
+    "ar": "مهلة السؤال قبل إلغاء الطلب (ثانية)",
+    "en": "Seconds the question waits before the order is cleared"
+   },
+   "help": {
+    "ar": "بعدها تُمسح السلة وبيانات الزبون ويرجع الكشك للترحيب.",
+    "en": "Then the cart and the customer's details are cleared and the kiosk returns to the welcome screen."
+   },
+   "default": 10
+  },
+  {
+   "path": "kioskBehavior.confirmationReturnSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "behavior",
+   "screens": [
+    "confirmation"
+   ],
+   "min": 3,
+   "max": 60,
+   "required": true,
+   "label": {
+    "ar": "الرجوع للترحيب بعد الطباعة (ثانية)",
+    "en": "Back to the welcome screen after printing (seconds)"
+   },
+   "default": 10
+  },
+  {
+   "path": "kioskBehavior.confirmationLingerSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "behavior",
+   "screens": [
+    "confirmation"
+   ],
+   "min": 30,
+   "max": 300,
+   "required": true,
+   "label": {
+    "ar": "أطول بقاء لصفحة التأكيد (ثانية)",
+    "en": "Longest the confirmation stays (seconds)"
+   },
+   "default": 90
+  },
+  {
+   "path": "kioskBehavior.languageResetSeconds",
+   "type": "int",
+   "section": "userScreens",
+   "group": "behavior",
+   "screens": [
+    "welcome"
+   ],
+   "min": 15,
+   "max": 300,
+   "required": true,
+   "label": {
+    "ar": "رجوع اللغة الافتراضية بعد (ثانية) على الترحيب",
+    "en": "Back to the default language after (seconds) on the welcome screen"
+   },
+   "default": 45
+  },
+  {
+   "path": "kioskBehavior.tapSound",
+   "type": "bool",
+   "section": "userScreens",
+   "group": "behavior",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "صوت اللمس",
+    "en": "Tap sound"
+   },
+   "default": true
+  },
+  {
+   "path": "localization.languages",
+   "type": "enumList",
+   "section": "userScreens",
+   "group": "languages",
+   "screens": [
+    "welcome"
+   ],
+   "min": 1,
+   "required": true,
+   "label": {
+    "ar": "لغات الكشك",
+    "en": "Kiosk languages"
+   },
+   "options": [
+    {
+     "value": "ar",
+     "label": {
+      "ar": "العربية",
+      "en": "Arabic"
+     }
+    },
+    {
+     "value": "en",
+     "label": {
+      "ar": "الإنجليزية",
+      "en": "English"
+     }
+    }
+   ],
+   "default": [
+    "ar",
+    "en"
+   ]
+  },
+  {
+   "path": "localization.defaultLanguage",
+   "type": "enum",
+   "section": "userScreens",
+   "group": "languages",
+   "screens": [
+    "welcome"
+   ],
+   "required": true,
+   "label": {
+    "ar": "اللغة عند كل زبون جديد",
+    "en": "Language for each new customer"
+   },
+   "options": [
+    {
+     "value": "ar",
+     "label": {
+      "ar": "العربية",
+      "en": "Arabic"
+     }
+    },
+    {
+     "value": "en",
+     "label": {
+      "ar": "الإنجليزية",
+      "en": "English"
+     }
+    }
+   ],
+   "default": "ar",
+   "demo": "en"
+  },
+  {
+   "path": "supervisorScreens.staffButton",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "access",
+   "screens": [
+    "welcome",
+    "staffLogin"
+   ],
+   "label": {
+    "ar": "زر الموظف في شاشة الترحيب",
+    "en": "Staff button on the welcome screen"
+   },
+   "help": {
+    "ar": "يفتح دخول الموظف (رقم سري للمشرف) ثم شاشة الكاشير.",
+    "en": "Opens the staff sign-in (a supervisor PIN), then the cashier screen."
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.diagnosticsGesture",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "access",
+   "screens": [
+    "welcome",
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "الضغط المطوّل على الشعار يفتح حالة الكشك",
+    "en": "Long-press on the logo opens Kiosk status"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.statusLight",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "قسم ضوء الحالة",
+    "en": "Status light section"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.printer",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "قسم الطابعة",
+    "en": "Printer section"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.presence",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "قسم حساس الحضور",
+    "en": "Presence sensor section"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.scanner",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "قسم الماسح",
+    "en": "Scanner section"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.camera",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "قسم الكاميرا",
+    "en": "Camera section"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.payment",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "قسم جهاز الدفع",
+    "en": "Payment terminal section"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.cardPayments",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "قسم الدفعات بانتظار الموظف",
+    "en": "Card payments waiting for staff"
+   },
+   "default": true
+  },
+  {
+   "path": "supervisorScreens.sections.log",
+   "type": "bool",
+   "section": "supervisorScreens",
+   "group": "diagnostics",
+   "screens": [
+    "diagnostics"
+   ],
+   "label": {
+    "ar": "زر السجل",
+    "en": "Log button"
+   },
+   "default": true
+  },
+  {
+   "path": "hardware.printer.enabled",
+   "type": "bool",
+   "section": "hardware",
+   "group": "printer",
+   "screens": [
+    "confirmation",
+    "receipt"
+   ],
+   "label": {
+    "ar": "طابعة الفواتير",
+    "en": "Receipt printer"
+   },
+   "default": true
+  },
+  {
+   "path": "hardware.printer.adapter",
+   "type": "enum",
+   "section": "hardware",
+   "group": "printer",
+   "screens": [
+    "receipt"
+   ],
+   "visibleWhen": "hardware.printer.enabled=true",
+   "required": true,
+   "label": {
+    "ar": "نوع الطابعة والاتصال",
+    "en": "Printer and connection"
+   },
+   "options": [
+    {
+     "value": "windows-auto",
+     "label": {
+      "ar": "ويندوز: منفذ COM أو طابعة ويندوز (يُكتشف تلقائياً)",
+      "en": "Windows: COM port or Windows printer (found automatically)"
+     },
+     "platforms": [
+      "windows"
+     ]
+    },
+    {
+     "value": "android-usb",
+     "label": {
+      "ar": "أندرويد: طابعة إيصالات USB",
+      "en": "Android: USB receipt printer"
+     },
+     "platforms": [
+      "android"
+     ]
+    },
+    {
+     "value": "network-escpos",
+     "label": {
+      "ar": "طابعة شبكة ESC/POS (منفذ 9100)",
+      "en": "Network ESC/POS printer (port 9100)"
+     },
+     "platforms": [
+      "windows",
+      "android"
+     ]
+    }
+   ],
+   "default": "windows-auto"
+  },
+  {
+   "path": "hardware.printer.headDots",
+   "type": "enum",
+   "section": "hardware",
+   "group": "printer",
+   "screens": [
+    "receipt"
+   ],
+   "visibleWhen": "hardware.printer.enabled=true",
+   "label": {
+    "ar": "عرض رأس الطباعة",
+    "en": "Print head width"
+   },
+   "help": {
+    "ar": "تلقائي: 512 نقطة (طابعة إيصالات USB بعرض 80 ملم) و384 لغيرها. 576 الكامل كان يقص طرف الفاتورة على الطابعة المجرَّبة.",
+    "en": "Automatic: 512 dots (80 mm USB receipt printer), 384 for others. The full 576 cut the slip's right edge on the tested printer."
+   },
+   "options": [
+    {
+     "value": "auto",
+     "label": {
+      "ar": "تلقائي",
+      "en": "Automatic"
+     }
+    },
+    {
+     "value": "384",
+     "label": {
+      "ar": "384 نقطة (58 ملم)",
+      "en": "384 dots (58 mm)"
+     }
+    },
+    {
+     "value": "512",
+     "label": {
+      "ar": "512 نقطة (80 ملم)",
+      "en": "512 dots (80 mm)"
+     }
+    }
+   ],
+   "default": "auto"
+  },
+  {
+   "path": "hardware.printer.networkHost",
+   "type": "text",
+   "section": "hardware",
+   "group": "printer",
+   "maxLength": 64,
+   "visibleWhen": "hardware.printer.adapter=network-escpos",
+   "label": {
+    "ar": "عنوان الطابعة على الشبكة",
+    "en": "Printer's network address"
+   },
+   "default": ""
+  },
+  {
+   "path": "hardware.printer.autoPrint",
+   "type": "enum",
+   "section": "hardware",
+   "group": "printer",
+   "screens": [
+    "confirmation"
+   ],
+   "label": {
+    "ar": "الطباعة بعد الدفع",
+    "en": "Printing after payment"
+   },
+   "options": [
+    {
+     "value": "always",
+     "label": {
+      "ar": "تلقائياً",
+      "en": "Automatically"
+     }
+    },
+    {
+     "value": "onRequest",
+     "label": {
+      "ar": "عند طلب الزبون",
+      "en": "When the customer asks"
+     }
+    }
+   ],
+   "default": "always"
+  },
+  {
+   "path": "hardware.statusLed.enabled",
+   "type": "bool",
+   "section": "hardware",
+   "group": "statusLed",
+   "screens": [
+    "statusLight"
+   ],
+   "label": {
+    "ar": "ضوء الحالة",
+    "en": "Status light"
+   },
+   "default": true
+  },
+  {
+   "path": "hardware.statusLed.adapter",
+   "type": "enum",
+   "section": "hardware",
+   "group": "statusLed",
+   "screens": [
+    "statusLight"
+   ],
+   "visibleWhen": "hardware.statusLed.enabled=true",
+   "required": true,
+   "label": {
+    "ar": "جهاز الضوء",
+    "en": "Light"
+   },
+   "options": [
+    {
+     "value": "usb-status-light",
+     "label": {
+      "ar": "ضوء الحالة (USB)",
+      "en": "Status light (USB)"
+     },
+     "platforms": [
+      "windows",
+      "android"
+     ]
+    }
+   ],
+   "default": "usb-status-light"
+  },
+  {
+   "path": "hardware.statusLed.blink",
+   "type": "bool",
+   "section": "hardware",
+   "group": "statusLed",
+   "screens": [
+    "statusLight"
+   ],
+   "visibleWhen": "hardware.statusLed.enabled=true",
+   "label": {
+    "ar": "الضوء يدعم الوميض",
+    "en": "The light can blink"
+   },
+   "help": {
+    "ar": "غير مُثبت على هذا الضوء حتى الآن: يبقى الوميض ثابتاً حتى يُجرَّب على الجهاز.",
+    "en": "Not yet proven on this light: blinking shows steady until it is tried on the device."
+   },
+   "default": false
+  },
+  {
+   "path": "hardware.presenceSensor.enabled",
+   "type": "bool",
+   "section": "hardware",
+   "group": "presenceSensor",
+   "screens": [
+    "welcome"
+   ],
+   "label": {
+    "ar": "حساس الحضور",
+    "en": "Presence sensor"
+   },
+   "help": {
+    "ar": "يعيد حركة الترحيب عند اقتراب زبون ويمنع رجوع اللغة.",
+    "en": "Replays the welcome entrance when someone approaches and keeps the language from resetting."
+   },
+   "default": true
+  },
+  {
+   "path": "hardware.presenceSensor.adapter",
+   "type": "enum",
+   "section": "hardware",
+   "group": "presenceSensor",
+   "visibleWhen": "hardware.presenceSensor.enabled=true",
+   "required": true,
+   "label": {
+    "ar": "جهاز الحساس",
+    "en": "Sensor"
+   },
+   "options": [
+    {
+     "value": "usb-presence-sensor",
+     "label": {
+      "ar": "حساس الحضور (أشعة تحت حمراء)",
+      "en": "Presence sensor (infrared)"
+     },
+     "platforms": [
+      "windows",
+      "android"
+     ]
+    }
+   ],
+   "default": "usb-presence-sensor"
+  },
+  {
+   "path": "hardware.camera.enabled",
+   "type": "bool",
+   "section": "hardware",
+   "group": "camera",
+   "screens": [
+    "welcome"
+   ],
+   "label": {
+    "ar": "كاميرا الجمهور (أندرويد)",
+    "en": "Audience camera (Android)"
+   },
+   "help": {
+    "ar": "تقدير تقريبي للعمر والجنس لترتيب إعلانات الترحيب. لا تُحفظ صور.",
+    "en": "A rough age and gender guess to order the welcome adverts. No pictures are kept."
+   },
+   "default": false
+  },
+  {
+   "path": "hardware.camera.adapter",
+   "type": "enum",
+   "section": "hardware",
+   "group": "camera",
+   "visibleWhen": "hardware.camera.enabled=true",
+   "required": true,
+   "label": {
+    "ar": "الكاميرا",
+    "en": "Camera"
+   },
+   "options": [
+    {
+     "value": "android-audience-camera",
+     "label": {
+      "ar": "كاميرا الجهاز (أندرويد)",
+      "en": "Device camera (Android)"
+     },
+     "platforms": [
+      "android"
+     ]
+    }
+   ],
+   "default": "android-audience-camera"
+  },
+  {
+   "path": "hardware.scanner.enabled",
+   "type": "bool",
+   "section": "hardware",
+   "group": "scanner",
+   "screens": [
+    "menu"
+   ],
+   "label": {
+    "ar": "ماسح الباركود والكوبونات",
+    "en": "Barcode and coupon scanner"
+   },
+   "default": true
+  },
+  {
+   "path": "hardware.scanner.adapter",
+   "type": "enum",
+   "section": "hardware",
+   "group": "scanner",
+   "visibleWhen": "hardware.scanner.enabled=true",
+   "required": true,
+   "label": {
+    "ar": "الماسح",
+    "en": "Scanner"
+   },
+   "options": [
+    {
+     "value": "keyboard-wedge",
+     "label": {
+      "ar": "ماسح يعمل كلوحة مفاتيح (USB)",
+      "en": "Keyboard-wedge scanner (USB)"
+     },
+     "platforms": [
+      "windows",
+      "android"
+     ]
+    }
+   ],
+   "default": "keyboard-wedge"
+  },
+  {
+   "path": "hardware.payment.enabled",
+   "type": "bool",
+   "section": "hardware",
+   "group": "payment",
+   "screens": [
+    "payment"
+   ],
+   "label": {
+    "ar": "جهاز الدفع",
+    "en": "Payment device"
+   },
+   "help": {
+    "ar": "الدفع بالبطاقة عبر جهاز الدفع المتصل بالكشك.",
+    "en": "Card payment through the device connected to the kiosk."
+   },
+   "default": true
+  },
+  {
+   "path": "hardware.payment.provider",
+   "type": "enum",
+   "section": "hardware",
+   "group": "payment",
+   "screens": [
+    "payment"
+   ],
+   "visibleWhen": "hardware.payment.enabled=true",
+   "label": {
+    "ar": "نوع جهاز الدفع",
+    "en": "Payment device type"
+   },
+   "help": {
+    "ar": "جهاز الدفع أ يعمل على ويندوز وأندرويد، وقارئ البطاقات المدمج على أندرويد فقط.",
+    "en": "Card terminal A works on Windows and Android; the built-in card reader on Android only."
+   },
+   "options": [
+    {
+     "value": "terminal-a",
+     "label": {
+      "ar": "جهاز الدفع أ",
+      "en": "Card terminal A"
+     },
+     "platforms": [
+      "windows",
+      "android"
+     ]
+    },
+    {
+     "value": "built-in-reader",
+     "label": {
+      "ar": "قارئ البطاقات المدمج",
+      "en": "Built-in card reader"
+     },
+     "platforms": [
+      "android"
+     ]
+    }
+   ],
+   "default": "terminal-a"
+  },
+  {
+   "path": "ledStates.signals.criticalError",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "خطأ حرج",
+    "en": "Critical error"
+   },
+   "default": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   },
+   "demo": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.hardwareFailure",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "عطل في الأجهزة",
+    "en": "Hardware failure"
+   },
+   "default": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.deviceUnavailable",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "جهاز الدفع غير متاح / عالق",
+    "en": "Payment terminal unavailable or stuck"
+   },
+   "default": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.backOfficeUnreachable",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "المبيعات لا تصل للخادم",
+    "en": "Sales not reaching the server"
+   },
+   "default": {
+    "color": "#FF8000",
+    "pattern": "solid"
+   },
+   "demo": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.printerError",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "خطأ في الطابعة",
+    "en": "Printer error"
+   },
+   "default": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.paperOut",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "لا يوجد ورق",
+    "en": "No paper"
+   },
+   "default": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.offline",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "لا يوجد إنترنت",
+    "en": "No internet"
+   },
+   "default": {
+    "color": "#FF8000",
+    "pattern": "solid"
+   },
+   "demo": {
+    "color": "#FF0000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.paymentProcessing",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "الدفع جارٍ",
+    "en": "Payment in progress"
+   },
+   "default": {
+    "color": "#0000FF",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.busy",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "مشغول (زبون يطلب)",
+    "en": "Busy (a customer is ordering)"
+   },
+   "default": {
+    "color": "#FF8000",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.ready",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "جاهز",
+    "en": "Ready"
+   },
+   "default": {
+    "color": "#00FF00",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.signals.idle",
+   "type": "ledSignal",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "خامل",
+    "en": "Idle"
+   },
+   "default": {
+    "color": "#00FF00",
+    "pattern": "solid"
+   }
+  },
+  {
+   "path": "ledStates.priority",
+   "type": "ledPriority",
+   "section": "hardware",
+   "group": "led",
+   "screens": [
+    "statusLight"
+   ],
+   "required": true,
+   "label": {
+    "ar": "الأولوية عند اجتماع أكثر من حالة",
+    "en": "Which wins when several hold at once"
+   },
+   "default": [
+    "criticalError",
+    "hardwareFailure",
+    "deviceUnavailable",
+    "backOfficeUnreachable",
+    "printerError",
+    "paperOut",
+    "offline",
+    "paymentProcessing",
+    "busy",
+    "ready",
+    "idle"
+   ]
+  },
+  {
+   "path": "receipts.documentType",
+   "type": "enum",
+   "section": "data",
+   "group": "receipt",
+   "screens": [
+    "receipt"
+   ],
+   "required": true,
+   "label": {
+    "ar": "نوع الورقة المطبوعة",
+    "en": "What is printed"
+   },
+   "help": {
+    "ar": "الفاتورة الضريبية المبسطة تحتاج اسم البائع وعنوانه ورقمه الضريبي ورمز QR الهيئة، ولا يمكن إخفاء أي منها. إيصال الطلب لا يُكتب عليه «فاتورة ضريبية».",
+    "en": "A simplified tax invoice needs the seller's name, address, VAT number and the ZATCA QR, none of which can be hidden. An order receipt never says \"tax invoice\"."
+   },
+   "options": [
+    {
+     "value": "simplified-tax-invoice",
+     "label": {
+      "ar": "فاتورة ضريبية مبسطة",
+      "en": "Simplified tax invoice"
+     }
+    },
+    {
+     "value": "order-receipt",
+     "label": {
+      "ar": "إيصال طلب (ليس فاتورة ضريبية)",
+      "en": "Order receipt (not a tax invoice)"
+     }
+    }
+   ],
+   "default": "simplified-tax-invoice"
+  },
+  {
+   "path": "receipts.seller.name",
+   "type": "i18n",
+   "section": "data",
+   "group": "seller",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 80,
+   "label": {
+    "ar": "اسم البائع (كما في السجل)",
+    "en": "Seller's name (as registered)"
+   },
+   "default": {
+    "ar": "",
+    "en": ""
+   }
+  },
+  {
+   "path": "receipts.seller.address",
+   "type": "i18n",
+   "section": "data",
+   "group": "seller",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 120,
+   "label": {
+    "ar": "عنوان الفرع",
+    "en": "Branch address"
+   },
+   "default": {
+    "ar": "",
+    "en": ""
+   }
+  },
+  {
+   "path": "receipts.seller.vatNumber",
+   "type": "text",
+   "section": "data",
+   "group": "seller",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 15,
+   "label": {
+    "ar": "الرقم الضريبي (15 رقماً)",
+    "en": "VAT number (15 digits)"
+   },
+   "default": ""
+  },
+  {
+   "path": "receipts.seller.crNumber",
+   "type": "text",
+   "section": "data",
+   "group": "seller",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 20,
+   "label": {
+    "ar": "السجل التجاري",
+    "en": "Commercial registration"
+   },
+   "default": ""
+  },
+  {
+   "path": "receipts.seller.phone",
+   "type": "text",
+   "section": "data",
+   "group": "seller",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 20,
+   "label": {
+    "ar": "هاتف الفرع (فارغ: لا يُطبع)",
+    "en": "Branch phone (empty: not printed)"
+   },
+   "default": ""
+  },
+  {
+   "path": "receipts.showLogo",
+   "type": "bool",
+   "section": "data",
+   "group": "receipt",
+   "screens": [
+    "receipt"
+   ],
+   "label": {
+    "ar": "الشعار أعلى الفاتورة",
+    "en": "Logo at the top"
+   },
+   "default": true
+  },
+  {
+   "path": "receipts.collectLine",
+   "type": "i18n",
+   "section": "data",
+   "group": "receipt",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 60,
+   "required": true,
+   "label": {
+    "ar": "سطر الاستلام",
+    "en": "Collection line"
+   },
+   "default": {
+    "ar": "الرجاء الاستلام من منطقة التسليم",
+    "en": "Please collect at the pick-up counter"
+   }
+  },
+  {
+   "path": "receipts.thankYou",
+   "type": "i18n",
+   "section": "data",
+   "group": "receipt",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 60,
+   "required": true,
+   "label": {
+    "ar": "سطر الشكر",
+    "en": "Thank-you line"
+   },
+   "default": {
+    "ar": "شكراً لزيارتكم",
+    "en": "Thank you for your visit"
+   },
+   "demo": {
+    "ar": "شكراً لزيارتكم",
+    "en": "Thank you for your visit"
+   }
+  },
+  {
+   "path": "receipts.footer",
+   "type": "i18n",
+   "section": "data",
+   "group": "receipt",
+   "screens": [
+    "receipt"
+   ],
+   "maxLength": 80,
+   "label": {
+    "ar": "سطر إضافي في الأسفل",
+    "en": "Extra line at the foot"
+   },
+   "default": {
+    "ar": "",
+    "en": ""
+   }
+  }
+ ],
+ "adapters": [
+  {
+   "id": "windows-auto",
+   "kind": "printer",
+   "label": {
+    "ar": "طابعة ويندوز (COM أو ويندوز)",
+    "en": "Windows printer (COM or spooler)"
+   },
+   "platforms": [
+    "windows"
+   ]
+  },
+  {
+   "id": "android-usb",
+   "kind": "printer",
+   "label": {
+    "ar": "طابعة USB على أندرويد",
+    "en": "USB printer on Android"
+   },
+   "platforms": [
+    "android"
+   ]
+  },
+  {
+   "id": "network-escpos",
+   "kind": "printer",
+   "label": {
+    "ar": "طابعة شبكة ESC/POS",
+    "en": "Network ESC/POS printer"
+   },
+   "platforms": [
+    "windows",
+    "android"
+   ]
+  },
+  {
+   "id": "usb-status-light",
+   "kind": "statusLed",
+   "label": {
+    "ar": "ضوء الحالة (USB)",
+    "en": "Status light (USB)"
+   },
+   "platforms": [
+    "windows",
+    "android"
+   ]
+  },
+  {
+   "id": "usb-presence-sensor",
+   "kind": "presenceSensor",
+   "label": {
+    "ar": "حساس الحضور (أشعة تحت حمراء)",
+    "en": "Presence sensor (infrared)"
+   },
+   "platforms": [
+    "windows",
+    "android"
+   ]
+  },
+  {
+   "id": "android-audience-camera",
+   "kind": "camera",
+   "label": {
+    "ar": "كاميرا الجمهور",
+    "en": "Audience camera"
+   },
+   "platforms": [
+    "android"
+   ]
+  },
+  {
+   "id": "keyboard-wedge",
+   "kind": "scanner",
+   "label": {
+    "ar": "ماسح لوحة مفاتيح",
+    "en": "Keyboard-wedge scanner"
+   },
+   "platforms": [
+    "windows",
+    "android"
+   ]
+  }
+ ]
+}

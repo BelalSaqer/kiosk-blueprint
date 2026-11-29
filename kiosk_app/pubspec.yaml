@@ -1,0 +1,27 @@
+name: kiosk_app
+description: "A self-order kiosk that shows a design made in the kiosk designer. Demo menu and demo payment only."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^9.0.0
+  path_provider: ^2.1.6
+  http: ^1.6.0
+  video_player: ^2.14.1
+  video_player_win: ^3.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/catalog.json

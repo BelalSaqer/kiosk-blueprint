@@ -1,0 +1,53 @@
+import 'package:flutter/widgets.dart';
+
+import '../../design/kiosk_look.dart';
+import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_flow.dart';
+import 'staff_parts.dart';
+import '../../design/kiosk_type.dart';
+
+/// Staff sign-in: the PIN on a card over the dimmed welcome screen.
+class StaffPin extends StatelessWidget {
+  const StaffPin({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    return Positioned.fill(
+      child: Container(
+        color: const Color(0xBF111827),
+        alignment: Alignment.center,
+        child: Container(
+          width: 20.em,
+          padding: EdgeInsets.all(1.4.em),
+          decoration: BoxDecoration(color: Ops.white, borderRadius: BorderRadius.circular(1.2.em)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (kx.logo != null) ...[
+              SizedBox(height: 1.5.em, child: MediaImage(kx.logo, fallback: const SizedBox())),
+              SizedBox(height: KGap.m.em),
+            ],
+            Emoji('🔒', 1.6.em),
+            SizedBox(height: KGap.l.em),
+            Text(kx.L('دخول الموظف', 'Staff sign-in'), style: Ops.t(kx, KType.title.em, w: FontWeight.w700)),
+            SizedBox(height: KGap.m.em),
+            Text(kx.L('رقم المشرف السري', 'Supervisor PIN'), style: Ops.t(kx, KType.body.em, c: Ops.muted)),
+            SizedBox(height: KGap.l.em),
+            PinDots(filled: flow.pinEntry.length),
+            SizedBox(height: KGap.l.em),
+            if (flow.pinWrong) ...[
+              OpsStrip(kx.L('الرقم غير صحيح', 'Wrong PIN'), kind: 'bad'),
+              SizedBox(height: KGap.l.em),
+            ],
+            PinPad(onKey: flow.pinKey),
+            SizedBox(height: KGap.xl.em),
+            SizedBox(
+              width: double.infinity,
+              child: OpsButton(key: const ValueKey('pin-cancel'), label: kx.L('إلغاء', 'Cancel'), onTap: flow.closeStaff),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,13 @@
+/* The Vitest specs and their config: checked by editors like the tests run them (node types, the same strict options). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*.spec.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ]
+}

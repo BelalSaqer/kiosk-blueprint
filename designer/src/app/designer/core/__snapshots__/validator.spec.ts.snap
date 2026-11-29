@@ -1,0 +1,702 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`validateDesign, rule by rule > café preset 1`] = `
+[
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > cross checks: contrast 1`] = `
+[
+  "error contrast branding.colors.text | The text colour: the text is hard to read on these colours. | لون النص: الكتابة صعبة القراءة على هذه الألوان.",
+  "error contrast branding.colors.text | The text colour on the light surfaces: the text is hard to read on these colours. | لون النص على الأسطح الفاتحة: الكتابة صعبة القراءة على هذه الألوان.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning contrast branding.colors.text | The text colour: the text may be hard to read from a distance. | لون النص: قد تصعب قراءة الكتابة من بعيد.",
+  "warning contrast branding.colors.text | The text colour on the light surfaces: the text may be hard to read from a distance. | لون النص على الأسطح الفاتحة: قد تصعب قراءة الكتابة من بعيد.",
+  "error contrast branding.colors.onPrimary | Text on the primary colour: the text is hard to read on these colours. | النص على اللون الأساسي: الكتابة صعبة القراءة على هذه الألوان.",
+  "warning contrast branding.colors.onPrimary | Text on the secondary colour: the text may be hard to read from a distance. | النص على اللون الثانوي: قد تصعب قراءة الكتابة من بعيد.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > cross checks: languages and welcome media 1`] = `
+[
+  "error language localization.defaultLanguage | The default language must be one of the kiosk's languages. | اللغة الافتراضية يجب أن تكون من لغات الكشك.",
+  "error required userScreens.welcome.media | Upload the welcome screen's pictures or videos. | ارفع صور أو فيديوهات شاشة الترحيب.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > cross checks: network printer and light 1`] = `
+[
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning printerHost hardware.printer.networkHost | Enter the network printer's address. | أدخل عنوان طابعة الشبكة.",
+  "warning ledPattern ledStates.signals.criticalError | The light is set as unable to blink: "criticalError" will show solid. | الضوء مضبوط بلا وميض: «criticalError» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.hardwareFailure | The light is set as unable to blink: "hardwareFailure" will show solid. | الضوء مضبوط بلا وميض: «hardwareFailure» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.deviceUnavailable | The light is set as unable to blink: "deviceUnavailable" will show solid. | الضوء مضبوط بلا وميض: «deviceUnavailable» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.backOfficeUnreachable | The light is set as unable to blink: "backOfficeUnreachable" will show solid. | الضوء مضبوط بلا وميض: «backOfficeUnreachable» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.printerError | The light is set as unable to blink: "printerError" will show solid. | الضوء مضبوط بلا وميض: «printerError» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.paperOut | The light is set as unable to blink: "paperOut" will show solid. | الضوء مضبوط بلا وميض: «paperOut» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.offline | The light is set as unable to blink: "offline" will show solid. | الضوء مضبوط بلا وميض: «offline» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.paymentProcessing | The light is set as unable to blink: "paymentProcessing" will show solid. | الضوء مضبوط بلا وميض: «paymentProcessing» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.busy | The light is set as unable to blink: "busy" will show solid. | الضوء مضبوط بلا وميض: «busy» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.ready | The light is set as unable to blink: "ready" will show solid. | الضوء مضبوط بلا وميض: «ready» سيظهر ثابتًا.",
+  "warning ledPattern ledStates.signals.idle | The light is set as unable to blink: "idle" will show solid. | الضوء مضبوط بلا وميض: «idle» سيظهر ثابتًا.",
+]
+`;
+
+exports[`validateDesign, rule by rule > cross checks: printing 1`] = `
+[
+  "error printer hardware.printer.autoPrint | Automatic printing needs the printer to be enabled. | الطباعة التلقائية تحتاج تفعيل الطابعة.",
+  "warning receipt receipts.documentType | No printer: the customer gets no printed invoice. | لا طابعة: لن يحصل العميل على فاتورة مطبوعة.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > cross checks: tax invoice and VAT 1`] = `
+[
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error vat receipts.seller.vatNumber | A Saudi VAT number has 15 digits and starts and ends with 3. | الرقم الضريبي السعودي 15 رقمًا يبدأ وينتهي بـ 3.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "clip" 1`] = `
+[
+  "error kind branding.logo | Logo must be a picture. | الشعار يجب أن يكون صورة.",
+  "error kind branding.logoPrint | Print logo must be a picture. | شعار الطباعة يجب أن يكون صورة.",
+  "warning resolution branding.logoPrint | Print logo is 1080×1920; above 1200×800 it costs memory and start-up time on the kiosk. | شعار الطباعة مقاسه ١٠٨٠×١٩٢٠، أكبر من ١٢٠٠×٨٠٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "flat" 1`] = `
+[
+  "error format branding.logo | Logo is not a picture or video the kiosk can show. | الشعار ليس صورة أو فيديو يعرضه الكشك.",
+  "error format branding.logoPrint | Print logo is not a picture or video the kiosk can show. | شعار الطباعة ليس صورة أو فيديو يعرضه الكشك.",
+  "error format userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is not a picture or video the kiosk can show. | الملف ١ في صور وفيديوهات الترحيب ليس صورة أو فيديو يعرضه الكشك.",
+  "error format userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is not a picture or video the kiosk can show. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية ليس صورة أو فيديو يعرضه الكشك.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "good" 1`] = `
+[
+  "warning resolution branding.logoPrint | Print logo is 1080×1920; above 1200×800 it costs memory and start-up time on the kiosk. | شعار الطباعة مقاسه ١٠٨٠×١٩٢٠، أكبر من ١٢٠٠×٨٠٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "huge" 1`] = `
+[
+  "error size branding.logo | Logo is over 5 MB. | الشعار أكبر من ٥ ميجا.",
+  "warning resolution branding.logo | Logo is 9000×9000; above 2048×2048 it costs memory and start-up time on the kiosk. | الشعار مقاسه ٩٠٠٠×٩٠٠٠، أكبر من ٢٠٤٨×٢٠٤٨، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "error size branding.logoPrint | Print logo is over 2 MB. | شعار الطباعة أكبر من ٢ ميجا.",
+  "warning resolution branding.logoPrint | Print logo is 9000×9000; above 1200×800 it costs memory and start-up time on the kiosk. | شعار الطباعة مقاسه ٩٠٠٠×٩٠٠٠، أكبر من ١٢٠٠×٨٠٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "error size userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is over 100 MB. | الملف ١ في صور وفيديوهات الترحيب أكبر من ١٠٠ ميجا.",
+  "warning resolution userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is 9000×9000; above 2160×3840 it costs memory and start-up time on the kiosk. | الملف ١ في صور وفيديوهات الترحيب مقاسه ٩٠٠٠×٩٠٠٠، أكبر من ٢١٦٠×٣٨٤٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "warning aspect userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is square (9000×9000); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب مربع (٩٠٠٠×٩٠٠٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "error size userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is over 100 MB. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية أكبر من ١٠٠ ميجا.",
+  "warning resolution userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is 9000×9000; above 2160×3840 it costs memory and start-up time on the kiosk. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية مقاسه ٩٠٠٠×٩٠٠٠، أكبر من ٢١٦٠×٣٨٤٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "warning aspect userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is square (9000×9000); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية مربع (٩٠٠٠×٩٠٠٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "long" 1`] = `
+[
+  "error kind branding.logo | Logo must be a picture. | الشعار يجب أن يكون صورة.",
+  "error kind branding.logoPrint | Print logo must be a picture. | شعار الطباعة يجب أن يكون صورة.",
+  "warning resolution branding.logoPrint | Print logo is 1080×1920; above 1200×800 it costs memory and start-up time on the kiosk. | شعار الطباعة مقاسه ١٠٨٠×١٩٢٠، أكبر من ١٢٠٠×٨٠٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "missing" 1`] = `
+[
+  "error missing branding.logo | Logo is missing; upload it again. | الشعار غير موجود؛ ارفعه مرة أخرى.",
+  "error missing branding.logoPrint | Print logo is missing; upload it again. | شعار الطباعة غير موجود؛ ارفعه مرة أخرى.",
+  "error missing userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is missing; upload it again. | الملف ١ في صور وفيديوهات الترحيب غير موجود؛ ارفعه مرة أخرى.",
+  "error missing userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is missing; upload it again. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية غير موجود؛ ارفعه مرة أخرى.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "mkv" 1`] = `
+[
+  "error kind branding.logo | Logo must be a picture. | الشعار يجب أن يكون صورة.",
+  "error kind branding.logoPrint | Print logo must be a picture. | شعار الطباعة يجب أن يكون صورة.",
+  "warning format userScreens.welcome.media.0 | The browser could not open file 1 in Welcome pictures and videos to check its size; play it on the kiosk to make sure it works. | لم يتمكن المتصفح من فتح الملف ١ في صور وفيديوهات الترحيب؛ شغّله على الكشك للتأكد أنه يعمل.",
+  "warning format userScreens.welcome.mediaEn.0 | The browser could not open file 1 in Welcome pictures and videos in English to check its size; play it on the kiosk to make sure it works. | لم يتمكن المتصفح من فتح الملف ١ في صور وفيديوهات الترحيب للإنجليزية؛ شغّله على الكشك للتأكد أنه يعمل.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "square" 1`] = `
+[
+  "warning resolution branding.logoPrint | Print logo is 1000×1000; above 1200×800 it costs memory and start-up time on the kiosk. | شعار الطباعة مقاسه ١٠٠٠×١٠٠٠، أكبر من ١٢٠٠×٨٠٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "warning aspect userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is square (1000×1000); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب مربع (١٠٠٠×١٠٠٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "warning aspect userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is square (1000×1000); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية مربع (١٠٠٠×١٠٠٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "tiny" 1`] = `
+[
+  "error resolution branding.logo | Logo is 50×40; at least 256×128 is needed. | الشعار مقاسه ٥٠×٤٠، والمطلوب ٢٥٦×١٢٨ على الأقل.",
+  "error resolution branding.logoPrint | Print logo is 50×40; at least 200×80 is needed. | شعار الطباعة مقاسه ٥٠×٤٠، والمطلوب ٢٠٠×٨٠ على الأقل.",
+  "error resolution userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is 50×40; at least 720×400 is needed. | الملف ١ في صور وفيديوهات الترحيب مقاسه ٥٠×٤٠، والمطلوب ٧٢٠×٤٠٠ على الأقل.",
+  "warning aspect userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is landscape (50×40); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب أفقي (٥٠×٤٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "error resolution userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is 50×40; at least 720×400 is needed. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية مقاسه ٥٠×٤٠، والمطلوب ٧٢٠×٤٠٠ على الأقل.",
+  "warning aspect userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is landscape (50×40); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية أفقي (٥٠×٤٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset is "wide" 1`] = `
+[
+  "warning resolution branding.logoPrint | Print logo is 1920×1080; above 1200×800 it costs memory and start-up time on the kiosk. | شعار الطباعة مقاسه ١٩٢٠×١٠٨٠، أكبر من ١٢٠٠×٨٠٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "warning aspect userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is landscape (1920×1080); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب أفقي (١٩٢٠×١٠٨٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "warning aspect userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is landscape (1920×1080); the screen is portrait, so part of it will be cropped. Recommended size: 1080×1920. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية أفقي (١٩٢٠×١٠٨٠)، والشاشة طولية، فسيُقص جزء منه. المقاس المقترح: ١٠٨٠×١٩٢٠.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every asset not a file 1`] = `
+[
+  "error asset branding.logo | Logo is not an uploaded file. | الشعار ليس ملفًا مرفوعًا.",
+  "error asset branding.logoPrint | Print logo is not an uploaded file. | شعار الطباعة ليس ملفًا مرفوعًا.",
+  "error asset userScreens.welcome.media.0 | File 1 in Welcome pictures and videos is not an uploaded file. | الملف ١ في صور وفيديوهات الترحيب ليس ملفًا مرفوعًا.",
+  "error asset userScreens.welcome.mediaEn.0 | File 1 in Welcome pictures and videos in English is not an uploaded file. | الملف ١ في صور وفيديوهات الترحيب للإنجليزية ليس ملفًا مرفوعًا.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error type userScreens.welcome.media | Welcome pictures and videos (in order) must be a list of files. | صور وفيديوهات الترحيب (بالترتيب) يجب أن يكون قائمة ملفات.",
+  "error type userScreens.welcome.mediaEn | Welcome pictures and videos in English (optional) must be a list of files. | صور وفيديوهات الترحيب للإنجليزية (اختياري) يجب أن يكون قائمة ملفات.",
+  "error required userScreens.welcome.media | Upload the welcome screen's pictures or videos. | ارفع صور أو فيديوهات شاشة الترحيب.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every bool not a bool 1`] = `
+[
+  "error type userScreens.welcome.showLanguageSwitch | Language switch must be on or off. | زر اللغة يجب أن يكون تشغيل أو إيقاف.",
+  "error type userScreens.menu.showCalories | Calories under items must be on or off. | السعرات تحت الأصناف يجب أن يكون تشغيل أو إيقاف.",
+  "error type kioskBehavior.tapSound | Tap sound must be on or off. | صوت اللمس يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.staffButton | Staff button on the welcome screen must be on or off. | زر الموظف في شاشة الترحيب يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.diagnosticsGesture | Long-press on the logo opens Kiosk status must be on or off. | الضغط المطوّل على الشعار يفتح حالة الكشك يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.statusLight | Status light section must be on or off. | قسم ضوء الحالة يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.printer | Printer section must be on or off. | قسم الطابعة يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.presence | Presence sensor section must be on or off. | قسم حساس الحضور يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.scanner | Scanner section must be on or off. | قسم الماسح يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.camera | Camera section must be on or off. | قسم الكاميرا يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.payment | Payment terminal section must be on or off. | قسم جهاز الدفع يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.cardPayments | Card payments waiting for staff must be on or off. | قسم الدفعات بانتظار الموظف يجب أن يكون تشغيل أو إيقاف.",
+  "error type supervisorScreens.sections.log | Log button must be on or off. | زر السجل يجب أن يكون تشغيل أو إيقاف.",
+  "error type hardware.printer.enabled | Receipt printer must be on or off. | طابعة الفواتير يجب أن يكون تشغيل أو إيقاف.",
+  "error type hardware.statusLed.enabled | Status light must be on or off. | ضوء الحالة يجب أن يكون تشغيل أو إيقاف.",
+  "error type hardware.presenceSensor.enabled | Presence sensor must be on or off. | حساس الحضور يجب أن يكون تشغيل أو إيقاف.",
+  "error type hardware.camera.enabled | Audience camera (Android) must be on or off. | كاميرا الجمهور (أندرويد) يجب أن يكون تشغيل أو إيقاف.",
+  "error type hardware.scanner.enabled | Barcode and coupon scanner must be on or off. | ماسح الباركود والكوبونات يجب أن يكون تشغيل أو إيقاف.",
+  "error type hardware.payment.enabled | Payment device must be on or off. | جهاز الدفع يجب أن يكون تشغيل أو إيقاف.",
+  "error type receipts.showLogo | Logo at the top must be on or off. | الشعار أعلى الفاتورة يجب أن يكون تشغيل أو إيقاف.",
+  "error printer hardware.printer.autoPrint | Automatic printing needs the printer to be enabled. | الطباعة التلقائية تحتاج تفعيل الطابعة.",
+  "warning receipt receipts.documentType | No printer: the customer gets no printed invoice. | لا طابعة: لن يحصل العميل على فاتورة مطبوعة.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every colour wrong 1`] = `
+[
+  "error color branding.colors.primary | Primary (actions, prices) must be a colour like #1A2B3C. | اللون الأساسي (الأزرار والأسعار) يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.onPrimary | Text on primary must be a colour like #1A2B3C. | النص على اللون الأساسي يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.secondary | Secondary (dark surfaces, headlines) must be a colour like #1A2B3C. | اللون الثانوي (الأسطح الداكنة والعناوين) يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.accent | Accent must be a colour like #1A2B3C. | لون التمييز يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.background | Page background must be a colour like #1A2B3C. | خلفية الصفحات يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.surface | Light surfaces must be a colour like #1A2B3C. | الأسطح الفاتحة يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.text | Text must be a colour like #1A2B3C. | لون النص يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.textMuted | Secondary text must be a colour like #1A2B3C. | النص الثانوي يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.border | Separators must be a colour like #1A2B3C. | الفواصل يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.success | Success must be a colour like #1A2B3C. | لون النجاح يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.colors.highlightAccent | Small accents must be a colour like #1A2B3C. | لمسات صغيرة يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.primaryDeep | Primary, deep must be a colour like #1A2B3C. | الأساسي الداكن يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.primaryShade | Primary, shade must be a colour like #1A2B3C. | ظل الأساسي يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.accentSoft | Accent, soft must be a colour like #1A2B3C. | التمييز الفاتح يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.secondaryDeep | Secondary, deep must be a colour like #1A2B3C. | الثانوي الأعمق يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.surface2 | Surface 2 must be a colour like #1A2B3C. | سطح 2 يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.surface3 | Surface 3 must be a colour like #1A2B3C. | سطح 3 يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.menuGround | Menu ground must be a colour like #1A2B3C. | أرضية المنيو يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.textFaint | Faint text must be a colour like #1A2B3C. | النص الباهت يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.edge | Card edge must be a colour like #1A2B3C. | حافة البطاقات يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.decoration | Decoration must be a colour like #1A2B3C. | زخرفة يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.glow | Glow must be a colour like #1A2B3C. | الوهج يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.shadow | Shadows must be a colour like #1A2B3C. | الظلال يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.secondaryLift | Secondary gradient 1 must be a colour like #1A2B3C. | تدرّج الثانوي 1 يجب أن يكون لونًا مثل #1A2B3C.",
+  "error color branding.advancedColors.secondaryLift2 | Secondary gradient 2 must be a colour like #1A2B3C. | تدرّج الثانوي 2 يجب أن يكون لونًا مثل #1A2B3C.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every enum list bad 1`] = `
+[
+  "error option localization.languages | Kiosk languages: "fr" is not one of the choices. | لغات الكشك: «fr» ليس من الخيارات.",
+  "error option localization.languages | Kiosk languages: "3" is not one of the choices. | لغات الكشك: «3» ليس من الخيارات.",
+  "error duplicate localization.languages | Kiosk languages: a choice is listed twice. | لغات الكشك: خيار مكرر.",
+  "error language localization.defaultLanguage | The default language must be one of the kiosk's languages. | اللغة الافتراضية يجب أن تكون من لغات الكشك.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every enum list empty or not a list 1`] = `
+[
+  "error count localization.languages | Kiosk languages: choose at least 1. | لغات الكشك: اختر 1 على الأقل.",
+  "error language localization.defaultLanguage | The default language must be one of the kiosk's languages. | اللغة الافتراضية يجب أن تكون من لغات الكشك.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error type localization.languages | Kiosk languages must be a list. | لغات الكشك يجب أن يكون قائمة.",
+  "error language localization.defaultLanguage | The default language must be one of the kiosk's languages. | اللغة الافتراضية يجب أن تكون من لغات الكشك.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every enum not a choice 1`] = `
+[
+  "error option branding.layout | Screen layout: "nope" is not one of the choices. | شكل الشاشات: «nope» ليس من الخيارات.",
+  "error option branding.fonts.latin | Latin font: "nope" is not one of the choices. | الخط الإنجليزي: «nope» ليس من الخيارات.",
+  "error option branding.fonts.arabic | Arabic font: "nope" is not one of the choices. | الخط العربي: «nope» ليس من الخيارات.",
+  "error option userScreens.welcome.mediaMode | What the welcome screen shows: "nope" is not one of the choices. | ما يعرض أعلى شاشة الترحيب: «nope» ليس من الخيارات.",
+  "error option localization.defaultLanguage | Language for each new customer: "nope" is not one of the choices. | اللغة عند كل زبون جديد: «nope» ليس من الخيارات.",
+  "error option hardware.printer.adapter | Printer and connection: "nope" is not one of the choices. | نوع الطابعة والاتصال: «nope» ليس من الخيارات.",
+  "error option hardware.printer.headDots | Print head width: "nope" is not one of the choices. | عرض رأس الطباعة: «nope» ليس من الخيارات.",
+  "error option hardware.printer.autoPrint | Printing after payment: "nope" is not one of the choices. | الطباعة بعد الدفع: «nope» ليس من الخيارات.",
+  "error option hardware.statusLed.adapter | Light: "nope" is not one of the choices. | جهاز الضوء: «nope» ليس من الخيارات.",
+  "error option hardware.presenceSensor.adapter | Sensor: "nope" is not one of the choices. | جهاز الحساس: «nope» ليس من الخيارات.",
+  "error option hardware.scanner.adapter | Scanner: "nope" is not one of the choices. | الماسح: «nope» ليس من الخيارات.",
+  "error option hardware.payment.provider | Payment device type: "nope" is not one of the choices. | نوع جهاز الدفع: «nope» ليس من الخيارات.",
+  "error option receipts.documentType | What is printed: "nope" is not one of the choices. | نوع الورقة المطبوعة: «nope» ليس من الخيارات.",
+  "error language localization.defaultLanguage | The default language must be one of the kiosk's languages. | اللغة الافتراضية يجب أن تكون من لغات الكشك.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every i18n blank 1`] = `
+[
+  "error required branding.appName.ar | App name is needed in Arabic: the kiosk offers that language. | اسم التطبيق مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required branding.appName.en | App name is needed in English: the kiosk offers that language. | اسم التطبيق مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required branding.brandName.ar | Brand name is needed in Arabic: the kiosk offers that language. | اسم العلامة مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required branding.brandName.en | Brand name is needed in English: the kiosk offers that language. | اسم العلامة مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.welcome.title.ar | Order-type title is needed in Arabic: the kiosk offers that language. | عنوان اختيار نوع الطلب مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.welcome.title.en | Order-type title is needed in English: the kiosk offers that language. | عنوان اختيار نوع الطلب مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.payment.title.ar | Payment page title is needed in Arabic: the kiosk offers that language. | عنوان صفحة الدفع مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.payment.title.en | Payment page title is needed in English: the kiosk offers that language. | عنوان صفحة الدفع مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.payment.instruction.ar | Payment instruction is needed in Arabic: the kiosk offers that language. | تعليمات الدفع مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.payment.instruction.en | Payment instruction is needed in English: the kiosk offers that language. | تعليمات الدفع مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.confirmation.title.ar | Confirmation title is needed in Arabic: the kiosk offers that language. | عنوان التأكيد مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.confirmation.title.en | Confirmation title is needed in English: the kiosk offers that language. | عنوان التأكيد مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.confirmation.collectLine.ar | Collection line is needed in Arabic: the kiosk offers that language. | سطر الاستلام مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required userScreens.confirmation.collectLine.en | Collection line is needed in English: the kiosk offers that language. | سطر الاستلام مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required receipts.collectLine.ar | Collection line is needed in Arabic: the kiosk offers that language. | سطر الاستلام مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required receipts.collectLine.en | Collection line is needed in English: the kiosk offers that language. | سطر الاستلام مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "error required receipts.thankYou.ar | Thank-you line is needed in Arabic: the kiosk offers that language. | سطر الشكر مطلوب بالعربي: الكشك يعرض هذه اللغة.",
+  "error required receipts.thankYou.en | Thank-you line is needed in English: the kiosk offers that language. | سطر الشكر مطلوب بالإنجليزي: الكشك يعرض هذه اللغة.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every i18n near and over its limit 1`] = `
+[
+  "warning overflow branding.appName.ar | App name (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | اسم التطبيق قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length branding.appName.en | App name (en) is longer than 40 characters. | اسم التطبيق (إنجليزي) أطول من 40 حرفًا.",
+  "warning overflow branding.brandName.ar | Brand name (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | اسم العلامة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length branding.brandName.en | Brand name (en) is longer than 60 characters. | اسم العلامة (إنجليزي) أطول من 60 حرفًا.",
+  "warning overflow branding.tagline.ar | Tagline under the brand name (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | السطر تحت اسم العلامة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length branding.tagline.en | Tagline under the brand name (en) is longer than 48 characters. | السطر تحت اسم العلامة (إنجليزي) أطول من 48 حرفًا.",
+  "warning overflow userScreens.welcome.title.ar | Order-type title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان اختيار نوع الطلب قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.welcome.title.en | Order-type title (en) is longer than 48 characters. | عنوان اختيار نوع الطلب (إنجليزي) أطول من 48 حرفًا.",
+  "warning overflow userScreens.welcome.subtitle.ar | Line under the title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | السطر تحت العنوان قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.welcome.subtitle.en | Line under the title (en) is longer than 60 characters. | السطر تحت العنوان (إنجليزي) أطول من 60 حرفًا.",
+  "warning overflow userScreens.menu.sloganPrimary.ar | Menu band, first line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | العبارة الأولى في شريط المنيو قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.menu.sloganPrimary.en | Menu band, first line (en) is longer than 32 characters. | العبارة الأولى في شريط المنيو (إنجليزي) أطول من 32 حرفًا.",
+  "warning overflow userScreens.menu.sloganSecondary.ar | Menu band, second line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | العبارة الثانية في شريط المنيو قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.menu.sloganSecondary.en | Menu band, second line (en) is longer than 40 characters. | العبارة الثانية في شريط المنيو (إنجليزي) أطول من 40 حرفًا.",
+  "warning overflow userScreens.payment.title.ar | Payment page title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان صفحة الدفع قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.payment.title.en | Payment page title (en) is longer than 24 characters. | عنوان صفحة الدفع (إنجليزي) أطول من 24 حرفًا.",
+  "warning overflow userScreens.payment.instruction.ar | Payment instruction (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | تعليمات الدفع قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.payment.instruction.en | Payment instruction (en) is longer than 60 characters. | تعليمات الدفع (إنجليزي) أطول من 60 حرفًا.",
+  "warning overflow userScreens.confirmation.title.ar | Confirmation title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان التأكيد قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.confirmation.title.en | Confirmation title (en) is longer than 32 characters. | عنوان التأكيد (إنجليزي) أطول من 32 حرفًا.",
+  "warning overflow userScreens.confirmation.collectLine.ar | Collection line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر الاستلام قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.confirmation.collectLine.en | Collection line (en) is longer than 48 characters. | سطر الاستلام (إنجليزي) أطول من 48 حرفًا.",
+  "warning overflow userScreens.welcome.pickUpLine.ar | Pick-up card line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر بطاقة الاستلام قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.welcome.pickUpLine.en | Pick-up card line (en) is longer than 40 characters. | سطر بطاقة الاستلام (إنجليزي) أطول من 40 حرفًا.",
+  "warning overflow userScreens.welcome.deliveryLine.ar | Delivery card line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر بطاقة التوصيل قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.welcome.deliveryLine.en | Delivery card line (en) is longer than 40 characters. | سطر بطاقة التوصيل (إنجليزي) أطول من 40 حرفًا.",
+  "warning overflow userScreens.welcome.dineInLine.ar | Dine-in card line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر بطاقة المحلي قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.welcome.dineInLine.en | Dine-in card line (en) is longer than 40 characters. | سطر بطاقة المحلي (إنجليزي) أطول من 40 حرفًا.",
+  "warning overflow userScreens.menu.orderButton.ar | "Order" button on the band (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر «اطلب» في الشريط قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.menu.orderButton.en | "Order" button on the band (en) is longer than 14 characters. | زر «اطلب» في الشريط (إنجليزي) أطول من 14 حرفًا.",
+  "warning overflow userScreens.menu.startOver.ar | "Start over" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر «ابدأ من جديد» قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.menu.startOver.en | "Start over" button (en) is longer than 20 characters. | زر «ابدأ من جديد» (إنجليزي) أطول من 20 حرفًا.",
+  "warning overflow userScreens.menu.reviewOrder.ar | "Review order" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر مراجعة الطلب قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.menu.reviewOrder.en | "Review order" button (en) is longer than 22 characters. | زر مراجعة الطلب (إنجليزي) أطول من 22 حرفًا.",
+  "warning overflow userScreens.cart.title.ar | Cart title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان السلة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.cart.title.en | Cart title (en) is longer than 16 characters. | عنوان السلة (إنجليزي) أطول من 16 حرفًا.",
+  "warning overflow userScreens.cart.checkout.ar | "Continue to payment" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر المتابعة للدفع قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.cart.checkout.en | "Continue to payment" button (en) is longer than 26 characters. | زر المتابعة للدفع (إنجليزي) أطول من 26 حرفًا.",
+  "warning overflow userScreens.cart.backToMenu.ar | "Back to menu" link (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | رابط العودة للقائمة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.cart.backToMenu.en | "Back to menu" link (en) is longer than 24 characters. | رابط العودة للقائمة (إنجليزي) أطول من 24 حرفًا.",
+  "warning overflow userScreens.cart.couponPrompt.ar | Coupon scan line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر مسح الكوبون قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.cart.couponPrompt.en | Coupon scan line (en) is longer than 28 characters. | سطر مسح الكوبون (إنجليزي) أطول من 28 حرفًا.",
+  "warning overflow userScreens.addOns.title.ar | Add-ons pop-up title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان نافذة الإضافات قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.addOns.title.en | Add-ons pop-up title (en) is longer than 28 characters. | عنوان نافذة الإضافات (إنجليزي) أطول من 28 حرفًا.",
+  "warning overflow userScreens.addOns.addButton.ar | "Add" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر الإضافة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.addOns.addButton.en | "Add" button (en) is longer than 20 characters. | زر الإضافة (إنجليزي) أطول من 20 حرفًا.",
+  "warning overflow userScreens.addOns.skipButton.ar | "No thanks" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر الرفض قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.addOns.skipButton.en | "No thanks" button (en) is longer than 20 characters. | زر الرفض (إنجليزي) أطول من 20 حرفًا.",
+  "warning overflow userScreens.customise.stepOf.ar | Step number (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | رقم الخطوة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.customise.stepOf.en | Step number (en) is longer than 30 characters. | رقم الخطوة (إنجليزي) أطول من 30 حرفًا.",
+  "warning overflow userScreens.customise.sizeTitle.ar | Size step title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان خطوة الحجم قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.customise.sizeTitle.en | Size step title (en) is longer than 28 characters. | عنوان خطوة الحجم (إنجليزي) أطول من 28 حرفًا.",
+  "warning overflow userScreens.customise.extrasTitle.ar | Extras step title (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان خطوة الإضافات قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.customise.extrasTitle.en | Extras step title (en) is longer than 28 characters. | عنوان خطوة الإضافات (إنجليزي) أطول من 28 حرفًا.",
+  "warning overflow userScreens.customise.confirmTitle.ar | Last step title, no extras (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان الخطوة الأخيرة بلا إضافات قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.customise.confirmTitle.en | Last step title, no extras (en) is longer than 28 characters. | عنوان الخطوة الأخيرة بلا إضافات (إنجليزي) أطول من 28 حرفًا.",
+  "warning overflow userScreens.customise.continue.ar | "Continue" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر المتابعة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.customise.continue.en | "Continue" button (en) is longer than 18 characters. | زر المتابعة (إنجليزي) أطول من 18 حرفًا.",
+  "warning overflow userScreens.customise.pickOne.ar | "Choose an option" note (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | تنبيه اختيار خيار قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.customise.pickOne.en | "Choose an option" note (en) is longer than 36 characters. | تنبيه اختيار خيار (إنجليزي) أطول من 36 حرفًا.",
+  "warning overflow userScreens.menu.inCart.ar | Cart bar line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر شريط السلة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.menu.inCart.en | Cart bar line (en) is longer than 26 characters. | سطر شريط السلة (إنجليزي) أطول من 26 حرفًا.",
+  "warning overflow userScreens.idle.title.ar | "Still there?" question (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سؤال «هل ما زلت معنا؟» قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.idle.title.en | "Still there?" question (en) is longer than 28 characters. | سؤال «هل ما زلت معنا؟» (إنجليزي) أطول من 28 حرفًا.",
+  "warning overflow userScreens.idle.continueButton.ar | "Keep ordering" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر المتابعة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.idle.continueButton.en | "Keep ordering" button (en) is longer than 24 characters. | زر المتابعة (إنجليزي) أطول من 24 حرفًا.",
+  "warning overflow userScreens.payment.paying.ar | "Paying" text (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | نص «جارٍ الدفع» قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.payment.paying.en | "Paying" text (en) is longer than 24 characters. | نص «جارٍ الدفع» (إنجليزي) أطول من 24 حرفًا.",
+  "warning overflow userScreens.payment.presentCard.ar | Present-your-card line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | تعليمات تقديم البطاقة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.payment.presentCard.en | Present-your-card line (en) is longer than 48 characters. | تعليمات تقديم البطاقة (إنجليزي) أطول من 48 حرفًا.",
+  "warning overflow userScreens.confirmation.printButton.ar | "Print receipt" button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | زر طباعة الفاتورة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.confirmation.printButton.en | "Print receipt" button (en) is longer than 22 characters. | زر طباعة الفاتورة (إنجليزي) أطول من 22 حرفًا.",
+  "warning overflow userScreens.confirmation.printHint.ar | Line under the print button (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر تحت زر الطباعة قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length userScreens.confirmation.printHint.en | Line under the print button (en) is longer than 40 characters. | سطر تحت زر الطباعة (إنجليزي) أطول من 40 حرفًا.",
+  "warning overflow receipts.seller.name.ar | Seller's name (as registered) (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | اسم البائع (كما في السجل) قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length receipts.seller.name.en | Seller's name (as registered) (en) is longer than 80 characters. | اسم البائع (كما في السجل) (إنجليزي) أطول من 80 حرفًا.",
+  "warning overflow receipts.seller.address.ar | Branch address (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | عنوان الفرع قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length receipts.seller.address.en | Branch address (en) is longer than 120 characters. | عنوان الفرع (إنجليزي) أطول من 120 حرفًا.",
+  "warning overflow receipts.collectLine.ar | Collection line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر الاستلام قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length receipts.collectLine.en | Collection line (en) is longer than 60 characters. | سطر الاستلام (إنجليزي) أطول من 60 حرفًا.",
+  "warning overflow receipts.thankYou.ar | Thank-you line (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر الشكر قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length receipts.thankYou.en | Thank-you line (en) is longer than 60 characters. | سطر الشكر (إنجليزي) أطول من 60 حرفًا.",
+  "warning overflow receipts.footer.ar | Extra line at the foot (ar) is close to its limit and may wrap on the kiosk; check it in the simulator. | سطر إضافي في الأسفل قريب من الحد وقد يلتف على الكشك؛ راجعه في المحاكي.",
+  "error length receipts.footer.en | Extra line at the foot (en) is longer than 80 characters. | سطر إضافي في الأسفل (إنجليزي) أطول من 80 حرفًا.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every i18n not an object 1`] = `
+[
+  "error type branding.appName | App name must have Arabic and English text. | اسم التطبيق يجب أن يكون بالعربي والإنجليزي.",
+  "error type branding.brandName | Brand name must have Arabic and English text. | اسم العلامة يجب أن يكون بالعربي والإنجليزي.",
+  "error type branding.tagline | Tagline under the brand name must have Arabic and English text. | السطر تحت اسم العلامة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.welcome.title | Order-type title must have Arabic and English text. | عنوان اختيار نوع الطلب يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.welcome.subtitle | Line under the title must have Arabic and English text. | السطر تحت العنوان يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.menu.sloganPrimary | Menu band, first line must have Arabic and English text. | العبارة الأولى في شريط المنيو يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.menu.sloganSecondary | Menu band, second line must have Arabic and English text. | العبارة الثانية في شريط المنيو يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.payment.title | Payment page title must have Arabic and English text. | عنوان صفحة الدفع يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.payment.instruction | Payment instruction must have Arabic and English text. | تعليمات الدفع يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.confirmation.title | Confirmation title must have Arabic and English text. | عنوان التأكيد يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.confirmation.collectLine | Collection line must have Arabic and English text. | سطر الاستلام يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.welcome.pickUpLine | Pick-up card line must have Arabic and English text. | سطر بطاقة الاستلام يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.welcome.deliveryLine | Delivery card line must have Arabic and English text. | سطر بطاقة التوصيل يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.welcome.dineInLine | Dine-in card line must have Arabic and English text. | سطر بطاقة المحلي يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.menu.orderButton | "Order" button on the band must have Arabic and English text. | زر «اطلب» في الشريط يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.menu.startOver | "Start over" button must have Arabic and English text. | زر «ابدأ من جديد» يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.menu.reviewOrder | "Review order" button must have Arabic and English text. | زر مراجعة الطلب يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.cart.title | Cart title must have Arabic and English text. | عنوان السلة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.cart.checkout | "Continue to payment" button must have Arabic and English text. | زر المتابعة للدفع يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.cart.backToMenu | "Back to menu" link must have Arabic and English text. | رابط العودة للقائمة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.cart.couponPrompt | Coupon scan line must have Arabic and English text. | سطر مسح الكوبون يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.addOns.title | Add-ons pop-up title must have Arabic and English text. | عنوان نافذة الإضافات يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.addOns.addButton | "Add" button must have Arabic and English text. | زر الإضافة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.addOns.skipButton | "No thanks" button must have Arabic and English text. | زر الرفض يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.customise.stepOf | Step number must have Arabic and English text. | رقم الخطوة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.customise.sizeTitle | Size step title must have Arabic and English text. | عنوان خطوة الحجم يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.customise.extrasTitle | Extras step title must have Arabic and English text. | عنوان خطوة الإضافات يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.customise.confirmTitle | Last step title, no extras must have Arabic and English text. | عنوان الخطوة الأخيرة بلا إضافات يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.customise.continue | "Continue" button must have Arabic and English text. | زر المتابعة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.customise.pickOne | "Choose an option" note must have Arabic and English text. | تنبيه اختيار خيار يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.menu.inCart | Cart bar line must have Arabic and English text. | سطر شريط السلة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.idle.title | "Still there?" question must have Arabic and English text. | سؤال «هل ما زلت معنا؟» يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.idle.continueButton | "Keep ordering" button must have Arabic and English text. | زر المتابعة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.payment.paying | "Paying" text must have Arabic and English text. | نص «جارٍ الدفع» يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.payment.presentCard | Present-your-card line must have Arabic and English text. | تعليمات تقديم البطاقة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.confirmation.printButton | "Print receipt" button must have Arabic and English text. | زر طباعة الفاتورة يجب أن يكون بالعربي والإنجليزي.",
+  "error type userScreens.confirmation.printHint | Line under the print button must have Arabic and English text. | سطر تحت زر الطباعة يجب أن يكون بالعربي والإنجليزي.",
+  "error type receipts.seller.name | Seller's name (as registered) must have Arabic and English text. | اسم البائع (كما في السجل) يجب أن يكون بالعربي والإنجليزي.",
+  "error type receipts.seller.address | Branch address must have Arabic and English text. | عنوان الفرع يجب أن يكون بالعربي والإنجليزي.",
+  "error type receipts.collectLine | Collection line must have Arabic and English text. | سطر الاستلام يجب أن يكون بالعربي والإنجليزي.",
+  "error type receipts.thankYou | Thank-you line must have Arabic and English text. | سطر الشكر يجب أن يكون بالعربي والإنجليزي.",
+  "error type receipts.footer | Extra line at the foot must have Arabic and English text. | سطر إضافي في الأسفل يجب أن يكون بالعربي والإنجليزي.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every int out of range or not whole 1`] = `
+[
+  "error range userScreens.welcome.slideSeconds | Seconds per picture must be between 3 and 30. | مدة كل صورة (ثانية) يجب أن يكون بين 3 و30.",
+  "error range userScreens.menu.bandSeconds | Menu band changes every (seconds) must be between 3 and 30. | تبديل صور شريط المنيو كل (ثانية) يجب أن يكون بين 3 و30.",
+  "error range userScreens.menu.addOnsSeconds | Add-ons window closes after (seconds) must be between 5 and 60. | نافذة الإضافات تُغلق بعد (ثانية) يجب أن يكون بين 5 و60.",
+  "error range kioskBehavior.idleSeconds | Seconds without a touch before "Still there?" must be between 15 and 600. | ثواني بلا لمس قبل «هل ما زلت معنا؟» يجب أن يكون بين 15 و600.",
+  "error range kioskBehavior.idleWarningSeconds | Seconds the question waits before the order is cleared must be between 5 and 60. | مهلة السؤال قبل إلغاء الطلب (ثانية) يجب أن يكون بين 5 و60.",
+  "error range kioskBehavior.confirmationReturnSeconds | Back to the welcome screen after printing (seconds) must be between 3 and 60. | الرجوع للترحيب بعد الطباعة (ثانية) يجب أن يكون بين 3 و60.",
+  "error range kioskBehavior.confirmationLingerSeconds | Longest the confirmation stays (seconds) must be between 30 and 300. | أطول بقاء لصفحة التأكيد (ثانية) يجب أن يكون بين 30 و300.",
+  "error range kioskBehavior.languageResetSeconds | Back to the default language after (seconds) on the welcome screen must be between 15 and 300. | رجوع اللغة الافتراضية بعد (ثانية) على الترحيب يجب أن يكون بين 15 و300.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every light state bad 1`] = `
+[
+  "error led ledStates.signals.criticalError | Critical error: choose a colour. | خطأ حرج: اختر لونًا.",
+  "error led ledStates.signals.hardwareFailure | Hardware failure: choose a colour. | عطل في الأجهزة: اختر لونًا.",
+  "error led ledStates.signals.deviceUnavailable | Payment terminal unavailable or stuck: choose a colour. | جهاز الدفع غير متاح / عالق: اختر لونًا.",
+  "error led ledStates.signals.backOfficeUnreachable | Sales not reaching the server: choose a colour. | المبيعات لا تصل للخادم: اختر لونًا.",
+  "error led ledStates.signals.printerError | Printer error: choose a colour. | خطأ في الطابعة: اختر لونًا.",
+  "error led ledStates.signals.paperOut | No paper: choose a colour. | لا يوجد ورق: اختر لونًا.",
+  "error led ledStates.signals.offline | No internet: choose a colour. | لا يوجد إنترنت: اختر لونًا.",
+  "error led ledStates.signals.paymentProcessing | Payment in progress: choose a colour. | الدفع جارٍ: اختر لونًا.",
+  "error led ledStates.signals.busy | Busy (a customer is ordering): choose a colour. | مشغول (زبون يطلب): اختر لونًا.",
+  "error led ledStates.signals.ready | Ready: choose a colour. | جاهز: اختر لونًا.",
+  "error led ledStates.signals.idle | Idle: choose a colour. | خامل: اختر لونًا.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error led ledStates.signals.criticalError | Critical error: the pattern must be solid, blink or pulse. | خطأ حرج: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.hardwareFailure | Hardware failure: the pattern must be solid, blink or pulse. | عطل في الأجهزة: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.deviceUnavailable | Payment terminal unavailable or stuck: the pattern must be solid, blink or pulse. | جهاز الدفع غير متاح / عالق: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.backOfficeUnreachable | Sales not reaching the server: the pattern must be solid, blink or pulse. | المبيعات لا تصل للخادم: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.printerError | Printer error: the pattern must be solid, blink or pulse. | خطأ في الطابعة: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.paperOut | No paper: the pattern must be solid, blink or pulse. | لا يوجد ورق: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.offline | No internet: the pattern must be solid, blink or pulse. | لا يوجد إنترنت: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.paymentProcessing | Payment in progress: the pattern must be solid, blink or pulse. | الدفع جارٍ: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.busy | Busy (a customer is ordering): the pattern must be solid, blink or pulse. | مشغول (زبون يطلب): النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.ready | Ready: the pattern must be solid, blink or pulse. | جاهز: النمط ثابت أو وميض أو نبض.",
+  "error led ledStates.signals.idle | Idle: the pattern must be solid, blink or pulse. | خامل: النمط ثابت أو وميض أو نبض.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every required value missing 1`] = `
+[
+  "error required branding.layout | Screen layout is required. | شكل الشاشات مطلوب.",
+  "error required branding.appName | App name is required. | اسم التطبيق مطلوب.",
+  "error required branding.brandName | Brand name is required. | اسم العلامة مطلوب.",
+  "error required branding.colors.primary | Primary (actions, prices) is required. | اللون الأساسي (الأزرار والأسعار) مطلوب.",
+  "error required branding.colors.onPrimary | Text on primary is required. | النص على اللون الأساسي مطلوب.",
+  "error required branding.colors.secondary | Secondary (dark surfaces, headlines) is required. | اللون الثانوي (الأسطح الداكنة والعناوين) مطلوب.",
+  "error required branding.colors.accent | Accent is required. | لون التمييز مطلوب.",
+  "error required branding.colors.background | Page background is required. | خلفية الصفحات مطلوب.",
+  "error required branding.colors.surface | Light surfaces is required. | الأسطح الفاتحة مطلوب.",
+  "error required branding.colors.text | Text is required. | لون النص مطلوب.",
+  "error required branding.colors.textMuted | Secondary text is required. | النص الثانوي مطلوب.",
+  "error required branding.colors.border | Separators is required. | الفواصل مطلوب.",
+  "error required branding.colors.success | Success is required. | لون النجاح مطلوب.",
+  "error required branding.colors.highlightAccent | Small accents is required. | لمسات صغيرة مطلوب.",
+  "error required branding.fonts.latin | Latin font is required. | الخط الإنجليزي مطلوب.",
+  "error required branding.fonts.arabic | Arabic font is required. | الخط العربي مطلوب.",
+  "error required userScreens.welcome.mediaMode | What the welcome screen shows is required. | ما يعرض أعلى شاشة الترحيب مطلوب.",
+  "error required userScreens.welcome.slideSeconds | Seconds per picture is required. | مدة كل صورة (ثانية) مطلوب.",
+  "error required userScreens.welcome.title | Order-type title is required. | عنوان اختيار نوع الطلب مطلوب.",
+  "error required userScreens.menu.bandSeconds | Menu band changes every (seconds) is required. | تبديل صور شريط المنيو كل (ثانية) مطلوب.",
+  "error required userScreens.menu.addOnsSeconds | Add-ons window closes after (seconds) is required. | نافذة الإضافات تُغلق بعد (ثانية) مطلوب.",
+  "error required userScreens.payment.title | Payment page title is required. | عنوان صفحة الدفع مطلوب.",
+  "error required userScreens.payment.instruction | Payment instruction is required. | تعليمات الدفع مطلوب.",
+  "error required userScreens.confirmation.title | Confirmation title is required. | عنوان التأكيد مطلوب.",
+  "error required userScreens.confirmation.collectLine | Collection line is required. | سطر الاستلام مطلوب.",
+  "error required kioskBehavior.idleSeconds | Seconds without a touch before "Still there?" is required. | ثواني بلا لمس قبل «هل ما زلت معنا؟» مطلوب.",
+  "error required kioskBehavior.idleWarningSeconds | Seconds the question waits before the order is cleared is required. | مهلة السؤال قبل إلغاء الطلب (ثانية) مطلوب.",
+  "error required kioskBehavior.confirmationReturnSeconds | Back to the welcome screen after printing (seconds) is required. | الرجوع للترحيب بعد الطباعة (ثانية) مطلوب.",
+  "error required kioskBehavior.confirmationLingerSeconds | Longest the confirmation stays (seconds) is required. | أطول بقاء لصفحة التأكيد (ثانية) مطلوب.",
+  "error required kioskBehavior.languageResetSeconds | Back to the default language after (seconds) on the welcome screen is required. | رجوع اللغة الافتراضية بعد (ثانية) على الترحيب مطلوب.",
+  "error required localization.languages | Kiosk languages is required. | لغات الكشك مطلوب.",
+  "error required localization.defaultLanguage | Language for each new customer is required. | اللغة عند كل زبون جديد مطلوب.",
+  "error required hardware.printer.adapter | Printer and connection is required. | نوع الطابعة والاتصال مطلوب.",
+  "error required hardware.statusLed.adapter | Light is required. | جهاز الضوء مطلوب.",
+  "error required hardware.presenceSensor.adapter | Sensor is required. | جهاز الحساس مطلوب.",
+  "error required hardware.scanner.adapter | Scanner is required. | الماسح مطلوب.",
+  "error required ledStates.signals.criticalError | Critical error is required. | خطأ حرج مطلوب.",
+  "error required ledStates.signals.hardwareFailure | Hardware failure is required. | عطل في الأجهزة مطلوب.",
+  "error required ledStates.signals.deviceUnavailable | Payment terminal unavailable or stuck is required. | جهاز الدفع غير متاح / عالق مطلوب.",
+  "error required ledStates.signals.backOfficeUnreachable | Sales not reaching the server is required. | المبيعات لا تصل للخادم مطلوب.",
+  "error required ledStates.signals.printerError | Printer error is required. | خطأ في الطابعة مطلوب.",
+  "error required ledStates.signals.paperOut | No paper is required. | لا يوجد ورق مطلوب.",
+  "error required ledStates.signals.offline | No internet is required. | لا يوجد إنترنت مطلوب.",
+  "error required ledStates.signals.paymentProcessing | Payment in progress is required. | الدفع جارٍ مطلوب.",
+  "error required ledStates.signals.busy | Busy (a customer is ordering) is required. | مشغول (زبون يطلب) مطلوب.",
+  "error required ledStates.signals.ready | Ready is required. | جاهز مطلوب.",
+  "error required ledStates.signals.idle | Idle is required. | خامل مطلوب.",
+  "error required ledStates.priority | Which wins when several hold at once is required. | الأولوية عند اجتماع أكثر من حالة مطلوب.",
+  "error required receipts.documentType | What is printed is required. | نوع الورقة المطبوعة مطلوب.",
+  "error required receipts.collectLine | Collection line is required. | سطر الاستلام مطلوب.",
+  "error required receipts.thankYou | Thank-you line is required. | سطر الشكر مطلوب.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every text not text 1`] = `
+[
+  "error type receipts.seller.vatNumber | VAT number (15 digits) must be text. | الرقم الضريبي (15 رقماً) يجب أن يكون نصًا.",
+  "error type receipts.seller.crNumber | Commercial registration must be text. | السجل التجاري يجب أن يكون نصًا.",
+  "error type receipts.seller.phone | Branch phone (empty: not printed) must be text. | هاتف الفرع (فارغ: لا يُطبع) يجب أن يكون نصًا.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > every text too long or blank 1`] = `
+[
+  "error length receipts.seller.vatNumber | VAT number (15 digits) is longer than 15 characters. | الرقم الضريبي (15 رقماً) أطول من 15 حرفًا.",
+  "error length receipts.seller.crNumber | Commercial registration is longer than 20 characters. | السجل التجاري أطول من 20 حرفًا.",
+  "error length receipts.seller.phone | Branch phone (empty: not printed) is longer than 20 characters. | هاتف الفرع (فارغ: لا يُطبع) أطول من 20 حرفًا.",
+  "error vat receipts.seller.vatNumber | A Saudi VAT number has 15 digits and starts and ends with 3. | الرقم الضريبي السعودي 15 رقمًا يبدأ وينتهي بـ 3.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > light order bad 1`] = `
+[
+  "error ledPriority ledStates.priority | The light's order must list every condition once. | ترتيب الضوء يجب أن يذكر كل حالة مرة واحدة.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error type ledStates.priority | Which wins when several hold at once must be a list. | الأولوية عند اجتماع أكثر من حالة يجب أن يكون قائمة.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > logo shape rules 1`] = `
+[
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error orientation branding.logo | Logo must be portrait. | الشعار يجب أن يكون طوليًا.",
+  "warning aspect branding.logo | Logo is landscape (1920×1080); the screen is portrait, so part of it will be cropped. | الشعار أفقي (١٩٢٠×١٠٨٠)، والشاشة طولية، فسيُقص جزء منه.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error orientation branding.logo | Logo must be portrait. | الشعار يجب أن يكون طوليًا.",
+  "warning aspect branding.logo | Logo is square (1000×1000); the screen is portrait, so part of it will be cropped. | الشعار مربع (١٠٠٠×١٠٠٠)، والشاشة طولية، فسيُقص جزء منه.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error orientation branding.logo | Logo must be landscape. | الشعار يجب أن يكون عرضيًا.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning aspect branding.logo | Logo is landscape (1920×1080); the screen is portrait, so part of it will be cropped. | الشعار أفقي (١٩٢٠×١٠٨٠)، والشاشة طولية، فسيُقص جزء منه.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error orientation branding.logo | Logo must be landscape. | الشعار يجب أن يكون عرضيًا.",
+  "warning aspect branding.logo | Logo is square (1000×1000); the screen is portrait, so part of it will be cropped. | الشعار مربع (١٠٠٠×١٠٠٠)، والشاشة طولية، فسيُقص جزء منه.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error orientation branding.logo | Logo must be square. | الشعار يجب أن يكون مربعًا.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "error orientation branding.logo | Logo must be square. | الشعار يجب أن يكون مربعًا.",
+  "warning aspect branding.logo | Logo is landscape (1920×1080); the screen is portrait, so part of it will be cropped. | الشعار أفقي (١٩٢٠×١٠٨٠)، والشاشة طولية، فسيُقص جزء منه.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning aspect branding.logo | Logo is square (1000×1000); the screen is portrait, so part of it will be cropped. | الشعار مربع (١٠٠٠×١٠٠٠)، والشاشة طولية، فسيُقص جزء منه.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > neutral preset 1`] = `
+[
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > restaurant preset 1`] = `
+[
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;
+
+exports[`validateDesign, rule by rule > too many files 1`] = `
+[
+  "warning resolution branding.logoPrint | Print logo is 1080×1920; above 1200×800 it costs memory and start-up time on the kiosk. | شعار الطباعة مقاسه ١٠٨٠×١٩٢٠، أكبر من ١٢٠٠×٨٠٠، فيستهلك ذاكرة الكشك ويبطئ تشغيله.",
+  "error count userScreens.welcome.media | Welcome pictures and videos: at most 8 files. | صور وفيديوهات الترحيب: ٨ ملفات كحد أقصى.",
+  "error count userScreens.welcome.mediaEn | Welcome pictures and videos in English: at most 8 files. | صور وفيديوهات الترحيب للإنجليزية: ٨ ملفات كحد أقصى.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+]
+`;

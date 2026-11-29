@@ -1,0 +1,42 @@
+import 'package:flutter/widgets.dart';
+
+import '../kiosk_flow.dart';
+import '../restaurant/r_parts.dart' show Scrim;
+import 'c_confirmation.dart';
+import 'c_customise.dart';
+import 'c_menu.dart';
+import 'c_overlays.dart';
+import 'c_payment.dart';
+import 'c_welcome.dart';
+
+/// The café layout: the screen being shown and the pop-ups over it.
+class CafeScreens extends StatelessWidget {
+  const CafeScreens({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = flow.screen;
+    final (String id, Widget base) = switch (s) {
+      KScreen.menu || KScreen.cart => ('menu', CMenu(flow: flow)),
+      KScreen.customise => ('customise', CCustomise(flow: flow)),
+      KScreen.payment => ('payment', CPaymentPage(flow: flow)),
+      KScreen.confirmation => ('confirmation', CConfirmation(flow: flow)),
+      _ => ('welcome', CWelcome(flow: flow)),
+    };
+    return Stack(children: [
+      Positioned.fill(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: SizedBox.expand(key: ValueKey(id), child: base),
+        ),
+      ),
+      if (s == KScreen.cart) ...[Scrim(onTap: flow.backToMenu), CCartSheet(flow: flow)],
+      if (s == KScreen.payment && flow.pay != PayStage.page) ...[
+        const Scrim(share: .45),
+        flow.pay == PayStage.failed ? CPayFailed(flow: flow) : CPayModal(flow: flow),
+      ],
+      if (flow.idleWarning) ...[const Scrim(), CIdle(flow: flow)],
+    ]);
+  }
+}
