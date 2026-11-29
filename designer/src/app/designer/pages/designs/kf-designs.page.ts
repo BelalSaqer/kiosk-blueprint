@@ -192,7 +192,7 @@ export class KfDesignsPage implements OnInit {
   async download(r: KfDesignRow) {
     this.busy.set(true);
     this.error.set('');
-    try { this.store.download(r.id); } catch (e) { this.error.set(errorText(e)); } finally { this.busy.set(false); }
+    try { await this.store.download(r.id); } catch (e) { this.error.set(errorText(e)); } finally { this.busy.set(false); }
   }
 
   async openFile(ev: Event) {

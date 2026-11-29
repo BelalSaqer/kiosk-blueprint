@@ -59,6 +59,33 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            // The demo: the designer alone, keeping designs in the browser (no server). Production settings,
+            // another store (fileReplacements) and its own folder, so server/wwwroot is left alone.
+            "demo": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "850kB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kB",
+                  "maximumError": "12kB"
+                }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/designer/state/store.provider.ts",
+                  "with": "src/app/designer/state/store.provider.demo.ts"
+                }
+              ],
+              "outputPath": {
+                "base": "dist/demo",
+                "browser": ""
+              }
             }
           },
           "defaultConfiguration": "production"
@@ -71,6 +98,9 @@
             },
             "development": {
               "buildTarget": "kiosk-designer:build:development"
+            },
+            "demo": {
+              "buildTarget": "kiosk-designer:build:development,demo"
             }
           },
           "defaultConfiguration": "development",

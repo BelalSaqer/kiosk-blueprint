@@ -3,3 +3,4 @@ node_modules/
 bin/
 obj/
 server/App_Data/
+designer/dist/
