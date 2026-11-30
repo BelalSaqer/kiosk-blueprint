@@ -136,7 +136,12 @@ class KioskFlow extends ChangeNotifier {
   // Payment
   PayStage pay = PayStage.page;
   int payLeft = paySeconds;
+  /// How long the kiosk waits for a card.
   static const paySeconds = 60;
+  /// The staff screens go back to the welcome screen after this long without a touch.
+  static const staffTimeoutSeconds = 120;
+  /// The log keeps this many lines, newest first.
+  static const logLines = 40;
 
   // Idle
   int idleFor = 0;
@@ -155,16 +160,20 @@ class KioskFlow extends ChangeNotifier {
   bool statusViaGesture = false;
 
   // ── Reading the design ──
-  Object? v(String path) => getPath(design.config, path);
-  int n(String path, int fallback) {
-    final x = v(path);
+  /// A setting of the design shown, as stored (null when missing).
+  Object? _setting(String path) => getPath(design.config, path);
+
+  /// A whole number of seconds from the design, or [fallback] when it is missing or not a number.
+  int _seconds(String path, int fallback) {
+    final x = _setting(path);
     return x is num ? x.toInt() : fallback;
   }
 
-  bool b(String path) => v(path) == true;
+  /// Whether the design turns a setting on (only `true` counts).
+  bool _isOn(String path) => _setting(path) == true;
 
   List<String> get languages {
-    final l = v('localization.languages');
+    final l = _setting('localization.languages');
     final out = l is List ? [for (final x in l) if (x == 'ar' || x == 'en') x as String] : <String>[];
     return out.isEmpty ? const ['ar', 'en'] : out;
   }
@@ -172,19 +181,19 @@ class KioskFlow extends ChangeNotifier {
   bool get defaultEn {
     final langs = languages;
     if (langs.length == 1) return langs.first == 'en';
-    return v('localization.defaultLanguage') == 'en';
+    return _setting('localization.defaultLanguage') == 'en';
   }
 
   bool get canSwitchLanguage => languages.length > 1;
   bool get isCafe => design.isCafe;
-  int get idleSeconds => n('kioskBehavior.idleSeconds', 30).clamp(5, 3600);
-  int get idleWarningSeconds => n('kioskBehavior.idleWarningSeconds', 10).clamp(3, 600);
+  int get idleSeconds => _seconds('kioskBehavior.idleSeconds', 30).clamp(5, 3600);
+  int get idleWarningSeconds => _seconds('kioskBehavior.idleWarningSeconds', 10).clamp(3, 600);
 
   void _note(String what) {
     final t = DateTime.now();
     String two(int x) => x.toString().padLeft(2, '0');
     log.insert(0, '${two(t.hour)}:${two(t.minute)}:${two(t.second)}  $what');
-    if (log.length > 40) log.removeLast();
+    if (log.length > logLines) log.removeLast();
   }
 
   // ── Time ──
@@ -215,7 +224,7 @@ class KioskFlow extends ChangeNotifier {
     }
 
     if (screen == KScreen.welcome && canSwitchLanguage && en != defaultEn &&
-        idleFor >= n('kioskBehavior.languageResetSeconds', 45).clamp(5, 3600)) {
+        idleFor >= _seconds('kioskBehavior.languageResetSeconds', 45).clamp(5, 3600)) {
       en = defaultEn;
       changed = true;
     }
@@ -239,7 +248,7 @@ class KioskFlow extends ChangeNotifier {
     if (screen == KScreen.confirmation) {
       confirmAge++;
       if (receiptOpen) {
-        if (confirmAge >= n('kioskBehavior.confirmationLingerSeconds', 90).clamp(10, 3600)) _toWelcome();
+        if (confirmAge >= _seconds('kioskBehavior.confirmationLingerSeconds', 90).clamp(10, 3600)) _toWelcome();
       } else {
         confirmLeft--;
         if (confirmLeft <= 0) _toWelcome();
@@ -247,7 +256,7 @@ class KioskFlow extends ChangeNotifier {
       changed = true;
     }
 
-    if (staffScreens.contains(screen) && idleFor >= 120) {
+    if (staffScreens.contains(screen) && idleFor >= staffTimeoutSeconds) {
       _toWelcome();
       changed = true;
     }
@@ -260,7 +269,7 @@ class KioskFlow extends ChangeNotifier {
 
   /// A tap on a control: its sound, when the design has one.
   void tapSound() {
-    if (!soundOn || !b('kioskBehavior.tapSound')) return;
+    if (!soundOn || !_isOn('kioskBehavior.tapSound')) return;
     unawaited(SystemSound.play(SystemSoundType.click).catchError((Object _) {}));
   }
 
@@ -323,7 +332,7 @@ class KioskFlow extends ChangeNotifier {
     if (!restaurantAddOnIds.contains(p.id)) {
       addOnsOpen = true;
       addOnsPicked.clear();
-      addOnsLeft = n('userScreens.menu.addOnsSeconds', 15).clamp(3, 600);
+      addOnsLeft = _seconds('userScreens.menu.addOnsSeconds', 15).clamp(3, 600);
     }
     notifyListeners();
   }
@@ -339,7 +348,7 @@ class KioskFlow extends ChangeNotifier {
 
   void toggleAddOn(String id) {
     addOnsPicked.contains(id) ? addOnsPicked.remove(id) : addOnsPicked.add(id);
-    addOnsLeft = n('userScreens.menu.addOnsSeconds', 15).clamp(3, 600);
+    addOnsLeft = _seconds('userScreens.menu.addOnsSeconds', 15).clamp(3, 600);
     notifyListeners();
   }
 
@@ -473,10 +482,10 @@ class KioskFlow extends ChangeNotifier {
 
   // ── The payment device ──
   /// The design's provider: 'terminal-a' (the default) or 'built-in-reader'.
-  String get provider => v('hardware.payment.provider') == 'built-in-reader' ? 'built-in-reader' : 'terminal-a';
+  String get provider => _setting('hardware.payment.provider') == 'built-in-reader' ? 'built-in-reader' : 'terminal-a';
 
   /// Card payment is on unless the design turns the payment device off.
-  bool get cardEnabled => v('hardware.payment.enabled') != false;
+  bool get cardEnabled => _setting('hardware.payment.enabled') != false;
 
   /// The reader (see payment_device.dart); null: no card here, the customer pays at the cashier.
   PaymentDevice? get paymentDevice {
@@ -534,7 +543,7 @@ class KioskFlow extends ChangeNotifier {
     _note(atCashier ? 'Order $number sent: pay at the cashier (${money(cart.total)} SAR)' : 'Order $number paid (demo, ${money(cart.total)} SAR)');
     cart.clear();
     pay = PayStage.page;
-    confirmLeft = n('kioskBehavior.confirmationReturnSeconds', 10).clamp(3, 600);
+    confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds', 10).clamp(3, 600);
     confirmAge = 0;
     receiptOpen = printerOn && printMode == 'always';
     _go(KScreen.confirmation);
@@ -555,8 +564,8 @@ class KioskFlow extends ChangeNotifier {
   }
 
   // ── Confirmation ──
-  bool get printerOn => b('hardware.printer.enabled');
-  String get printMode => v('hardware.printer.autoPrint') == 'onRequest' ? 'onRequest' : 'always';
+  bool get printerOn => _isOn('hardware.printer.enabled');
+  String get printMode => _setting('hardware.printer.autoPrint') == 'onRequest' ? 'onRequest' : 'always';
 
   void showReceipt() {
     receiptOpen = true;
