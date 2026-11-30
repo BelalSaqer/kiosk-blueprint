@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'design/catalog.dart';
 import 'design/design_source.dart';
 import 'design/kiosk_look.dart';
-import 'screens/kiosk_flow.dart';
+import 'flow/kiosk_flow.dart';
 import 'screens/kiosk_shell.dart';
 
 /// The kiosk app: reads the catalog and its own settings, picks the design

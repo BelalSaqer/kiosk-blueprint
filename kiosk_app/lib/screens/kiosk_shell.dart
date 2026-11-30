@@ -4,7 +4,7 @@ import '../design/kiosk_look.dart';
 import '../widgets/kiosk_widgets.dart';
 import 'cafe/cafe_screens.dart';
 import 'common/receipt_preview.dart';
-import 'kiosk_flow.dart';
+import '../flow/kiosk_flow.dart';
 import 'restaurant/restaurant_screens.dart';
 import 'staff/staff_screens.dart';
 import '../design/kiosk_type.dart';

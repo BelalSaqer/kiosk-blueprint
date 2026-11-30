@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
 import '../../widgets/kiosk_widgets.dart';
-import '../kiosk_flow.dart';
+import '../../flow/kiosk_flow.dart';
 import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
 

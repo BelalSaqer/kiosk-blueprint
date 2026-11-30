@@ -4,7 +4,7 @@ import '../../design/catalog.dart' show Words;
 import '../../design/kiosk_look.dart';
 import '../../order/cart.dart';
 import '../../widgets/kiosk_widgets.dart';
-import '../kiosk_flow.dart';
+import '../../flow/kiosk_flow.dart';
 
 /// The printed receipt, shown on the screen instead (nothing is printed):
 /// every line in Arabic with the same line in English under it, centred.

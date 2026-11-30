@@ -5,7 +5,7 @@ import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../common/welcome_media.dart';
-import '../kiosk_flow.dart';
+import '../../flow/kiosk_flow.dart';
 import 'r_parts.dart';
 import '../../design/kiosk_type.dart';
 

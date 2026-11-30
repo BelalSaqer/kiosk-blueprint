@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../kiosk_flow.dart';
+import '../../flow/kiosk_flow.dart';
 import 'r_confirmation.dart';
 import 'r_menu.dart';
 import 'r_overlays.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../kiosk_flow.dart';
+import '../../flow/kiosk_flow.dart';
 import '../restaurant/r_parts.dart' show Scrim;
 import 'c_confirmation.dart';
 import 'c_customise.dart';

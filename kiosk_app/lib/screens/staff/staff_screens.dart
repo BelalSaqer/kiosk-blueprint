@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../kiosk_flow.dart';
+import '../../flow/kiosk_flow.dart';
 import 'change_pin.dart';
 import 'kiosk_status.dart';
 import 'load_design.dart';
