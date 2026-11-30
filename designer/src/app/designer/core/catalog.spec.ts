@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getPath, isVisible, setPath } from './catalog';
 import { KfObject, KfProperty } from './models';
@@ -49,5 +50,22 @@ describe('isVisible', () => {
   it('needs every condition joined by "&"', () => {
     expect(isVisible(config, shownWhen('mode=video & printer.enabled=true'))).toBe(true);
     expect(isVisible(config, shownWhen('mode=video & printer.enabled=false'))).toBe(false);
+  });
+});
+
+describe('catalog.json, the shared contract', () => {
+  // The designer's copy is the one edited. The kiosk ships its own copy, and the designer build
+  // copies it into the server's wwwroot; all three must be the same file, byte for byte.
+  const copy = (path: string) => readFileSync(new URL(path, import.meta.url));
+  const designer = copy('../../../../public/catalog.json');
+
+  it('the kiosk app ships the same file (kiosk_app/assets/catalog.json)', () => {
+    const kiosk = copy('../../../../../kiosk_app/assets/catalog.json');
+    expect(kiosk.equals(designer), 'kiosk_app/assets/catalog.json differs from designer/public/catalog.json: copy the designer one over it').toBe(true);
+  });
+
+  it('the built designer in server/wwwroot carries the same file', () => {
+    const wwwroot = copy('../../../../../server/wwwroot/catalog.json');
+    expect(wwwroot.equals(designer), 'server/wwwroot/catalog.json differs from designer/public/catalog.json: run npm run build').toBe(true);
   });
 });
