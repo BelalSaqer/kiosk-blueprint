@@ -8,12 +8,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_app/app.dart';
 import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/design/design_source.dart';
 import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/design/kiosk_design.dart';
 import 'package:kiosk_app/screens/kiosk_flow.dart';
+import 'package:kiosk_app/screens/kiosk_shell.dart';
 
 /// The catalog the kiosk ships with, as text.
 final catalogJson = File('assets/catalog.json').readAsStringSync();
@@ -50,3 +53,29 @@ Future<void> seconds(WidgetTester tester, int seconds) async {
 
 /// The log lines without their time ("12:00:01  Staff signed in" → "Staff signed in").
 List<String> logText(KioskFlow flow) => [for (final l in flow.log) l.replaceFirst(RegExp(r'^\d\d:\d\d:\d\d  '), '')];
+
+/// The whole kiosk, screens and all, on a 1080×1920 window showing [preset], with [edits] made
+/// before it is drawn. Taken down when the test ends.
+Future<KioskFlow> showKiosk(WidgetTester tester, String preset, [Map<String, Object?> edits = const {}]) async {
+  // A kiosk from an earlier value goes first: a new KioskApp in its place would keep its state.
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 1));
+  tester.view.physicalSize = const Size(1080, 1920);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final store = MemoryStore()..files[KioskSettings.fileName] = jsonEncode({'design': 'builtin:$preset'});
+  await tester.pumpWidget(KioskApp(store: store, catalogJson: catalogJson, onlineFonts: false));
+  for (var i = 0; i < 10 && find.byType(KioskShell).evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+  final flow = tester.widget<KioskShell>(find.byType(KioskShell)).flow;
+  edits.forEach((k, v) => setSetting(flow, k, v));
+  flow.applyDesign(flow.design); // the screens read the edits on their next build
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+  return flow;
+}

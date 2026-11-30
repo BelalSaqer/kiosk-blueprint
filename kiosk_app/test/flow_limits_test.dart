@@ -3,16 +3,10 @@
 // not the catalog's min and max (the kiosk is looser); phase 5 decides whether the
 // catalog becomes the one source, and changes these expectations on purpose.
 
-import 'dart:convert';
-
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosk_app/app.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
-import 'package:kiosk_app/design/design_source.dart';
 import 'package:kiosk_app/screens/kiosk_flow.dart';
-import 'package:kiosk_app/screens/kiosk_shell.dart';
 import 'package:kiosk_app/widgets/kiosk_widgets.dart';
 
 import 'support/flow_harness.dart';
@@ -117,31 +111,6 @@ void main() {
   });
 
   group('screen seconds: the welcome posters and the menu band', () {
-    /// The kiosk on a 1080×1920 window showing [preset], with [edits] made before the first frame.
-    Future<KioskFlow> showKiosk(WidgetTester tester, String preset, Map<String, Object?> edits) async {
-      // A kiosk from an earlier value goes first: a new KioskApp in its place would keep its state.
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 1));
-      tester.view.physicalSize = const Size(1080, 1920);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final store = MemoryStore()..files[KioskSettings.fileName] = jsonEncode({'design': 'builtin:$preset'});
-      await tester.pumpWidget(KioskApp(store: store, catalogJson: catalogJson, onlineFonts: false));
-      for (var i = 0; i < 10 && find.byType(KioskShell).evaluate().isEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-      final flow = tester.widget<KioskShell>(find.byType(KioskShell)).flow;
-      edits.forEach((k, v) => setSetting(flow, k, v));
-      flow.applyDesign(flow.design); // the screens read the edits on their next build
-      addTearDown(() async {
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 1));
-      });
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      return flow;
-    }
-
     /// The second at which [second] first shows (the poster or band item after [first]).
     Future<int> firstChange(WidgetTester tester, Finder first, Finder second, {int max = 700}) async {
       expect(first, findsWidgets);
