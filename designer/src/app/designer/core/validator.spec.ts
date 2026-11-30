@@ -70,13 +70,269 @@ const CASES: [string, () => string[]][] = [
     ['hardware.statusLed.enabled', true], ['hardware.statusLed.blink', false], ...catalog.ledConditions.map((c): [string, KfJson] => [`ledStates.signals.${c}.pattern`, 'blink'])]))],
 ];
 
+/** An issue as "severity code path": what a reader checks first (the words are checked below, and in the sweeps). */
+const brief = (line: string) => line.split(' | ')[0];
+
+/**
+ * The cases that sweep the whole catalog (every setting of a type at once) stay snapshots: their
+ * value is "nothing changed in any setting", and written out they would be hundreds of lines to
+ * update with every setting added to the catalog. Every other case is spelt out below.
+ */
+const SWEEPS = ['every required value missing', 'every colour wrong', 'every i18n blank', 'every i18n near and over its limit',
+  'every i18n not an object', 'every bool not a bool', 'every light state bad'];
+
+/** What every preset gives before any edit: a simplified tax invoice with no seller yet (only warnings). */
+const PRESET_BASELINE = ['warning invoiceDetails receipts.seller.name', 'warning invoiceDetails receipts.seller.address', 'warning invoiceDetails receipts.seller.vatNumber'];
+
+/** Each targeted case's issues, in order. */
+const EXPECTED: Record<string, string[]> = {
+  'café preset': [...PRESET_BASELINE],
+  'cross checks: contrast': [
+    'error contrast branding.colors.text',
+    'error contrast branding.colors.text',
+    ...PRESET_BASELINE,
+    'warning contrast branding.colors.text',
+    'warning contrast branding.colors.text',
+    'error contrast branding.colors.onPrimary',
+    'warning contrast branding.colors.onPrimary',
+    ...PRESET_BASELINE,
+  ],
+  'cross checks: languages and welcome media': [
+    'error language localization.defaultLanguage',
+    'error required userScreens.welcome.media',
+    ...PRESET_BASELINE,
+  ],
+  'cross checks: network printer and light': [
+    ...PRESET_BASELINE,
+    'warning printerHost hardware.printer.networkHost',
+    'warning ledPattern ledStates.signals.criticalError',
+    'warning ledPattern ledStates.signals.hardwareFailure',
+    'warning ledPattern ledStates.signals.deviceUnavailable',
+    'warning ledPattern ledStates.signals.backOfficeUnreachable',
+    'warning ledPattern ledStates.signals.printerError',
+    'warning ledPattern ledStates.signals.paperOut',
+    'warning ledPattern ledStates.signals.offline',
+    'warning ledPattern ledStates.signals.paymentProcessing',
+    'warning ledPattern ledStates.signals.busy',
+    'warning ledPattern ledStates.signals.ready',
+    'warning ledPattern ledStates.signals.idle',
+  ],
+  'cross checks: printing': [
+    'error printer hardware.printer.autoPrint',
+    'warning receipt receipts.documentType',
+    ...PRESET_BASELINE,
+  ],
+  'cross checks: tax invoice and VAT': [
+    'warning invoiceDetails receipts.seller.name',
+    'warning invoiceDetails receipts.seller.address',
+    'warning invoiceDetails receipts.seller.vatNumber',
+    'error vat receipts.seller.vatNumber',
+    'warning invoiceDetails receipts.seller.name',
+    'warning invoiceDetails receipts.seller.address',
+  ],
+  'every asset is "clip"': [
+    'error kind branding.logo',
+    'error kind branding.logoPrint',
+    'warning resolution branding.logoPrint',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "flat"': [
+    'error format branding.logo',
+    'error format branding.logoPrint',
+    'error format userScreens.welcome.media.0',
+    'error format userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "good"': ['warning resolution branding.logoPrint', ...PRESET_BASELINE],
+  'every asset is "huge"': [
+    'error size branding.logo',
+    'warning resolution branding.logo',
+    'error size branding.logoPrint',
+    'warning resolution branding.logoPrint',
+    'error size userScreens.welcome.media.0',
+    'warning resolution userScreens.welcome.media.0',
+    'warning aspect userScreens.welcome.media.0',
+    'error size userScreens.welcome.mediaEn.0',
+    'warning resolution userScreens.welcome.mediaEn.0',
+    'warning aspect userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "long"': [
+    'error kind branding.logo',
+    'error kind branding.logoPrint',
+    'warning resolution branding.logoPrint',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "missing"': [
+    'error missing branding.logo',
+    'error missing branding.logoPrint',
+    'error missing userScreens.welcome.media.0',
+    'error missing userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "mkv"': [
+    'error kind branding.logo',
+    'error kind branding.logoPrint',
+    'warning format userScreens.welcome.media.0',
+    'warning format userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "square"': [
+    'warning resolution branding.logoPrint',
+    'warning aspect userScreens.welcome.media.0',
+    'warning aspect userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "tiny"': [
+    'error resolution branding.logo',
+    'error resolution branding.logoPrint',
+    'error resolution userScreens.welcome.media.0',
+    'warning aspect userScreens.welcome.media.0',
+    'error resolution userScreens.welcome.mediaEn.0',
+    'warning aspect userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+  ],
+  'every asset is "wide"': [
+    'warning resolution branding.logoPrint',
+    'warning aspect userScreens.welcome.media.0',
+    'warning aspect userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+  ],
+  'every asset not a file': [
+    'error asset branding.logo',
+    'error asset branding.logoPrint',
+    'error asset userScreens.welcome.media.0',
+    'error asset userScreens.welcome.mediaEn.0',
+    ...PRESET_BASELINE,
+    'error type userScreens.welcome.media',
+    'error type userScreens.welcome.mediaEn',
+    'error required userScreens.welcome.media',
+    ...PRESET_BASELINE,
+  ],
+  'every enum list bad': [
+    'error option localization.languages',
+    'error option localization.languages',
+    'error duplicate localization.languages',
+    'error language localization.defaultLanguage',
+    ...PRESET_BASELINE,
+  ],
+  'every enum list empty or not a list': [
+    'error count localization.languages',
+    'error language localization.defaultLanguage',
+    ...PRESET_BASELINE,
+    'error type localization.languages',
+    'error language localization.defaultLanguage',
+    ...PRESET_BASELINE,
+  ],
+  'every enum not a choice': [
+    'error option branding.layout',
+    'error option branding.fonts.latin',
+    'error option branding.fonts.arabic',
+    'error option userScreens.welcome.mediaMode',
+    'error option localization.defaultLanguage',
+    'error option hardware.printer.adapter',
+    'error option hardware.printer.headDots',
+    'error option hardware.printer.autoPrint',
+    'error option hardware.statusLed.adapter',
+    'error option hardware.presenceSensor.adapter',
+    'error option hardware.scanner.adapter',
+    'error option hardware.payment.provider',
+    'error option receipts.documentType',
+    'error language localization.defaultLanguage',
+  ],
+  'every int out of range or not whole': [
+    'error range userScreens.welcome.slideSeconds',
+    'error range userScreens.menu.bandSeconds',
+    'error range userScreens.menu.addOnsSeconds',
+    'error range kioskBehavior.idleSeconds',
+    'error range kioskBehavior.idleWarningSeconds',
+    'error range kioskBehavior.confirmationReturnSeconds',
+    'error range kioskBehavior.confirmationLingerSeconds',
+    'error range kioskBehavior.languageResetSeconds',
+    ...PRESET_BASELINE,
+  ],
+  'every text not text': [
+    'error type receipts.seller.vatNumber',
+    'error type receipts.seller.crNumber',
+    'error type receipts.seller.phone',
+    ...PRESET_BASELINE,
+  ],
+  'every text too long or blank': [
+    'error length receipts.seller.vatNumber',
+    'error length receipts.seller.crNumber',
+    'error length receipts.seller.phone',
+    'error vat receipts.seller.vatNumber',
+    'warning invoiceDetails receipts.seller.name',
+    'warning invoiceDetails receipts.seller.address',
+  ],
+  'light order bad': [
+    'error ledPriority ledStates.priority',
+    ...PRESET_BASELINE,
+    'error type ledStates.priority',
+    ...PRESET_BASELINE,
+  ],
+  'logo shape rules': [
+    ...PRESET_BASELINE,
+    'error orientation branding.logo',
+    'warning aspect branding.logo',
+    ...PRESET_BASELINE,
+    'error orientation branding.logo',
+    'warning aspect branding.logo',
+    ...PRESET_BASELINE,
+    'error orientation branding.logo',
+    ...PRESET_BASELINE,
+    'warning aspect branding.logo',
+    ...PRESET_BASELINE,
+    'error orientation branding.logo',
+    'warning aspect branding.logo',
+    ...PRESET_BASELINE,
+    'error orientation branding.logo',
+    ...PRESET_BASELINE,
+    'error orientation branding.logo',
+    'warning aspect branding.logo',
+    ...PRESET_BASELINE,
+    'warning aspect branding.logo',
+    ...PRESET_BASELINE,
+  ],
+  'neutral preset': [...PRESET_BASELINE],
+  'restaurant preset': [...PRESET_BASELINE],
+  'too many files': [
+    'warning resolution branding.logoPrint',
+    'error count userScreens.welcome.media',
+    'error count userScreens.welcome.mediaEn',
+    ...PRESET_BASELINE,
+  ],
+};
+
 describe('validateDesign, rule by rule', () => {
   it('reaches every rule', () => {
     const codes = new Set(CASES.flatMap(([, run]) => run()).map((l) => l.split(' ')[1]));
     expect([...codes].sort()).toEqual(['aspect', 'asset', 'color', 'contrast', 'count', 'duplicate', 'format', 'invoiceDetails', 'kind', 'language', 'led', 'ledPattern', 'ledPriority',
       'length', 'missing', 'option', 'orientation', 'overflow', 'printer', 'printerHost', 'range', 'receipt', 'required', 'resolution', 'size', 'type', 'vat']);
   });
-  for (const [name, run] of CASES) it(name, () => expect(run()).toMatchSnapshot());
+  for (const [name, run] of CASES) {
+    if (SWEEPS.includes(name)) it(name, () => expect(run()).toMatchSnapshot());
+    else it(name, () => expect(run().map(brief)).toEqual(EXPECTED[name]));
+  }
+
+  it('has an expectation or a snapshot for every case, and nothing for a case that is gone', () => {
+    const names = CASES.map(([n]) => n);
+    expect(names.filter((n) => !SWEEPS.includes(n) && !(n in EXPECTED))).toEqual([]);
+    expect([...SWEEPS, ...Object.keys(EXPECTED)].filter((n) => !names.includes(n))).toEqual([]);
+  });
+
+  // The whole message, in both languages, for one issue of three kinds.
+  it('says a contrast problem in words a client reads', () => {
+    expect(CASES.find(([n]) => n === 'cross checks: contrast')![1]()).toContain(
+      'error contrast branding.colors.text | The text colour: the text is hard to read on these colours. | لون النص: الكتابة صعبة القراءة على هذه الألوان.');
+  });
+  it('says a wrong VAT number in words a client reads', () => {
+    expect(CASES.find(([n]) => n === 'cross checks: tax invoice and VAT')![1]()).toContain(
+      'error vat receipts.seller.vatNumber | A Saudi VAT number has 15 digits and starts and ends with 3. | الرقم الضريبي السعودي 15 رقمًا يبدأ وينتهي بـ 3.');
+  });
+  it('says a file over its limit in words a client reads, the number in Arabic digits in Arabic', () => {
+    expect(CASES.find(([n]) => n === 'every asset is "huge"')![1]()).toContain('error size branding.logo | Logo is over 5 MB. | الشعار أكبر من ٥ ميجا.');
+  });
 });
 
 describe('the welcome media notes', () => {
