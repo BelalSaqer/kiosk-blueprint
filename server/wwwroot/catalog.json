@@ -122,7 +122,7 @@
    "width": 1080,
    "height": 1920,
    "label": {
-    "ar": "طولي 1080×1920 (شاشة الكشك 32 بوصة)",
+    "ar": "طولي ١٠٨٠×١٩٢٠ (شاشة الكشك ٣٢ بوصة)",
     "en": "Portrait 1080×1920 (32\" kiosk)"
    }
   },
@@ -131,7 +131,7 @@
    "width": 768,
    "height": 1366,
    "label": {
-    "ar": "طولي 768×1366",
+    "ar": "طولي ٧٦٨×١٣٦٦",
     "en": "Portrait 768×1366"
    }
   },
@@ -140,7 +140,7 @@
    "width": 720,
    "height": 1280,
    "label": {
-    "ar": "طولي 720×1280 (أندرويد)",
+    "ar": "طولي ٧٢٠×١٢٨٠ (أندرويد)",
     "en": "Portrait 720×1280 (Android)"
    }
   },
@@ -149,7 +149,7 @@
    "width": 1920,
    "height": 1080,
    "label": {
-    "ar": "عرضي 1920×1080 (يُصغَّر التصميم)",
+    "ar": "عرضي ١٩٢٠×١٠٨٠ (يُصغَّر التصميم)",
     "en": "Landscape 1920×1080 (design scaled down)"
    }
   }
@@ -625,7 +625,7 @@
     "welcome"
    ],
    "label": {
-    "ar": "سطح 2",
+    "ar": "سطح ٢",
     "en": "Surface 2"
    },
    "demo": "#EEE9DF",
@@ -640,7 +640,7 @@
     "cart"
    ],
    "label": {
-    "ar": "سطح 3",
+    "ar": "سطح ٣",
     "en": "Surface 3"
    },
    "demo": "#E8E1D3",
@@ -745,7 +745,7 @@
     "payment"
    ],
    "label": {
-    "ar": "تدرّج الثانوي 1",
+    "ar": "تدرّج الثانوي ١",
     "en": "Secondary gradient 1"
    },
    "demo": "#214753",
@@ -760,7 +760,7 @@
     "confirmation"
    ],
    "label": {
-    "ar": "تدرّج الثانوي 2",
+    "ar": "تدرّج الثانوي ٢",
     "en": "Secondary gradient 2"
    },
    "demo": "#26525F",
@@ -927,7 +927,7 @@
     "en": "Welcome pictures and videos (in order)"
    },
    "help": {
-    "ar": "MP4 بترميز H.264 حتى 100 ميجا، أو صور JPG/PNG. تُنزَّل للجهاز وتُعرض منه بلا إنترنت؛ إذا تعذّر تشغيل فيديو يظهر التالي.",
+    "ar": "MP4 بترميز H.264 حتى ١٠٠ ميجا، أو صور JPG/PNG. تُنزَّل للجهاز وتُعرض منه بلا إنترنت؛ إذا تعذّر تشغيل فيديو يظهر التالي.",
     "en": "MP4 (H.264) up to 100 MB, or JPG/PNG pictures. Downloaded to the kiosk and played from it offline; a video that cannot play is skipped."
    },
    "default": []
@@ -2107,7 +2107,7 @@
     "en": "Print head width"
    },
    "help": {
-    "ar": "تلقائي: 512 نقطة (طابعة إيصالات USB بعرض 80 ملم) و384 لغيرها. 576 الكامل كان يقص طرف الفاتورة على الطابعة المجرَّبة.",
+    "ar": "تلقائي: ٥١٢ نقطة (طابعة إيصالات USB بعرض ٨٠ ملم) و٣٨٤ لغيرها. ٥٧٦ الكامل كان يقص طرف الفاتورة على الطابعة المجرَّبة.",
     "en": "Automatic: 512 dots (80 mm USB receipt printer), 384 for others. The full 576 cut the slip's right edge on the tested printer."
    },
    "options": [
@@ -2121,14 +2121,14 @@
     {
      "value": "384",
      "label": {
-      "ar": "384 نقطة (58 ملم)",
+      "ar": "٣٨٤ نقطة (٥٨ ملم)",
       "en": "384 dots (58 mm)"
      }
     },
     {
      "value": "512",
      "label": {
-      "ar": "512 نقطة (80 ملم)",
+      "ar": "٥١٢ نقطة (٨٠ ملم)",
       "en": "512 dots (80 mm)"
      }
     }
@@ -2745,7 +2745,7 @@
    ],
    "maxLength": 15,
    "label": {
-    "ar": "الرقم الضريبي (15 رقماً)",
+    "ar": "الرقم الضريبي (١٥ رقماً)",
     "en": "VAT number (15 digits)"
    },
    "default": ""

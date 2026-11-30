@@ -342,9 +342,9 @@ describe('validateDesign, rule by rule', () => {
       + ' | Seconds without a touch before "Still there?" must be between 15 and 600. | ثواني بلا لمس قبل «هل ما زلت معنا؟» يجب أن يكون بين ١٥ و٦٠٠.');
   });
   it('says a text over its limit with the limit in Arabic digits in Arabic', () => {
-    // "(15 رقماً)" is the setting's name from the catalog; the limit is the message's.
+    // "(١٥ رقماً)" is the setting's name from the catalog; the limit is the message's.
     expect(issue('every text too long or blank', 'length', 'receipts.seller.vatNumber')).toBe('error length receipts.seller.vatNumber'
-      + ' | VAT number (15 digits) is longer than 15 characters. | الرقم الضريبي (15 رقماً) أطول من ١٥ حرفًا.');
+      + ' | VAT number (15 digits) is longer than 15 characters. | الرقم الضريبي (١٥ رقماً) أطول من ١٥ حرفًا.');
   });
   it('says how many choices are needed in Arabic digits in Arabic', () => {
     expect(issue('every enum list empty or not a list', 'count', 'localization.languages')).toBe('error count localization.languages'
