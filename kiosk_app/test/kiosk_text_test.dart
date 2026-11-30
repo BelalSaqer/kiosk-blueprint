@@ -11,6 +11,7 @@ import 'package:kiosk_app/design/kiosk_look.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
 import 'package:kiosk_app/order/cart.dart';
 import 'package:kiosk_app/screens/common/receipt_preview.dart';
+import 'package:kiosk_app/screens/restaurant/r_menu.dart';
 import 'package:kiosk_app/widgets/kiosk_widgets.dart';
 
 import 'support/flow_harness.dart';
@@ -155,27 +156,34 @@ void main() {
       expect(find.text(arabicDigits('${flow.payLeft}')), findsOneWidget, reason: 'the ring counts the card\'s seconds');
     });
 
-    // KNOWN BUG, pinned so the fix shows: the restaurant's cart bar (a Row in r_menu.dart's
-    // RCartBar) overflows for the first frame on the way to the cart once the order is 12 fries
-    // (108.00) or more; 11 (99.00) do not. Seen in both languages. Phase 5 fixes it and turns
-    // this expectation round.
-    for (final (n, overflows) in [(11, false), (12, true)]) {
-      testWidgets('the restaurant\'s cart bar on the way to the cart, $n items: overflows $overflows', (tester) async {
-        final flow = await showKiosk(tester, Preset.restaurant);
-        flow.start(OrderType.takeAway);
-        for (var i = 0; i < n; i++) {
-          flow.addProduct(productById('fries'));
-        }
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(tester.takeException(), isNull, reason: 'the menu itself');
-        flow.openCart();
-        await tester.pump(const Duration(milliseconds: 50));
-        final e = tester.takeException();
-        expect(e != null, overflows);
-        if (e != null) expect('$e', contains('overflowed'));
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(tester.takeException(), isNull, reason: 'the cart itself');
-      });
+    // The restaurant's cart bar used to overflow by 5px from 12 fries (108.00): the total and
+    // "review order" both kept their full width. The total now takes the room between them and
+    // shrinks when it must; a total that fits keeps its size.
+    for (final en in [true, false]) {
+      for (final n in [11, 12, 100, 1111]) {
+        testWidgets('the restaurant\'s cart bar never overflows: $n fries, ${en ? 'English' : 'Arabic'}', (tester) async {
+          final flow = await showKiosk(tester, Preset.restaurant);
+          flow.setLanguage(en);
+          flow.start(OrderType.takeAway);
+          for (var i = 0; i < n; i++) {
+            flow.addProduct(productById('fries'));
+          }
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(tester.takeException(), isNull, reason: 'the menu');
+          final bar = find.byType(RCartBar);
+          final total = find.descendant(of: bar, matching: find.byType(Money));
+          final drawn = tester.getRect(total), laid = tester.getSize(total);
+          final review = tester.getRect(find.byKey(const ValueKey('review-order')));
+          if (n == 11) expect(drawn.width, closeTo(laid.width, .5), reason: 'a total that fits keeps its size');
+          if (n == 1111) expect(drawn.width, lessThan(laid.width), reason: '9999.00 shrinks');
+          expect(en ? drawn.right <= review.left + .5 : drawn.left >= review.right - .5, isTrue, reason: 'the total stays clear of "review order"');
+          flow.openCart();
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(tester.takeException(), isNull, reason: 'on the way to the cart');
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(tester.takeException(), isNull, reason: 'the cart');
+        });
+      }
     }
 
     testWidgets('the café: the menu\'s chip and the payment page', (tester) async {

@@ -450,8 +450,18 @@ class RCartBar extends StatelessWidget {
           ]),
         ),
         SizedBox(width: .45.em),
-        Money(flow.cart.total, style: kx.f(KType.heading.em, w: FontWeight.w800, font: KFont.latin)),
-        const Spacer(),
+        // The total takes the room between the bag and "review order", and is the one part of the
+        // bar that may give way: from three digits ("108.00") it no longer fits at its size, so it
+        // shrinks rather than overflow. A total that fits keeps its size.
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Money(flow.cart.total, style: kx.f(KType.heading.em, w: FontWeight.w800, font: KFont.latin)),
+            ),
+          ),
+        ),
         Opacity(
           opacity: empty ? .45 : 1,
           child: Tap(
