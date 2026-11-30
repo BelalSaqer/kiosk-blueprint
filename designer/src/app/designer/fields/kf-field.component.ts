@@ -6,7 +6,7 @@ import { derivedColor, getPath, parseHex, setPath } from '../core/catalog';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfIssue, KfJson, KfObject, KfOption, KfProperty, KfWords } from '../core/models';
 import { dropdownOptions, guidedField, isRadioCards, noBrackets, optionIcon } from '../core/fields';
-import { atNumberEdge, localNumber, stepSizeFor } from '../core/numbers';
+import { atNumberEdge, boundsText, localNumber, stepSizeFor } from '../core/numbers';
 import { KfAssetsComponent } from './kf-assets.component';
 import { KfFieldHandle } from './field-handle';
 import { KgCheckCardsComponent } from './guided/kg-check-cards.component';
@@ -19,6 +19,7 @@ import { KgStepperComponent } from './guided/kg-stepper.component';
 import { KgSwitchRowComponent } from './guided/kg-switch-row.component';
 
 const WIDE = ['i18n', 'asset', 'assetList', 'ledPriority', 'enumList'];
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const PLATFORM: Record<string, KfWords> = { windows: { ar: 'ويندوز', en: 'Windows' }, android: { ar: 'أندرويد', en: 'Android' } };
 /** The old editor's status-light patterns. */
 const PATTERNS: { value: string; icon: string; label: KfWords }[] = [
@@ -394,7 +395,8 @@ export class KfFieldComponent implements KfFieldHandle {
       case 'int': {
         if (typeof v !== 'number') return p.required ? this.s.t('أدخل رقمًا.', 'Enter a number.') : '';
         if ((p.min !== undefined && v < p.min) || (p.max !== undefined && v > p.max))
-          return this.s.t(`بين ${p.min === undefined ? p.min : localNumber(p.min, true)} و${p.max === undefined ? p.max : localNumber(p.max, true)}.`, `Between ${p.min} and ${p.max}.`);
+          // "Between 3 and 10.", or with one bound only "At most 10." / "At least 3.".
+          return this.s.arabic() ? `${boundsText(p.min, p.max, true)}.` : `${upperFirst(boundsText(p.min, p.max, false))}.`;
         return '';
       }
       case 'color':

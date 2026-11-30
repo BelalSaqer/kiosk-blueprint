@@ -1,9 +1,28 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KfCatalog } from './models';
-import { atNumberEdge, clampNumber, lastEdited, localDigits, localNumber, secondsText, snapToStep, stepFrom, stepSizeFor, typedNumber } from './numbers';
+import { atNumberEdge, boundsText, clampNumber, lastEdited, localDigits, localNumber, secondsText, snapToStep, stepFrom, stepSizeFor, typedNumber } from './numbers';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
+
+describe('boundsText', () => {
+  it('says both bounds as a range', () => {
+    expect(boundsText(3, 10, false)).toBe('between 3 and 10');
+    expect(boundsText(3, 10, true)).toBe('بين ٣ و١٠');
+  });
+  it('says "at most" with only a highest value', () => {
+    expect(boundsText(undefined, 600, false)).toBe('at most 600');
+    expect(boundsText(undefined, 600, true)).toBe('٦٠٠ كحد أقصى');
+  });
+  it('says "at least" with only a lowest value', () => {
+    expect(boundsText(15, undefined, false)).toBe('at least 15');
+    expect(boundsText(15, undefined, true)).toBe('١٥ على الأقل');
+  });
+  it('says nothing with no bound, and takes 0 as a bound', () => {
+    expect(boundsText(undefined, undefined, true)).toBe('');
+    expect(boundsText(0, undefined, false)).toBe('at least 0');
+  });
+});
 
 describe('localDigits', () => {
   it('writes a size in Arabic-Indic digits with no thousands mark, unlike an amount', () => {

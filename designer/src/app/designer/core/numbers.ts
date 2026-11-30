@@ -7,6 +7,19 @@ export function localNumber(n: number, arabic: boolean): string {
   return new Intl.NumberFormat(arabic ? 'ar-EG' : 'en-GB').format(n);
 }
 
+/**
+ * A number setting's allowed range in words, for the line under the field and the check:
+ * "between 3 and 10", or with one bound only "at most 10" / "at least 3"; '' with none.
+ * English keeps the number as written; Arabic writes it as the UI does.
+ */
+export function boundsText(min: number | undefined, max: number | undefined, arabic: boolean): string {
+  const n = (x: number) => (arabic ? localNumber(x, true) : String(x));
+  if (min !== undefined && max !== undefined) return arabic ? `بين ${n(min)} و${n(max)}` : `between ${n(min)} and ${n(max)}`;
+  if (max !== undefined) return arabic ? `${n(max)} كحد أقصى` : `at most ${n(max)}`;
+  if (min !== undefined) return arabic ? `${n(min)} على الأقل` : `at least ${n(min)}`;
+  return '';
+}
+
 /** A size or a place as the UI writes it: Arabic-Indic in Arabic, with no thousands mark (١٠٨٠×١٩٢٠). */
 export function localDigits(n: number, arabic: boolean): string {
   return arabic ? String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(n);

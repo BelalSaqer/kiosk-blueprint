@@ -350,6 +350,22 @@ describe('validateDesign, rule by rule', () => {
     expect(issue('every enum list empty or not a list', 'count', 'localization.languages')).toBe('error count localization.languages'
       + ' | Kiosk languages: choose at least 1. | لغات الكشك: اختر ١ على الأقل.');
   });
+  // A number setting with one bound only (none in today's catalog) says "at most" or "at least", never "undefined".
+  const oneBound = (min: number | undefined, max: number | undefined, value: number) => lines(
+    { ...catalog, properties: catalog.properties.map((p) => (p.path === 'kioskBehavior.idleSeconds' ? { ...p, min, max } : p)) },
+    edit([['kioskBehavior.idleSeconds', value]])).filter((l) => l.startsWith('error range'));
+  it('says "at most" for a number over its only bound', () => {
+    expect(oneBound(undefined, 600, 601)).toEqual(['error range kioskBehavior.idleSeconds'
+      + ' | Seconds without a touch before "Still there?" must be at most 600. | ثواني بلا لمس قبل «هل ما زلت معنا؟» يجب أن يكون ٦٠٠ كحد أقصى.']);
+  });
+  it('says "at least" for a number under its only bound', () => {
+    expect(oneBound(15, undefined, 14)).toEqual(['error range kioskBehavior.idleSeconds'
+      + ' | Seconds without a touch before "Still there?" must be at least 15. | ثواني بلا لمس قبل «هل ما زلت معنا؟» يجب أن يكون ١٥ على الأقل.']);
+  });
+  it('takes any whole number when the setting has no bound', () => {
+    expect(oneBound(undefined, undefined, 99999)).toEqual([]);
+  });
+
   it('writes every number in every Arabic message in Arabic-Indic digits', () => {
     // The message's own words only: the setting names come from the catalog (data, as written there),
     // and what the client typed («…») and colour codes keep their Latin digits.

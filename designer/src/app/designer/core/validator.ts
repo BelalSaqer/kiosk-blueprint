@@ -1,7 +1,7 @@
 import { getPath, isVisible } from './catalog';
 import { noBrackets } from './fields';
 import { KfAssetRule, KfCatalog, KfIssue, KfJson, KfMediaInfo, KfObject, KfProperty } from './models';
-import { localDigits, localNumber } from './numbers';
+import { boundsText, localDigits, localNumber } from './numbers';
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
@@ -100,7 +100,7 @@ const NEAR_LIMIT = 0.85;
 function checkInt(p: KfProperty, v: KfJson, c: Check) {
   if (typeof v !== 'number' || !Number.isInteger(v)) { c.err(p.path, 'type', `${p.label.en} must be a whole number.`, `${p.label.ar} يجب أن يكون رقمًا صحيحًا.`); return; }
   if ((p.min !== undefined && v < p.min) || (p.max !== undefined && v > p.max))
-    c.err(p.path, 'range', `${p.label.en} must be between ${p.min} and ${p.max}.`, `${p.label.ar} يجب أن يكون بين ${p.min === undefined ? p.min : num(p.min)} و${p.max === undefined ? p.max : num(p.max)}.`);
+    c.err(p.path, 'range', `${p.label.en} must be ${boundsText(p.min, p.max, false)}.`, `${p.label.ar} يجب أن يكون ${boundsText(p.min, p.max, true)}.`);
 }
 
 function checkBool(p: KfProperty, v: KfJson, c: Check) {
