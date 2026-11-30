@@ -1,0 +1,80 @@
+// The blink and pulse keyframes, and the simulated kiosk canvas.
+
+@keyframes kf-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
+@keyframes kf-pulse { 0%, 100% { opacity: 1; filter: brightness(1); } 50% { opacity: .45; filter: brightness(.7); } }
+
+// ── The simulated kiosk: 27em × 48em (1em = 40 design px of 1080×1920) ─────
+// Play mode (Review's demo): taps walk through the kiosk; nothing is outlined.
+.ui-root .kx-canvas.kx-play, .ui-root .kx-canvas.kx-play .kf-still { cursor: pointer; }
+.ui-root .kx-canvas {
+  // The kiosk's type scale (em of the 1080×1920 canvas), the same values as KType
+  // in kiosk_app/lib/design/kiosk_type.dart, so the preview and the kiosk match.
+  --kt-micro: .32em; --kt-caption: .4em; --kt-small: .5em; --kt-body: .6em; --kt-body-large: .75em;
+  --kt-subtitle: .9em; --kt-title: 1.15em; --kt-heading: 1.4em; --kt-display: 2em; --kt-hero: 3.2em;
+  // Line heights (KLine): Arabic gets more room. Letter spacing applies to Latin text only.
+  --klh-body: 1.3; --klh-heading: 1.15; --kt-latin: 1;
+  &[lang='ar'] { --klh-body: 1.5; --klh-heading: 1.35; --kt-latin: 0; }
+  position: relative; overflow: hidden; background: var(--k-background); color: var(--k-text); font-family: var(--k-font);
+  line-height: var(--klh-body); user-select: none; text-align: start;
+  * { box-sizing: border-box; }
+  h2, h3, p { margin: 0; }
+  i { font-style: normal; }
+  small { font-size: var(--kt-body); }
+  .kx-faint { color: var(--k-text-faint); font-size: var(--kt-body); text-align: center; display: block; }
+  .kx-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--k-shadow) 62%, transparent); z-index: 4; }
+  .kx-ring { display: inline-flex; align-items: center; justify-content: center; width: 2.1em; height: 2.1em; border-radius: 50%; font-weight: 800;
+    box-shadow: inset 0 0 0 .18em var(--k-accent); color: var(--k-secondary); font-family: var(--k-font-latin); font-size: var(--kt-subtitle); }
+  .kx-paused { position: absolute; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; padding: 2em;
+    background: rgba(17, 24, 39, 0.88); color: #fff; text-align: center; font-size: var(--kt-heading); line-height: 1.5;
+    > b { font-size: var(--kt-display); line-height: 1; } > span { font-weight: 700; } }
+  .kx-offline { position: absolute; top: .6em; inset-inline: .6em; z-index: 8; background: #1f2937; color: #fff; border-radius: .6em; padding: .4em .7em; font-size: var(--kt-body); text-align: center; }
+
+  // Welcome
+  .kx-media { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  // Confirmation
+  .kx-confetti { position: absolute; inset: 0 0 auto; height: 40%; pointer-events: none; i { position: absolute; width: .5em; height: .9em; border-radius: .15em; transform: rotate(25deg); opacity: .8; } }
+
+  // Staff screens (a plain operator look, not the design's)
+  .kx-ops { position: absolute; inset: 0; background: #f3f4f6; color: #111827; padding: 1.2em; display: flex; flex-direction: column; gap: .55em; overflow: hidden;
+    font-family: 'Almarai', 'Poppins', sans-serif; }
+  .kx-ops-dim { background: rgba(17, 24, 39, .75); align-items: center; justify-content: center; }
+  // The design's logo, small, at the top of the staff screens.
+  .kx-ops-logo { height: 1.5em; width: auto; align-self: flex-start; object-fit: contain; }
+  .kx-pin .kx-ops-logo { align-self: center; margin-bottom: .3em; }
+  .kx-ops-head { display: flex; flex-direction: column; gap: .2em; b { font-size: var(--kt-title); line-height: var(--klh-heading); } small { color: #6b7280; font-size: var(--kt-body); } }
+  .kx-ready { font-size: var(--kt-body); padding: .5em .8em; border-radius: .6em; background: #dcfce7; color: #166534; }
+  .kx-ready-bad { background: #fee2e2; color: #991b1b; }
+  .kx-ops-card { background: #fff; border-radius: .7em; padding: .55em .8em; display: flex; flex-direction: column; gap: .25em; box-shadow: 0 .05em .2em rgba(0, 0, 0, .08);
+    > b { font-size: var(--kt-body-large); em { font-style: normal; color: #9ca3af; font-weight: 400; } } }
+  .kx-hidden { opacity: .45; border: .08em dashed #9ca3af; box-shadow: none; background: transparent; }
+  .kx-ops-row { display: flex; flex-wrap: wrap; gap: .3em; align-items: center; font-size: var(--kt-body); color: #374151; }
+  .kx-ops-btn { display: inline-block; padding: .3em .7em; border-radius: .5em; background: #e5e7eb; color: #111827; font-size: var(--kt-subtitle); }
+  .kx-lamp-xs { width: .9em; height: .9em; border-radius: 50%; box-shadow: 0 0 0 .1em #111; display: inline-block; }
+  .kx-pin { background: #fff; border-radius: 1.2em; padding: 1.4em; width: 20em; display: flex; flex-direction: column; align-items: center; gap: .5em; text-align: center;
+    b { font-size: var(--kt-title); line-height: var(--klh-heading); } small { font-size: var(--kt-body); color: #6b7280; } }
+  .kx-pin-lock { font-size: 1.6em; }
+  .kx-pin-dots { display: flex; gap: .5em; i { width: .8em; height: .8em; border-radius: 50%; box-shadow: inset 0 0 0 .12em #9ca3af; } i.on { background: #111827; box-shadow: none; } }
+  .kx-pad { display: grid; grid-template-columns: repeat(3, 3.6em); gap: .45em; i { height: 2.6em; border-radius: .7em; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-weight: 700; } }
+  .kx-pin-note { font-style: normal; font-size: var(--kt-body); color: #92400e; background: #fef3c7; padding: .5em .7em; border-radius: .5em; }
+  .kx-cashier { display: grid; grid-template-columns: 1fr 1fr; gap: .7em; margin-top: 1em;
+    i { background: #fff; border-radius: .6em; height: 3.6em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em; font-size: 1.8em; box-shadow: 0 .05em .2em rgba(0, 0, 0, .08);
+      b { font-size: var(--kt-caption); } } }
+
+  // Status light
+  .kx-led { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, #2a2c33, #0b0c10 70%); color: #e5e7eb; display: flex; flex-direction: column; align-items: center;
+    gap: .6em; padding: 3em 1.4em 1.4em; text-align: center; font-family: 'Almarai', 'Poppins', sans-serif; }
+  .kx-led-lamp { width: 10em; height: 10em; border-radius: 50%; border: .4em solid #1b1b1f; transition: background .2s, box-shadow .2s; }
+  .kx-blink { animation: kf-blink 1s steps(1) infinite; }
+  .kx-pulse { animation: kf-pulse 1.6s ease-in-out infinite; }
+  .kx-led-name { font-size: var(--kt-title); line-height: var(--klh-heading); margin-top: .4em; }
+  .kx-led-sub { font-size: var(--kt-body); color: #9ca3af; font-family: ui-monospace, Consolas, monospace; }
+  .kx-led-note { font-size: var(--kt-body); color: #fcd34d; max-width: 20em; }
+  .kx-led-adapter { font-size: var(--kt-body); padding: .3em .8em; border-radius: 99em; background: rgba(255, 255, 255, .08); }
+  .kx-led-why { font-size: var(--kt-subtitle); small { display: flex; flex-wrap: wrap; gap: .3em; justify-content: center; align-items: center; color: #9ca3af; }
+    i { padding: .15em .6em; border-radius: 99em; background: rgba(255, 255, 255, .08); color: #d1d5db; } i.on { background: #f59e0b; color: #111; } }
+  .kx-led-legend { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: .25em; padding: .5em; border-radius: .8em; background: rgba(255, 255, 255, .04);
+    span { display: flex; align-items: center; gap: .4em; font-size: var(--kt-body); padding: .3em .4em; border-radius: .4em; text-align: start; color: #d1d5db; }
+    em { font-style: normal; width: 1.4em; color: #6b7280; } i { width: 1em; height: 1em; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 0 .1em #000; } }
+  .kx-led-win { background: rgba(245, 158, 11, .18); color: #fff !important; }
+}

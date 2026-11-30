@@ -1,0 +1,132 @@
+// «كل الإعدادات» and its staff pages.
+
+.ui-root {
+  // ── «كل الإعدادات»: sidebar on the right, the page, the preview on the left ──
+  .kg-shell.kg-all { grid-template-columns: minmax(200px, 240px) minmax(0, 1fr) minmax(0, 470px);
+    grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'head head head' 'alert alert alert' 'side body preview'; }
+  .kg-allview { display: contents; }
+  // The guided kiosk-tap bar: «فتح» and ✕ as 44px targets.
+  // «فتح» in yellow on the dark bar (the lamp's colour), bold, underlined, with a focus ring.
+  .kg-tapbar { bottom: 88px; align-items: center;
+    html.kg-typing & { bottom: 22px; }
+    > .kg-link { flex: none; color: var(--ui-tip); font-weight: var(--ui-fw-bold); text-decoration: underline; opacity: 1;
+      &:focus-visible { outline: 2px solid var(--ui-tip); outline-offset: 2px; border-radius: 4px; } }
+    > .kg-tapbar-x { flex: none; min-width: 44px; min-height: 44px; } }
+  // ── All settings › staff pages ──
+  .kf-g .kg-rowic { flex: none; display: inline-flex; width: 22px; height: 22px; color: var(--ui-muted); > kf-ic { width: 22px; height: 22px; } }
+  .kg-sec-hint { margin: -6px 0 var(--sp-3); color: var(--ui-muted); font-size: var(--ui-fs-small); }
+  .kg-sec-link { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; padding: 0 16px; margin-top: var(--sp-1); border-radius: 12px; color: var(--ui-text); font-size: var(--ui-fs-body);
+    > kf-ic { width: 20px; height: 20px; color: var(--ui-muted); }
+    > em { margin-inline-start: auto; color: var(--ui-link); font-style: normal; font-weight: var(--ui-fw-semibold); }
+    &:hover { background: var(--ui-bg); } }
+  .kg-sec.kg-sec-tiles > .kf-fields > .kf-cell.kf-wide { grid-column: auto; }
+  // A tile: the switch stays on the label's line, centred, never shrinking; the label wraps beside it; tiles in a row are equal.
+  .kg-sec-tiles > .kf-fields > .kf-cell { display: flex; > .kf-field { flex: 1; height: 100%; margin: 0; } }
+  .kf-g.kf-cell .kg-rowcard:has(.kf-bool) { flex-wrap: nowrap; }
+  .kg-sec-tiles .kf-bool { flex-wrap: nowrap; align-items: center; > input { flex: none; } > .kg-words { flex: 1; min-width: 0; } }
+  .kg-sec-more > summary { display: flex; align-items: center; min-height: 44px; font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); cursor: pointer; }
+  .kg-sec-more[open] > summary { margin-block-end: 12px; }
+  .kg-led { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+  .kg-ring { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 5px solid var(--ui-surface); border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--ui-line); cursor: pointer;
+    &.on { box-shadow: 0 0 0 2px var(--ui-text); }
+    &:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; } }
+  .kg-ring-free { display: inline-flex; align-items: center; justify-content: center; background: var(--ui-surface); border-style: dashed; border-color: var(--ui-line); border-width: 2px;
+    &:not(.on)::after { content: '+'; color: var(--ui-muted); font-size: var(--ui-fs-title); font-weight: var(--ui-fw-bold); }
+    > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } }
+  .kg-led-sep { width: 1px; height: 28px; margin-inline: 4px; background: var(--ui-line); }
+
+  // The colours page lists the four rows one under the other.
+  .kg-all .kg-four { grid-template-columns: minmax(0, 1fr); }
+  .kg-all .kg-head > .kf-mode { display: none; }
+  .kg-all .kg-preview { border-inline-end: 0; border-inline-start: 1px solid var(--ui-line-soft); }
+  // A scrollbar only when the links really overflow; never sideways.
+  .kg-allside { grid-area: side; display: flex; flex-direction: column; gap: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 10px 10px;
+    border-inline-end: 1px solid var(--ui-line-soft); background: var(--ui-surface); }
+  .kg-allside-mode { display: flex; margin-block-end: 8px; > button { flex: 1 1 auto; min-height: 44px; padding-inline: 8px; white-space: nowrap; } }
+  .kg-allside-group { margin: var(--sp-2) var(--sp-3) var(--sp-0); color: var(--ui-muted); font-size: var(--ui-fs-caption); font-weight: var(--ui-fw-bold); }
+  .kg-allside-link { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: var(--ui-text); font-size: var(--ui-fs-body);
+    &:hover { background: var(--ui-bg); }
+    &.on { background: var(--ui-neutral-soft); color: var(--ui-text); font-weight: var(--ui-fw-bold); } }
+  .kg-sec { margin: 0 0 var(--sp-8); padding: 0; border: 0; background: none;
+    > h3 { margin: 0 0 var(--sp-3); font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); }
+    > .kf-fields { padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 559.98px) { .kg-sec > .kf-fields { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1099.98px), (orientation: portrait) {
+    .kg-shell.kg-all { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr);
+      grid-template-areas: 'head' 'side' 'alert' 'preview' 'body'; }
+    .kg-all .kg-head > .kf-mode { display: inline-flex; }
+    .kg-all .kg-preview { height: min(496px, 46vh); border-inline-start: 0; }
+    .kg-all .kg-preview .kg-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+    .kg-allside { flex-direction: row; align-items: center; gap: var(--sp-2); overflow-x: auto; overflow-y: hidden; padding: 10px 16px; border-inline-end: 0;
+      border-block-end: 1px solid var(--ui-line-soft); white-space: nowrap; }
+    .kg-allside-mode { display: none; }
+    .kg-allside-group { flex: none; margin: 0 var(--sp-1); }
+    .kg-allside-link { flex: none; border: 1px solid var(--ui-line); border-radius: 99px;
+      &.on { background: var(--ui-text); border-color: var(--ui-text); color: var(--ui-surface); } }
+  }
+
+  // The Published screen, after «احفظ وانشر».
+  // Centred in what the app bar and the page padding leave of the viewport: no scrolling.
+  .kg-published { display: grid; justify-items: center; align-content: center; gap: var(--sp-4); max-width: 580px; min-height: calc(100dvh - 104px); margin: 0 auto; padding: 16px; text-align: center;
+    > h1 { margin: 0; font-size: var(--ui-fs-h1); font-weight: var(--ui-fw-bold); line-height: var(--ui-lh-body); }
+    > p { margin: 0; color: var(--ui-muted); font-size: var(--ui-fs-lead); } }
+  .kg-pub-mark { display: flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: var(--ui-ok-soft);
+    color: var(--ui-ok); font-size: 38px; font-weight: 700; }
+  .kg-pub-steps { display: grid; gap: var(--sp-3); width: 100%; margin: 0; padding: 0; list-style: none; text-align: start;
+    > li { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 10px 14px; border-radius: 12px; background: var(--ui-surface); box-shadow: var(--ui-shadow); font-size: var(--ui-fs-body);
+      > i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ui-select);
+        color: var(--ui-surface); font-size: var(--ui-fs-small); font-style: normal; font-weight: var(--ui-fw-bold); } } }
+  .kg-pub-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin-top: var(--sp-3); > .ui-btn { min-height: 48px; } }
+  // Review's demo: the pill under the device.
+  .kg-demo { justify-self: center; display: inline-flex; align-items: center; gap: var(--sp-2); max-width: calc(100% - 24px); margin: 0 var(--sp-3) var(--sp-3); padding-block: 6px; padding-inline: 6px 14px;
+    border-radius: 99px; background: var(--ui-surface); box-shadow: var(--ui-shadow); color: var(--ui-text); font-size: var(--ui-fs-small); font-weight: var(--ui-fw-bold);
+    > b { flex: none; padding: 3px 10px; border-radius: 99px; background: var(--ui-select); color: var(--ui-surface); font-size: var(--ui-fs-caption); } }
+  .kg-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); padding: 8px 12px; border-block-start: 1px solid var(--ui-line-soft);
+    > button { min-height: 44px; padding: 0 14px; border: 1px solid var(--ui-line); border-radius: 99px; background: var(--ui-surface); color: var(--ui-muted);
+      font: inherit; font-size: var(--ui-fs-small); cursor: pointer; }
+    > button.on { background: var(--ui-text); border-color: var(--ui-text); color: var(--ui-surface); } }
+  .kg-body { grid-area: body; min-height: 0; overflow: auto; padding: 24px 32px;
+    > h2 { margin: 0 0 var(--sp-4); font-size: var(--ui-fs-h1); font-weight: var(--ui-fw-bold); }
+    // Two columns, as the screens pair short fields (VAT and CR); every other guided field spans both.
+    > .kf-fields { padding-inline: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kg-hint { margin: 0 0 var(--sp-4); color: var(--ui-muted); font-size: var(--ui-fs-body); }
+  .kg-foot { grid-area: foot; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp-3); min-height: 72px; padding: 8px 32px;
+    border-block-start: 1px solid var(--ui-line-soft); }
+  .kg-go { min-height: 48px; }
+  .kg-foot > :first-child { justify-self: start; }
+  .kg-foot > :last-child { justify-self: end; }
+  .kg-count { color: var(--ui-muted); font-size: var(--ui-fs-caption); }
+  // The guided controls: kf-field's behaviour, drawn as the screens show it.
+  .kf-g .kg-optcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3); margin-top: var(--sp-2);
+    > button { gap: var(--sp-3); min-height: 68px; padding: 12px 16px; border-radius: 12px; background: var(--ui-surface); text-align: start; }
+    > button.on { border-color: var(--ui-select); box-shadow: 0 0 0 1px var(--ui-select); background: var(--ui-surface); color: var(--ui-text); font-weight: var(--ui-fw-regular); } }
+  .kg-radio { flex: none; box-sizing: border-box; width: 22px; height: 22px; border: 2px solid var(--ui-line); border-radius: 50%; background: var(--ui-surface); }
+  .kf-seg > button.on .kg-radio { border: 7px solid var(--ui-select); }
+  .kg-words { display: grid; gap: var(--sp-0); min-width: 0;
+    > b { font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); color: var(--ui-text); }
+    > small { font-size: var(--ui-fs-caption); font-weight: var(--ui-fw-regular); color: var(--ui-muted); } }
+  .kf-g .kg-optchips, .kf-g .kf-checks { gap: var(--sp-2); margin-top: var(--sp-2); }
+  .kf-g .kg-optchips > button, .kf-g .kf-checks .ui-check { position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin: 0; padding: 0 18px;
+    border: 1px solid var(--ui-line); border-radius: 999px; background: var(--ui-surface); color: var(--ui-text); font-size: var(--ui-fs-body); cursor: pointer; }
+  .kf-g .kg-optchips > button > i { display: none; }
+  .kf-g .kf-checks .ui-check input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .kf-g .kf-checks .ui-check:focus-within { outline: 2px solid var(--ui-select); outline-offset: 2px; }
+  .kf-g .kg-optchips > button.on, .kf-g .kf-checks .ui-check.on { border-color: var(--ui-text); background: var(--ui-text); color: var(--ui-surface); font-weight: var(--ui-fw-bold);
+    &::before { content: '✓'; } }
+  .kf-g .kg-rowcard { display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); padding: 12px 16px;
+    border: 0; border-radius: 12px; background: var(--ui-row);
+    .kf-tip { display: none; }
+    .ui-error-text, .kf-issue { flex-basis: 100%; }
+    .kf-bool { flex: 1; justify-content: space-between; min-height: 44px; margin: 0; cursor: pointer;
+      input[type='checkbox'] { order: 1; direction: ltr; width: 52px; height: 30px;
+        &::after { width: 24px; height: 24px; }
+        &:checked::after { inset-inline-start: 25px; } } } }
+  .kg-stepper { display: inline-flex; align-items: center; gap: var(--sp-3); }
+  .kg-stepbtn { flex: none; width: 44px; height: 44px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-field); background: var(--ui-surface); color: var(--ui-text);
+    font-size: var(--ui-fs-title); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+    &:disabled { opacity: .4; cursor: default; } }
+  .kg-val { min-width: 96px; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--ui-radius-field); background: transparent; color: var(--ui-text); font: inherit; font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); cursor: text;
+    &:hover:not(:disabled) { color: var(--ui-select); text-decoration: underline; } }
+  .kg-num { width: 96px; min-height: 44px; text-align: center; }
+}

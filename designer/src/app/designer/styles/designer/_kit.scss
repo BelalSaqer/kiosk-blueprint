@@ -1,0 +1,113 @@
+// The page frame, the UI kit (help on demand, chips, menus, folds), switches, and one setting.
+
+.ui-root {
+  // ── Page frame ────────────────────────────────────────────────────────────
+  .kf-grow { flex: 1; }
+  .kf-off { opacity: .5; pointer-events: none; }
+  .kf-mini { border: 1px solid var(--ui-line); background: #fff; border-radius: 7px; height: 26px; min-width: 26px; padding: 0 7px; font: inherit;
+    font-size: var(--ui-fs-micro); cursor: pointer; color: var(--ui-text);
+    &:hover:not(:disabled) { border-color: var(--ui-primary); color: var(--ui-primary); }
+    &:disabled { opacity: .4; cursor: default; } }
+  .kf-mini-danger { color: var(--ui-danger); }
+
+  // ── UI kit: help on demand, compact chips, menus, folds ─────────────────
+  // Help text lives in a tooltip on an ⓘ (or any element with data-tip), not
+  // on the page: the page shows what to set, the tip says why.
+  [hidden] { display: none !important; }
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after {
+    content: attr(data-tip); position: absolute; z-index: 60; top: calc(100% + 6px); inset-inline-start: -6px;
+    width: max-content; max-width: 300px; padding: 8px 10px; border-radius: 8px; background: #111827; color: #f9fafb;
+    font-size: var(--ui-fs-caption); font-weight: var(--ui-fw-regular); line-height: var(--ui-lh-body); white-space: pre-line; text-align: start; letter-spacing: 0;
+    box-shadow: 0 8px 24px rgba(17, 24, 39, .18); pointer-events: none; }
+  [data-tip].kf-tip-up:hover::after, [data-tip].kf-tip-up:focus-visible::after { top: auto; bottom: calc(100% + 6px); }
+  .kf-tip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 0; padding: 0;
+    background: #eef0f3; color: var(--ui-muted); font: 700 11px/1 Poppins, system-ui, sans-serif; cursor: help; flex: 0 0 auto; vertical-align: middle;
+    &:hover, &:focus-visible { background: var(--ui-primary-soft); color: var(--ui-primary); outline: none; } }
+  .kf-ic { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 7px;
+    background: #f1f2f5; color: var(--ui-muted); font-size: var(--ui-fs-caption); line-height: 1; cursor: default; flex: 0 0 auto; }
+
+  .kf-more { position: relative; display: inline-block;
+    > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid var(--ui-line); background: #fff; cursor: pointer; font-size: var(--ui-fs-title); line-height: 1; color: var(--ui-text); user-select: none;
+      &::-webkit-details-marker { display: none; } &:hover { border-color: var(--ui-primary); color: var(--ui-primary); } }
+    &[open] > summary { border-color: var(--ui-primary); color: var(--ui-primary); } }
+  .kf-more-list { position: absolute; z-index: 40; top: calc(100% + 6px); inset-inline-end: 0; min-width: 200px; padding: 6px; border-radius: 12px;
+    background: #fff; box-shadow: 0 0 0 1px #e6e8ec, 0 12px 32px rgba(17, 24, 39, .14); display: flex; flex-direction: column;
+    > button, > a { display: flex; align-items: center; gap: var(--sp-3); width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent;
+      font: inherit; font-size: var(--ui-fs-small); color: var(--ui-text); text-align: start; cursor: pointer; text-decoration: none; white-space: nowrap;
+      > i { font-style: normal; width: 18px; text-align: center; }
+      &:hover:not(:disabled) { background: var(--ui-bg); } &:disabled { opacity: .4; cursor: default; } }
+    > .kf-more-danger { color: var(--ui-danger); }
+    > hr { border: 0; border-top: 1px solid var(--ui-line-soft); margin: var(--sp-1) var(--sp-0); } }
+
+  // A page title with its help behind an ⓘ, and the actions beside it.
+  .kf-page-head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-4);
+    h1 { font-size: var(--ui-fs-h1); font-weight: var(--ui-fw-bold); margin: 0; } .kf-grow { flex: 1; } }
+  .kf-toast { position: fixed; z-index: 80; bottom: 22px; inset-inline-end: 22px; max-width: 420px; display: flex; gap: var(--sp-3); align-items: flex-start;
+    padding: 12px 14px; border-radius: 12px; background: #111827; color: #f9fafb; font-size: var(--ui-fs-small); line-height: var(--ui-lh-body);
+    box-shadow: 0 12px 32px rgba(17, 24, 39, .25);
+    button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: var(--ui-fs-lead); padding: 0 2px; opacity: .7; } }
+
+  .kf-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: var(--sp-0) var(--sp-4); padding: 0 18px 10px; }
+  .kf-cell { display: block; min-width: 0; }
+  .kf-cell.kf-wide { grid-column: 1 / -1; }
+
+  // ── On/off at a glance: switches instead of checkboxes ──
+  .kf-bool { align-items: center; gap: var(--sp-3);
+    input[type='checkbox'] { appearance: none; -webkit-appearance: none; width: 38px; height: 22px; margin: 0; border-radius: 999px; background: #d4d7dd;
+      position: relative; cursor: pointer; flex: 0 0 auto; transition: background .15s;
+      &::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: inset-inline-start .15s; }
+      &:checked { background: var(--ui-ok); &::after { inset-inline-start: 19px; } }
+      &:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+      &:disabled { opacity: .45; cursor: default; } } }
+  .kf-toggle { position: relative; display: inline-flex; cursor: pointer; flex: 0 0 auto;
+    input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    > i { width: 44px; height: 26px; border-radius: 999px; background: #d4d7dd; position: relative; transition: background .15s;
+      &::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: inset-inline-start .15s; } }
+    input:checked + i { background: var(--ui-ok); &::after { inset-inline-start: 21px; } }
+    input:focus-visible + i { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+    input:disabled + i { opacity: .45; } }
+
+  .kf-enum { display: flex; align-items: center; gap: var(--sp-2); .ui-select { flex: 1; min-width: 0; } }
+  .kf-lang { font-size: var(--ui-fs-micro); font-weight: var(--ui-fw-bold); padding: 1px 7px; border-radius: 6px; background: #eef0f3; color: var(--ui-muted); }
+  .kf-flabel { min-height: 22px; }
+
+  // ── One setting ──
+  .kf-field { margin-bottom: var(--sp-2); padding: 4px; border-radius: var(--ui-radius-field); }
+  .kf-flabel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+  .kf-i18n { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-1);
+    .ui-field { margin: 0; padding: 2px; border-radius: var(--ui-radius-field); }
+    @media (max-width: 640px) { grid-template-columns: 1fr; } }
+  .kf-sub { display: flex; justify-content: space-between; font-size: var(--ui-fs-micro); font-weight: var(--ui-fw-semibold); color: var(--ui-muted); }
+  .kf-count { font-style: normal; font-weight: var(--ui-fw-regular); }
+  .kf-issue { display: block; font-size: var(--ui-fs-caption); color: var(--ui-danger); line-height: var(--ui-lh-body); }
+  .kf-issue-warn { color: var(--ui-warn) !important; }
+  .kf-bool { margin: var(--sp-2) 0 var(--sp-0); flex-wrap: wrap; }
+  .kf-color { display: flex; align-items: center; gap: var(--sp-2);
+    input[type='color'] { width: 44px; height: 40px; padding: 2px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-field); background: #fff; cursor: pointer; } }
+  .kf-plat-win { background: #e8f0fe; color: #1d4ed8; }
+  .kf-checks { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); .ui-check { margin: var(--sp-1) 0; } }
+  .kf-led { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
+    input[type='color'] { width: 40px; height: 36px; padding: 2px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-field); background: #fff; } }
+  .kf-lamp { display: inline-block; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 2px #111, 0 0 10px rgba(0, 0, 0, .25); flex: 0 0 auto; }
+  .kf-lamp-sm { width: 14px; height: 14px; box-shadow: 0 0 0 1px #111; }
+  .kf-blink { animation: kf-blink 1s steps(1) infinite; }
+  .kf-pulse { animation: kf-pulse 1.6s ease-in-out infinite; }
+  .kf-prio { list-style: none; margin: var(--sp-1) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); max-width: 520px;
+    li { display: flex; align-items: center; gap: var(--sp-2); padding: 5px 8px; border: 1px solid var(--ui-line-soft); border-radius: 8px; background: #fff; font-size: var(--ui-fs-small); }
+    li > b { width: 20px; color: var(--ui-muted); font-size: var(--ui-fs-caption); } }
+
+  .kf-assets { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-1); }
+  .kf-asset { width: 150px; display: flex; flex-direction: column; gap: var(--sp-1); }
+  .kf-asset-media { position: relative; width: 150px; height: 110px; border-radius: var(--ui-radius-field); overflow: hidden; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 50% / 16px 16px;
+    border: 1px solid var(--ui-line-soft);
+    img, video { width: 100%; height: 100%; object-fit: contain; display: block; } }
+  .kf-asset-kind { position: absolute; bottom: 4px; inset-inline-start: 4px; background: rgba(0, 0, 0, .6); color: #fff; border-radius: 6px; font-size: var(--ui-fs-micro); padding: 1px 6px; }
+  .kf-asset-info { font-size: var(--ui-fs-micro); color: var(--ui-muted); min-height: 14px; }
+  .kf-asset-acts { display: flex; gap: var(--sp-1); }
+  .kf-drop { width: 150px; height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); text-align: center; font-size: var(--ui-fs-caption); }
+  .kf-drop-plus { font-style: normal; font-size: var(--ui-fs-h1); line-height: 1; color: var(--ui-primary); }
+}

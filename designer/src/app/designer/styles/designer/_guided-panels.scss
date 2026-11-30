@@ -1,0 +1,131 @@
+// The lamp, the tips, the check panel, the moved-field line.
+
+.ui-root {
+  // ── The lamp, the tips, the check panel, the moved-field line ──
+  .kg-lamp { width: 48px; height: 48px; > kf-ic { width: 22px; height: 22px; }
+    &.on { border-color: var(--ui-tip); background: var(--ui-tip-soft); color: var(--ui-warn); } }
+  .kg-checkwrap { position: relative; display: inline-flex; }
+  .kg-checkwrap .kg-check { min-height: 48px; }
+  // One yellow for warnings and tips: the fill is the tips' yellow, with dark text on it.
+  .kg-badge-warn { background: var(--ui-tip); color: var(--ui-text); }
+  .kg-check-panel { position: absolute; z-index: 40; top: calc(100% + 8px); inset-inline-end: 0; display: grid; gap: var(--sp-2);
+    width: min(380px, calc(100vw - 32px)); max-height: min(60vh, 420px); overflow: auto; padding: 14px; border-radius: 16px;
+    background: var(--ui-surface); box-shadow: var(--ui-shadow), var(--ui-shadow-pop); text-align: start; }
+  .kg-check-sum { margin: 0 0 var(--sp-1); font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); }
+  .kg-check-row { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--ui-danger-soft);
+    > .kg-words { flex: 1; > b, > small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } } }
+  .kg-check-warn { background: var(--ui-tip-soft); }
+  .kg-check-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ui-danger); color: var(--ui-surface); font-size: var(--ui-fs-caption); font-style: normal; font-weight: var(--ui-fw-bold); }
+  .kg-check-warn .kg-check-mark { background: var(--ui-tip); color: var(--ui-text); }
+  .kg-check-panel .kg-check-go { flex: none; min-height: 48px; padding: 0 8px; color: var(--ui-link); font-weight: var(--ui-fw-semibold); }
+  .kg-check-panel .kg-check-all { justify-self: center; min-height: 48px; color: var(--ui-link); font-weight: var(--ui-fw-semibold); }
+  @media (max-width: 560px) { .kg-check-panel { position: fixed; top: 72px; inset-inline: 16px; width: auto; } }
+  .kg-tipb { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-1); padding: 10px 14px; border-radius: 10px;
+    background: var(--ui-tip-bubble); color: var(--ui-text); font-size: var(--ui-fs-small); line-height: var(--ui-lh-body);
+    > i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+      background: var(--ui-tip); color: var(--ui-text); font-size: var(--ui-fs-caption); font-style: normal; font-weight: var(--ui-fw-bold); } }
+  kf-guided-colors .kg-tipb { margin-block-end: 10px; }
+  .kg-moved-line { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-4); padding: 8px 14px; border-radius: 10px;
+    background: var(--ui-danger-soft); color: var(--ui-accent); font-size: var(--ui-fs-small);
+    > .kg-link { flex: none; margin-inline-start: auto; color: inherit; font-weight: var(--ui-fw-bold); } }
+  .kg-moved-warn { background: var(--ui-tip-soft); color: var(--ui-warn); }
+  .kg-logo-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); padding: 14px 16px; border: 1.5px dashed var(--ui-line); border-radius: 12px; background: var(--ui-surface);
+    > .kg-words { flex: 1; min-width: 160px; } }
+  .kg-logo-thumb { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; overflow: hidden; border-radius: 12px;
+    background: var(--ui-bg); color: var(--ui-muted);
+    > img { width: 100%; height: 100%; object-fit: contain; }
+    > kf-ic { width: 28px; height: 28px; } }
+  .kg-logo-btn { position: relative; flex: none; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 18px; border-radius: var(--ui-radius-field);
+    background: var(--ui-neutral-soft); color: var(--ui-text); font-weight: var(--ui-fw-bold); cursor: pointer;
+    > input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    &.kf-off { opacity: .6; pointer-events: none; } }
+  .kg-logo-del { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ui-muted); font-size: var(--ui-fs-lead); cursor: pointer;
+    &:hover { color: var(--ui-text); } }
+  @media (max-width: 559.98px) { .kg-pair-inputs, .kg-body > .kf-fields { grid-template-columns: minmax(0, 1fr); } }
+  .kg-note { grid-column: 1 / -1; margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--ui-bg); color: var(--ui-muted); font-size: var(--ui-fs-small); line-height: var(--ui-lh-body); }
+  .kg-note-warn { background: var(--ui-tip-soft); color: var(--ui-warn); }
+  .kg-ok { grid-column: 1 / -1; margin: -4px 0 0; color: var(--ui-ok); font-size: var(--ui-fs-small); }
+  .kg-mcard > small { font-size: var(--ui-fs-caption); color: var(--ui-muted); }
+  // Portrait: a tablet, a narrow window, or the kiosk itself.
+  @media (max-width: 1099.98px), (orientation: portrait) {
+    .kg-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas: 'head' 'steps' 'alert' 'preview' 'body' 'foot'; }
+    .kg-wide, .kg-zoom { display: none; }
+    .kg-narrow { display: inline; }
+    .kg-head { min-height: 68px; padding: 8px 16px; }
+    .kg-title { display: grid; min-width: 0; }
+    .kg-logo { display: none; }
+    .kg-stepbar { grid-area: steps; display: block; position: relative; padding: 8px 16px; background: var(--ui-bg); border-block-end: 1px solid var(--ui-line-soft); }
+    .kg-steps-now { display: flex; align-items: baseline; gap: var(--sp-2); margin: 0 0 var(--sp-2); color: var(--ui-muted); font-size: var(--ui-fs-caption);
+      > b { color: var(--ui-text); font-size: var(--ui-fs-body); } }
+    .kg-steps { grid-auto-columns: minmax(84px, 1fr); padding: 0; background: none; border: 0; overflow-x: auto; scrollbar-width: none;
+      > a { flex-direction: column; gap: var(--sp-1); min-height: 58px; padding: 4px; font-size: var(--ui-fs-caption); } }
+    .kg-edge { display: block; position: absolute; inset-block-end: 34px; width: 10px; height: 10px; border-radius: 50%; background: var(--ui-danger); box-shadow: 0 0 0 3px var(--ui-surface); }
+    .kg-edge-left { left: 6px; }
+    .kg-edge-right { right: 6px; }
+    .kg-preview { height: min(416px, 42vh); border-inline-end: 0; border-block-end: 1px solid var(--ui-line-soft); }
+    // The kiosk device needs more height than the plain preview.
+    .kg-preview.kg-dev-col { height: min(560px, 48vh); }
+    .kg-preview .kg-chips { display: none; }
+    .kg-expand { display: inline-flex; min-height: 44px; }
+    .kg-preview-full { position: fixed; inset: 0; z-index: 5; height: auto; grid-template-rows: auto minmax(0, 1fr) auto;
+      .kg-tools { position: static; padding: 10px 16px; background: var(--ui-surface); border-block-end: 1px solid var(--ui-line-soft); }
+      .kg-expand { display: none; }
+      .kg-back-edit { display: inline-flex; min-height: 44px; }
+      .kg-chips { display: flex; flex-wrap: nowrap; background: var(--ui-surface); }
+      .kg-chips > button { flex: 1; min-width: 0; padding: 0 6px; } }
+    .kg-body { padding: 20px 24px; }
+    .kg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-height: 92px; padding: 12px 20px; }
+    .kg-count { display: none; }
+    .kg-count-bad { display: block; order: -1; flex: 0 0 100%; }
+    .kg-foot .kg-go { min-height: 58px; }
+    .kg-foot > .ui-btn-light.kg-go { flex: 0 0 auto; min-width: 96px; }
+    .kg-foot > .ui-btn-primary.kg-go { flex: 1; }
+  }
+  // The kiosk itself: the same, for a bigger screen and a whole hand.
+  @media (orientation: portrait) and (min-height: 1600px) {
+    .kg-head { min-height: 92px; }
+    .kg-head h1 { font-size: var(--ui-fs-h1); }
+    .kg-square, .kg-tall, .kg-expand, .kg-back-edit, .kf-mode > button { min-height: 64px; }
+    .kg-square { width: 64px; height: 64px; }
+    .kg-steps > a { min-height: 76px; font-size: var(--ui-fs-lead); }
+    .kg-steps > a > i { width: 40px; height: 40px; }
+    .kg-preview { height: 536px; }
+    .kg-preview.kg-dev-col { height: 760px; }
+    .kg-seg > button, .kg-chips > button { min-height: 56px; font-size: var(--ui-fs-lead); }
+    .kg-body { padding: 28px 32px; font-size: var(--ui-fs-lead); }
+    .kg-body > h2 { font-size: var(--ui-fs-hero); }
+    .kg-foot { min-height: 112px; }
+    .kg-foot .kg-go { min-height: 72px; font-size: var(--ui-fs-title); }
+    .kg-leave { max-width: 560px; padding: 32px; > h2 { font-size: var(--ui-fs-h1); } > p { font-size: var(--ui-fs-title); } }
+    .kg-leave-btn { min-height: 72px; font-size: var(--ui-fs-title); }
+    .kg-four-swatch { width: 64px; height: 64px; }
+    .kg-four-words > b { font-size: var(--ui-fs-title); }
+    .kg-four-words > small { font-size: var(--ui-fs-lead); }
+    .kg-four-row .kg-hex { width: 140px; min-height: 56px; font-size: var(--ui-fs-title); }
+    .kf-g .ui-label { font-size: var(--ui-fs-lead); }
+    .kf-g .ui-input { min-height: 56px; font-size: var(--ui-fs-title); }
+    .kf-g .kg-optcards > button { min-height: 92px; }
+    .kg-words > b { font-size: var(--ui-fs-title); }
+    .kg-words > small { font-size: var(--ui-fs-lead); }
+    .kg-radio { width: 28px; height: 28px; }
+    .kf-seg > button.on .kg-radio { border-width: 9px; }
+    .kf-g .kg-optchips > button, .kf-g .kf-checks .ui-check { min-height: 60px; padding: 0 24px; font-size: var(--ui-fs-title); }
+    .kf-g .kg-rowcard { padding: 16px 20px; }
+    .kf-g .kg-rowcard .kf-bool { min-height: 64px; }
+    .kg-stepbtn { width: 64px; height: 64px; font-size: var(--ui-fs-h1); }
+    .kg-val, .kg-num { min-width: 140px; min-height: 64px; font-size: var(--ui-fs-title); }
+    .kg-drop-box { min-height: 64px; font-size: var(--ui-fs-title); }
+    .kg-drop-list > button { min-height: 64px; > b { font-size: var(--ui-fs-title); } > small { font-size: var(--ui-fs-lead); } }
+    .kg-pair-label { font-size: var(--ui-fs-title); }
+    .kg-tag { font-size: var(--ui-fs-body); }
+    .kg-mcard { min-height: 88px; > b { font-size: var(--ui-fs-title); } }
+    .kg-optic { width: 60px; height: 60px; }
+    .kg-upbox-drop { min-height: 88px; }
+    .kg-tile-x { width: 44px; height: 44px; }
+    .kg-logo-btn { min-height: 64px; font-size: var(--ui-fs-lead); }
+    .kg-logo-thumb { width: 80px; height: 80px; }
+    .kg-err { font-size: var(--ui-fs-lead); }
+  }
+}

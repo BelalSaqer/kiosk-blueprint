@@ -1,0 +1,81 @@
+// The guided editor: its layout, the preview and its tools.
+
+.ui-root {
+  // ── The guided editor (kf-guided) ─────────────────────────────────────────
+  // BC v3: inside BC's own screens the soft red tint and the red focus ring turn neutral (the old editor keeps them).
+  .kg-shell, kf-designs { --ui-primary-soft: var(--ui-neutral-soft); --ui-focus: rgba(16, 24, 40, 0.35);
+    a:not(.ui-btn) { color: var(--ui-link); }
+    .ui-input, .ui-select, .ui-textarea { &:focus { border-color: var(--ui-select); } }
+    .ui-btn-light:hover:not(:disabled), .kf-seg > button:hover:not(:disabled) { border-color: var(--ui-select); color: var(--ui-text); } }
+  // The header's Save is dark: red is for the step's main action.
+  .kg-head .kg-save { background: var(--ui-select); &:hover:not(:disabled) { background: #000; } }
+  // The two editors' switch: both pages show it.
+  .kf-mode { display: inline-flex; padding: 3px; border-radius: var(--ui-radius-field); background: var(--ui-line-soft);
+    > button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--ui-radius-field); background: transparent; color: var(--ui-muted);
+      font: inherit; font-size: var(--ui-fs-small); font-weight: var(--ui-fw-semibold); cursor: pointer; }
+    > button.on { background: var(--ui-surface); color: var(--ui-text); box-shadow: var(--ui-shadow); } }
+  // The window is the page: rows for the bars, the preview first so it sits at the reading start.
+  .kg-shell { position: fixed; inset: 0; z-index: 30; display: grid; background: var(--ui-surface);
+    grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head head' 'steps steps' 'alert alert' 'preview body' 'preview foot'; }
+  .kg-head { grid-area: head; display: flex; align-items: center; gap: var(--sp-3); min-height: 60px; padding: 6px 20px; border-block-end: 1px solid var(--ui-line-soft);
+    h1 { margin: 0; font-size: var(--ui-fs-lead); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+  // In landscape these wrappers and portrait-only parts leave the layout as it was.
+  .kg-title, .kg-stepbar { display: contents; }
+  .kg-narrow, .kg-steps-now, .kg-edge, .kg-expand, .kg-back-edit { display: none; }
+  .kg-square { width: 44px; height: 44px; padding: 0; }
+  .kg-tall { min-height: 44px; }
+  .kg-logo { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: var(--ui-radius-field);
+    background: var(--ui-primary); color: var(--ui-surface); }
+  .kg-state { font-size: var(--ui-fs-caption); white-space: nowrap; color: var(--ui-ok); }
+  .kg-state-off { color: var(--ui-muted); }
+  .kg-state-failed { color: var(--ui-danger); font-weight: var(--ui-fw-bold); }
+  .kg-leave { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-3); width: 100%; max-width: 440px; padding: 24px; border-radius: 18px;
+    background: var(--ui-surface); box-shadow: 0 20px 50px rgba(16, 24, 40, 0.25); text-align: start;
+    > h2 { margin: 0; font-size: var(--ui-fs-title); font-weight: var(--ui-fw-bold); }
+    > p { margin: 0 0 var(--sp-2); color: var(--ui-muted); font-size: var(--ui-fs-body); line-height: var(--ui-lh-body); } }
+  .kg-leave-icon { align-self: flex-end; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px;
+    background: var(--ui-tip-soft); color: var(--ui-warn); font-size: var(--ui-fs-h1); font-weight: var(--ui-fw-bold); font-style: normal; }
+  .kg-leave-btn { width: 100%; min-height: 52px; font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); }
+  .kg-leave-discard { border: 1px solid var(--ui-line); background: var(--ui-surface); color: var(--ui-text);
+    &:hover:not(:disabled) { border-color: var(--ui-select); } }
+  .kg-leave-stay { border: 0; background: transparent; color: var(--ui-muted); font: inherit; font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); cursor: pointer; border-radius: var(--ui-radius-field);
+    &:hover:not(:disabled) { color: var(--ui-text); } &:disabled { opacity: .5; cursor: default; } }
+  .kg-steps { grid-area: steps; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-1); padding: 8px 20px;
+    background: var(--ui-bg); border-block-end: 1px solid var(--ui-line-soft);
+    > a { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 48px; padding: 0 8px; border-radius: var(--ui-radius);
+      color: var(--ui-muted); font-size: var(--ui-fs-small); font-weight: var(--ui-fw-semibold); white-space: nowrap; }
+    > a > i { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--ui-line-soft); color: var(--ui-muted); font-style: normal; }
+    > a.on { background: var(--ui-neutral-soft); color: var(--ui-text); font-weight: var(--ui-fw-bold); }
+    > a.on > i { background: var(--ui-select); color: var(--ui-surface); } }
+  .kg-steps > a.kg-done > i { background: var(--ui-ok); color: var(--ui-surface); }
+  .kg-steps > a.kg-warn > i { background: var(--ui-tip); color: var(--ui-text); }
+  .kg-steps > a.kg-error > i { background: var(--ui-danger); color: var(--ui-surface); }
+  .kg-steps > a.kg-done:not(.on), .kg-steps > a.kg-warn:not(.on) { color: var(--ui-text); }
+  .kg-steps > a.kg-error { color: var(--ui-danger); }
+  .kg-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px;
+    background: var(--ui-danger); color: var(--ui-surface); font-size: var(--ui-fs-caption); }
+  .kg-alert { grid-area: alert; margin: var(--sp-2) var(--sp-6) 0; }
+  .kg-errcode { margin-inline-start: var(--sp-2); font-size: var(--ui-fs-caption); opacity: .8; }
+  .kg-preview { grid-area: preview; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; background: var(--ui-bg);
+    border-inline-end: 1px solid var(--ui-line-soft); }
+  // The language and zoom pills: their own row above the stage, which the device is fitted to.
+  .kg-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: 12px 12px 0; }
+  .kg-seg, .kg-zoom { display: inline-flex; align-items: center; padding: 3px; border-radius: 99px; background: var(--ui-surface); box-shadow: var(--ui-shadow); }
+  .kg-seg > button, .kg-zoom > button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 99px; background: transparent;
+    color: var(--ui-muted); font: inherit; font-size: var(--ui-fs-small); cursor: pointer;
+    &:disabled { opacity: .4; cursor: default; } }
+  .kg-seg > button.on { background: var(--ui-text); color: var(--ui-surface); }
+  // "Preview a state": a pill like the two beside it; amber while a state is pretended, so the normal kiosk is never mistaken for it.
+  // It is the one that gives way in a narrow column (All settings): it shrinks, with an ellipsis, so the row never spills.
+  .kg-state-pick { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; padding: 3px; border-radius: 99px; background: var(--ui-surface); box-shadow: var(--ui-shadow);
+    > select { min-height: 44px; width: 100%; min-width: 0; max-width: 190px; padding: 0 12px; border: 0; border-radius: 99px; background: transparent; color: var(--ui-muted);
+      font: inherit; font-size: var(--ui-fs-small); cursor: pointer; text-overflow: ellipsis;
+      &:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 1px; } }
+    &.on { background: var(--ui-warn-soft); box-shadow: inset 0 0 0 1.5px var(--ui-warn); > select { color: var(--ui-text); font-weight: var(--ui-fw-semibold); } } }
+  // Margin auto, not centring: a zoomed device must scroll to its every edge.
+  .kg-stage { display: flex; min-height: 0; overflow: auto; padding: 16px;
+    > kf-simulator { display: block; flex: none; margin: auto; } }
+}
