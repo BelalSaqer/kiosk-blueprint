@@ -2,14 +2,24 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getPath, paletteOf, setPath } from './catalog';
 import { KfCatalog, KfObject } from './models';
-import { FOUR_PATHS, KfPalette, applyBrandColor, applyContrastFix, applyPalette, fourColors, fourKeyOf, paletteColors, planContrastFix, setFourColor, setTextColor, textColors } from './palettes';
+import { FOUR_PATHS, KfPalette, applyBrandColor, applyContrastFix, fourColors, fourKeyOf, paletteColors, planContrastFix, setFourColor, setTextColor, textColors } from './palettes';
 import { normalize } from './design';
 import { contrastRatio, validateDesign } from './validator';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
 const fresh = (preset: 'neutral' | 'demo' = 'neutral'): KfObject => normalize(catalog, {}, preset);
-/** Sample palettes (the app's ready palettes before the four-colour step), as test data. */
-const PALETTES: readonly KfPalette[] = [
+const ADVANCED_KEYS = catalog.properties.filter((p) => p.path.startsWith('branding.advancedColors.')).map((p) => p.path.split('.').pop()!);
+
+/** A fixture: a design painted with a four-colour set, its eleven colours and every shade worked out from them. */
+function paint(draft: KfObject, p: KfPalette) {
+  for (const [k, v] of Object.entries(paletteColors(p))) setPath(draft, `branding.colors.${k}`, v);
+  for (const k of ADVANCED_KEYS) setPath(draft, `branding.advancedColors.${k}`, undefined);
+  const worked = paletteOf(draft);
+  for (const k of ADVANCED_KEYS) setPath(draft, `branding.advancedColors.${k}`, worked[k]);
+}
+
+/** Four-colour sets as test data. */
+const SAMPLES: readonly KfPalette[] = [
   { id: 'harbour', label: { ar: 'مرفأ', en: 'Harbour' }, primary: '#0F6B6B', dark: '#17323A', background: '#F5F2EC', accent: '#E3A23B' },
   { id: 'warmCoffee', label: { ar: 'قهوة دافئة', en: 'Warm coffee' }, primary: '#6F4E37', dark: '#2B1D14', background: '#F6EFE6', accent: '#C8A27C' },
   { id: 'freshGreen', label: { ar: 'أخضر طازج', en: 'Fresh green' }, primary: '#1F7A3A', dark: '#123B22', background: '#F3F8F2', accent: '#F2B134' },
@@ -17,9 +27,9 @@ const PALETTES: readonly KfPalette[] = [
 ];
 const colorKeys = catalog.properties.filter((p) => p.group === 'colors').map((p) => p.path.split('.').pop()!);
 
-describe.each(PALETTES.map((p) => [p.label.en, p] as const))('%s', (_name, palette) => {
+describe.each(SAMPLES.map((p) => [p.label.en, p] as const))('%s', (_name, palette) => {
   const draft = fresh();
-  applyPalette(draft, palette);
+  paint(draft, palette);
 
   it('gives the validator no colour or contrast issue', () => {
     const issues = validateDesign(catalog, draft, new Map()).filter((i) => i.code === 'contrast' || i.path.startsWith('branding.'));
@@ -40,19 +50,19 @@ describe.each(PALETTES.map((p) => [p.label.en, p] as const))('%s', (_name, palet
 });
 
 describe('the four colours', () => {
-  it('reads back the four of every ready palette', () => {
-    for (const p of PALETTES) {
+  it('reads back the four colours a design was painted with', () => {
+    for (const p of SAMPLES) {
       const draft = fresh();
-      applyPalette(draft, p);
+      paint(draft, p);
       expect(fourColors(draft)).toEqual({ primary: p.primary, dark: p.dark, background: p.background, accent: p.accent });
     }
   });
 
   it('changes one colour and keeps the other three', () => {
     const draft = fresh();
-    applyPalette(draft, PALETTES[0]);
+    paint(draft, SAMPLES[0]);
     expect(setFourColor(draft, 'dark', '#112233')).toBe(true);
-    expect(fourColors(draft)).toEqual({ primary: PALETTES[0].primary, dark: '#112233', background: PALETTES[0].background, accent: PALETTES[0].accent });
+    expect(fourColors(draft)).toEqual({ primary: SAMPLES[0].primary, dark: '#112233', background: SAMPLES[0].background, accent: SAMPLES[0].accent });
     expect(getPath(draft, 'branding.colors.text')).toBe('#112233');
   });
 
@@ -66,7 +76,7 @@ describe('the four colours', () => {
 
   it('writes nothing for a code that is not a colour', () => {
     const draft = fresh();
-    applyPalette(draft, PALETTES[1]);
+    paint(draft, SAMPLES[1]);
     const before = JSON.stringify(draft);
     for (const bad of ['#12', 'zzz', '', '#GGGGGG', '#1234567']) {
       expect(setFourColor(draft, 'primary', bad)).toBe(false);
@@ -76,7 +86,7 @@ describe('the four colours', () => {
 
   it('works the shades out again', () => {
     const draft = fresh();
-    applyPalette(draft, PALETTES[0]);
+    paint(draft, SAMPLES[0]);
     setFourColor(draft, 'primary', '#1E5AA8');
     expect(getPath(draft, 'branding.advancedColors.primaryDeep')).toBe(paletteOf({ branding: { colors: { primary: '#1E5AA8' } } })['primaryDeep']);
   });
@@ -108,19 +118,10 @@ describe('the four colours', () => {
   });
 });
 
-describe('applyPalette', () => {
-  it('works out the shades from the new colours', () => {
+describe('worked-out shades', () => {
+  it('survive saving and loading a Restaurant design', () => {
     const draft = fresh('demo');
-    applyPalette(draft, PALETTES[3]);
-    const blue = fresh();
-    applyPalette(blue, PALETTES[3]);
-    expect(getPath(draft, 'branding.advancedColors.primaryDeep')).toBe(getPath(blue, 'branding.advancedColors.primaryDeep'));
-    expect(getPath(draft, 'branding.advancedColors.primaryDeep')).not.toBe('#0B5151');
-  });
-
-  it('keeps its shades through saving and loading a Restaurant design', () => {
-    const draft = fresh('demo');
-    applyPalette(draft, PALETTES[2]);
+    paint(draft, SAMPLES[2]);
     const loaded = normalize(catalog, JSON.parse(JSON.stringify(draft)) as KfObject, 'demo');
     expect(paletteOf(loaded)).toEqual(paletteOf(draft));
     expect(getPath(loaded, 'branding.advancedColors.primaryDeep')).not.toBe('#0B5151');
@@ -149,7 +150,7 @@ describe('applyBrandColor', () => {
 describe('planContrastFix', () => {
   const withColors = (colors: KfObject): KfObject => {
     const draft = fresh();
-    applyPalette(draft, PALETTES[0]);
+    paint(draft, SAMPLES[0]);
     const branding = draft['branding'] as KfObject;
     branding['colors'] = { ...(branding['colors'] as KfObject), ...colors };
     return draft;
@@ -247,7 +248,7 @@ describe('colours chosen by hand', () => {
   /** «Demo Café»'s case: text colours picked by hand, not worked out. */
   const handPicked = () => {
     const draft = fresh();
-    applyPalette(draft, { id: 'x', label: { ar: '', en: '' }, primary: '#E9AE8B', dark: '#F37021', background: '#F2DCC0', accent: '#C0392B' });
+    paint(draft, { id: 'x', label: { ar: '', en: '' }, primary: '#E9AE8B', dark: '#F37021', background: '#F2DCC0', accent: '#C0392B' });
     setTextColor(draft, 'onPrimary', '#2E2E2E');
     setTextColor(draft, 'text', '#70340F');
     return draft;
@@ -281,7 +282,7 @@ describe('colours chosen by hand', () => {
 
   it('keeps a hand-picked advanced colour, and the others still follow', () => {
     const draft = fresh();
-    applyPalette(draft, PALETTES[0]);
+    paint(draft, SAMPLES[0]);
     setPath(draft, 'branding.advancedColors.primaryDeep', '#010203');
     setFourColor(draft, 'primary', '#1E5AA8');
     expect(getPath(draft, 'branding.advancedColors.primaryDeep')).toBe('#010203');
@@ -290,22 +291,15 @@ describe('colours chosen by hand', () => {
 
   it('colours left as worked out still follow the four', () => {
     const draft = fresh();
-    applyPalette(draft, PALETTES[0]);
+    paint(draft, SAMPLES[0]);
     setFourColor(draft, 'dark', '#112233');
     expect(getPath(draft, 'branding.colors.text')).toBe('#112233');
     expect(getPath(draft, 'branding.colors.onPrimary')).toBe('#FFFFFF');
   });
 
-  it('a ready palette still sets every colour', () => {
-    const draft = handPicked();
-    applyPalette(draft, PALETTES[1]);
-    expect(getPath(draft, 'branding.colors.onPrimary')).toBe('#FFFFFF');
-    expect(getPath(draft, 'branding.colors.text')).toBe(PALETTES[1].dark);
-  });
-
   it('sets a text colour alone, and only a whole colour', () => {
     const draft = fresh();
-    applyPalette(draft, PALETTES[0]);
+    paint(draft, SAMPLES[0]);
     const start = structuredClone(draft);
     expect(setTextColor(draft, 'text', '#12345')).toBe(false);
     expect(draft).toEqual(start);

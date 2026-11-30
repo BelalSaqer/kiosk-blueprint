@@ -36,12 +36,6 @@ function rederive(draft: KfObject, keys: readonly string[]) {
   for (const k of keys) setPath(draft, `branding.advancedColors.${k}`, worked[k]);
 }
 
-/** Puts a palette on a design: its eleven colours, and every shade worked out from them. */
-export function applyPalette(draft: KfObject, p: KfPalette) {
-  for (const [k, v] of Object.entries(paletteColors(p))) setPath(draft, `branding.colors.${k}`, v);
-  rederive(draft, ADVANCED);
-}
-
 /** The four colours the client edits; every other colour is worked out from them. */
 export type FourKey = 'primary' | 'dark' | 'background' | 'accent';
 
