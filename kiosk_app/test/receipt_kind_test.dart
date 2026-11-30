@@ -8,9 +8,9 @@ import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/design/kiosk_design.dart';
 import 'package:kiosk_app/design/kiosk_look.dart';
+import 'package:kiosk_app/flow/kiosk_flow.dart';
 import 'package:kiosk_app/order/cart.dart';
 import 'package:kiosk_app/screens/common/receipt_preview.dart';
-import 'package:kiosk_app/screens/kiosk_flow.dart';
 
 import 'support/flow_harness.dart';
 

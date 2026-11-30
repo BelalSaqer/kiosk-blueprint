@@ -15,7 +15,7 @@ import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/design/design_source.dart';
 import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/design/kiosk_design.dart';
-import 'package:kiosk_app/screens/kiosk_flow.dart';
+import 'package:kiosk_app/flow/kiosk_flow.dart';
 import 'package:kiosk_app/screens/kiosk_shell.dart';
 
 /// The catalog the kiosk ships with, as text.

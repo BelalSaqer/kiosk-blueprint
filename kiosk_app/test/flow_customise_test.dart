@@ -5,7 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
-import 'package:kiosk_app/screens/kiosk_flow.dart';
+import 'package:kiosk_app/flow/kiosk_flow.dart';
 
 import 'support/flow_harness.dart';
 
