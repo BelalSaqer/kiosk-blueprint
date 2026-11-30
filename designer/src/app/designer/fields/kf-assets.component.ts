@@ -3,7 +3,7 @@ import { Lang, errorText } from '../state/lang';
 import { getPath, setPath } from '../core/catalog';
 import { KfMediaBook, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uniqueWords, uploadLimits } from '../core/media';
 import { KfJson, KfObject, KfProperty } from '../core/models';
-import { localNumber } from '../core/numbers';
+import { localDigits, localNumber } from '../core/numbers';
 import { DesignStore } from '../state/store';
 import { KF_DEMO } from '../state/demo';
 import { KfAssetsHandle } from './field-handle';
@@ -124,16 +124,17 @@ export class KfAssetsComponent implements KfAssetsHandle {
     // The guided box: the suggested size from the media guide, when the setting has one.
     const line = this.look === 'plain' ? '' : recommendedLine(a, this.only, this.s.arabic());
     if (line) return line;
-    // The guided looks write numbers as the UI does (Arabic-Indic in Arabic); the old editor's rows stay as they were.
-    const n = (x: number) => (this.look === 'plain' ? String(x) : localNumber(x, this.s.arabic()));
+    // Numbers as the UI writes them (Arabic-Indic in Arabic); a size has no thousands mark (٢٠٤٨×٢٠٤٨).
+    const n = (x: number) => localNumber(x, this.s.arabic());
+    const size = (w: number, h: number) => `${localDigits(w, this.s.arabic())}×${localDigits(h, this.s.arabic())}`;
     const parts: string[] = [];
     for (const { kind, mb } of uploadLimits(a, this.only, this.demoLimits)) {
       parts.push(kind === 'image' ? this.s.t(`صور حتى ${n(mb)} ميجا`, `pictures up to ${mb} MB`)
         : kind === 'video' ? this.s.t(`فيديو حتى ${n(mb)} ميجا`, `videos up to ${mb} MB`)
         : this.s.t(`حتى ${n(mb)} ميجا`, `up to ${mb} MB`));
     }
-    if (a.minWidth && a.minHeight) parts.push(this.s.t(`على الأقل ${n(a.minWidth)}×${n(a.minHeight)}`, `at least ${a.minWidth}×${a.minHeight}`));
-    if (a.maxWidth && a.maxHeight) parts.push(this.s.t(`حتى ${n(a.maxWidth)}×${n(a.maxHeight)}`, `up to ${a.maxWidth}×${a.maxHeight}`));
+    if (a.minWidth && a.minHeight) parts.push(this.s.t(`على الأقل ${size(a.minWidth, a.minHeight)}`, `at least ${a.minWidth}×${a.minHeight}`));
+    if (a.maxWidth && a.maxHeight) parts.push(this.s.t(`حتى ${size(a.maxWidth, a.maxHeight)}`, `up to ${a.maxWidth}×${a.maxHeight}`));
     if (this.list && a.maxItems) parts.push(this.s.t(`${n(a.maxItems)} ملفات كحد أقصى`, `at most ${a.maxItems} files`));
     if (a.kind !== 'image' && this.only !== 'image') parts.push('H.264 (avc1)');
     return parts.join(' · ');

@@ -1,5 +1,5 @@
 import { KfAssetRule, KfJson, KfMediaInfo, KfMediaUpload, KfWords } from './models';
-import { localNumber } from './numbers';
+import { localDigits, localNumber } from './numbers';
 export interface KfMediaFacts {
   kind: 'image' | 'video' | null;
   width?: number | null; height?: number | null; durationSeconds?: number | null;
@@ -145,7 +145,7 @@ export function mediaTypeOf(name: string, type: string): string {
 export function recommendedLine(rule: KfAssetRule | undefined, only: 'image' | 'video' | null, arabic: boolean): string {
   if (!rule?.recommendedWidth || !rule.recommendedHeight) return '';
   // A size has no thousands mark: ١٠٨٠×١٩٢٠.
-  const digits = (n: number) => (arabic ? String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(n));
+  const digits = (n: number) => localDigits(n, arabic);
   const size = `${digits(rule.recommendedWidth)}×${digits(rule.recommendedHeight)}`;
   const kind = only ?? (rule.kind === 'media' ? null : rule.kind);
   const what = kind === 'image' ? (arabic ? 'صور JPG أو PNG' : 'JPG or PNG pictures')
@@ -264,7 +264,7 @@ export function checkUpload<F extends KfUploadFile>(
     const isVideo = mediaTypeOf(f.name, f.type).startsWith('video/');
     const maxMb = uploadLimitMb(rule, isVideo ? 'video' : 'image', box.demo);
     if (maxMb && f.size > maxMb * 1024 * 1024) {
-      errors.push({ ar: `${f.name} أكبر من ${maxMb} ميجا.`, en: `${f.name} is over ${maxMb} MB.` });
+      errors.push({ ar: `${f.name} أكبر من ${localNumber(maxMb, true)} ميجا.`, en: `${f.name} is over ${maxMb} MB.` });
       continue;
     }
     if ((rule?.kind === 'image' && isVideo) || (rule?.kind === 'video' && !isVideo) || (box.only === 'image' && isVideo) || (box.only === 'video' && !isVideo)) {

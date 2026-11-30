@@ -6,7 +6,7 @@ import { derivedColor, getPath, parseHex, setPath } from '../core/catalog';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfIssue, KfJson, KfObject, KfOption, KfProperty, KfWords } from '../core/models';
 import { dropdownOptions, guidedField, isRadioCards, noBrackets, optionIcon } from '../core/fields';
-import { atNumberEdge, stepSizeFor } from '../core/numbers';
+import { atNumberEdge, localNumber, stepSizeFor } from '../core/numbers';
 import { KfAssetsComponent } from './kf-assets.component';
 import { KfFieldHandle } from './field-handle';
 import { KgCheckCardsComponent } from './guided/kg-check-cards.component';
@@ -75,17 +75,17 @@ const PATTERNS: { value: string; icon: string; label: KfWords }[] = [
             <label class="ui-field kf-i18n-one" [attr.data-k]="prop.path" [attr.data-lang]="one() === 'en' ? 'en' : null" [attr.dir]="one() === 'en' ? 'ltr' : 'rtl'">
               <input class="ui-input" [attr.dir]="one() === 'en' ? 'ltr' : 'rtl'" [attr.lang]="one()" [attr.maxlength]="prop.maxLength ?? null" [disabled]="disabled"
                 [placeholder]="other()" [ngModel]="mine()" (ngModelChange)="setWord(one(), $event)" />
-              @if (prop.maxLength) { <i class="kf-count">{{ mine().length }}/{{ prop.maxLength }}</i> }
+              @if (prop.maxLength) { <i class="kf-count">{{ number(mine().length) }}/{{ number(prop.maxLength) }}</i> }
             </label>
           } @else {
           <div class="kf-i18n">
             <label class="ui-field" [attr.data-k]="prop.path">
-              <span class="kf-sub"><b class="kf-lang">ع</b> @if (prop.maxLength) {<i class="kf-count ui-ltr">{{ words().ar.length }}/{{ prop.maxLength }}</i>}</span>
+              <span class="kf-sub"><b class="kf-lang">ع</b> @if (prop.maxLength) {<i class="kf-count ui-ltr">{{ number(words().ar.length) }}/{{ number(prop.maxLength) }}</i>}</span>
               <input class="ui-input" [class.kf-input-bad]="bad('ar')" dir="rtl" lang="ar" [attr.maxlength]="prop.maxLength ?? null" [disabled]="disabled"
                 [ngModel]="words().ar" (ngModelChange)="setWord('ar', $event)" />
             </label>
             <label class="ui-field" [attr.data-k]="prop.path" data-lang="en">
-              <span class="kf-sub"><b class="kf-lang">EN</b> @if (prop.maxLength) {<i class="kf-count ui-ltr">{{ words().en.length }}/{{ prop.maxLength }}</i>}</span>
+              <span class="kf-sub"><b class="kf-lang">EN</b> @if (prop.maxLength) {<i class="kf-count ui-ltr">{{ number(words().en.length) }}/{{ number(prop.maxLength) }}</i>}</span>
               <input class="ui-input" [class.kf-input-bad]="bad('en')" dir="ltr" lang="en" [attr.maxlength]="prop.maxLength ?? null" [disabled]="disabled"
                 [ngModel]="words().en" (ngModelChange)="setWord('en', $event)" />
             </label>
@@ -210,7 +210,7 @@ const PATTERNS: { value: string; icon: string; label: KfWords }[] = [
               <ol class="kf-prio">
                 @for (c of priority(); track c; let i = $index; let first = $first; let last = $last) {
                   <li>
-                    <b class="ui-ltr">{{ i + 1 }}</b>
+                    <b class="ui-ltr">{{ number(i + 1) }}</b>
                     <i class="kf-lamp kf-lamp-sm" [style.background]="signalColor(c)"></i>
                     <span>{{ conditionLabel(c) }}</span>
                     <span class="kf-grow"></span>
@@ -229,6 +229,8 @@ const PATTERNS: { value: string; icon: string; label: KfWords }[] = [
 })
 export class KfFieldComponent implements KfFieldHandle {
   readonly s = inject(Lang);
+  /** A number as the UI writes it (Arabic-Indic in Arabic): counters and list places. */
+  number(n: number) { return localNumber(n, this.s.arabic()); }
   @Input({ required: true }) prop!: KfProperty;
   /** Where the value is read and written (by the setting's path). */
   @Input({ required: true }) model!: KfObject;
@@ -392,7 +394,7 @@ export class KfFieldComponent implements KfFieldHandle {
       case 'int': {
         if (typeof v !== 'number') return p.required ? this.s.t('أدخل رقمًا.', 'Enter a number.') : '';
         if ((p.min !== undefined && v < p.min) || (p.max !== undefined && v > p.max))
-          return this.s.t(`بين ${p.min} و${p.max}.`, `Between ${p.min} and ${p.max}.`);
+          return this.s.t(`بين ${p.min === undefined ? p.min : localNumber(p.min, true)} و${p.max === undefined ? p.max : localNumber(p.max, true)}.`, `Between ${p.min} and ${p.max}.`);
         return '';
       }
       case 'color':

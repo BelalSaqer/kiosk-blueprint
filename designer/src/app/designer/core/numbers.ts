@@ -7,6 +7,11 @@ export function localNumber(n: number, arabic: boolean): string {
   return new Intl.NumberFormat(arabic ? 'ar-EG' : 'en-GB').format(n);
 }
 
+/** A size or a place as the UI writes it: Arabic-Indic in Arabic, with no thousands mark (١٠٨٠×١٩٢٠). */
+export function localDigits(n: number, arabic: boolean): string {
+  return arabic ? String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(n);
+}
+
 /** A length of time in words: Arabic has its own forms for one, two and three to ten. */
 export function secondsText(n: number, arabic: boolean): string {
   if (!arabic) return `${n} ${n === 1 ? 'second' : 'seconds'}`;

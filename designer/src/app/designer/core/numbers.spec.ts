@@ -1,9 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KfCatalog } from './models';
-import { atNumberEdge, clampNumber, lastEdited, localNumber, secondsText, snapToStep, stepFrom, stepSizeFor, typedNumber } from './numbers';
+import { atNumberEdge, clampNumber, lastEdited, localDigits, localNumber, secondsText, snapToStep, stepFrom, stepSizeFor, typedNumber } from './numbers';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
+
+describe('localDigits', () => {
+  it('writes a size in Arabic-Indic digits with no thousands mark, unlike an amount', () => {
+    expect(localDigits(2048, true)).toBe('٢٠٤٨');
+    expect(localNumber(2048, true)).toBe('٢٬٠٤٨');
+  });
+  it('leaves the number as it is in English', () => {
+    expect(localDigits(2048, false)).toBe('2048');
+    expect(localDigits(0, true)).toBe('٠');
+  });
+});
 
 describe('localNumber', () => {
   it('writes Arabic-Indic digits in Arabic and Latin ones in English', () => {

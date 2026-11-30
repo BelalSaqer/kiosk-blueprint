@@ -243,7 +243,7 @@ describe('checkUpload', () => {
   it('refuses a file over the catalog limit, by name, and takes one of exactly the limit', () => {
     const r = checkUpload([png('big.png', 5.01), png('ok.png', 5)], { kind: 'image', maxMb: 5, maxItems: 8 }, list(0));
     expect(r.take.map((f) => f.name)).toEqual(['ok.png']);
-    expect(r.errors).toEqual([{ ar: 'big.png أكبر من 5 ميجا.', en: 'big.png is over 5 MB.' }]);
+    expect(r.errors).toEqual([{ ar: 'big.png أكبر من ٥ ميجا.', en: 'big.png is over 5 MB.' }]);
   });
 
   it('uses the demo limit for the kind when the catalog allows more', () => {

@@ -1,8 +1,12 @@
 import { getPath, isVisible } from './catalog';
 import { noBrackets } from './fields';
 import { KfAssetRule, KfCatalog, KfIssue, KfJson, KfMediaInfo, KfObject, KfProperty } from './models';
+import { localDigits, localNumber } from './numbers';
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+/** An amount in an Arabic message, as the UI writes it (Arabic-Indic digits). */
+const num = (n: number): string => localNumber(n, true);
 
 type Report = (path: string, code: string, en: string, ar: string) => void;
 
@@ -67,7 +71,7 @@ function checkColor(p: KfProperty, v: KfJson, c: Check) {
 function checkText(p: KfProperty, v: KfJson, c: Check) {
   const name = p.label.en, nameAr = p.label.ar;
   if (typeof v !== 'string') { c.err(p.path, 'type', `${name} must be text.`, `${nameAr} يجب أن يكون نصًا.`); return; }
-  if (p.maxLength !== undefined && v.length > p.maxLength) c.err(p.path, 'length', `${name} is longer than ${p.maxLength} characters.`, `${nameAr} أطول من ${p.maxLength} حرفًا.`);
+  if (p.maxLength !== undefined && v.length > p.maxLength) c.err(p.path, 'length', `${name} is longer than ${p.maxLength} characters.`, `${nameAr} أطول من ${num(p.maxLength)} حرفًا.`);
   if (p.required && !v.trim()) c.err(p.path, 'required', `${name} is required.`, `${nameAr} مطلوب.`);
 }
 
@@ -80,7 +84,7 @@ function checkWords(p: KfProperty, v: KfJson, c: Check) {
     const text = typeof raw === 'string' ? raw : '';
     const limit = p.maxLength;
     if (limit !== undefined && text.length > limit)
-      c.err(`${p.path}.${lang}`, 'length', `${p.label.en} (${lang}) is longer than ${limit} characters.`, `${p.label.ar} (${lang === 'ar' ? 'عربي' : 'إنجليزي'}) أطول من ${limit} حرفًا.`);
+      c.err(`${p.path}.${lang}`, 'length', `${p.label.en} (${lang}) is longer than ${limit} characters.`, `${p.label.ar} (${lang === 'ar' ? 'عربي' : 'إنجليزي'}) أطول من ${num(limit)} حرفًا.`);
     if (p.required && languages.includes(lang) && !text.trim())
       c.err(`${p.path}.${lang}`, 'required', `${p.label.en} is needed in ${lang === 'ar' ? 'Arabic' : 'English'}: the kiosk offers that language.`,
         `${p.label.ar} مطلوب ${lang === 'ar' ? 'بالعربي' : 'بالإنجليزي'}: الكشك يعرض هذه اللغة.`);
@@ -96,7 +100,7 @@ const NEAR_LIMIT = 0.85;
 function checkInt(p: KfProperty, v: KfJson, c: Check) {
   if (typeof v !== 'number' || !Number.isInteger(v)) { c.err(p.path, 'type', `${p.label.en} must be a whole number.`, `${p.label.ar} يجب أن يكون رقمًا صحيحًا.`); return; }
   if ((p.min !== undefined && v < p.min) || (p.max !== undefined && v > p.max))
-    c.err(p.path, 'range', `${p.label.en} must be between ${p.min} and ${p.max}.`, `${p.label.ar} يجب أن يكون بين ${p.min} و${p.max}.`);
+    c.err(p.path, 'range', `${p.label.en} must be between ${p.min} and ${p.max}.`, `${p.label.ar} يجب أن يكون بين ${p.min === undefined ? p.min : num(p.min)} و${p.max === undefined ? p.max : num(p.max)}.`);
 }
 
 function checkBool(p: KfProperty, v: KfJson, c: Check) {
@@ -114,7 +118,7 @@ function checkEnumList(p: KfProperty, v: KfJson, c: Check) {
   for (const item of v)
     if (typeof item !== 'string' || !p.options?.some((o) => o.value === item))
       c.err(p.path, 'option', `${name}: "${item}" is not one of the choices.`, `${nameAr}: «${item}» ليس من الخيارات.`);
-  if (p.min !== undefined && v.length < p.min) c.err(p.path, 'count', `${name}: choose at least ${p.min}.`, `${nameAr}: اختر ${p.min} على الأقل.`);
+  if (p.min !== undefined && v.length < p.min) c.err(p.path, 'count', `${name}: choose at least ${p.min}.`, `${nameAr}: اختر ${num(p.min)} على الأقل.`);
   if (new Set(v.map((x) => JSON.stringify(x))).size !== v.length) c.err(p.path, 'duplicate', `${name}: a choice is listed twice.`, `${nameAr}: خيار مكرر.`);
 }
 
@@ -142,8 +146,8 @@ const ASSET_DEFAULTS = { kind: 'image', maxMb: 10, maxItems: 1, aspectTolerance:
 /** How close to equal a square picture's sides must be. */
 const SQUARE_TOLERANCE = 0.05;
 
-/** Arabic-Indic digits, with no thousands mark (a size reads ١٠٨٠×١٩٢٠). */
-const ar = (n: number): string => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+/** A size or a file's place in Arabic: Arabic-Indic digits, with no thousands mark (١٠٨٠×١٩٢٠). */
+const ar = (n: number): string => localDigits(n, true);
 
 /** How a message names a file: its place in a list ("File 2 in …"), or the setting itself for a single file. */
 interface FileRef { en: string; ar: string; }
@@ -158,7 +162,7 @@ function checkAssets(p: KfProperty, v: KfJson, c: Check) {
   if (p.type === 'assetList' && !Array.isArray(v)) { c.err(p.path, 'type', `${p.label.en} must be a list of files.`, `${p.label.ar} يجب أن يكون قائمة ملفات.`); return; }
   const items: KfJson[] = p.type === 'asset' ? [v] : (v as KfJson[]);
   if (items.length > rule.maxItems)
-    c.err(p.path, 'count', `${noBrackets(p.label.en)}: at most ${rule.maxItems} files.`, `${noBrackets(p.label.ar)}: ${ar(rule.maxItems)} ملفات كحد أقصى.`);
+    c.err(p.path, 'count', `${noBrackets(p.label.en)}: at most ${rule.maxItems} files.`, `${noBrackets(p.label.ar)}: ${num(rule.maxItems)} ملفات كحد أقصى.`);
   if (p.required && !items.length) c.err(p.path, 'required', `${p.label.en} is required.`, `${p.label.ar} مطلوب.`);
   items.forEach((item, i) => checkAssetItem(p, rule, item, p.type === 'asset' ? p.path : `${p.path}.${i}`, fileRef(p, p.type === 'asset' ? null : i), c));
 }
@@ -171,7 +175,7 @@ function checkAssetItem(p: KfProperty, rule: AssetRule, item: KfJson, path: stri
   if (!m) { c.err(path, 'missing', `${f.en} is missing; upload it again.`, `${f.ar} غير موجود؛ ارفعه مرة أخرى.`); return; }
   if (rule.kind !== 'media' && m.kind !== rule.kind)
     c.err(path, 'kind', `${f.en} must be ${rule.kind === 'video' ? 'a video' : 'a picture'}.`, `${f.ar} يجب أن يكون ${rule.kind === 'video' ? 'فيديو' : 'صورة'}.`);
-  if (m.size > rule.maxMb * 1024 * 1024) c.err(path, 'size', `${f.en} is over ${rule.maxMb} MB.`, `${f.ar} أكبر من ${ar(rule.maxMb)} ميجا.`);
+  if (m.size > rule.maxMb * 1024 * 1024) c.err(path, 'size', `${f.en} is over ${rule.maxMb} MB.`, `${f.ar} أكبر من ${num(rule.maxMb)} ميجا.`);
   if (m.width === null || m.height === null) {
     // MKV, AVI and some MOV files don't open in the browser, so their size is unknown: a note, not a fault.
     if (m.kind === 'video') {
@@ -277,7 +281,7 @@ function checkPrinting({ config, err, warn }: Check) {
 function checkVat({ config, err }: Check) {
   const vat = str(config, 'receipts.seller.vatNumber');
   if (isTaxInvoice(config) && vat && !isSaudiVat(vat))
-    err('receipts.seller.vatNumber', 'vat', 'A Saudi VAT number has 15 digits and starts and ends with 3.', 'الرقم الضريبي السعودي 15 رقمًا يبدأ وينتهي بـ 3.');
+    err('receipts.seller.vatNumber', 'vat', 'A Saudi VAT number has 15 digits and starts and ends with 3.', 'الرقم الضريبي السعودي ١٥ رقمًا يبدأ وينتهي بـ ٣.');
 }
 
 /**

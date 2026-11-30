@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { setPath } from './catalog';
 import { normalize } from './design';
+import { noBrackets } from './fields';
 import { KfAssetRule, KfCatalog, KfJson, KfMediaInfo, KfObject, KfPreset, KfProperty } from './models';
 import { validateDesign } from './validator';
 
@@ -328,10 +329,34 @@ describe('validateDesign, rule by rule', () => {
   });
   it('says a wrong VAT number in words a client reads', () => {
     expect(CASES.find(([n]) => n === 'cross checks: tax invoice and VAT')![1]()).toContain(
-      'error vat receipts.seller.vatNumber | A Saudi VAT number has 15 digits and starts and ends with 3. | الرقم الضريبي السعودي 15 رقمًا يبدأ وينتهي بـ 3.');
+      'error vat receipts.seller.vatNumber | A Saudi VAT number has 15 digits and starts and ends with 3. | الرقم الضريبي السعودي ١٥ رقمًا يبدأ وينتهي بـ ٣.');
   });
   it('says a file over its limit in words a client reads, the number in Arabic digits in Arabic', () => {
     expect(CASES.find(([n]) => n === 'every asset is "huge"')![1]()).toContain('error size branding.logo | Logo is over 5 MB. | الشعار أكبر من ٥ ميجا.');
+  });
+
+  // Numbers in Arabic messages, as the UI writes them.
+  const issue = (name: string, code: string, path: string) => CASES.find(([n]) => n === name)![1]().find((l) => l.startsWith(`error ${code} ${path} |`));
+  it('says a number out of range with the bounds in Arabic digits in Arabic', () => {
+    expect(issue('every int out of range or not whole', 'range', 'kioskBehavior.idleSeconds')).toBe('error range kioskBehavior.idleSeconds'
+      + ' | Seconds without a touch before "Still there?" must be between 15 and 600. | ثواني بلا لمس قبل «هل ما زلت معنا؟» يجب أن يكون بين ١٥ و٦٠٠.');
+  });
+  it('says a text over its limit with the limit in Arabic digits in Arabic', () => {
+    // "(15 رقماً)" is the setting's name from the catalog; the limit is the message's.
+    expect(issue('every text too long or blank', 'length', 'receipts.seller.vatNumber')).toBe('error length receipts.seller.vatNumber'
+      + ' | VAT number (15 digits) is longer than 15 characters. | الرقم الضريبي (15 رقماً) أطول من ١٥ حرفًا.');
+  });
+  it('says how many choices are needed in Arabic digits in Arabic', () => {
+    expect(issue('every enum list empty or not a list', 'count', 'localization.languages')).toBe('error count localization.languages'
+      + ' | Kiosk languages: choose at least 1. | لغات الكشك: اختر ١ على الأقل.');
+  });
+  it('writes every number in every Arabic message in Arabic-Indic digits', () => {
+    // The message's own words only: the setting names come from the catalog (data, as written there),
+    // and what the client typed («…») and colour codes keep their Latin digits.
+    const names = catalog.properties.flatMap((p) => [p.label.ar, noBrackets(p.label.ar)]).sort((a, b) => b.length - a.length);
+    const words = (ar: string) => names.reduce((s, n) => s.split(n).join(''), ar).replace(/«[^»]*»/g, '').replace(/#[0-9A-Fa-f]{6}/g, '');
+    const latin = CASES.flatMap(([, run]) => run()).map((l) => l.split(' | ')[2]).filter((ar) => /[0-9]/.test(words(ar)));
+    expect([...new Set(latin)]).toEqual([]);
   });
 });
 
