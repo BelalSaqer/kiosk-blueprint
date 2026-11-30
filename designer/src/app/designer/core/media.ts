@@ -1,4 +1,4 @@
-import { KfAssetRule, KfJson, KfMediaInfo, KfMediaUpload } from './models';
+import { KfAssetRule, KfJson, KfMediaInfo, KfMediaUpload, KfWords } from './models';
 import { localNumber } from './numbers';
 export interface KfMediaFacts {
   kind: 'image' | 'video' | null;
@@ -237,4 +237,41 @@ export function uploadLimits(rule: KfAssetRule | undefined, only: 'image' | 'vid
   const video = uploadLimitMb(rule, 'video', demo);
   if (image === video) return image ? [{ kind: null, mb: image }] : [];
   return [...(image ? [{ kind: 'image' as const, mb: image }] : []), ...(video ? [{ kind: 'video' as const, mb: video }] : [])];
+}
+
+// ── Which files an upload box takes ──
+
+/** A file offered to an upload box: what the checks read of it (a browser File is one). */
+export interface KfUploadFile { readonly name: string; readonly type: string; readonly size: number; }
+
+/**
+ * Which of the files a box takes, in order, and why it turns the others away:
+ * the room left (a list holds the rule's maxItems, else 8; a single box one),
+ * the size limit for each file's kind (uploadLimitMb: the catalog's, never above
+ * the demo's), and the file's kind against the rule's and the box's own.
+ * A file's kind comes from mediaTypeOf, so an AVI or MKV without a type counts as a video.
+ */
+export function checkUpload<F extends KfUploadFile>(
+  files: readonly F[], rule: KfAssetRule | undefined,
+  box: { list: boolean; count: number; only: 'image' | 'video' | null; demo: KfDemoLimitsMb | null },
+): { take: F[]; errors: KfWords[] } {
+  const errors: KfWords[] = [];
+  const room = box.list ? (rule?.maxItems ?? 8) - box.count : 1;
+  const offered = files.slice(0, Math.max(0, room));
+  if (offered.length < files.length) errors.push({ ar: 'تجاوزت عدد الملفات المسموح؛ لم تُرفع البقية.', en: 'Too many files: the rest were not uploaded.' });
+  const take: F[] = [];
+  for (const f of offered) {
+    const isVideo = mediaTypeOf(f.name, f.type).startsWith('video/');
+    const maxMb = uploadLimitMb(rule, isVideo ? 'video' : 'image', box.demo);
+    if (maxMb && f.size > maxMb * 1024 * 1024) {
+      errors.push({ ar: `${f.name} أكبر من ${maxMb} ميجا.`, en: `${f.name} is over ${maxMb} MB.` });
+      continue;
+    }
+    if ((rule?.kind === 'image' && isVideo) || (rule?.kind === 'video' && !isVideo) || (box.only === 'image' && isVideo) || (box.only === 'video' && !isVideo)) {
+      errors.push({ ar: `${f.name}: نوع الملف غير مناسب.`, en: `${f.name}: not the right kind of file.` });
+      continue;
+    }
+    take.push(f);
+  }
+  return { take, errors };
 }

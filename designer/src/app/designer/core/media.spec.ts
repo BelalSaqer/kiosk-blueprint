@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_MEDIA_LIMITS, DEMO_MEDIA_LIMITS_MB, KfMediaBook, VIDEO_ACCEPT, mediaBoxesFor, mediaLeftOut, mediaLeftOutNote, mediaTypeOf, recommendedLine, sniffMedia, uploadLimitMb, uploadLimits, welcomeMediaNote, welcomePlays } from './media';
+import { DEMO_MEDIA_LIMITS, DEMO_MEDIA_LIMITS_MB, KfMediaBook, checkUpload, VIDEO_ACCEPT, mediaBoxesFor, mediaLeftOut, mediaLeftOutNote, mediaTypeOf, recommendedLine, sniffMedia, uploadLimitMb, uploadLimits, welcomeMediaNote, welcomePlays } from './media';
 
 const kinds: Record<string, 'image' | 'video'> = { i1: 'image', i2: 'image', v1: 'video', v2: 'video' };
 const kindOf = (id: string) => kinds[id];
@@ -204,5 +204,84 @@ describe('uploadLimitMb and uploadLimits', () => {
     expect(uploadLimits({ kind: 'video' }, null, null)).toEqual([]);
     expect(uploadLimits({ kind: 'video' }, null, demo)).toEqual([{ kind: null, mb: 20 }]);
     expect(uploadLimits(undefined, null, null)).toEqual([]);
+  });
+});
+
+// ── checkUpload: which files a box takes, and why it refuses the others ──
+
+describe('checkUpload', () => {
+  const MB = 1024 * 1024;
+  const file = (name: string, type: string, mb = 1) => ({ name, type, size: mb * MB });
+  const png = (name = 'a.png', mb = 1) => file(name, 'image/png', mb);
+  const mp4 = (name = 'v.mp4', mb = 1) => file(name, 'video/mp4', mb);
+  const one = { list: false, count: 0, only: null, demo: null } as const;
+  const list = (count: number) => ({ list: true, count, only: null, demo: null }) as const;
+  const en = (r: { errors: { en: string }[] }) => r.errors.map((e) => e.en);
+
+  it('takes a good file and refuses nothing', () => {
+    const f = png();
+    expect(checkUpload([f], { kind: 'image', maxMb: 5 }, one)).toEqual({ take: [f], errors: [] });
+  });
+
+  it('a single box takes one file; the rest are refused once, together', () => {
+    const r = checkUpload([png('a.png'), png('b.png'), png('c.png')], { kind: 'image' }, one);
+    expect(r.take.map((f) => f.name)).toEqual(['a.png']);
+    expect(en(r)).toEqual(['Too many files: the rest were not uploaded.']);
+  });
+
+  it('a list takes up to its room: maxItems less what it holds, else 8', () => {
+    expect(checkUpload([png('a'), png('b'), png('c')], { kind: 'image', maxItems: 4 }, list(2)).take.map((f) => f.name)).toEqual(['a', 'b']);
+    expect(checkUpload(Array.from({ length: 10 }, (_, i) => png(`p${i}`)), { kind: 'image' }, list(0)).take).toHaveLength(8);
+  });
+
+  it('a full list takes nothing (and a list over its room never takes a negative count)', () => {
+    const r = checkUpload([png()], { kind: 'image', maxItems: 3 }, list(5));
+    expect(r.take).toEqual([]);
+    expect(en(r)).toEqual(['Too many files: the rest were not uploaded.']);
+  });
+
+  it('refuses a file over the catalog limit, by name, and takes one of exactly the limit', () => {
+    const r = checkUpload([png('big.png', 5.01), png('ok.png', 5)], { kind: 'image', maxMb: 5, maxItems: 8 }, list(0));
+    expect(r.take.map((f) => f.name)).toEqual(['ok.png']);
+    expect(r.errors).toEqual([{ ar: 'big.png أكبر من 5 ميجا.', en: 'big.png is over 5 MB.' }]);
+  });
+
+  it('uses the demo limit for the kind when the catalog allows more', () => {
+    const rule = { kind: 'media', maxMb: 100, maxItems: 8 } as const;
+    const demo = { list: true, count: 0, only: null, demo: DEMO_MEDIA_LIMITS_MB } as const;
+    const r = checkUpload([mp4('long.mp4', 21), mp4('short.mp4', 20), png('pic.png', 6)], rule, demo);
+    expect(r.take.map((f) => f.name)).toEqual(['short.mp4']);
+    expect(en(r)).toEqual(['long.mp4 is over 20 MB.', 'pic.png is over 5 MB.']);
+    // The normal build takes all three.
+    expect(checkUpload([mp4('long.mp4', 21), mp4('short.mp4', 20), png('pic.png', 6)], rule, list(0)).take).toHaveLength(3);
+  });
+
+  it('refuses a file of the wrong kind for the rule', () => {
+    expect(en(checkUpload([mp4('clip.mp4')], { kind: 'image' }, one))).toEqual(['clip.mp4: not the right kind of file.']);
+    expect(en(checkUpload([png('logo.png')], { kind: 'video' }, one))).toEqual(['logo.png: not the right kind of file.']);
+  });
+
+  it('refuses a file of the wrong kind for a box that shows one kind only', () => {
+    const videoBox = { list: true, count: 0, only: 'video', demo: null } as const;
+    const r = checkUpload([png('pic.png'), mp4('clip.mp4')], { kind: 'media', maxItems: 8 }, videoBox);
+    expect(r.take.map((f) => f.name)).toEqual(['clip.mp4']);
+    expect(en(r)).toEqual(['pic.png: not the right kind of file.']);
+  });
+
+  it('knows an AVI or MKV without a type as a video from its name', () => {
+    const r = checkUpload([file('film.avi', ''), file('film.mkv', 'application/octet-stream')], { kind: 'video', maxItems: 8 }, list(0));
+    expect(r.take.map((f) => f.name)).toEqual(['film.avi', 'film.mkv']);
+  });
+
+  it('keeps the files it takes, as they were given, in order', () => {
+    const a = png('a.png'), b = png('b.png');
+    const r = checkUpload([a, mp4('x.mp4'), b], { kind: 'image', maxItems: 8 }, list(0));
+    expect(r.take[0]).toBe(a);
+    expect(r.take[1]).toBe(b);
+  });
+
+  it('lists its refusals in the order of the files, the count first', () => {
+    const r = checkUpload([png('big.png', 9), mp4('clip.mp4'), png('c.png')], { kind: 'image', maxMb: 5, maxItems: 2 }, list(0));
+    expect(en(r)).toEqual(['Too many files: the rest were not uploaded.', 'big.png is over 5 MB.', 'clip.mp4: not the right kind of file.']);
   });
 });

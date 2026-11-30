@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Lang, errorText } from '../state/lang';
 import { getPath, setPath } from '../core/catalog';
-import { KfMediaBook, VIDEO_ACCEPT, mediaIdOf, mediaTypeOf, recommendedLine, uploadLimitMb, uploadLimits } from '../core/media';
+import { KfMediaBook, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uploadLimits } from '../core/media';
 import { KfJson, KfObject, KfProperty } from '../core/models';
 import { localNumber } from '../core/numbers';
 import { DesignStore } from '../state/store';
@@ -181,24 +181,13 @@ export class KfAssetsComponent implements KfAssetsHandle {
     const files = Array.from(input.files ?? []);
     input.value = '';
     if (!files.length) return;
-    this.error = '';
-    const a = this.prop.asset;
-    const room = this.list ? (a?.maxItems ?? 8) - this.ids().length : 1;
-    const take = files.slice(0, Math.max(0, room));
-    if (take.length < files.length) this.error = this.s.t('تجاوزت عدد الملفات المسموح؛ لم تُرفع البقية.', 'Too many files: the rest were not uploaded.');
+    const { take, errors } = checkUpload(files, this.prop.asset, { list: this.list, count: this.ids().length, only: this.only, demo: this.demoLimits });
+    // The last refusal shows, as one line under the box.
+    const last = errors.at(-1);
+    this.error = last ? this.s.t(last.ar, last.en) : '';
     this.busy = true;
     try {
       for (const f of take) {
-        const isVideo = mediaTypeOf(f.name, f.type).startsWith('video/');
-        const maxMb = uploadLimitMb(a, isVideo ? 'video' : 'image', this.demoLimits);
-        if (maxMb && f.size > maxMb * 1024 * 1024) {
-          this.error = this.s.t(`${f.name} أكبر من ${maxMb} ميجا.`, `${f.name} is over ${maxMb} MB.`);
-          continue;
-        }
-        if ((a?.kind === 'image' && isVideo) || (a?.kind === 'video' && !isVideo) || (this.only === 'image' && isVideo) || (this.only === 'video' && !isVideo)) {
-          this.error = this.s.t(`${f.name}: نوع الملف غير مناسب.`, `${f.name}: not the right kind of file.`);
-          continue;
-        }
         const m = await this.store.uploadMedia(f);
         this.media.addUpload(m);
         const ids = this.list ? [...this.ids(), m.mediaId] : [m.mediaId];
