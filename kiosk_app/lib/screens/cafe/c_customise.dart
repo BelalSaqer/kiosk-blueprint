@@ -43,7 +43,7 @@ class CCustomise extends StatelessWidget {
       'size' => c.size == null ? '—' : cafeSizes[c.size!].name.pick(kx.en),
       'sugar' => cafeSugar[c.sugar].name.pick(kx.en),
       'ice' => cafeIce[c.ice].name.pick(kx.en),
-      'extras' => c.extras.isEmpty ? '—' : '+${c.extras.length}',
+      'extras' => c.extras.isEmpty ? '—' : '+${kx.number(c.extras.length)}',
       _ => '✓',
     };
     final summary = c.options.map((o) => o.pick(kx.en)).join(' · ');
@@ -67,7 +67,7 @@ class CCustomise extends StatelessWidget {
               CRound(key: const ValueKey('customise-close'), label: '✕', light: true, onTap: flow.customiseClose),
               Expanded(
                 child: Column(children: [
-                  Text(fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, steps.length),
+                  Text(fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, steps.length, arabic: !kx.en),
                       style: kx.f(KType.caption.em, c: p.textMuted)),
                   Text(_title(kx, step), textAlign: TextAlign.center, style: kx.f(KType.subtitle.em, w: FontWeight.w800)),
                 ]),

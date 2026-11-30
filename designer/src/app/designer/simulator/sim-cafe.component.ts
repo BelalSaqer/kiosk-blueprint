@@ -65,7 +65,7 @@ const SUGAR = [
         <div class="kx-scrim"></div>
         <div class="kc-cart">
           <div class="kc-cart-head">
-            <b [class.kf-part]="c.can('userScreens.cart.title')" [class.kf-still]="!c.can('userScreens.cart.title')" [class.kf-hl]="c.on('userScreens.cart.title')" (click)="c.go($event, 'userScreens.cart.title')">{{ c.t('userScreens.cart.title') }} ({{ c.count(fixedCount) }})</b>
+            <b [class.kf-part]="c.can('userScreens.cart.title')" [class.kf-still]="!c.can('userScreens.cart.title')" [class.kf-hl]="c.on('userScreens.cart.title')" (click)="c.go($event, 'userScreens.cart.title')">{{ c.t('userScreens.cart.title') }} ({{ c.num(c.count(fixedCount)) }})</b>
             <span class="kc-round" (click)="c.act($event, 'menu')">✕</span>
           </div>
           @for (l of cartLines(); track $index; let i = $index) {
@@ -73,7 +73,7 @@ const SUGAR = [
               <i class="kc-cup kc-cup-sm"><span>☕</span></i>
               <span class="kc-line-text"><b>{{ c.L(l.ar, l.en) }}</b>
                 @if (l.note) { <small>{{ c.L(l.note.ar, l.note.en) }}</small> }
-                <span class="kc-qty"><i (click)="c.act($event, 'qty:' + i + ':-1')">−</i><b>{{ l.qty }}</b><i (click)="c.act($event, 'qty:' + i + ':1')">+</i></span>
+                <span class="kc-qty"><i (click)="c.act($event, 'qty:' + i + ':-1')">−</i><b>{{ c.num(l.qty) }}</b><i (click)="c.act($event, 'qty:' + i + ':1')">+</i></span>
                 <em><a (click)="c.act($event, 'edit:' + i)">⚙ {{ c.L('تعديل', 'Edit') }}</a><a class="kc-remove" (click)="c.act($event, 'remove:' + i)">🗑 {{ c.L('إزالة', 'Remove') }}</a></em></span>
               <b class="kc-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(l.unit * l.qty) }}</span></b>
             </div>
@@ -106,7 +106,7 @@ const SUGAR = [
           }
           <div class="kc-modal-row">
             <b class="kc-price"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
-            <span class="kx-ring">{{ c.countdown(60) }}</span>
+            <span class="kx-ring">{{ c.num(c.countdown(60)) }}</span>
           </div>
         </div>
         }
@@ -163,7 +163,7 @@ const SUGAR = [
             <em class="kc-tagline kc-tagline-foot" [class.kf-part]="c.can('branding.tagline')" [class.kf-still]="!c.can('branding.tagline')" [class.kf-hl]="c.on('branding.tagline')" (click)="c.go($event, 'branding.tagline')">{{ word('branding.tagline', 'en') || tag }}</em>
           }
           <small class="kc-back" [class.kf-part]="c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-still]="!c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-hl]="c.on('kioskBehavior.confirmationReturnSeconds', 'kioskBehavior.confirmationLingerSeconds')" (click)="c.go($event, 'kioskBehavior.confirmationReturnSeconds', 'home')">
-            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.countdown(c.n('kioskBehavior.confirmationReturnSeconds', 10)) }} {{ c.L('ثانية', 's') }}</small>
+            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.num(c.countdown(c.n('kioskBehavior.confirmationReturnSeconds', 10))) }} {{ c.L('ثانية', 's') }}</small>
         </div>
       }
       @case ('idle') {
@@ -172,13 +172,13 @@ const SUGAR = [
         <div class="kc-modal">
           <b class="kc-modal-title" [class.kf-part]="c.can('userScreens.idle.title')" [class.kf-still]="!c.can('userScreens.idle.title')" [class.kf-hl]="c.on('userScreens.idle.title')" (click)="c.go($event, 'userScreens.idle.title')">{{ c.t('userScreens.idle.title') }}</b>
           <small [class.kf-part]="c.can('kioskBehavior.idleWarningSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleWarningSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleWarningSeconds')" (click)="c.go($event, 'kioskBehavior.idleWarningSeconds')">
-            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.countdown(c.n('kioskBehavior.idleWarningSeconds', 10)) }} {{ c.L('ثانية.', 'seconds.') }}</small>
+            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.num(c.countdown(c.n('kioskBehavior.idleWarningSeconds', 10))) }} {{ c.L('ثانية.', 'seconds.') }}</small>
           <div class="kc-btns">
             <span class="kc-btn kc-btn-red" [class.kf-part]="c.can('userScreens.idle.continueButton')" [class.kf-still]="!c.can('userScreens.idle.continueButton')" [class.kf-hl]="c.on('userScreens.idle.continueButton')" (click)="c.go($event, 'userScreens.idle.continueButton')">{{ c.t('userScreens.idle.continueButton') }}</span>
             <span class="kc-btn kc-btn-cream" [class.kf-part]="c.can('userScreens.menu.startOver')" [class.kf-still]="!c.can('userScreens.menu.startOver')" [class.kf-hl]="c.on('userScreens.menu.startOver')" (click)="c.go($event, 'userScreens.menu.startOver')">{{ c.t('userScreens.menu.startOver') }}</span>
           </div>
           <small class="kc-faint" [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">
-            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.n('kioskBehavior.idleSeconds', 30) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
+            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.num(c.n('kioskBehavior.idleSeconds', 30)) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
         </div>
       }
     }
@@ -254,7 +254,7 @@ const SUGAR = [
         <div class="kc-stage" [class.kf-part]="c.can('branding.advancedColors.menuGround')" [class.kf-still]="!c.can('branding.advancedColors.menuGround')" [class.kf-hl]="c.on('branding.colors.background', 'branding.advancedColors.menuGround')" (click)="c.go($event, 'branding.advancedColors.menuGround')">
           <div class="kc-stage-head">
             <span><b>{{ c.L(categories[cat()].ar, categories[cat()].en) }}</b><small>{{ c.L(categories[cat()].en, categories[cat()].ar) }}</small></span>
-            <em class="kc-chip">{{ grid().length }} {{ c.L('مشروبات', 'drinks') }}</em>
+            <em class="kc-chip">{{ c.num(grid().length) }} {{ c.L('مشروبات', 'drinks') }}</em>
           </div>
           <div class="kc-grid">
             @for (d of grid(); track d.en; let i = $index) {
@@ -275,7 +275,7 @@ const SUGAR = [
           <span class="kc-review" [class.kf-part]="c.can('userScreens.menu.reviewOrder')" [class.kf-still]="!c.can('userScreens.menu.reviewOrder')" [class.kf-hl]="c.on('userScreens.menu.reviewOrder')" (click)="c.go($event, 'userScreens.menu.reviewOrder', 'cart')">
             <b>{{ c.t('userScreens.menu.reviewOrder') }}</b><i>{{ c.en ? '›' : '‹' }}</i></span>
           <span class="kc-cartbar-sum"><small [class.kf-part]="c.can('userScreens.menu.inCart')" [class.kf-still]="!c.can('userScreens.menu.inCart')" [class.kf-hl]="c.on('userScreens.menu.inCart')" (click)="c.go($event, 'userScreens.menu.inCart')">{{ c.t('userScreens.menu.inCart') }}</small><b class="kc-num"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b></span>
-          <span class="kc-bag">🛍<em>{{ c.count(fixedCount) }}</em></span>
+          <span class="kc-bag">🛍<em>{{ c.num(c.count(fixedCount)) }}</em></span>
         </div>
       </div>
     </ng-template>
@@ -291,7 +291,7 @@ const SUGAR = [
         <div class="kc-pay-body" [class.kf-part]="c.can('branding.colors.background')" [class.kf-still]="!c.can('branding.colors.background')" [class.kf-hl]="c.on('branding.colors.background', 'branding.colors.surface')" (click)="c.go($event, 'branding.colors.background')">
           <small>{{ c.L('المبلغ المستحق', 'Amount due') }}</small>
           <b class="kc-amount kc-num"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
-          <span class="kc-chip kc-chip-wide">{{ c.count(fixedCount) }} {{ c.L('مشروبات · شامل الضريبة', 'drinks · VAT included') }}</span>
+          <span class="kc-chip kc-chip-wide">{{ c.num(c.count(fixedCount)) }} {{ c.L('مشروبات · شامل الضريبة', 'drinks · VAT included') }}</span>
           <b class="kc-pay-label">{{ c.L('اختر طريقة الدفع', 'Choose how to pay') }}</b>
           @if (c.cardOn()) {
           <div class="kc-method">
@@ -330,7 +330,7 @@ export class KfSimCafeComponent {
   sugarOn(i: number, last: boolean) { return this.c.play ? i === this.c.demo.sugar : last; }
 
   /** "Step {n} of {total}" with its numbers. */
-  stepOf(n: number, total: number) { return this.c.t('userScreens.customise.stepOf').replace('{n}', String(n)).replace('{total}', String(total)); }
+  stepOf(n: number, total: number) { return this.c.t('userScreens.customise.stepOf').replace('{n}', this.c.num(n)).replace('{total}', this.c.num(total)); }
 
   /** A text in one language: the café prints its tagline in English (a Latin serif) over the Arabic. */
   word(path: string, lang: 'ar' | 'en'): string {

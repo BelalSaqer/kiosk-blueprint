@@ -105,20 +105,54 @@ void main() {
     });
   });
 
-  group('counts in Arabic: Latin digits today', () {
-    testWidgets('the restaurant: the cart and the payment page', (tester) async {
+  group('numbers in Arabic: Arabic-Indic digits; in English: Latin', () {
+    testWidgets('the restaurant: the cart, its badge, the quantities and the payment page', (tester) async {
       final flow = await showKiosk(tester, Preset.restaurant);
       flow.setLanguage(false);
       flow.start(OrderType.takeAway);
       for (var i = 0; i < 3; i++) {
         flow.addProduct(productById('fries')); // an add-on: no pop-up
       }
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('٣'), findsWidgets, reason: 'the cart badge');
+      expect(find.text('${arabicDigits('${productById('classic').kcal}')} kcal'), findsOneWidget);
       flow.openCart();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('3 أصناف'), findsOneWidget);
+      expect(find.text('٣ أصناف'), findsOneWidget);
       flow.checkout();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('3 أصناف · شامل الضريبة'), findsOneWidget);
+      expect(find.text('٣ أصناف · شامل الضريبة'), findsOneWidget);
+      expect(find.text('×٣'), findsOneWidget);
+      expect(find.text('3 أصناف · شامل الضريبة'), findsNothing);
+    });
+
+    testWidgets('the restaurant in English: Latin digits', (tester) async {
+      final flow = await showKiosk(tester, Preset.restaurant);
+      flow.setLanguage(true);
+      flow.start(OrderType.takeAway);
+      for (var i = 0; i < 3; i++) {
+        flow.addProduct(productById('fries'));
+      }
+      flow.openCart();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('3 items'), findsOneWidget);
+    });
+
+    testWidgets('the countdowns: "Still there?" and the card\'s ring', (tester) async {
+      final flow = await showKiosk(tester, Preset.restaurant, {'kioskBehavior.idleSeconds': 15});
+      flow.setLanguage(false);
+      flow.start(OrderType.takeAway);
+      flow.addProduct(productById('fries'));
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(flow.idleWarning, isTrue);
+      expect(find.textContaining('سيتم مسح طلبك خلال ١٠ ثانية.'), findsOneWidget);
+      flow.stillHere();
+      flow.checkout();
+      flow.payNow();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(arabicDigits('${flow.payLeft}')), findsOneWidget, reason: 'the ring counts the card\'s seconds');
     });
 
     // KNOWN BUG, pinned so the fix shows: the restaurant's cart bar (a Row in r_menu.dart's
@@ -149,7 +183,12 @@ void main() {
       expect(flow.en, isFalse);
       flow.start(OrderType.takeAway);
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('${drinksIn(0).length} مشروبات'), findsOneWidget);
+      expect(find.text('${arabicDigits('${drinksIn(0).length}')} مشروبات'), findsOneWidget);
+      flow.openDrink(cafeDrinks[0]);
+      await tester.pump(const Duration(milliseconds: 500));
+      final stepOf = flow.catalog.prop('userScreens.customise.stepOf')!.defaultValue as Map;
+      expect(find.text(fillStep('${stepOf['ar']}', 1, 4, arabic: true)), findsWidgets, reason: 'the step, ١ of ٤');
+      flow.customiseClose();
       for (var i = 0; i < 12; i++) {
         flow.openDrink(cafeDrinks[0]);
         flow.pickChoice(0);
@@ -159,7 +198,7 @@ void main() {
       }
       flow.checkout();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('12 مشروبات · شامل الضريبة'), findsOneWidget);
+      expect(find.text('١٢ مشروبات · شامل الضريبة'), findsOneWidget);
     });
   });
 }

@@ -143,7 +143,7 @@ class RConfirmation extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(.4.em, .4.em * .8, .4.em, .4.em * 1.2),
                 child: Text(
-                  '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${flow.confirmLeft} ${kx.L('ثانية', 's')}',
+                  '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${kx.number(flow.confirmLeft)} ${kx.L('ثانية', 's')}',
                   style: kx.f(KType.caption.em, c: p.textFaint),
                 ),
               ),

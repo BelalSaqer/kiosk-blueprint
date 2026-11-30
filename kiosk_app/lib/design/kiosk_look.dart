@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'catalog.dart';
+import 'digits.dart';
 import 'json_path.dart';
 import '../widgets/kiosk_widgets.dart' show EmUnits;
 import 'kiosk_design.dart';
@@ -95,6 +96,9 @@ class Kx {
   /// The kiosk's built-in words.
   // ignore: non_constant_identifier_names
   String L(String ar, String english) => en ? english : ar;
+
+  /// A number as the customer reads it: Arabic-Indic digits in an Arabic screen.
+  String number(int n) => en ? '$n' : arabicDigits('$n');
 
   /// A text in the other language (the café prints it smaller under the first).
   String other(String path) {

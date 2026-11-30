@@ -93,7 +93,7 @@ class RPaymentPage extends StatelessWidget {
                     SizedBox(width: .5.em),
                     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(kx.L('طلبك', 'Your order'), style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
-                      Text('${cart.count} ${kx.L('أصناف · شامل الضريبة', 'items · VAT included')}',
+                      Text('${kx.number(cart.count)} ${kx.L('أصناف · شامل الضريبة', 'items · VAT included')}',
                           style: kx.f(KType.caption.em, c: p.textMuted)),
                     ]),
                   ]),
@@ -102,7 +102,7 @@ class RPaymentPage extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: .2 * lineFs),
                       child: Row(children: [
-                        Text('×${l.qty}', style: kx.f(lineFs, w: FontWeight.w800, c: p.primary, font: KFont.latin)),
+                        Text('×${kx.number(l.qty)}', style: kx.f(lineFs, w: FontWeight.w800, c: p.primary, font: KFont.latin)),
                         SizedBox(width: .4 * lineFs),
                         Expanded(
                           child: Text(l.name.pick(kx.en),
@@ -114,7 +114,7 @@ class RPaymentPage extends StatelessWidget {
                       ]),
                     ),
                   if (more > 0)
-                    Text('+ $more ${kx.L('أصناف أخرى', 'more')}', style: kx.f(KType.caption.em, c: p.textMuted)),
+                    Text('+ ${kx.number(more)} ${kx.L('أصناف أخرى', 'more')}', style: kx.f(KType.caption.em, c: p.textMuted)),
                   _Dashed(color: p.border),
                   Row(children: [
                     Text(kx.L('الإجمالي', 'Total'), style: kx.f(KType.bodyLarge.em, w: FontWeight.w700)),

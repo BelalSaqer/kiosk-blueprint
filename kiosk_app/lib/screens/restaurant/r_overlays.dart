@@ -126,7 +126,7 @@ class RCartSheet extends StatelessWidget {
               Text(kx.t('userScreens.cart.title'), style: kx.f(KType.display.em, w: FontWeight.w800, height: 1)),
               Padding(
                 padding: EdgeInsets.only(top: .6 * .3.em, bottom: .6 * .5.em),
-                child: Text('${cart.count} ${kx.L('أصناف', 'items')}', style: kx.f(KType.body.em, c: p.textMuted)),
+                child: Text('${kx.number(cart.count)} ${kx.L('أصناف', 'items')}', style: kx.f(KType.body.em, c: p.textMuted)),
               ),
               Expanded(
                 child: ListView.builder(
@@ -280,7 +280,7 @@ class _Line extends StatelessWidget {
         qtyButton('−', false, () => flow.changeQty(index, -1), 'minus-$index'),
         SizedBox(
           width: .75.em * 1.6,
-          child: Text('${l.qty}',
+          child: Text(kx.number(l.qty),
               textAlign: TextAlign.center, style: kx.f(KType.bodyLarge.em, w: FontWeight.w800, font: KFont.latin)),
         ),
         qtyButton('+', true, () => flow.changeQty(index, 1), 'plus-$index'),
@@ -318,7 +318,7 @@ class RIdle extends StatelessWidget {
               textAlign: TextAlign.center, style: kx.f(KType.subtitle.em, w: FontWeight.w800, c: p.secondary)),
           SizedBox(height: .5.em),
           Text(
-            '${kx.L('سيتم مسح طلبك خلال', 'Your order will be cleared in')} ${flow.idleLeft} ${kx.L('ثانية.', 'seconds.')}',
+            '${kx.L('سيتم مسح طلبك خلال', 'Your order will be cleared in')} ${kx.number(flow.idleLeft)} ${kx.L('ثانية.', 'seconds.')}',
             textAlign: TextAlign.center,
             style: kx.f(KType.body.em, c: p.textMuted),
           ),

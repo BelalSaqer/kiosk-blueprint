@@ -67,6 +67,9 @@ export class SimCtx {
    * An amount as the kiosk's screens write it (lib/order/money.dart): Arabic-Indic digits and "٫" in
    * Arabic, Latin in English. The riyal sign is drawn beside it, on its left (<i class="kb-sar">).
    */
+  /** A number as the customer reads it (Kx.number in the kiosk): Arabic-Indic digits in Arabic. */
+  num(n: number): string { return this.en ? String(n) : String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]); }
+
   price(v: number, prefix = ''): string {
     const s = prefix + v.toFixed(2);
     return this.en ? s : s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace('.', '٫');

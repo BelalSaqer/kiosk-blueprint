@@ -35,7 +35,7 @@ const CATEGORIES = [
         <div class="kb-upsell">
           <i class="kb-handle"></i>
           <span class="kx-ring kb-upsell-ring" [class.kf-part]="c.can('userScreens.menu.addOnsSeconds')" [class.kf-still]="!c.can('userScreens.menu.addOnsSeconds')" [class.kf-hl]="c.on('userScreens.menu.addOnsSeconds')" (click)="c.go($event, 'userScreens.menu.addOnsSeconds')">
-            {{ c.countdown(c.n('userScreens.menu.addOnsSeconds', 15)) }}</span>
+            {{ c.num(c.countdown(c.n('userScreens.menu.addOnsSeconds', 15))) }}</span>
           <i class="kb-flame">🔥</i>
           <h3 [class.kf-part]="c.can('userScreens.addOns.title')" [class.kf-still]="!c.can('userScreens.addOns.title')" [class.kf-hl]="c.on('userScreens.addOns.title')" (click)="c.go($event, 'userScreens.addOns.title')">{{ c.t('userScreens.addOns.title') }}</h3>
           <div class="kb-upsell-row">
@@ -60,13 +60,13 @@ const CATEGORIES = [
         <div class="kb-cart">
           <span class="kb-cart-handle">⌄</span>
           <h3 [class.kf-part]="c.can('userScreens.cart.title')" [class.kf-still]="!c.can('userScreens.cart.title')" [class.kf-hl]="c.on('userScreens.cart.title')" (click)="c.go($event, 'userScreens.cart.title')">{{ c.t('userScreens.cart.title') }}</h3>
-          <small class="kb-count">{{ c.count(fixedCount) }} {{ c.L('أصناف', 'items') }}</small>
+          <small class="kb-count">{{ c.num(c.count(fixedCount)) }} {{ c.L('أصناف', 'items') }}</small>
           @for (l of cartLines(); track $index; let i = $index) {
             <div class="kb-line">
               <i class="kb-line-img"><span>{{ l.art }}</span></i>
               <span class="kb-line-text"><b>{{ c.L(l.ar, l.en) }}</b>@if (l.note) {<small>{{ c.L(l.note.ar, l.note.en) }}</small>}
                 <em><a (click)="c.act($event, 'edit:' + i)">⚙ {{ c.L('تعديل', 'Edit') }}</a><a (click)="c.act($event, 'remove:' + i)">🗑 {{ c.L('إزالة', 'Remove') }}</a></em></span>
-              <span class="kb-qty"><i (click)="c.act($event, 'qty:' + i + ':-1')">−</i><b>{{ l.qty }}</b><i class="on" (click)="c.act($event, 'qty:' + i + ':1')">+</i></span>
+              <span class="kb-qty"><i (click)="c.act($event, 'qty:' + i + ':-1')">−</i><b>{{ c.num(l.qty) }}</b><i class="on" (click)="c.act($event, 'qty:' + i + ':1')">+</i></span>
               <b class="kb-price kb-line-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(l.unit * l.qty) }}</span></b>
             </div>
           }
@@ -99,7 +99,7 @@ const CATEGORIES = [
           }
           <div class="kb-modal-row">
             <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
-            <span class="kx-ring">{{ c.countdown(60) }}</span>
+            <span class="kx-ring">{{ c.num(c.countdown(60)) }}</span>
           </div>
         </div>
         }
@@ -150,7 +150,7 @@ const CATEGORIES = [
           <span class="kb-done-logo" [class.kf-part]="c.can('branding.logo')" [class.kf-still]="!c.can('branding.logo')" [class.kf-hl]="c.on('branding.logo', 'branding.brandName')" (click)="c.go($event, 'branding.logo')">
             @if (logo(); as u) { <img [src]="u" alt="" /> } @else { <b>{{ c.brandName() }}</b> }</span>
           <small class="kb-done-back" [class.kf-part]="c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-still]="!c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-hl]="c.on('kioskBehavior.confirmationReturnSeconds', 'kioskBehavior.confirmationLingerSeconds')" (click)="c.go($event, 'kioskBehavior.confirmationReturnSeconds', 'home')">
-            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.countdown(c.n('kioskBehavior.confirmationReturnSeconds', 10)) }} {{ c.L('ثانية', 's') }}</small>
+            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.num(c.countdown(c.n('kioskBehavior.confirmationReturnSeconds', 10))) }} {{ c.L('ثانية', 's') }}</small>
         </div>
       }
       @case ('idle') {
@@ -159,13 +159,13 @@ const CATEGORIES = [
         <div class="kb-dialog">
           <b class="kb-dialog-title" [class.kf-part]="c.can('userScreens.idle.title')" [class.kf-still]="!c.can('userScreens.idle.title')" [class.kf-hl]="c.on('userScreens.idle.title')" (click)="c.go($event, 'userScreens.idle.title')">{{ c.t('userScreens.idle.title') }}</b>
           <small [class.kf-part]="c.can('kioskBehavior.idleWarningSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleWarningSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleWarningSeconds')" (click)="c.go($event, 'kioskBehavior.idleWarningSeconds')">
-            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.countdown(c.n('kioskBehavior.idleWarningSeconds', 10)) }} {{ c.L('ثانية.', 'seconds.') }}</small>
+            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.num(c.countdown(c.n('kioskBehavior.idleWarningSeconds', 10))) }} {{ c.L('ثانية.', 'seconds.') }}</small>
           <div class="kb-btns">
             <span class="kb-btn kb-btn-line" [class.kf-part]="c.can('userScreens.menu.startOver')" [class.kf-still]="!c.can('userScreens.menu.startOver')" [class.kf-hl]="c.on('userScreens.menu.startOver')" (click)="c.go($event, 'userScreens.menu.startOver')">{{ c.t('userScreens.menu.startOver') }}</span>
             <span class="kb-btn kb-btn-red kb-btn-wide" [class.kf-part]="c.can('userScreens.idle.continueButton')" [class.kf-still]="!c.can('userScreens.idle.continueButton')" [class.kf-hl]="c.on('userScreens.idle.continueButton')" (click)="c.go($event, 'userScreens.idle.continueButton')">{{ c.t('userScreens.idle.continueButton') }}</span>
           </div>
           <small class="kb-faint" [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">
-            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.n('kioskBehavior.idleSeconds', 30) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
+            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.num(c.n('kioskBehavior.idleSeconds', 30)) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
         </div>
       }
     }
@@ -271,7 +271,7 @@ const CATEGORIES = [
                   <i class="kb-tile-img"><span>{{ p.art }}</span></i>
                   <b [class.kf-part]="c.can('branding.colors.text')" [class.kf-still]="!c.can('branding.colors.text')" [class.kf-hl]="c.on('branding.colors.text')" (click)="c.go($event, 'branding.colors.text')">{{ c.L(p.ar, p.en) }}</b>
                   @if (c.b('userScreens.menu.showCalories')) {
-                    <span class="kb-kcal" [class.kf-part]="c.can('userScreens.menu.showCalories')" [class.kf-still]="!c.can('userScreens.menu.showCalories')" [class.kf-hl]="c.on('userScreens.menu.showCalories', 'branding.advancedColors.textFaint')" (click)="c.go($event, 'userScreens.menu.showCalories')" dir="ltr">{{ p.kcal }} kcal</span>
+                    <span class="kb-kcal" [class.kf-part]="c.can('userScreens.menu.showCalories')" [class.kf-still]="!c.can('userScreens.menu.showCalories')" [class.kf-hl]="c.on('userScreens.menu.showCalories', 'branding.advancedColors.textFaint')" (click)="c.go($event, 'userScreens.menu.showCalories')" dir="ltr">{{ c.num(p.kcal) }} kcal</span>
                   }
                   <div class="kb-tile-foot">
                     <span class="kb-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary', 'branding.advancedColors.primaryDeep')" (click)="c.go($event, 'branding.colors.primary')"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(p.price) }}</span></span>
@@ -284,10 +284,10 @@ const CATEGORIES = [
         </div>
         <div class="kb-tools">
           <i [class.kf-part]="c.can('kioskBehavior.tapSound')" [class.kf-still]="!c.can('kioskBehavior.tapSound')" [class.kf-hl]="c.on('kioskBehavior.tapSound')" (click)="c.go($event, 'kioskBehavior.tapSound')">{{ c.b('kioskBehavior.tapSound') ? '🔊' : '🔇' }}</i>
-          <i [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">⏱ <span dir="ltr">{{ c.n('kioskBehavior.idleSeconds', 30) }}s</span></i>
+          <i [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">⏱ <span dir="ltr">{{ c.num(c.n('kioskBehavior.idleSeconds', 30)) }}s</span></i>
         </div>
         <div class="kb-cartbar" [class.kf-part]="c.can('branding.colors.background')" [class.kf-still]="!c.can('branding.colors.background')" [class.kf-hl]="c.on('branding.colors.background')" (click)="c.go($event, 'branding.colors.background')">
-          <span class="kb-bag"><span>🛍</span><em>{{ c.count(fixedCount) }}</em></span>
+          <span class="kb-bag"><span>🛍</span><em>{{ c.num(c.count(fixedCount)) }}</em></span>
           <b class="kb-big"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
           <span class="kb-review" [class.kf-part]="c.can('userScreens.menu.reviewOrder')" [class.kf-still]="!c.can('userScreens.menu.reviewOrder')" [class.kf-hl]="c.on('userScreens.menu.reviewOrder', 'branding.colors.primary', 'branding.colors.onPrimary', 'branding.advancedColors.primaryShade')" (click)="c.go($event, 'userScreens.menu.reviewOrder', 'cart')">
             <b>{{ c.t('userScreens.menu.reviewOrder') }}</b><i>{{ c.en ? '→' : '←' }}</i></span>
@@ -307,11 +307,11 @@ const CATEGORIES = [
           <div class="kb-receipt">
             <div class="kb-receipt-head">
               <span class="kb-receipt-logo">@if (logo(); as u) { <img [src]="u" alt="" /> } @else { <b>{{ c.brandName() }}</b> }</span>
-              <span><b>{{ c.L('طلبك', 'Your order') }}</b><small>{{ c.count(fixedCount) }} {{ c.L('أصناف · شامل الضريبة', 'items · VAT included') }}</small></span>
+              <span><b>{{ c.L('طلبك', 'Your order') }}</b><small>{{ c.num(c.count(fixedCount)) }} {{ c.L('أصناف · شامل الضريبة', 'items · VAT included') }}</small></span>
             </div>
             <hr />
             @for (l of payLines(); track $index) {
-              <div class="kb-receipt-line"><i>×{{ l.qty }}</i><span>{{ c.L(l.ar, l.en) }}</span><b dir="ltr">{{ c.price(l.unit * l.qty) }}</b></div>
+              <div class="kb-receipt-line"><i>×{{ c.num(l.qty) }}</i><span>{{ c.L(l.ar, l.en) }}</span><b dir="ltr">{{ c.price(l.unit * l.qty) }}</b></div>
             }
             <hr />
             <div class="kb-receipt-total"><span>{{ c.L('الإجمالي', 'Total') }}</span><b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b></div>

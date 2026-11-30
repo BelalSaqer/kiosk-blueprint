@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../design/digits.dart';
 import '../design/kiosk_design.dart';
 import '../order/cart.dart';
 
@@ -133,7 +134,11 @@ class CountRing extends StatelessWidget {
         height: size * 2.1,
         alignment: Alignment.center,
         decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: size * .18, color: ring)),
-        child: Text('$value', textDirection: TextDirection.ltr, style: style.copyWith(color: text, fontSize: size, height: 1)),
+        child: Builder(builder: (context) {
+          // Arabic-Indic digits in an Arabic screen.
+          final digits = Directionality.maybeOf(context) == TextDirection.rtl ? arabicDigits('$value') : '$value';
+          return Text(digits, textDirection: TextDirection.ltr, style: style.copyWith(color: text, fontSize: size, height: 1));
+        }),
       );
 }
 
@@ -397,6 +402,8 @@ class WeavePainter extends CustomPainter {
 }
 
 /// "Step {n} of {total}" with its numbers.
-String fillStep(String pattern, int n, int total) =>
-    pattern.replaceAll('{n}', '$n').replaceAll('{total}', '$total');
+String fillStep(String pattern, int n, int total, {bool arabic = false}) {
+  String d(int x) => arabic ? arabicDigits('$x') : '$x';
+  return pattern.replaceAll('{n}', d(n)).replaceAll('{total}', d(total));
+}
 

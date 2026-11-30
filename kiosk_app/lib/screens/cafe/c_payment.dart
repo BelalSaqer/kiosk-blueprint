@@ -61,7 +61,7 @@ class CPaymentPage extends StatelessWidget {
               child: Money(cart.total,
                   style: kx.f(KType.hero.em, w: FontWeight.w600, c: p.primary, font: KFont.display, height: 1.1), signColor: p.textMuted),
             ),
-            CChip('${cart.count} ${kx.L('مشروبات · شامل الضريبة', 'drinks · VAT included')}', wide: true),
+            CChip('${kx.number(cart.count)} ${kx.L('مشروبات · شامل الضريبة', 'drinks · VAT included')}', wide: true),
             SizedBox(height: .4 * 1.4.em),
             Align(
               alignment: AlignmentDirectional.centerStart,

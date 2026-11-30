@@ -117,7 +117,7 @@ class CConfirmation extends StatelessWidget {
             key: const ValueKey('finish'),
             onTap: flow.finish,
             child: Text(
-              '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${flow.confirmLeft} ${kx.L('ثانية', 's')}',
+              '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${kx.number(flow.confirmLeft)} ${kx.L('ثانية', 's')}',
               style: kx.f(KType.caption.em, c: const Color(0xB3FFFFFF)),
             ),
           ),

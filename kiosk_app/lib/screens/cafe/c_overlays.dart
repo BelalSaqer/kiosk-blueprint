@@ -35,7 +35,7 @@ class CCartSheet extends StatelessWidget {
             child: SizedBox(
               height: 1.9.em,
               child: Stack(alignment: Alignment.center, children: [
-                Text('${kx.t('userScreens.cart.title')} (${cart.count})', style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
+                Text('${kx.t('userScreens.cart.title')} (${kx.number(cart.count)})', style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
                 PositionedDirectional(
                   start: 0,
                   child: CRound(label: '✕', light: true, border: false, shadow: true, onTap: flow.backToMenu),
@@ -136,7 +136,7 @@ class _Line extends StatelessWidget {
               child: Row(children: [
                 qty('−', -1, 'minus-$index'),
                 SizedBox(width: .6.em),
-                Text('${l.qty}', style: kx.f(KType.body.em, font: KFont.display)),
+                Text(kx.number(l.qty), style: kx.f(KType.body.em, font: KFont.display)),
                 SizedBox(width: .6.em),
                 qty('+', 1, 'plus-$index'),
               ]),
@@ -288,7 +288,7 @@ class CIdle extends StatelessWidget {
     return CModal(children: [
       Text(kx.t('userScreens.idle.title'), textAlign: TextAlign.center, style: kx.f(KType.subtitle.em, w: FontWeight.w800)),
       Text(
-        '${kx.L('سيتم مسح طلبك خلال', 'Your order will be cleared in')} ${flow.idleLeft} ${kx.L('ثانية.', 'seconds.')}',
+        '${kx.L('سيتم مسح طلبك خلال', 'Your order will be cleared in')} ${kx.number(flow.idleLeft)} ${kx.L('ثانية.', 'seconds.')}',
         textAlign: TextAlign.center,
         style: kx.f(KType.small.em, c: p.textMuted),
       ),
