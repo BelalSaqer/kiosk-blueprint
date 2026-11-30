@@ -111,7 +111,7 @@
     .kg-words > small { font-size: var(--ui-fs-lead); }
     .kg-radio { width: 28px; height: 28px; }
     .kf-seg > button.on .kg-radio { border-width: 9px; }
-    .kf-g .kg-optchips > button, .kf-g .kf-checks .ui-check { min-height: 60px; padding: 0 24px; font-size: var(--ui-fs-title); }
+    .kf-g .kg-optchips > button { min-height: 60px; padding: 0 24px; font-size: var(--ui-fs-title); }
     .kf-g .kg-rowcard { padding: 16px 20px; }
     .kf-g .kg-rowcard .kf-bool { min-height: 64px; }
     .kg-stepbtn { width: 64px; height: 64px; font-size: var(--ui-fs-h1); }

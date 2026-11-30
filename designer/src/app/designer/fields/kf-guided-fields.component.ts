@@ -28,12 +28,12 @@ import { KfGuidedLaterComponent } from './kf-guided-later.component';
         @if (tipAt(pr.path); as t) { <p class="kg-tipb" role="note"><i>{{ number(t.n) }}</i>{{ s.t(t.words.ar, t.words.en) }}</p> }
         @if (pr.path === 'userScreens.welcome.media') {
           @for (k of mediaBoxes(); track k; let first = $first) {
-            <kf-field [prop]="pr" [model]="session.draft" [catalog]="session.catalog()" [media]="session.media" [issues]="first ? session.issuesFor(pr.path) : []" [guided]="true"
+            <kf-field [prop]="pr" [model]="session.draft" [catalog]="session.catalog()" [media]="session.media" [issues]="first ? session.issuesFor(pr.path) : []"
               [mediaOnly]="k" [boxTitle]="k === 'image' ? s.t('صور شاشة الترحيب', 'Welcome screen pictures') : s.t('فيديوهات شاشة الترحيب', 'Welcome screen videos')" (changed)="session.changed()" />
           }
           @if (mediaNote(); as n) { <p class="kg-note kg-note-warn" role="status">{{ n }}</p> }
         } @else {
-          <kf-field [prop]="pr" [model]="session.draft" [catalog]="session.catalog()" [media]="session.media" [issues]="session.issuesFor(pr.path)" [guided]="true" (changed)="session.changed()" />
+          <kf-field [prop]="pr" [model]="session.draft" [catalog]="session.catalog()" [media]="session.media" [issues]="session.issuesFor(pr.path)" (changed)="session.changed()" />
         }
         @if (pr.path === 'receipts.seller.vatNumber' && vatOk()) { <p class="kg-ok"><span aria-hidden="true">✓</span> {{ s.t('صيغة صحيحة', 'Valid format') }}</p> }
       }

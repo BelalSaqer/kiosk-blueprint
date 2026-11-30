@@ -106,18 +106,15 @@
   .kg-words { display: grid; gap: var(--sp-0); min-width: 0;
     > b { font-size: var(--ui-fs-lead); font-weight: var(--ui-fw-bold); color: var(--ui-text); }
     > small { font-size: var(--ui-fs-caption); font-weight: var(--ui-fw-regular); color: var(--ui-muted); } }
-  .kf-g .kg-optchips, .kf-g .kf-checks { gap: var(--sp-2); margin-top: var(--sp-2); }
-  .kf-g .kg-optchips > button, .kf-g .kf-checks .ui-check { position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin: 0; padding: 0 18px;
+  .kf-g .kg-optchips { gap: var(--sp-2); margin-top: var(--sp-2); }
+  .kf-g .kg-optchips > button { position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; margin: 0; padding: 0 18px;
     border: 1px solid var(--ui-line); border-radius: 999px; background: var(--ui-surface); color: var(--ui-text); font-size: var(--ui-fs-body); cursor: pointer; }
   .kf-g .kg-optchips > button > i { display: none; }
-  .kf-g .kf-checks .ui-check input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .kf-g .kf-checks .ui-check:focus-within { outline: 2px solid var(--ui-select); outline-offset: 2px; }
-  .kf-g .kg-optchips > button.on, .kf-g .kf-checks .ui-check.on { border-color: var(--ui-text); background: var(--ui-text); color: var(--ui-surface); font-weight: var(--ui-fw-bold);
+  .kf-g .kg-optchips > button.on { border-color: var(--ui-text); background: var(--ui-text); color: var(--ui-surface); font-weight: var(--ui-fw-bold);
     &::before { content: '✓'; } }
   .kf-g .kg-rowcard { display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); padding: 12px 16px;
     border: 0; border-radius: 12px; background: var(--ui-row);
-    .kf-tip { display: none; }
-    .ui-error-text, .kf-issue { flex-basis: 100%; }
+    .ui-error-text { flex-basis: 100%; }
     .kf-bool { flex: 1; justify-content: space-between; min-height: 44px; margin: 0; cursor: pointer;
       input[type='checkbox'] { order: 1; direction: ltr; width: 52px; height: 30px;
         &::after { width: 24px; height: 24px; }

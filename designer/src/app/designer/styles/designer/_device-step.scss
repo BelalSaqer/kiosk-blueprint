@@ -127,7 +127,7 @@
   .kg-count-bad { color: var(--ui-danger); font-weight: var(--ui-fw-bold); }
   // The live check speaks for a field, so its instant note would only repeat it.
   .kg-form .kf-field > .ui-error-text { display: none; }
-  .kg-form .kf-input-bad, .kg-form [data-k]:has(> .kf-issue:not(.kf-issue-warn)) .ui-input { border-color: var(--ui-danger); background: var(--ui-danger-soft); }
+  .kg-form .kf-input-bad { border-color: var(--ui-danger); background: var(--ui-danger-soft); }
   // The outline on the dark kiosk parts too.
   .kx-canvas .kf-hl, .kx-paperbed .kf-hl { outline: 2px solid #f59e0b; outline-offset: 1px; }
   .kx-canvas .kf-part { border-radius: .3em; }

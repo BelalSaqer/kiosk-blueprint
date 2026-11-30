@@ -22,37 +22,8 @@ import { KgUploadBoxComponent } from './guided/kg-upload-box.component';
   template: `
     @if (look === 'logo') {
     <div class="kg-logo-card" kgLogoCard [assets]="this"></div>
-    } @else if (look === 'box') {
-    <div class="kg-upbox" kgUploadBox [assets]="this"></div>
     } @else {
-    <div class="kf-assets">
-      @for (id of ids(); track $index; let i = $index; let first = $first; let last = $last) {
-        <div class="kf-asset">
-          <div class="kf-asset-media">
-            @if (media.kind(id) === 'video') {
-              <video [src]="media.url(id)" muted [muted]="true" playsinline preload="metadata" (loadedmetadata)="onVideo(id, $event)"></video>
-              <span class="kf-asset-kind">▶</span>
-            } @else {
-              <img [src]="media.url(id)" alt="" (load)="onImage(id, $event)" (error)="media.notImage(id)" />
-            }
-          </div>
-          <div class="kf-asset-info ui-ltr">{{ info(id) }}</div>
-          <div class="kf-asset-acts">
-            @if (list) {
-              <button type="button" class="kf-mini" (click)="move(i, -1)" [disabled]="disabled || first" [attr.aria-label]="s.t('للأعلى', 'Move up')">▲</button>
-              <button type="button" class="kf-mini" (click)="move(i, 1)" [disabled]="disabled || last" [attr.aria-label]="s.t('للأسفل', 'Move down')">▼</button>
-            }
-            <button type="button" class="kf-mini kf-mini-danger" (click)="remove(i)" [disabled]="disabled" [attr.aria-label]="s.t('حذف', 'Remove')" [attr.data-tip]="s.t('حذف', 'Remove')">✕</button>
-          </div>
-        </div>
-      }
-      @if (canAdd()) {
-        <label class="ui-drop kf-drop" [class.kf-off]="disabled" [attr.data-tip]="rule()">
-          <i class="kf-drop-plus">{{ busy ? '⏳' : '＋' }}</i><span>{{ busy ? s.t('جارٍ الإضافة…', 'Adding…') : addText() }}</span>
-          <input type="file" [accept]="accept()" [multiple]="list" (change)="upload($event)" [disabled]="disabled || busy" />
-        </label>
-      }
-    </div>
+    <div class="kg-upbox" kgUploadBox [assets]="this"></div>
     }
     @if (errors.length) {
       <!-- Every refusal of the last batch, each once and on its own line; read out as it appears. -->
@@ -69,8 +40,8 @@ export class KfAssetsComponent implements KfAssetsHandle {
   @Input({ required: true }) model!: KfObject;
   @Input({ required: true }) media!: KfMediaBook;
   @Input() disabled = false;
-  /** How it is drawn: the old editor's rows, the guided upload box, or the guided logo card. */
-  @Input() look: 'plain' | 'box' | 'logo' = 'plain';
+  /** How it is drawn: the guided upload box, or the guided logo card. */
+  @Input() look: 'box' | 'logo' = 'box';
   @Input() title = '';
   /** The box shows (and takes) one kind only; the list itself keeps every item. */
   @Input() only: 'image' | 'video' | null = null;
@@ -122,7 +93,7 @@ export class KfAssetsComponent implements KfAssetsHandle {
     const a = this.prop.asset;
     if (!a) return '';
     // The guided box: the suggested size from the media guide, when the setting has one.
-    const line = this.look === 'plain' ? '' : recommendedLine(a, this.only, this.s.arabic());
+    const line = recommendedLine(a, this.only, this.s.arabic());
     if (line) return line;
     // Numbers as the UI writes them (Arabic-Indic in Arabic); a size has no thousands mark (٢٠٤٨×٢٠٤٨).
     const n = (x: number) => localNumber(x, this.s.arabic());
@@ -140,17 +111,6 @@ export class KfAssetsComponent implements KfAssetsHandle {
     return parts.join(' · ');
   }
 
-  info(id: string): string {
-    const f = this.media.facts$(id);
-    if (!f) return '…';
-    const bits: string[] = [];
-    if (f.width && f.height) bits.push(`${f.width}×${f.height}`);
-    if (f.durationSeconds) bits.push(`${f.durationSeconds.toFixed(1)} s`);
-    if (f.videoCodec) bits.push(f.videoCodec);
-    if (f.size) bits.push(`${(f.size / 1024 / 1024).toFixed(1)} MB`);
-    return bits.join(' · ') || '…';
-  }
-
   onImage(id: string, ev: Event) {
     const img = ev.target as HTMLImageElement;
     this.media.loaded(id, 'image', img.naturalWidth, img.naturalHeight);
@@ -165,14 +125,6 @@ export class KfAssetsComponent implements KfAssetsHandle {
     const value: KfJson | undefined = this.list ? ids.map((mediaId) => ({ mediaId })) : ids[0] ? { mediaId: ids[0] } : undefined;
     setPath(this.model, this.prop.path, value);
     this.changed.emit(this.prop.path);
-  }
-
-  move(i: number, d: number) {
-    const ids = this.ids();
-    const j = i + d;
-    if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    this.write(ids);
   }
 
   remove(i: number) {
