@@ -174,11 +174,6 @@
   // ── The simulator ─────────────────────────────────────────────────────────
   .kf-sim { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
   .kf-sim-stage { display: flex; gap: var(--sp-2); align-items: flex-start; justify-content: center; width: 100%; }
-  .kf-sim-states button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0;
-    border: 0; border-radius: 9px; background: transparent; color: #6b7280; cursor: pointer; transition: background .12s, color .12s;
-    > kf-ic { width: 17px; height: 17px; }
-    &:hover { background: #e7e9ee; color: var(--ui-text); }
-    &:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 1px; } }
   .kf-sim-kiosk { display: flex; flex-direction: column; align-items: center; min-width: 0; }
   .kx-device { position: relative; display: flex; align-items: center; justify-content: center; background: #111; color: #111; border-radius: 6px;
     box-shadow: 0 0 0 7px #1b1c20, 0 10px 28px rgba(0, 0, 0, .28); overflow: hidden; }
@@ -251,6 +246,13 @@
     color: var(--ui-muted); font: inherit; font-size: var(--ui-fs-small); cursor: pointer;
     &:disabled { opacity: .4; cursor: default; } }
   .kg-seg > button.on { background: var(--ui-text); color: var(--ui-surface); }
+  // "Preview a state": a pill like the two beside it; amber while a state is pretended, so the normal kiosk is never mistaken for it.
+  // It is the one that gives way in a narrow column (All settings): it shrinks, with an ellipsis, so the row never spills.
+  .kg-state-pick { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; padding: 3px; border-radius: 99px; background: var(--ui-surface); box-shadow: var(--ui-shadow);
+    > select { min-height: 44px; width: 100%; min-width: 0; max-width: 190px; padding: 0 12px; border: 0; border-radius: 99px; background: transparent; color: var(--ui-muted);
+      font: inherit; font-size: var(--ui-fs-small); cursor: pointer; text-overflow: ellipsis;
+      &:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 1px; } }
+    &.on { background: var(--ui-warn-soft); box-shadow: inset 0 0 0 1.5px var(--ui-warn); > select { color: var(--ui-text); font-weight: var(--ui-fw-semibold); } } }
   // Margin auto, not centring: a zoomed device must scroll to its every edge.
   .kg-stage { display: flex; min-height: 0; overflow: auto; padding: 16px;
     > kf-simulator { display: block; flex: none; margin: auto; } }
@@ -705,19 +707,6 @@
   // The live check speaks for a field, so its instant note would only repeat it.
   .kg-form .kf-field > .ui-error-text { display: none; }
   .kg-form .kf-input-bad, .kg-form [data-k]:has(> .kf-issue:not(.kf-issue-warn)) .ui-input { border-color: var(--ui-danger); background: var(--ui-danger-soft); }
-  // The states to pretend, all in sight; the ones on are lit.
-  .kf-sim-states { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; padding: 5px;
-    border-radius: 12px; border: 1px dashed #f0c27b; background: #fffaf2;
-    > .kf-sim-sep { width: 1px; height: 20px; background: #f0d7ae; margin: 0 var(--sp-0); }
-    button.on { background: #f59e0b; color: #fff; box-shadow: 0 2px 6px rgba(245, 158, 11, .35); }
-    .kf-sim-reset { color: #b45309; } }
-  // Their names show centred over their row, so none is cut at the column's edge.
-  .kf-sim-states [data-tip] { position: static; }
-  .kf-sim-states [data-tip]:hover::after, .kf-sim-states [data-tip]:focus-visible::after {
-    inset-inline-start: auto; inset-inline-end: auto; left: 50%; right: auto; transform: translateX(-50%); max-width: min(260px, 100%); width: max-content; text-align: center; }
-  .kf-sim-states-tag { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 30px; color: #b45309; cursor: help;
-    > kf-ic { width: 17px; height: 17px; } }
-
   // The outline on the dark kiosk parts too.
   .kx-canvas .kf-hl, .kx-paperbed .kf-hl { outline: 2px solid #f59e0b; outline-offset: 1px; }
   .kx-canvas .kf-part { border-radius: .3em; }

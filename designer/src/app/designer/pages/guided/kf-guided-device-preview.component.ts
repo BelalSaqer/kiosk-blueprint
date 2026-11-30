@@ -23,7 +23,7 @@ import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
         <div class="kg-dev-bezel" aria-hidden="true"></div>
         <div class="kg-dev-screen">
           <div class="kg-stage">
-            <kf-simulator [bare]="true" [fill]="true" mode="play" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [en]="session.en()"
+            <kf-simulator [fill]="true" mode="play" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [en]="session.en()"
               [screen]="screen()" [ledState]="ledState()" (screenChange)="screenChange.emit($event)" />
           </div>
         </div>

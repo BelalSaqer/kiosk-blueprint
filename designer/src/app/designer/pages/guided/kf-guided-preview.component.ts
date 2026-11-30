@@ -6,6 +6,8 @@ import { guidedPickable } from '../../core/all-settings';
 import { localNumber } from '../../core/numbers';
 import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
 import { playHint } from '../../simulator/sim-demo';
+import { STATE_GROUPS, SimStateId, stateShownOn, statesFor } from '../../simulator/sim-states';
+import { KfWords } from '../../core/models';
 
 /** The kiosk screens the preview offers. */
 const CHIPS = [
@@ -31,10 +33,25 @@ const ZOOM_MIN = 0.5, ZOOM_MAX = 2, ZOOM_STEP = 0.25;
         <button type="button" (click)="zoom.set(1)" [attr.aria-label]="s.t('رجوع إلى ١٠٠٪', 'Back to 100%')">{{ zoomLabel() }}</button>
         <button type="button" (click)="zoomBy(1)" [disabled]="zoom() >= zoomMax" [attr.aria-label]="s.t('تكبير', 'Zoom in')">+</button>
       </span>
+      @if (mode() === 'pick') {
+        <!-- Pretend one state on the preview (a simulation, never a hardware test). -->
+        <label class="kg-state-pick" [class.on]="shownState() !== null">
+          <span class="kg-sr">{{ s.t('معاينة حالة', 'Preview a state') }}</span>
+          <select [value]="shownState() ?? ''" (change)="pickState($any($event.target).value)"
+            [attr.title]="s.t('معاينة حالة — محاكاة، ليست اختبارًا للأجهزة', 'Preview a state — a simulation, not a hardware test')">
+            <option value="">{{ s.t('معاينة حالة: عادي', 'Preview a state: normal') }}</option>
+            @for (g of stateGroups(); track g.label.en) {
+              <optgroup [label]="s.t(g.label.ar, g.label.en)">
+                @for (st of g.states; track st.id) { <option [value]="st.id" [selected]="shownState() === st.id">{{ stateLabel(st) }}</option> }
+              </optgroup>
+            }
+          </select>
+        </label>
+      }
       <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="full.set(true)"><span aria-hidden="true">⛶</span> {{ s.t('تكبير المعاينة', 'Enlarge the preview') }}</button>
     </div>
     <div class="kg-stage">
-      <kf-simulator [bare]="true" [zoom]="zoom()" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [focus]="focus()"
+      <kf-simulator [zoom]="zoom()" [pretend]="shownState()" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [focus]="focus()"
         [en]="en()" [screen]="screen()" [mode]="mode()" [pickable]="pickAll() ? null : pickable" (pick)="picked($event)" (screenChange)="screenChange.emit($event)" />
     </div>
     @if (mode() === 'play') {
@@ -70,6 +87,12 @@ export class KfGuidedPreviewComponent {
   /** The preview over the whole window (portrait only). */
   readonly full = signal(false);
   readonly zoom = signal(1);
+  /** The state pretended on the preview (null: the kiosk as it normally is); not part of the design. */
+  readonly pretend = signal<SimStateId | null>(null);
+  /** The states offered on the screen shown: the light's only on the staff screens, the one place it shows. */
+  readonly stateGroups = computed(() => statesFor(this.screen()));
+  /** The state the kiosk shows: the one chosen, while editing and where the screen can show it. */
+  readonly shownState = computed(() => (this.mode() === 'pick' ? stateShownOn(this.screen(), this.pretend()) : null));
   /** Only parts with somewhere to go react to a tap (a step, or an All settings page) (the answer per key is kept until the catalog changes). */
   private readonly pickCache = new Map<string, boolean>();
   private pickCatalog: unknown = null;
@@ -96,6 +119,19 @@ export class KfGuidedPreviewComponent {
   }
 
   @HostListener('document:keydown.escape') close() { this.full.set(false); }
+
+  /** A state chosen in the menu ("" is the normal kiosk). */
+  pickState(value: string) {
+    const all = STATE_GROUPS.flatMap((g) => g.states.map((s) => s.id));
+    this.pretend.set(all.find((id) => id === value) ?? null);
+  }
+
+  /** A state's name; a status-light condition takes its name from the catalog, as the light's settings show it. */
+  stateLabel(st: { id: SimStateId; label: KfWords | null }): string {
+    if (st.label) return this.s.t(st.label.ar, st.label.en);
+    const p = this.session.catalog()?.properties.find((x) => x.path === `ledStates.signals.${st.id}`);
+    return p ? this.s.t(p.label.ar, p.label.en) : st.id;
+  }
 
   zoomBy(steps: number) { this.zoom.update((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + steps * ZOOM_STEP))); }
 }
