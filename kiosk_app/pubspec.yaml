@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^9.0.0
+  # Material widgets now live here (package:flutter/material.dart is deprecated since Flutter 3.47).
+  # Pinned: the version google_fonts already brings in.
+  material_ui: 1.11.0
   path_provider: ^2.1.6
   http: ^1.6.0
   video_player: ^2.14.1

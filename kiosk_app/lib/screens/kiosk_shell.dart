@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../design/kiosk_look.dart';
 import '../widgets/kiosk_widgets.dart';
