@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../design/catalog.dart' show Words;
 import '../../design/kiosk_look.dart';
 import '../../order/cart.dart';
+import '../../order/receipt_kind.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 
@@ -90,9 +91,10 @@ class ReceiptPaper extends StatelessWidget {
     return ar.isEmpty && en.isEmpty ? null : Words(ar, en);
   }
 
-  bool get wantsTax => kx.s('receipts.documentType', 'simplified-tax-invoice') == 'simplified-tax-invoice';
-  bool get taxInvoice =>
-      wantsTax && seller('name') != null && seller('address') != null && kx.s('receipts.seller.vatNumber').trim().isNotEmpty;
+  /// The design asks for a simplified tax invoice (see receiptKind).
+  bool get wantsTax => wantsTaxInvoice(kx.config);
+  /// This paper is a simplified tax invoice: asked for, and the seller details are complete.
+  bool get taxInvoice => receiptKind(kx.config) == ReceiptKind.simplifiedTaxInvoice;
   bool get narrow => kx.s('hardware.printer.headDots', 'auto') == '384';
 
   @override
