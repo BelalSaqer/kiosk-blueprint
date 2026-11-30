@@ -38,24 +38,45 @@ export class IdbBlobStore implements KfBlobStore {
   }
 }
 
-/** Opens the media database, or null when the browser has none, refuses it, or does not answer in time. */
-export function openMediaDb(factory: IDBFactory | undefined = globalThis.indexedDB, timeoutMs = OPEN_TIMEOUT_MS): Promise<IdbBlobStore | null> {
+/**
+ * Opens the media database, or null when the browser has none, refuses it, or does not answer in time.
+ *
+ * It opens whatever version is there (a new database starts at 1 with its store). A database
+ * that exists without the store (a page that opened it without creating it) is opened again one
+ * version up, which creates the store; nothing is lost, as there was no store to lose. Another
+ * tab holding the old version open blocks that upgrade: then onBlocked is called and the answer
+ * is null at once, rather than a page that waits (the upgrade goes on once that tab closes).
+ */
+export function openMediaDb(
+  factory: IDBFactory | undefined = globalThis.indexedDB, timeoutMs = OPEN_TIMEOUT_MS, onBlocked?: () => void,
+): Promise<IdbBlobStore | null> {
   return new Promise((resolve) => {
     let done = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const finish = (store: IdbBlobStore | null) => {
-      if (done) { store?.close(); return; } // answered after the time-out: not used, so closed
+    const finish = (db: IDBDatabase | null) => {
+      if (done) { db?.close(); return; } // answered after the time-out or the block: not used, so closed
       done = true;
       clearTimeout(timer);
-      resolve(store);
+      resolve(db ? new IdbBlobStore(db) : null);
     };
     timer = setTimeout(() => finish(null), timeoutMs);
+    const createStore = (db: IDBDatabase) => { if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'info.id' }); };
     try {
       if (!factory) return finish(null);
-      const req = factory.open(MEDIA_DB, 1);
-      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'info.id' });
-      req.onsuccess = () => finish(new IdbBlobStore(req.result));
+      const req = factory.open(MEDIA_DB);
+      req.onupgradeneeded = () => createStore(req.result);
       req.onerror = () => finish(null);
+      req.onsuccess = () => {
+        const db = req.result;
+        if (db.objectStoreNames.contains(STORE)) return finish(db);
+        const version = db.version + 1;
+        db.close(); // its own connection would block the upgrade
+        const up = factory.open(MEDIA_DB, version);
+        up.onupgradeneeded = () => createStore(up.result);
+        up.onsuccess = () => finish(up.result);
+        up.onerror = () => finish(null);
+        up.onblocked = () => { onBlocked?.(); finish(null); };
+      };
     } catch {
       finish(null); // some private windows throw at open
     }

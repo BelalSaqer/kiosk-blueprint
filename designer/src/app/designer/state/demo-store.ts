@@ -6,7 +6,7 @@ import { IdbBlobStore, deleteMediaDb, openMediaDb } from './idb-blob-store';
 import { imageSize, videoSize } from './media-measure';
 import { mediaIdsOf } from '../core/design';
 import { KfKeyValue, KfLocalDesigns, KfLocalError, KfMemoryStorage } from '../core/local-designs';
-import { KfLocalMedia, base64ToBytes, bytesToBase64 } from '../core/local-media';
+import { KfLocalMedia, MEDIA_ERRORS, base64ToBytes, bytesToBase64 } from '../core/local-media';
 import { KfFileMedia, buildDesignFile, designFileName, parseDesignFile } from '../core/design-file';
 import { DEMO_MEDIA_LIMITS_MB, mediaTypeOf } from '../core/media';
 import { KfDesign, KfDesignRow, KfMediaInfo, KfMediaUpload, KfObject, KfPreset } from '../core/models';
@@ -156,8 +156,10 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
   // ── Helpers ──
 
   private media(): Promise<KfLocalMedia> {
-    this.idb ??= openMediaDb(typeof indexedDB === 'undefined' ? undefined : indexedDB);
-    this.mediaP ??= this.idb.then((db) => new KfLocalMedia(db));
+    // Another demo tab holding the database open can block it: then an upload says so, not "not available".
+    let blocked = false;
+    this.idb ??= openMediaDb(typeof indexedDB === 'undefined' ? undefined : indexedDB, undefined, () => { blocked = true; });
+    this.mediaP ??= this.idb.then((db) => new KfLocalMedia(db, undefined, undefined, blocked ? MEDIA_ERRORS.blocked : MEDIA_ERRORS.unavailable));
     return this.mediaP;
   }
 

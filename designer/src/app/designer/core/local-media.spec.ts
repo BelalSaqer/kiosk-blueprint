@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KfLocalError } from './local-designs';
 import { DEMO_MEDIA_LIMITS } from './media';
-import { KfBlobStore, KfLocalMedia, KfStoredMedia, MEDIA_ERRORS, base64ToBytes, bytesToBase64, cleanFileName } from './local-media';
+import { KfBlobStore, KfLocalMedia, KfStoredMedia, MEDIA_ERRORS, MEDIA_GRACE_MS, base64ToBytes, bytesToBase64, cleanFileName } from './local-media';
 
 /** A store of files in memory, that can refuse writes like a full disk. */
 class MemoryBlobStore implements KfBlobStore {
@@ -29,11 +29,15 @@ const file = (start: number[], size = start.length, type = '') => {
 let store: MemoryBlobStore;
 let media: KfLocalMedia;
 let ids: number;
+/** The clock the media read, in ms; a test moves it on. */
+let clock: number;
+const DAY = 24 * 60 * 60 * 1000;
 
 beforeEach(() => {
   store = new MemoryBlobStore();
   ids = 0;
-  media = new KfLocalMedia(store, () => `00000000-0000-0000-0000-00000000000${++ids}`);
+  clock = Date.UTC(2026, 0, 1);
+  media = new KfLocalMedia(store, () => `00000000-0000-0000-0000-00000000000${++ids}`, () => clock);
 });
 
 describe('add', () => {
@@ -130,6 +134,7 @@ describe('get, info, prune', () => {
   it('deletes only the files no design uses, and says which', async () => {
     const used = await media.add({ blob: file(PNG), fileName: 'a.png', type: 'image/png' });
     const orphan = await media.add({ blob: file(PNG), fileName: 'b.png', type: 'image/png' });
+    clock += 2 * DAY;
     expect(await media.prune(new Set([used.id]))).toEqual([orphan.id]);
     expect([...store.map.keys()]).toEqual([used.id]);
   });
@@ -159,5 +164,62 @@ describe('cleanFileName', () => {
     expect(cleanFileName('   ')).toBe('file');
     expect(cleanFileName('folder/')).toBe('file');
     expect(cleanFileName('x'.repeat(300))).toHaveLength(200);
+  });
+});
+
+describe('the grace period (as on the server)', () => {
+  const add = (name: string) => media.add({ blob: file(PNG), fileName: name, type: 'image/png' });
+
+  it('records when each file was kept', async () => {
+    const { id } = await add('a.png');
+    expect(store.map.get(id)?.savedAt).toBe(clock);
+  });
+
+  it('keeps an orphan younger than a day: an open editing session may still save it', async () => {
+    const { id } = await add('fresh.png');
+    clock += 23 * 60 * 60 * 1000;
+    expect(await media.prune(new Set())).toEqual([]);
+    expect(store.map.has(id)).toBe(true);
+  });
+
+  it('drops it once the day is over, and keeps the files in use whatever their age', async () => {
+    const used = await add('used.png');
+    const orphan = await add('orphan.png');
+    clock += MEDIA_GRACE_MS + 1;
+    expect(await media.prune(new Set([used.id]))).toEqual([orphan.id]);
+    expect([...store.map.keys()]).toEqual([used.id]);
+  });
+
+  it('keeps an orphan at exactly the grace period, and drops it a moment later', async () => {
+    const { id } = await add('edge.png');
+    clock += MEDIA_GRACE_MS - 1;
+    expect(await media.prune(new Set())).toEqual([]);
+    clock += 1;
+    expect(await media.prune(new Set())).toEqual([id]);
+  });
+
+  it('counts a file kept before times were recorded as old', async () => {
+    const { id } = await add('old.png');
+    delete store.map.get(id)!.savedAt;
+    expect(await media.prune(new Set())).toEqual([id]);
+  });
+
+  it('a file kept again (a design file opened twice) starts its day again', async () => {
+    const { id } = await add('a.png');
+    clock += 2 * DAY;
+    await media.add({ id, blob: file(PNG), fileName: 'a.png', type: 'image/png' });
+    expect(await media.prune(new Set())).toEqual([]);
+  });
+});
+
+describe('when the media are off', () => {
+  it('says why it was given: held by another tab', async () => {
+    const blocked = new KfLocalMedia(null, undefined, undefined, MEDIA_ERRORS.blocked);
+    expect(() => blocked.ensureAvailable()).toThrow(MEDIA_ERRORS.blocked.en);
+    await expect(blocked.add({ blob: file(PNG), fileName: 'a.png', type: 'image/png' })).rejects.toMatchObject({ words: MEDIA_ERRORS.blocked });
+  });
+
+  it('says "not available" when given no reason', () => {
+    expect(() => new KfLocalMedia(null).ensureAvailable()).toThrow(MEDIA_ERRORS.unavailable.en);
   });
 });

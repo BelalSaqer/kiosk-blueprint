@@ -9,8 +9,14 @@ import { KfMediaInfo, KfWords } from './models';
  * store comes in from outside (IndexedDB in the browser, memory in tests).
  */
 
-/** One kept file: what it is, and its bytes. */
-export interface KfStoredMedia { info: KfMediaInfo; blob: Blob; }
+/** One kept file: what it is, its bytes, and when it was kept (ms; missing on files kept before this was recorded). */
+export interface KfStoredMedia { info: KfMediaInfo; blob: Blob; savedAt?: number; }
+
+/**
+ * How long a file no design uses is kept, as on the server: a file belongs to a design only once
+ * the design is saved, so a file uploaded in an editing session still open survives a delete.
+ */
+export const MEDIA_GRACE_MS = 24 * 60 * 60 * 1000;
 
 /** What the media need from a store of files; state/idb-blob-store.ts is the IndexedDB one. */
 export interface KfBlobStore {
@@ -25,6 +31,10 @@ export const MEDIA_ERRORS = {
   unavailable: {
     ar: 'الصور والفيديوهات غير متاحة في هذا المتصفح (ربما بسبب التصفح الخاص). باقي المصمم يعمل.',
     en: 'Pictures and videos are not available in this browser (private browsing may block them). The rest of the designer works.',
+  },
+  blocked: {
+    ar: 'الصور والفيديوهات مشغولة في تبويب آخر للديمو. أغلق تبويبات الديمو الأخرى ثم أعد تحميل الصفحة.',
+    en: 'Pictures and videos are held by another demo tab. Close the other demo tabs, then reload the page.',
   },
   badType: {
     ar: 'اختر صورة PNG أو JPEG أو WebP أو GIF، أو فيديو MP4 أو MOV أو M4V أو WebM أو MKV أو AVI.',
@@ -72,12 +82,20 @@ const seconds = (v: number | null | undefined) => (v && v > 0 && v < 86_400 ? v 
 const cleanType = (type: string) => type.split(';')[0].trim().toLowerCase();
 
 export class KfLocalMedia {
-  /** store: null when the browser offers no IndexedDB; the media are then off and the rest works. */
-  constructor(private readonly store: KfBlobStore | null, private readonly newId: () => string = () => crypto.randomUUID()) {}
+  /**
+   * store: null when the browser offers no IndexedDB (or another tab holds it); the media are then
+   * off and the rest works, and `off` is what an upload is told (not available, or held elsewhere).
+   */
+  constructor(
+    private readonly store: KfBlobStore | null,
+    private readonly newId: () => string = () => crypto.randomUUID(),
+    private readonly now: () => number = () => Date.now(),
+    private readonly off: KfWords = MEDIA_ERRORS.unavailable,
+  ) {}
 
   get available(): boolean { return this.store !== null; }
 
-  /** Throws the clear "not available in this browser" refusal when the media are off. */
+  /** Throws the clear refusal (not available, or held by another tab) when the media are off. */
   ensureAvailable(): void { this.need(); }
 
   /** Checks a file as the server does (type, first bytes), and against the demo's limit; returns its kind. */
@@ -100,7 +118,7 @@ export class KfLocalMedia {
       size: input.blob.size, kind, width: positive(input.width), height: positive(input.height), durationSeconds: seconds(input.duration),
     };
     const blob = input.blob.type === type ? input.blob : new Blob([input.blob], { type });
-    try { await store.put({ info, blob }); }
+    try { await store.put({ info, blob, savedAt: this.now() }); }
     catch (e) { throw new KfLocalError(isQuotaError(e) ? MEDIA_ERRORS.storageFull : MEDIA_ERRORS.storageRefused, 507); }
     return info;
   }
@@ -121,18 +139,27 @@ export class KfLocalMedia {
     return out;
   }
 
-  /** Deletes the files no design uses (as the server does after a delete); returns their ids. */
+  /**
+   * Deletes the files no design uses and that are older than MEDIA_GRACE_MS (as the server does
+   * after a delete); returns their ids. A file kept before its time was recorded counts as old.
+   */
   async prune(used: ReadonlySet<string>): Promise<string[]> {
     if (!this.store) return [];
-    const gone = (await this.store.ids()).filter((id) => !used.has(id.toLowerCase()));
-    for (const id of gone) await this.store.delete(id);
+    const gone: string[] = [];
+    for (const id of await this.store.ids()) {
+      if (used.has(id.toLowerCase())) continue;
+      const savedAt = (await this.store.get(id))?.savedAt;
+      if (savedAt !== undefined && this.now() - savedAt < MEDIA_GRACE_MS) continue;
+      await this.store.delete(id);
+      gone.push(id);
+    }
     return gone;
   }
 
   async clear(): Promise<void> { await this.store?.clear(); }
 
   private need(): KfBlobStore {
-    if (!this.store) throw new KfLocalError(MEDIA_ERRORS.unavailable, 503);
+    if (!this.store) throw new KfLocalError(this.off, 503);
     return this.store;
   }
 }

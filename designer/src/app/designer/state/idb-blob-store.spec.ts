@@ -116,3 +116,65 @@ describe('deleteMediaDb (the reset)', () => {
     expect(await deleteMediaDb(undefined)).toBe('failed');
   });
 });
+
+describe('openMediaDb with a database that lost its store (N6)', () => {
+  /** A database at this version with no media store, as a page that opened it without creating the store leaves it. */
+  const withoutStore = (factory: IDBFactory, version = 1) => new Promise<void>((resolve) => {
+    const req = factory.open(MEDIA_DB, version);
+    req.onsuccess = () => { req.result.close(); resolve(); };
+  });
+  const versionOf = (factory: IDBFactory) => new Promise<number>((resolve) => {
+    const req = factory.open(MEDIA_DB);
+    req.onsuccess = () => { const v = req.result.version; req.result.close(); resolve(v); };
+  });
+
+  it('opens one version up, creating the store, and works', async () => {
+    const factory = new IDBFactory();
+    await withoutStore(factory);
+    const store = (await openMediaDb(factory))!;
+    expect(store).not.toBeNull();
+    await store.put(media('a'));
+    expect(await (await store.get('a'))?.blob.text()).toBe('bytes');
+    store.close();
+    expect(await versionOf(factory)).toBe(2);
+  });
+
+  it('opens a database already one version up, with its store, as it is', async () => {
+    const factory = new IDBFactory();
+    await withoutStore(factory);
+    (await openMediaDb(factory))!.close();             // now at 2, with its store
+    const again = (await openMediaDb(factory))!;       // a later visit: no VersionError, no upgrade
+    expect(again).not.toBeNull();
+    again.close();
+    expect(await versionOf(factory)).toBe(2);
+  });
+
+  it('starts a new database at version 1 with its store', async () => {
+    const factory = new IDBFactory();
+    (await openMediaDb(factory))!.close();
+    expect(await versionOf(factory)).toBe(1);
+  });
+
+  it('says "blocked" at once, without waiting, when another tab holds the old version open', async () => {
+    const factory = new IDBFactory();
+    await withoutStore(factory);
+    // An old tab: it holds the database open and ignores the request to close.
+    await new Promise<void>((resolve) => { const req = factory.open(MEDIA_DB, 1); req.onsuccess = () => resolve(); });
+    let blocked = false;
+    const started = Date.now();
+    expect(await openMediaDb(factory, 5000, () => { blocked = true; })).toBeNull();
+    expect(blocked).toBe(true);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('two demo tabs open it together without blocking each other', async () => {
+    const factory = new IDBFactory();
+    const otherTab = (await openMediaDb(factory))!;
+    let blocked = false;
+    const mine = await openMediaDb(factory, 5000, () => { blocked = true; });
+    expect(mine).not.toBeNull();
+    expect(blocked).toBe(false);
+    mine!.close();
+    otherTab.close();
+  });
+});
