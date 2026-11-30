@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_MEDIA_LIMITS, DEMO_MEDIA_LIMITS_MB, KfMediaBook, checkUpload, VIDEO_ACCEPT, mediaBoxesFor, mediaLeftOut, mediaLeftOutNote, mediaTypeOf, recommendedLine, sniffMedia, uploadLimitMb, uploadLimits, welcomeMediaNote, welcomePlays } from './media';
+import { DEMO_MEDIA_LIMITS, DEMO_MEDIA_LIMITS_MB, KfMediaBook, checkUpload, uniqueWords, VIDEO_ACCEPT, mediaBoxesFor, mediaLeftOut, mediaLeftOutNote, mediaTypeOf, recommendedLine, sniffMedia, uploadLimitMb, uploadLimits, welcomeMediaNote, welcomePlays } from './media';
 
 const kinds: Record<string, 'image' | 'video'> = { i1: 'image', i2: 'image', v1: 'video', v2: 'video' };
 const kindOf = (id: string) => kinds[id];
@@ -283,5 +283,40 @@ describe('checkUpload', () => {
   it('lists its refusals in the order of the files, the count first', () => {
     const r = checkUpload([png('big.png', 9), mp4('clip.mp4'), png('c.png')], { kind: 'image', maxMb: 5, maxItems: 2 }, list(0));
     expect(en(r)).toEqual(['Too many files: the rest were not uploaded.', 'big.png is over 5 MB.', 'clip.mp4: not the right kind of file.']);
+  });
+});
+
+// ── What an upload box shows: every refusal of a batch, each once ──
+
+describe('uniqueWords', () => {
+  const w = (en: string, ar = `ع ${en}`) => ({ ar, en });
+
+  it('keeps every message once, first one first', () => {
+    expect(uniqueWords([w('a'), w('b'), w('a'), w('c'), w('b')])).toEqual([w('a'), w('b'), w('c')]);
+  });
+
+  it('leaves a list without repeats as it is, and an empty one empty', () => {
+    expect(uniqueWords([w('a'), w('b')])).toEqual([w('a'), w('b')]);
+    expect(uniqueWords([])).toEqual([]);
+  });
+
+  it('counts two messages as one only when both languages match', () => {
+    expect(uniqueWords([w('a', 'x'), w('a', 'y')])).toHaveLength(2);
+  });
+});
+
+describe('a batch an upload box refuses (checkUpload, then uniqueWords, as the box shows it)', () => {
+  const MB = 1024 * 1024;
+  const file = (name: string, type: string, mb = 1) => ({ name, type, size: mb * MB });
+  const shown = (files: { name: string; type: string; size: number }[], maxItems: number) =>
+    uniqueWords(checkUpload(files, { kind: 'image', maxMb: 5, maxItems }, { list: true, count: 0, only: null, demo: null }).errors).map((e) => e.en);
+
+  it('shows "too many files" together with the refusals after it, first', () => {
+    const files = [file('big.png', 'image/png', 9), file('clip.mp4', 'video/mp4'), file('a.png', 'image/png'), file('b.png', 'image/png')];
+    expect(shown(files, 3)).toEqual(['Too many files: the rest were not uploaded.', 'big.png is over 5 MB.', 'clip.mp4: not the right kind of file.']);
+  });
+
+  it('shows one line for the same refusal twice', () => {
+    expect(shown([file('x.mp4', 'video/mp4'), file('x.mp4', 'video/mp4')], 8)).toEqual(['x.mp4: not the right kind of file.']);
   });
 });

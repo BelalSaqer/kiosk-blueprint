@@ -275,3 +275,17 @@ export function checkUpload<F extends KfUploadFile>(
   }
   return { take, errors };
 }
+
+/**
+ * A list of messages without repeats (the same words in both languages), first one first:
+ * an upload box shows every refusal of a batch, each once.
+ */
+export function uniqueWords(list: readonly KfWords[]): KfWords[] {
+  const seen = new Set<string>();
+  return list.filter((w) => {
+    const key = `${w.ar}\u0000${w.en}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

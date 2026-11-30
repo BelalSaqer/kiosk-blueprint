@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Lang, errorText } from '../state/lang';
 import { getPath, setPath } from '../core/catalog';
-import { KfMediaBook, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uploadLimits } from '../core/media';
+import { KfMediaBook, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uniqueWords, uploadLimits } from '../core/media';
 import { KfJson, KfObject, KfProperty } from '../core/models';
 import { localNumber } from '../core/numbers';
 import { DesignStore } from '../state/store';
@@ -54,7 +54,10 @@ import { KgUploadBoxComponent } from './guided/kg-upload-box.component';
       }
     </div>
     }
-    @if (error) { <div class="ui-error-text">{{ error }}</div> }
+    @if (errors.length) {
+      <!-- Every refusal of the last batch, each once and on its own line; read out as it appears. -->
+      <div class="ui-error-text" role="alert">@for (m of errors; track $index) { <p>{{ m }}</p> }</div>
+    }
   `,
 })
 export class KfAssetsComponent implements KfAssetsHandle {
@@ -73,7 +76,8 @@ export class KfAssetsComponent implements KfAssetsHandle {
   @Input() only: 'image' | 'video' | null = null;
   @Output() changed = new EventEmitter<string>();
   busy = false;
-  error = '';
+  /** What the last batch could not take, and why (empty when it took everything). */
+  errors: string[] = [];
 
   get list() { return this.prop.type === 'assetList'; }
 
@@ -182,9 +186,8 @@ export class KfAssetsComponent implements KfAssetsHandle {
     input.value = '';
     if (!files.length) return;
     const { take, errors } = checkUpload(files, this.prop.asset, { list: this.list, count: this.ids().length, only: this.only, demo: this.demoLimits });
-    // The last refusal shows, as one line under the box.
-    const last = errors.at(-1);
-    this.error = last ? this.s.t(last.ar, last.en) : '';
+    // Every refusal shows, once each, so "too many files" is never hidden by a later one.
+    this.errors = uniqueWords(errors).map((w) => this.s.t(w.ar, w.en));
     this.busy = true;
     try {
       for (const f of take) {
@@ -194,7 +197,9 @@ export class KfAssetsComponent implements KfAssetsHandle {
         this.write(ids);
       }
     } catch (e) {
-      this.error = errorText(e, this.s.t('تعذّرت إضافة الملف.', 'The file could not be added.'));
+      // Added to the refusals, not in their place.
+      const failed = errorText(e, this.s.t('تعذّرت إضافة الملف.', 'The file could not be added.'));
+      if (!this.errors.includes(failed)) this.errors = [...this.errors, failed];
     } finally {
       this.busy = false;
     }
