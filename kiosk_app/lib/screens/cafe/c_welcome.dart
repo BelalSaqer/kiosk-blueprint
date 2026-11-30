@@ -205,7 +205,7 @@ class _Media extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final mode = kx.s('userScreens.welcome.mediaMode', 'none');
-    final each = kx.n('userScreens.welcome.slideSeconds', 6).clamp(3, 600);
+    final each = kx.seconds('userScreens.welcome.slideSeconds');
     if (mode == 'none') return const SizedBox.expand();
     if (mode == 'posters') {
       return ValueListenableBuilder<int>(

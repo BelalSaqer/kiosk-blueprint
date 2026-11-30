@@ -128,7 +128,7 @@ class _Band extends StatelessWidget {
     final p = kx.p;
     const white = Color(0xFFFFFFFF);
     final overFs = .42.em;
-    final each = kx.n('userScreens.menu.bandSeconds', 6).clamp(3, 600);
+    final each = kx.seconds('userScreens.menu.bandSeconds');
     return Container(
       decoration: BoxDecoration(
         gradient: cssLinear(135, [p.secondaryLift, p.secondary, p.secondaryDeep], const [0, .45, 1]),

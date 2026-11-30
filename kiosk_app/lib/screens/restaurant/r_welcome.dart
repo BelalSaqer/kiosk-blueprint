@@ -262,7 +262,7 @@ class _Promo extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final mode = kx.s('userScreens.welcome.mediaMode', 'posters');
-    final slideSeconds = kx.n('userScreens.welcome.slideSeconds', 6).clamp(3, 600);
+    final slideSeconds = kx.seconds('userScreens.welcome.slideSeconds');
     Widget dots(int index, int count) => Positioned(
           bottom: 3.em,
           left: 0,

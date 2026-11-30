@@ -78,6 +78,9 @@ class Kx {
     return x is num ? x.toInt() : fallback;
   }
 
+  /// A number of seconds from the design, within the catalog's limits (see catalogSeconds).
+  int seconds(String path) => catalogSeconds(catalog, config, path);
+
   String s(String path, [String fallback = '']) {
     final x = v(path);
     return x is String ? x : fallback;

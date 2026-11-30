@@ -1,7 +1,6 @@
-// The limits the kiosk puts on the design's seconds today: a missing or wrong value
-// gives the default, and a value is kept between the kiosk's own bounds. These are
-// not the catalog's min and max (the kiosk is looser); phase 5 decides whether the
-// catalog becomes the one source, and changes these expectations on purpose.
+// The limits on the design's seconds: a missing or wrong value gives the catalog's
+// default, and a value is kept between the catalog's min and max (the catalog is the
+// one source of these limits; the designer checks the same ones).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
@@ -30,7 +29,7 @@ Future<KioskFlow> ordering(String path, Object? value) async {
 }
 
 /// Values to try, and what each gives: missing or not a number → the default; a fraction → its
-/// whole part; below or above the kiosk's bounds → the bound.
+/// whole part; below or above the catalog's bounds → the bound.
 Map<Object?, int> cases(int fallback, int min, int max) => {
       null: fallback,
       'twelve': fallback,
@@ -42,35 +41,35 @@ Map<Object?, int> cases(int fallback, int min, int max) => {
     };
 
 void main() {
-  group('flow seconds: the default, and the kiosk\'s bounds', () {
-    testWidgets('idleSeconds: 30, kept within 5–3600', (tester) async {
-      for (final MapEntry(key: value, value: want) in cases(30, 5, 3600).entries) {
+  group('flow seconds: the catalog\'s default and bounds', () {
+    testWidgets('idleSeconds: 30, kept within 15–600', (tester) async {
+      for (final MapEntry(key: value, value: want) in cases(30, 15, 600).entries) {
         final flow = await ordering('kioskBehavior.idleSeconds', value);
         expect(flow.idleSeconds, want, reason: '$value');
         expect(await secondsUntil(tester, () => flow.idleWarning), want, reason: '$value');
       }
     });
 
-    testWidgets('idleWarningSeconds: 10, kept within 3–600', (tester) async {
-      for (final MapEntry(key: value, value: want) in cases(10, 3, 600).entries) {
-        final flow = await startFlow(edits: {'kioskBehavior.idleWarningSeconds': value, 'kioskBehavior.idleSeconds': 5});
+    testWidgets('idleWarningSeconds: 10, kept within 5–60', (tester) async {
+      for (final MapEntry(key: value, value: want) in cases(10, 5, 60).entries) {
+        final flow = await startFlow(edits: {'kioskBehavior.idleWarningSeconds': value, 'kioskBehavior.idleSeconds': 15});
         flow.start(OrderType.takeAway);
         expect(flow.idleWarningSeconds, want, reason: '$value');
-        await seconds(tester, 5);
+        await seconds(tester, 15);
         expect((flow.idleWarning, flow.idleLeft), (true, want), reason: '$value');
       }
     });
 
-    testWidgets('languageResetSeconds: 45, kept within 5–3600', (tester) async {
-      for (final MapEntry(key: value, value: want) in cases(45, 5, 3600).entries) {
+    testWidgets('languageResetSeconds: 45, kept within 15–300', (tester) async {
+      for (final MapEntry(key: value, value: want) in cases(45, 15, 300).entries) {
         final flow = await startFlow(edits: {'kioskBehavior.languageResetSeconds': value});
         flow.setLanguage(false);
         expect(await secondsUntil(tester, () => flow.en), want, reason: '$value');
       }
     });
 
-    testWidgets('confirmationReturnSeconds: 10, kept within 3–600', (tester) async {
-      for (final MapEntry(key: value, value: want) in cases(10, 3, 600).entries) {
+    testWidgets('confirmationReturnSeconds: 10, kept within 3–60', (tester) async {
+      for (final MapEntry(key: value, value: want) in cases(10, 3, 60).entries) {
         final flow = await ordering('kioskBehavior.confirmationReturnSeconds', value);
         setSetting(flow, 'hardware.printer.enabled', false);
         flow.checkout();
@@ -80,8 +79,8 @@ void main() {
       }
     });
 
-    testWidgets('confirmationLingerSeconds: 90, kept within 10–3600', (tester) async {
-      for (final MapEntry(key: value, value: want) in cases(90, 10, 3600).entries) {
+    testWidgets('confirmationLingerSeconds: 90, kept within 30–300', (tester) async {
+      for (final MapEntry(key: value, value: want) in cases(90, 30, 300).entries) {
         final flow = await ordering('kioskBehavior.confirmationLingerSeconds', value);
         flow.checkout();
         flow.payAtCashier(); // the receipt opens by itself (printed always)
@@ -90,8 +89,8 @@ void main() {
       }
     });
 
-    testWidgets('addOnsSeconds: 15, kept within 3–600', (tester) async {
-      for (final MapEntry(key: value, value: want) in cases(15, 3, 600).entries) {
+    testWidgets('addOnsSeconds: 15, kept within 5–60', (tester) async {
+      for (final MapEntry(key: value, value: want) in cases(15, 5, 60).entries) {
         final flow = await startFlow(edits: {'userScreens.menu.addOnsSeconds': value});
         flow.start(OrderType.takeAway);
         flow.addProduct(productById('classic'));
@@ -122,8 +121,8 @@ void main() {
       return -1;
     }
 
-    testWidgets('restaurant posters: slideSeconds 6, kept within 3–600', (tester) async {
-      for (final MapEntry(key: value, value: want) in {null: 6, 'six': 6, 2: 3, 7: 7, 601: 600}.entries) {
+    testWidgets('restaurant posters: slideSeconds 6, kept within 3–30', (tester) async {
+      for (final MapEntry(key: value, value: want) in {null: 6, 'six': 6, 2: 3, 7: 7, 31: 30}.entries) {
         final flow = await showKiosk(tester, Preset.restaurant, {'userScreens.welcome.mediaMode': 'posters', 'userScreens.welcome.slideSeconds': value});
         final start = flow.clock.value;
         final at = await firstChange(tester, find.text('Classic burger'), find.text('Double burger'));
@@ -131,8 +130,8 @@ void main() {
       }
     });
 
-    testWidgets('café posters: slideSeconds 6, kept within 3–600', (tester) async {
-      for (final MapEntry(key: value, value: want) in {null: 6, 2: 3, 601: 600}.entries) {
+    testWidgets('café posters: slideSeconds 6, kept within 3–30', (tester) async {
+      for (final MapEntry(key: value, value: want) in {null: 6, 2: 3, 31: 30}.entries) {
         final flow = await showKiosk(tester, Preset.cafe, {'userScreens.welcome.mediaMode': 'posters', 'userScreens.welcome.slideSeconds': value});
         final start = flow.clock.value;
         final first = cafeDrinks[0].name.pick(flow.en), second = cafeDrinks[1].name.pick(flow.en);
@@ -141,9 +140,9 @@ void main() {
       }
     });
 
-    testWidgets('the menu band: bandSeconds 6, kept within 3–600', (tester) async {
+    testWidgets('the menu band: bandSeconds 6, kept within 3–30', (tester) async {
       Finder price(double p) => find.byWidgetPredicate((w) => w is Money && w.amount == p);
-      for (final MapEntry(key: value, value: want) in {null: 6, 2: 3, 601: 600}.entries) {
+      for (final MapEntry(key: value, value: want) in {null: 6, 2: 3, 31: 30}.entries) {
         // No "Still there?" while the band turns.
         final flow = await showKiosk(tester, Preset.restaurant, {'userScreens.menu.bandSeconds': value, 'kioskBehavior.idleSeconds': 3600});
         flow.start(OrderType.takeAway);

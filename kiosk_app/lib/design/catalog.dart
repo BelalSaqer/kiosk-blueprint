@@ -37,6 +37,8 @@ class CatalogProperty {
     this.demo,
     this.cafe,
     this.screens = const [],
+    this.min,
+    this.max,
   });
 
   final String path;
@@ -49,6 +51,10 @@ class CatalogProperty {
   final Object? cafe;
   final List<String> screens;
 
+  /// The lowest and highest value a number setting takes (null: no bound).
+  final num? min;
+  final num? max;
+
   factory CatalogProperty.fromJson(Map<String, Object?> j) => CatalogProperty(
         path: '${j['path']}',
         type: '${j['type']}',
@@ -59,6 +65,8 @@ class CatalogProperty {
         demo: j['demo'],
         cafe: j['cafe'],
         screens: [for (final s in (j['screens'] as List? ?? const [])) '$s'],
+        min: j['min'] is num ? j['min'] as num : null,
+        max: j['max'] is num ? j['max'] as num : null,
       );
 }
 
@@ -96,6 +104,21 @@ class Catalog {
 }
 
 /// A setting's value in a preset: Restaurant's ("demo"), Café's ("cafe"), else the neutral default.
+/// A number of seconds from a design, as the catalog allows it: the catalog's default when the
+/// design's value is missing or not a number, a fraction cut to its whole part, then kept between
+/// the catalog's min and max. The catalog is the one place these limits live (the designer checks
+/// the same ones).
+int catalogSeconds(Catalog catalog, Map<String, Object?> config, String path) {
+  final p = catalog.prop(path);
+  if (p == null) throw StateError('$path is not in the catalog');
+  final v = getPath(config, path);
+  final d = p.defaultValue;
+  var n = v is num ? v.toInt() : (d is num ? d.toInt() : 0);
+  if (p.min != null && n < p.min!) n = p.min!.ceil();
+  if (p.max != null && n > p.max!) n = p.max!.floor();
+  return n;
+}
+
 Object? presetValue(CatalogProperty p, String preset) {
   switch (preset) {
     case Preset.restaurant:

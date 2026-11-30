@@ -73,6 +73,8 @@ class WelcomeMedia extends StatefulWidget {
   });
 
   final List<DesignMedia> items;
+
+  /// How long a picture shows: already within the catalog's limits (see Kx.seconds).
   final int slideSeconds;
 
   /// Drawn over the media (the restaurant's dots): the slide shown and their number.
@@ -121,7 +123,7 @@ class _WelcomeMediaState extends State<WelcomeMedia> {
     final m = widget.items[_index];
     if (m.isImage) {
       if (widget.items.length > 1) {
-        _timer = Timer(Duration(seconds: widget.slideSeconds.clamp(3, 600)), () => _next(run));
+        _timer = Timer(Duration(seconds: widget.slideSeconds), () => _next(run));
       }
     } else {
       unawaited(_play(m, run));

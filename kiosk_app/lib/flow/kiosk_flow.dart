@@ -116,11 +116,8 @@ class KioskFlow extends ChangeNotifier {
   /// A setting of the design shown, as stored (null when missing).
   Object? _setting(String path) => getPath(design.config, path);
 
-  /// A whole number of seconds from the design, or [fallback] when it is missing or not a number.
-  int _seconds(String path, int fallback) {
-    final x = _setting(path);
-    return x is num ? x.toInt() : fallback;
-  }
+  /// A number of seconds from the design, within the catalog's limits (see catalogSeconds).
+  int _seconds(String path) => catalogSeconds(catalog, design.config, path);
 
   /// Whether the design turns a setting on (only `true` counts).
   bool _isOn(String path) => _setting(path) == true;
@@ -139,8 +136,8 @@ class KioskFlow extends ChangeNotifier {
 
   bool get canSwitchLanguage => languages.length > 1;
   bool get isCafe => design.isCafe;
-  int get idleSeconds => _seconds('kioskBehavior.idleSeconds', 30).clamp(5, 3600);
-  int get idleWarningSeconds => _seconds('kioskBehavior.idleWarningSeconds', 10).clamp(3, 600);
+  int get idleSeconds => _seconds('kioskBehavior.idleSeconds');
+  int get idleWarningSeconds => _seconds('kioskBehavior.idleWarningSeconds');
 
   void _note(String what) {
     final t = DateTime.now();
@@ -176,7 +173,7 @@ class KioskFlow extends ChangeNotifier {
     }
 
     if (screen == KScreen.welcome && canSwitchLanguage && en != defaultEn &&
-        _idle.idleFor >= _seconds('kioskBehavior.languageResetSeconds', 45).clamp(5, 3600)) {
+        _idle.idleFor >= _seconds('kioskBehavior.languageResetSeconds')) {
       en = defaultEn;
       changed = true;
     }
@@ -198,7 +195,7 @@ class KioskFlow extends ChangeNotifier {
     if (screen == KScreen.confirmation) {
       confirmAge++;
       if (receiptOpen) {
-        if (confirmAge >= _seconds('kioskBehavior.confirmationLingerSeconds', 90).clamp(10, 3600)) _toWelcome();
+        if (confirmAge >= _seconds('kioskBehavior.confirmationLingerSeconds')) _toWelcome();
       } else {
         confirmLeft--;
         if (confirmLeft <= 0) _toWelcome();
@@ -281,7 +278,7 @@ class KioskFlow extends ChangeNotifier {
     if (!restaurantAddOnIds.contains(p.id)) {
       addOnsOpen = true;
       addOnsPicked.clear();
-      addOnsLeft = _seconds('userScreens.menu.addOnsSeconds', 15).clamp(3, 600);
+      addOnsLeft = _seconds('userScreens.menu.addOnsSeconds');
     }
     notifyListeners();
   }
@@ -297,7 +294,7 @@ class KioskFlow extends ChangeNotifier {
 
   void toggleAddOn(String id) {
     addOnsPicked.contains(id) ? addOnsPicked.remove(id) : addOnsPicked.add(id);
-    addOnsLeft = _seconds('userScreens.menu.addOnsSeconds', 15).clamp(3, 600);
+    addOnsLeft = _seconds('userScreens.menu.addOnsSeconds');
     notifyListeners();
   }
 
@@ -437,7 +434,7 @@ class KioskFlow extends ChangeNotifier {
     _note(atCashier ? 'Order $number sent: pay at the cashier (${money(cart.total)} SAR)' : 'Order $number paid (demo, ${money(cart.total)} SAR)');
     cart.clear();
     _payment.stage = PayStage.page;
-    confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds', 10).clamp(3, 600);
+    confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds');
     confirmAge = 0;
     receiptOpen = printerOn && printMode == 'always';
     _go(KScreen.confirmation);
