@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import '../design/kiosk_design.dart';
 import '../order/cart.dart';
 
+export '../design/digits.dart';
+
 /// 1em of the kiosk canvas: 40 design pixels of 1080×1920 (as in the designer).
 const double kEm = 40;
 
@@ -266,29 +268,36 @@ class SarSign extends StatelessWidget {
       CustomPaint(size: Size(size * .82, size * .92), painter: _SarPainter(color));
 }
 
-/// An amount with the riyal sign after it ("94.00 ⃁").
+/// An amount on a screen: the riyal sign to its LEFT with a space between, in
+/// either language (the Saudi Central Bank's symbol guidelines), and the digits
+/// as the screen's language writes them (see screenAmount). [prefix] goes
+/// between the sign and the number ("⃁ +3.00"); [signColor] tints the sign only.
 class Money extends StatelessWidget {
-  const Money(this.amount, {super.key, required this.style, this.prefix = '', this.sign = true});
+  const Money(this.amount, {super.key, required this.style, this.prefix = '', this.sign = true, this.signColor});
   final double amount;
   final TextStyle style;
   final String prefix;
   final bool sign;
+  final Color? signColor;
 
   @override
   Widget build(BuildContext context) {
     final fs = style.fontSize ?? 14;
+    final arabic = Directionality.maybeOf(context) == TextDirection.rtl;
     return Text.rich(
       TextSpan(style: style, children: [
-        TextSpan(text: '$prefix${money(amount)}'),
         if (sign)
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Padding(
-              padding: EdgeInsetsDirectional.only(start: fs * .22),
-              child: SarSign(size: fs, color: style.color ?? const Color(0xFF000000)),
+              padding: EdgeInsets.only(right: fs * .25),
+              child: SarSign(size: fs, color: signColor ?? style.color ?? const Color(0xFF000000)),
             ),
           ),
+        TextSpan(text: '$prefix${screenAmount(amount, arabic: arabic)}'),
       ]),
+      // Left to right in both languages, so the sign stays on the number's left.
+      textDirection: TextDirection.ltr,
       maxLines: 1,
       softWrap: false,
     );
@@ -391,8 +400,3 @@ class WeavePainter extends CustomPainter {
 String fillStep(String pattern, int n, int total) =>
     pattern.replaceAll('{n}', '$n').replaceAll('{total}', '$total');
 
-/// Western digits as Arabic-Indic ones (the receipt's quantity line).
-String arabicDigits(String s) {
-  const d = '٠١٢٣٤٥٦٧٨٩';
-  return s.replaceAllMapped(RegExp(r'\d'), (m) => d[int.parse(m.group(0)!)]);
-}

@@ -1,5 +1,7 @@
 import '../design/catalog.dart' show Words;
 
+export 'money.dart';
+
 /// The café choices a line was made with, kept so it can be edited.
 class CafeChoices {
   const CafeChoices({required this.drinkId, this.size, this.sugar, this.ice, this.extras = const {}});
@@ -104,5 +106,3 @@ class Cart {
       ];
 }
 
-/// "94.00"
-String money(double v) => v.toStringAsFixed(2);

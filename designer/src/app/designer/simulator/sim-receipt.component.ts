@@ -11,7 +11,6 @@ const ITEMS: Item[] = [
     parts: [{ ar: 'بطاطس وسط', en: 'Medium Fries', price: 0 }, { ar: 'مشروب غازي وسط', en: 'Medium Soft Drink', price: 0 }], qty: 1 },
   { ar: 'صوص ثوم', en: 'Garlic Sauce', size: null, base: 2, extras: [], parts: [], qty: 1 },
 ];
-const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
 /**
  * The printed invoice, as docs/requirements/RECEIPT_FORMAT.md lays it out:
@@ -68,7 +67,7 @@ const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
         <hr />
         <div class="kx-r-order"><b>رقم الطلب</b><i dir="ltr">ORDER NUMBER</i><strong dir="ltr">A-002</strong></div>
         <hr />
-        <div class="kx-r-items-head"><b>الأصناف — جميع المبالغ بالريال السعودي</b><i dir="ltr"><strong>ITEMS - ALL AMOUNTS IN SR</strong></i><b>الأسعار والإجماليات تشمل الضريبة</b></div>
+        <div class="kx-r-items-head"><b>الأصناف — جميع المبالغ بالريال السعودي</b><i dir="ltr"><strong>ITEMS - ALL AMOUNTS IN SAR</strong></i><b>الأسعار والإجماليات تشمل الضريبة</b></div>
         @for (it of shown(); track $index) {
           <div class="kx-r-item">
             <b>{{ it.ar }}</b>
@@ -76,13 +75,13 @@ const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
             @if (it.size) { <small>{{ it.size.ar }} · <span dir="ltr">{{ it.size.en }}</span></small> }
             @for (x of it.extras; track x.en) { <small>{{ x.ar }}</small><small dir="ltr">{{ x.en }} +{{ x.price.toFixed(2) }}</small> }
             @for (p of it.parts; track p.en) { <small>+ {{ p.ar }}</small><small dir="ltr">+ {{ p.en }}</small> }
-            <small>الكمية: {{ arDigits(it.qty) }} × {{ unitTotal(it).toFixed(2) }} ر.س | الضريبة: ١٥٪</small>
+            <small>الكمية: {{ it.qty }} × {{ unitTotal(it).toFixed(2) }} ر.س | الضريبة: 15%</small>
           </div>
         }
         <hr />
         <div class="kx-r-totals">
           <span><b>الإجمالي قبل الضريبة</b><i dir="ltr"><em>Total excl. VAT</em><em>{{ (total - vat).toFixed(2) }}</em></i></span>
-          <span><b>ضريبة القيمة المضافة ١٥٪</b><i dir="ltr"><em>VAT 15%</em><em>{{ vat.toFixed(2) }}</em></i></span>
+          <span><b>ضريبة القيمة المضافة 15%</b><i dir="ltr"><em>VAT 15%</em><em>{{ vat.toFixed(2) }}</em></i></span>
           <span class="kx-r-grand"><b>الإجمالي شامل الضريبة</b><i dir="ltr"><em>TOTAL INCL. VAT</em><em>{{ total.toFixed(2) }}</em></i></span>
           <span><b>طريقة الدفع: {{ c.cardOn() ? 'بطاقة' : 'عند الكاشير' }}</b><i dir="ltr"><em>Payment: {{ c.cardOn() ? 'card' : 'at the cashier' }}</em><em>{{ total.toFixed(2) }}</em></i></span>
           <span><b>الباقي</b><i dir="ltr"><em>Change</em><em>0.00</em></i></span>
@@ -131,7 +130,6 @@ export class KfSimReceiptComponent {
 
   unitTotal(it: Item) { return it.base + it.extras.reduce((s, x) => s + x.price, 0) + it.parts.reduce((s, x) => s + x.price, 0); }
   lineTotal(it: Item) { return this.unitTotal(it) * it.qty; }
-  arDigits(n: number) { return String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]); }
 
   /** Both languages of a text setting, each falling back to its default. */
   both(path: string): Line {

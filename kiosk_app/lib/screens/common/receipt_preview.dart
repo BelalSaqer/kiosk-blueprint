@@ -188,7 +188,7 @@ class ReceiptPaper extends StatelessWidget {
                 TextStyle(fontSize: 30 * s, fontWeight: FontWeight.w900, color: black, height: 1.1))),
         hr(),
         ar('الأصناف — جميع المبالغ بالريال السعودي'),
-        en('ITEMS - ALL AMOUNTS IN SR', bold),
+        en('ITEMS - ALL AMOUNTS IN $receiptCurrencyEn', bold),
         ar('الأسعار والإجماليات تشمل الضريبة'),
         for (final l in order.lines)
           Padding(
@@ -206,7 +206,7 @@ class ReceiptPaper extends StatelessWidget {
               for (final o in l.options)
                 Text('${o.ar} · ${o.en}', textAlign: TextAlign.right, textDirection: TextDirection.rtl, style: small),
               Text(
-                'الكمية: ${arabicDigits('${l.qty}')} × ${money(l.unitPrice)} ر.س | الضريبة: ١٥٪',
+                'الكمية: ${l.qty} × ${money(l.unitPrice)} $receiptCurrencyAr | الضريبة: 15%',
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.rtl,
                 style: small,
@@ -215,7 +215,7 @@ class ReceiptPaper extends StatelessWidget {
           ),
         hr(),
         amounts('الإجمالي قبل الضريبة', 'Total excl. VAT', money(order.total - order.vat)),
-        amounts('ضريبة القيمة المضافة ١٥٪', 'VAT 15%', money(order.vat)),
+        amounts('ضريبة القيمة المضافة 15%', 'VAT 15%', money(order.vat)),
         amounts('الإجمالي شامل الضريبة', 'TOTAL INCL. VAT', money(order.total), grand: true),
         order.atCashier
             ? amounts('طريقة الدفع: عند الكاشير', 'Payment: at the cashier', money(order.total))

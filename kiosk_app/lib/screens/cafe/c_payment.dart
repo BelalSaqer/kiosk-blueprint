@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
-import '../../order/cart.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import 'c_parts.dart';
@@ -57,12 +56,10 @@ class CPaymentPage extends StatelessWidget {
           ),
           child: Column(children: [
             Text(kx.L('المبلغ المستحق', 'Amount due'), style: kx.f(KType.small.em, c: p.textMuted)),
-            Text(money(cart.total),
-                textDirection: TextDirection.ltr,
-                style: kx.f(KType.hero.em, w: FontWeight.w600, c: p.primary, font: KFont.display, height: 1.1)),
             Padding(
               padding: EdgeInsets.only(bottom: .55 * .5.em),
-              child: Text('SAR', style: kx.f(KType.body.em, c: p.textMuted, spacing: .55 * .2.em, font: KFont.latin)),
+              child: Money(cart.total,
+                  style: kx.f(KType.hero.em, w: FontWeight.w600, c: p.primary, font: KFont.display, height: 1.1), signColor: p.textMuted),
             ),
             CChip('${cart.count} ${kx.L('مشروبات · شامل الضريبة', 'drinks · VAT included')}', wide: true),
             SizedBox(height: .4 * 1.4.em),
@@ -122,7 +119,8 @@ class CPaymentPage extends StatelessWidget {
             CGo(
               key: const ValueKey('pay-now'),
               label: flow.cardOn ? kx.L('ادفع الآن', 'Pay now') : kx.L('ادفع عند الكاشير', 'Pay at the cashier'),
-              trailing: '· ${money(cart.total)} SAR',
+              lead: '· ',
+              amount: cart.total,
               centered: true,
               height: 2.9.em,
               radius: 1.45.em,

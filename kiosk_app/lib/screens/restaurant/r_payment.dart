@@ -108,7 +108,7 @@ class RPaymentPage extends StatelessWidget {
                           child: Text(l.name.pick(kx.en),
                               maxLines: 1, overflow: TextOverflow.ellipsis, style: kx.f(lineFs)),
                         ),
-                        Text(money(l.total),
+                        Text(screenAmount(l.total, arabic: !kx.en),
                             textDirection: TextDirection.ltr,
                             style: kx.f(lineFs, w: FontWeight.w700, c: p.textMuted, font: KFont.latin)),
                       ]),

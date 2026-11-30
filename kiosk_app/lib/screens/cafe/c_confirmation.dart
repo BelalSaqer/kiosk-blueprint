@@ -86,7 +86,7 @@ class CConfirmation extends StatelessWidget {
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   _Fact(label: kx.L('الطريقة', 'Method'), value: order?.atCashier == true ? kx.L('عند الكاشير', 'At the cashier') : kx.L('بطاقة (تجريبي)', 'Card (demo)')),
                   SizedBox(width: 1.6.em),
-                  _Fact(label: order?.atCashier == true ? kx.L('المستحق', 'Due') : kx.L('المدفوع', 'Paid'), value: '${(order?.total ?? 0).toStringAsFixed(2)} SAR', display: true),
+                  _Fact(label: order?.atCashier == true ? kx.L('المستحق', 'Due') : kx.L('المدفوع', 'Paid'), amount: order?.total ?? 0),
                 ]),
               ]),
             ),
@@ -128,10 +128,11 @@ class CConfirmation extends StatelessWidget {
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value, this.display = false});
+  const _Fact({required this.label, this.value = '', this.amount});
   final String label;
   final String value;
-  final bool display;
+  /// An amount instead of [value], with the riyal sign.
+  final double? amount;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +140,9 @@ class _Fact extends StatelessWidget {
     return Column(children: [
       Text(label, style: kx.f(KType.caption.em, c: kx.p.textMuted)),
       SizedBox(height: .1.em),
-      Text(value, textDirection: display ? TextDirection.ltr : null, style: kx.f(KType.bodyLarge.em, font: display ? KFont.display : KFont.main)),
+      amount != null
+          ? Money(amount!, style: kx.f(KType.bodyLarge.em, font: KFont.display))
+          : Text(value, style: kx.f(KType.bodyLarge.em, font: KFont.main)),
     ]);
   }
 }

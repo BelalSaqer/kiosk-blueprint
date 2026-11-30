@@ -135,7 +135,8 @@ void main() {
     await _tap(tester, 'customise-continue');
     expect(find.text('Add extras'), findsWidgets);
     await _tap(tester, 'opt-0');
-    expect(find.text('32.00 SAR'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('customise-continue')), matching: find.byWidgetPredicate((w) => w is Money && w.amount == 32)),
+        findsOneWidget);
     await _tap(tester, 'customise-continue');
 
     await _tap(tester, 'review-order');

@@ -384,7 +384,7 @@ class KioskFlow extends ChangeNotifier {
 
   void payNow() {
     _payment.ask();
-    _note('Demo payment started (${money(cart.total)} SAR)');
+    _note('Demo payment started (${logAmount(cart.total)})');
     _go(KScreen.payment);
   }
 
@@ -431,7 +431,7 @@ class KioskFlow extends ChangeNotifier {
   void _confirm({required bool atCashier}) {
     final number = settings.nextOrderNumber();
     paid = PaidOrder(number: number, lines: cart.snapshot(), total: cart.total, type: orderType, at: DateTime.now(), atCashier: atCashier);
-    _note(atCashier ? 'Order $number sent: pay at the cashier (${money(cart.total)} SAR)' : 'Order $number paid (demo, ${money(cart.total)} SAR)');
+    _note(atCashier ? 'Order $number sent: pay at the cashier (${logAmount(cart.total)})' : 'Order $number paid (demo, ${logAmount(cart.total)})');
     cart.clear();
     _payment.stage = PayStage.page;
     confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds');

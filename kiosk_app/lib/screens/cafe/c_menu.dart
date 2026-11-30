@@ -309,13 +309,9 @@ class CCartBar extends StatelessWidget {
         const Spacer(),
         Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(kx.t('userScreens.menu.inCart'), style: kx.f(KType.small.em, c: const Color(0xBFFFFFFF))),
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: flow.cart.total.toStringAsFixed(2), style: kx.f(KType.heading.em, w: FontWeight.w500, c: _white, font: KFont.display, height: 1)),
-              TextSpan(text: ' SAR', style: kx.f(1.4.em * .35, c: const Color(0xCCFFFFFF))),
-            ]),
-            textDirection: TextDirection.ltr,
-          ),
+          Money(flow.cart.total,
+              style: kx.f(KType.heading.em, w: FontWeight.w500, c: _white, font: KFont.display, height: 1),
+              signColor: const Color(0xCCFFFFFF)),
         ]),
         SizedBox(width: .6.em),
         Opacity(

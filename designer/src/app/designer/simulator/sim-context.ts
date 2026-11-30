@@ -63,6 +63,14 @@ export class SimCtx {
   }
   /** The kiosk's built-in words. */
   L(ar: string, en: string): string { return this.en ? en : ar; }
+  /**
+   * An amount as the kiosk's screens write it (lib/order/money.dart): Arabic-Indic digits and "٫" in
+   * Arabic, Latin in English. The riyal sign is drawn beside it, on its left (<i class="kb-sar">).
+   */
+  price(v: number, prefix = ''): string {
+    const s = prefix + v.toFixed(2);
+    return this.en ? s : s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace('.', '٫');
+  }
 
   // ── The two-way key ──
   on(...keys: string[]): boolean { return !this.play && this.focus !== null && keys.includes(this.focus); }

@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
-import '../../order/cart.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../design/kiosk_type.dart';
 
@@ -152,7 +151,7 @@ class Cup extends StatelessWidget {
   }
 }
 
-/// A café price: the serif figures, then a small "SAR" (`.kc-price`).
+/// A café price: the riyal sign, then the serif figures (`.kc-price`).
 class CPrice extends StatelessWidget {
   const CPrice(this.amount, {super.key, this.size = .75 * kEm, this.color, this.prefix = ''});
   final double amount;
@@ -163,17 +162,10 @@ class CPrice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
-    return Text.rich(
-      TextSpan(children: [
-        TextSpan(
-            text: '$prefix${money(amount)}',
-            style: kx.f(size, w: FontWeight.w600, c: color ?? kx.p.primary, font: KFont.display)),
-        TextSpan(text: ' SAR', style: kx.f(size * .45, c: kx.p.textMuted)),
-      ]),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-      softWrap: false,
-    );
+    return Money(amount,
+        prefix: prefix,
+        style: kx.f(size, w: FontWeight.w600, c: color ?? kx.p.primary, font: KFont.display),
+        signColor: kx.p.textMuted);
   }
 }
 
@@ -201,9 +193,11 @@ class CChip extends StatelessWidget {
 
 /// The café's "continue"/"pay" bar (`.kc-go`).
 class CGo extends StatelessWidget {
-  const CGo({super.key, required this.label, required this.trailing, required this.onTap, this.height = 2.2 * kEm, this.centered = false, this.labelSize = .55 * kEm, this.radius = .6 * kEm});
+  const CGo({super.key, required this.label, required this.amount, this.lead = '', required this.onTap, this.height = 2.2 * kEm, this.centered = false, this.labelSize = .55 * kEm, this.radius = .6 * kEm});
   final String label;
-  final String trailing;
+  /// The amount at the bar's end, and what goes before it ("· ").
+  final double amount;
+  final String lead;
   final VoidCallback? onTap;
   final double height;
   final bool centered;
@@ -215,8 +209,11 @@ class CGo extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final label = Text(this.label, style: kx.f(labelSize, w: FontWeight.w800, c: p.onPrimary));
-    final trail = Text(trailing,
-        textDirection: TextDirection.ltr, style: kx.f(KType.bodyLarge.em, c: p.onPrimary, font: KFont.display));
+    final style = kx.f(KType.bodyLarge.em, c: p.onPrimary, font: KFont.display);
+    final trail = Row(mainAxisSize: MainAxisSize.min, children: [
+      if (lead.isNotEmpty) Text(lead, style: style),
+      Money(amount, style: style),
+    ]);
     return Opacity(
       opacity: onTap == null ? .5 : 1,
       child: Tap(

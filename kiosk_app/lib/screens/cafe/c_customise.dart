@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
-import '../../order/cart.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import 'c_parts.dart';
@@ -143,7 +142,7 @@ class CCustomise extends StatelessWidget {
             CGo(
               key: const ValueKey('customise-continue'),
               label: kx.t('userScreens.customise.continue'),
-              trailing: '${money(c.unitPrice)} SAR',
+              amount: c.unitPrice,
               onTap: flow.canContinue ? flow.customiseNext : null,
             ),
           ]),
@@ -198,9 +197,9 @@ class _Option extends StatelessWidget {
                   ),
                 )
               else
-                Text(choice.price > 0 ? '+${money(choice.price)} SAR' : '—',
-                    textDirection: TextDirection.ltr,
-                    style: kx.f(KType.small.em, c: on ? p.primary : p.textMuted, font: KFont.display)),
+                choice.price > 0
+                    ? Money(choice.price, prefix: '+', style: kx.f(KType.small.em, c: on ? p.primary : p.textMuted, font: KFont.display))
+                    : Text('—', style: kx.f(KType.small.em, c: on ? p.primary : p.textMuted, font: KFont.display)),
             ]),
           ),
           if (on)

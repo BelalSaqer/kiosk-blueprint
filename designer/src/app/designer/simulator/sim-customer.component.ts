@@ -41,10 +41,10 @@ const CATEGORIES = [
           <div class="kb-upsell-row">
             @for (p of products.slice(4, 6); track p.en) {
               <div class="kb-tile" [class.kb-tile-on]="c.play && c.demo.picked.includes(p.id)" (click)="c.act($event, 'pick:' + p.id)"><i class="kb-tile-img"><span>{{ p.art }}</span></i><b>{{ c.L(p.ar, p.en) }}</b>
-                <div class="kb-tile-foot"><span class="kb-price">+{{ p.price }}.00 <i class="kb-sar"></i></span><span class="kb-plus">+</span></div></div>
+                <div class="kb-tile-foot"><span class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(p.price, '+') }}</span></span><span class="kb-plus">+</span></div></div>
             }
             <div class="kb-tile" [class.kb-tile-on]="c.play && c.demo.picked.includes('sundae')" (click)="c.act($event, 'pick:sundae')"><i class="kb-tile-img"><span>🍦</span></i><b>{{ c.L('صنداي', 'Sundae') }}</b>
-              <div class="kb-tile-foot"><span class="kb-price">+6.00 <i class="kb-sar"></i></span><span class="kb-plus">+</span></div></div>
+              <div class="kb-tile-foot"><span class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(6, '+') }}</span></span><span class="kb-plus">+</span></div></div>
           </div>
           <div class="kb-btns">
             <span class="kb-btn kb-btn-red" [class.kf-part]="c.can('userScreens.addOns.addButton')" [class.kf-still]="!c.can('userScreens.addOns.addButton')" [class.kf-hl]="c.on('userScreens.addOns.addButton', 'branding.colors.primary')" (click)="c.go($event, 'userScreens.addOns.addButton', 'addons:add')">
@@ -67,12 +67,12 @@ const CATEGORIES = [
               <span class="kb-line-text"><b>{{ c.L(l.ar, l.en) }}</b>@if (l.note) {<small>{{ c.L(l.note.ar, l.note.en) }}</small>}
                 <em><a (click)="c.act($event, 'edit:' + i)">⚙ {{ c.L('تعديل', 'Edit') }}</a><a (click)="c.act($event, 'remove:' + i)">🗑 {{ c.L('إزالة', 'Remove') }}</a></em></span>
               <span class="kb-qty"><i (click)="c.act($event, 'qty:' + i + ':-1')">−</i><b>{{ l.qty }}</b><i class="on" (click)="c.act($event, 'qty:' + i + ':1')">+</i></span>
-              <b class="kb-price kb-line-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')">{{ money(l.unit * l.qty) }} <i class="kb-sar"></i></b>
+              <b class="kb-price kb-line-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(l.unit * l.qty) }}</span></b>
             </div>
           }
           <div class="kb-cart-total" [class.kf-part]="c.can('branding.colors.text')" [class.kf-still]="!c.can('branding.colors.text')" [class.kf-hl]="c.on('branding.colors.text')" (click)="c.go($event, 'branding.colors.text')">
             <span><b>{{ c.L('الإجمالي', 'Total') }}</b><small>{{ c.L('شامل الضريبة', 'VAT included') }}</small></span>
-            <b class="kb-big">{{ money(c.total(fixedTotal)) }} <i class="kb-sar"></i></b>
+            <b class="kb-big"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
           </div>
           <div class="kb-cart-pay">
             @if (c.b('hardware.scanner.enabled')) {
@@ -80,7 +80,7 @@ const CATEGORIES = [
             }
           </div>
           <span class="kb-checkout" [class.kf-part]="c.can('userScreens.cart.checkout')" [class.kf-still]="!c.can('userScreens.cart.checkout')" [class.kf-hl]="c.on('userScreens.cart.checkout', 'branding.colors.primary', 'branding.colors.onPrimary')" (click)="c.go($event, 'userScreens.cart.checkout', 'checkout')">
-            <i>)))</i><b>{{ c.t('userScreens.cart.checkout') }}</b><em>{{ money(c.total(fixedTotal)) }}<i class="kb-sar"></i></em></span>
+            <i>)))</i><b>{{ c.t('userScreens.cart.checkout') }}</b><em><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></em></span>
           <span class="kb-back" [class.kf-part]="c.can('userScreens.cart.backToMenu')" [class.kf-still]="!c.can('userScreens.cart.backToMenu')" [class.kf-hl]="c.on('userScreens.cart.backToMenu')" (click)="c.go($event, 'userScreens.cart.backToMenu', 'menu')">{{ c.en ? '←' : '→' }} {{ c.t('userScreens.cart.backToMenu') }}</span>
         </div>
       }
@@ -98,7 +98,7 @@ const CATEGORIES = [
             <small [class.kf-part]="c.can('userScreens.payment.presentCard')" [class.kf-still]="!c.can('userScreens.payment.presentCard')" [class.kf-hl]="c.on('userScreens.payment.presentCard')" (click)="c.go($event, 'userScreens.payment.presentCard')">{{ c.t('userScreens.payment.presentCard') }}</small>
           }
           <div class="kb-modal-row">
-            <b class="kb-price">{{ money(c.total(fixedTotal)) }} <i class="kb-sar"></i></b>
+            <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
             <span class="kx-ring">{{ c.countdown(60) }}</span>
           </div>
         </div>
@@ -180,7 +180,7 @@ const CATEGORIES = [
               <div class="kb-poster" [class.kb-poster-alt]="slide() % 2 === 1">
                 <i>{{ products[slide() % 2].art }}</i>
                 <b>{{ c.L(products[slide() % 2].ar, products[slide() % 2].en) }}</b>
-                <span class="kb-poster-price">{{ products[slide() % 2].price }}.00<i class="kb-sar"></i></span>
+                <span class="kb-poster-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(products[slide() % 2].price) }}</span></span>
               </div>
             }
             @case ('none') {}
@@ -246,7 +246,7 @@ const CATEGORIES = [
             <b [class.kf-part]="c.can('userScreens.menu.sloganPrimary')" [class.kf-still]="!c.can('userScreens.menu.sloganPrimary')" [class.kf-hl]="c.on('userScreens.menu.sloganPrimary')" (click)="c.go($event, 'userScreens.menu.sloganPrimary')">{{ c.t('userScreens.menu.sloganPrimary') }}</b>
             <small [class.kf-part]="c.can('userScreens.menu.sloganSecondary')" [class.kf-still]="!c.can('userScreens.menu.sloganSecondary')" [class.kf-hl]="c.on('userScreens.menu.sloganSecondary', 'branding.advancedColors.accentSoft')" (click)="c.go($event, 'userScreens.menu.sloganSecondary')">{{ c.t('userScreens.menu.sloganSecondary') }}</small>
             <span class="kb-pricepill">
-              <b class="kb-price">24.00 <i class="kb-sar"></i></b>
+              <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(24) }}</span></b>
               <span class="kb-order" [class.kf-part]="c.can('userScreens.menu.orderButton')" [class.kf-still]="!c.can('userScreens.menu.orderButton')" [class.kf-hl]="c.on('userScreens.menu.orderButton')" (click)="c.go($event, 'userScreens.menu.orderButton', 'add:' + products[0].id)">{{ c.t('userScreens.menu.orderButton') }} {{ c.en ? '→' : '←' }}</span>
             </span>
             <span class="kb-dots kb-dots-top"><i class="on"></i><i></i><i></i><i></i></span>
@@ -274,7 +274,7 @@ const CATEGORIES = [
                     <span class="kb-kcal" [class.kf-part]="c.can('userScreens.menu.showCalories')" [class.kf-still]="!c.can('userScreens.menu.showCalories')" [class.kf-hl]="c.on('userScreens.menu.showCalories', 'branding.advancedColors.textFaint')" (click)="c.go($event, 'userScreens.menu.showCalories')" dir="ltr">{{ p.kcal }} kcal</span>
                   }
                   <div class="kb-tile-foot">
-                    <span class="kb-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary', 'branding.advancedColors.primaryDeep')" (click)="c.go($event, 'branding.colors.primary')">{{ p.price }}.00 <i class="kb-sar"></i></span>
+                    <span class="kb-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary', 'branding.advancedColors.primaryDeep')" (click)="c.go($event, 'branding.colors.primary')"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(p.price) }}</span></span>
                     <span class="kb-plus">+</span>
                   </div>
                 </div>
@@ -288,7 +288,7 @@ const CATEGORIES = [
         </div>
         <div class="kb-cartbar" [class.kf-part]="c.can('branding.colors.background')" [class.kf-still]="!c.can('branding.colors.background')" [class.kf-hl]="c.on('branding.colors.background')" (click)="c.go($event, 'branding.colors.background')">
           <span class="kb-bag"><span>🛍</span><em>{{ c.count(fixedCount) }}</em></span>
-          <b class="kb-big">{{ money(c.total(fixedTotal)) }} <i class="kb-sar"></i></b>
+          <b class="kb-big"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
           <span class="kb-review" [class.kf-part]="c.can('userScreens.menu.reviewOrder')" [class.kf-still]="!c.can('userScreens.menu.reviewOrder')" [class.kf-hl]="c.on('userScreens.menu.reviewOrder', 'branding.colors.primary', 'branding.colors.onPrimary', 'branding.advancedColors.primaryShade')" (click)="c.go($event, 'userScreens.menu.reviewOrder', 'cart')">
             <b>{{ c.t('userScreens.menu.reviewOrder') }}</b><i>{{ c.en ? '→' : '←' }}</i></span>
         </div>
@@ -311,10 +311,10 @@ const CATEGORIES = [
             </div>
             <hr />
             @for (l of payLines(); track $index) {
-              <div class="kb-receipt-line"><i>×{{ l.qty }}</i><span>{{ c.L(l.ar, l.en) }}</span><b dir="ltr">{{ money(l.unit * l.qty) }}</b></div>
+              <div class="kb-receipt-line"><i>×{{ l.qty }}</i><span>{{ c.L(l.ar, l.en) }}</span><b dir="ltr">{{ c.price(l.unit * l.qty) }}</b></div>
             }
             <hr />
-            <div class="kb-receipt-total"><span>{{ c.L('الإجمالي', 'Total') }}</span><b class="kb-price">{{ money(c.total(fixedTotal)) }} <i class="kb-sar"></i></b></div>
+            <div class="kb-receipt-total"><span>{{ c.L('الإجمالي', 'Total') }}</span><b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b></div>
           </div>
           <b class="kb-pay-label">{{ c.L('اختر طريقة الدفع', 'Choose how to pay') }}</b>
           @if (c.cardOn()) {
@@ -329,7 +329,7 @@ const CATEGORIES = [
           }
           <p [class.kf-part]="c.can('userScreens.payment.instruction')" [class.kf-still]="!c.can('userScreens.payment.instruction')" [class.kf-hl]="c.on('userScreens.payment.instruction')" (click)="c.go($event, 'userScreens.payment.instruction')">{{ c.t('userScreens.payment.instruction') }}</p>
         </div>
-        <span class="kb-paybar" (click)="c.cardOn() || c.act($event, 'pay')"><b>{{ c.cardOn() ? c.L('ادفع الآن', 'Pay now') : c.L('ادفع عند الكاشير', 'Pay at the cashier') }}</b><em>{{ money(c.total(fixedTotal)) }}<i class="kb-sar"></i></em><i>{{ c.en ? '→' : '←' }}</i></span>
+        <span class="kb-paybar" (click)="c.cardOn() || c.act($event, 'pay')"><b>{{ c.cardOn() ? c.L('ادفع الآن', 'Pay now') : c.L('ادفع عند الكاشير', 'Pay at the cashier') }}</b><em><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></em><i>{{ c.en ? '→' : '←' }}</i></span>
       </div>
     </ng-template>
   `,
@@ -343,7 +343,6 @@ export class KfSimCustomerComponent {
   }));
   private dotsCache: number[] = [];
 
-  money(v: number) { return v.toFixed(2); }
 
   // ── Play mode reads the demo; pick mode shows the fixed screens ──
   cat() { return this.c.play ? this.c.demo.category : 0; }

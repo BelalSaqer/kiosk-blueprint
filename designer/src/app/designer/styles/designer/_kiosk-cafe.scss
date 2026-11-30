@@ -157,7 +157,8 @@
     > small { font-size: var(--kt-small); color: var(--k-text-muted); }
     > p { font-size: var(--kt-small); color: var(--k-text-muted); margin: .4em 0 0; } }
   .kc-amount { font-size: var(--kt-hero); font-weight: 600; color: var(--k-primary); line-height: 1.1; }
-  .kc-cur { font-size: var(--kt-body); letter-spacing: .2em; color: var(--k-text-muted); margin-bottom: .5em; }
+  // A café price's riyal sign is muted, as the kiosk draws it.
+  .kb-sar.kc-sar { background: var(--k-text-muted); }
   .kc-chip-wide { width: 100%; text-align: center; margin-bottom: 1.4em; }
   .kc-pay-label { align-self: flex-start; font-size: var(--kt-body); font-weight: 800; margin-bottom: .5em; }
   .kc-method { width: 100%; display: flex; align-items: center; gap: .6em; padding: .8em; border-radius: .6em; background: #fff; border: .08em solid var(--k-primary);

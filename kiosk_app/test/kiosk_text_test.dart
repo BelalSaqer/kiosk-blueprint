@@ -16,7 +16,7 @@ import 'package:kiosk_app/widgets/kiosk_widgets.dart';
 import 'support/flow_harness.dart';
 
 void main() {
-  group('the currency, as each place writes it today', () {
+  group('the currency: one rule per place', () {
     testWidgets('the log: "SAR" after the amount', (tester) async {
       final flow = await startFlow();
       flow.start(OrderType.takeAway);
@@ -26,30 +26,56 @@ void main() {
       expect(logText(flow).first, 'Order A-001 sent: pay at the cashier (9.00 SAR)');
     });
 
-    testWidgets('the restaurant: the riyal sign, drawn, after the amount (no letters)', (tester) async {
-      final flow = await showKiosk(tester, Preset.restaurant);
-      flow.start(OrderType.takeAway);
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(SarSign), findsWidgets);
-      expect(find.textContaining('SAR'), findsNothing);
-      expect(find.textContaining('ر.س'), findsNothing);
-    });
-
-    testWidgets('the café: "SAR" in letters, on the posters and the payment page', (tester) async {
-      final flow = await showKiosk(tester, Preset.cafe, {'userScreens.welcome.mediaMode': 'posters'});
-      expect(find.text('${cafeDrinks[0].price.toStringAsFixed(2)} SAR'), findsOneWidget);
-      flow.start(OrderType.takeAway);
-      flow.openDrink(cafeDrinks[0]);
-      flow.pickChoice(0);
-      while (flow.customise != null) {
-        flow.customiseNext();
+    /// Every amount drawn with the sign: the sign must sit to the left of the number, with a gap.
+    void signsOnTheLeft(WidgetTester tester, {required bool arabic}) {
+      final amounts = find.byWidgetPredicate((w) => w is Money && w.sign);
+      expect(amounts, findsWidgets);
+      for (final e in amounts.evaluate()) {
+        final money = find.byWidget(e.widget);
+        final sign = tester.getRect(find.descendant(of: money, matching: find.byType(SarSign)));
+        final whole = tester.getRect(money);
+        expect(sign.left - whole.left, lessThan(1), reason: 'the sign starts the amount (${(e.widget as Money).amount})');
+        expect(whole.right - sign.right, greaterThan(sign.width), reason: 'the number follows, to the right');
+        final text = (tester.widget<RichText>(find.descendant(of: money, matching: find.byType(RichText)).first).text as TextSpan).toPlainText();
+        expect(RegExp(arabic ? r'[٠-٩]' : r'[0-9]').hasMatch(text), isTrue, reason: '"$text" in ${arabic ? 'Arabic' : 'English'} digits');
+        expect(RegExp(arabic ? r'[0-9]' : r'[٠-٩]').hasMatch(text), isFalse, reason: '"$text"');
       }
-      flow.checkout();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('SAR'), findsOneWidget);
-    });
+    }
 
-    testWidgets('the receipt: "SR" in English, "ر.س" and "بالريال السعودي" in Arabic', (tester) async {
+    for (final arabic in [false, true]) {
+      final lang = arabic ? 'Arabic (right to left)' : 'English';
+      testWidgets('the restaurant in $lang: the sign left of the number, no letters', (tester) async {
+        final flow = await showKiosk(tester, Preset.restaurant);
+        flow.setLanguage(!arabic);
+        flow.start(OrderType.takeAway);
+        flow.addProduct(productById('fries'));
+        await tester.pump(const Duration(milliseconds: 500));
+        signsOnTheLeft(tester, arabic: arabic);
+        expect(find.textContaining('SAR'), findsNothing);
+        expect(find.textContaining('ر.س'), findsNothing);
+      });
+
+      testWidgets('the café in $lang: the same sign, left of the number, on the posters, the menu and the payment page', (tester) async {
+        final flow = await showKiosk(tester, Preset.cafe, {'userScreens.welcome.mediaMode': 'posters'});
+        flow.setLanguage(!arabic);
+        await tester.pump(const Duration(milliseconds: 500));
+        signsOnTheLeft(tester, arabic: arabic);
+        flow.start(OrderType.takeAway);
+        flow.openDrink(cafeDrinks[0]);
+        flow.pickChoice(0);
+        while (flow.customise != null) {
+          flow.customiseNext();
+        }
+        await tester.pump(const Duration(milliseconds: 500));
+        signsOnTheLeft(tester, arabic: arabic);
+        flow.checkout();
+        await tester.pump(const Duration(milliseconds: 500));
+        signsOnTheLeft(tester, arabic: arabic);
+        expect(find.textContaining('SAR'), findsNothing);
+      });
+    }
+
+    testWidgets('the receipt: "SAR" in English, "ر.س" and "بالريال السعودي" in Arabic, Latin digits', (tester) async {
       KioskFonts.online = false;
       final catalog = loadCatalog();
       final design = KioskDesign.builtIn(catalog, Preset.restaurant);
@@ -64,15 +90,18 @@ void main() {
         at: DateTime(2026, 11, 30, 12),
       );
       order.lines.first.qty = 2;
-      final kx = Kx(design: design, catalog: catalog, en: true);
+      final kx = Kx(design: design, catalog: catalog, en: false);
       await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: TextDirection.rtl,
         child: KxScope(kx: kx, child: SingleChildScrollView(child: SizedBox(width: 1000, child: ReceiptPaper(kx: kx, order: order)))),
       ));
-      expect(find.text('ITEMS - ALL AMOUNTS IN SR'), findsOneWidget);
+      expect(find.text('ITEMS - ALL AMOUNTS IN SAR'), findsOneWidget);
       expect(find.text('الأصناف — جميع المبالغ بالريال السعودي'), findsOneWidget);
-      // The quantity in Arabic-Indic digits, the price in Latin ones, then "ر.س".
-      expect(find.text('الكمية: ٢ × 24.00 ر.س | الضريبة: ١٥٪'), findsOneWidget);
+      expect(find.text('الكمية: 2 × 24.00 ر.س | الضريبة: 15%'), findsOneWidget);
+      expect(find.text('ضريبة القيمة المضافة 15%'), findsOneWidget);
+      expect(find.byType(SarSign), findsNothing, reason: 'a printer has no riyal sign');
+      final texts = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? '').join(' ');
+      expect(RegExp(r'[٠-٩]').hasMatch(texts), isFalse, reason: 'Latin digits throughout the receipt');
     });
   });
 
