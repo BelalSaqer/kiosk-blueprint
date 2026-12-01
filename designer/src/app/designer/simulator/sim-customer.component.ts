@@ -368,7 +368,7 @@ export class KfSimCustomerComponent {
   }
   /** The slide showing now: each stays its seconds (a video at most its longest). */
   slide() {
-    const each = Math.max(3, this.c.n('userScreens.welcome.slideSeconds', 6));
+    const each = this.c.seconds('userScreens.welcome.slideSeconds', 6);
     return Math.floor(this.c.tick / each);
   }
   currentMedia(): string | null {

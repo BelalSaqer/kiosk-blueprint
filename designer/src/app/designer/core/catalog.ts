@@ -51,6 +51,22 @@ export function propertyOf(catalog: KfCatalog, path: string): KfProperty | undef
 }
 
 /** The setting an issue is shown under: the one it names or is part of, else the first one under it ("receipts.seller"). */
+/**
+ * A number of seconds from a design, as the catalog allows it (the kiosk's catalogSeconds, the
+ * same rule): the catalog's default when the value is missing or not a number, a fraction cut to
+ * its whole part, then kept between the catalog's min and max.
+ */
+export function catalogSeconds(catalog: KfCatalog, config: unknown, path: string): number {
+  const p = propertyOf(catalog, path);
+  if (!p) throw new Error(`${path} is not in the catalog`);
+  const v = getPath(config, path);
+  const d = p.default;
+  let n = typeof v === 'number' ? Math.trunc(v) : typeof d === 'number' ? Math.trunc(d) : 0;
+  if (p.min !== undefined && n < p.min) n = Math.ceil(p.min);
+  if (p.max !== undefined && n > p.max) n = Math.floor(p.max);
+  return n;
+}
+
 export function issueOwner(catalog: KfCatalog, issue: KfIssue): KfProperty | undefined {
   return propertyOf(catalog, issue.path) ?? catalog.properties.find((p) => p.path.startsWith(issue.path + '.'));
 }

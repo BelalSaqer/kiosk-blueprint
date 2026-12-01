@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { getPath, isVisible, setPath } from './catalog';
-import { KfObject, KfProperty } from './models';
+import { catalogSeconds, getPath, isVisible, setPath } from './catalog';
+import { KfCatalog, KfObject, KfProperty } from './models';
 
 /** A setting with only what isVisible reads. */
 const shownWhen = (visibleWhen?: string) => ({ visibleWhen }) as KfProperty;
@@ -67,5 +67,22 @@ describe('catalog.json, the shared contract', () => {
   it('the built designer in server/wwwroot carries the same file', () => {
     const wwwroot = copy('../../../../../server/wwwroot/catalog.json');
     expect(wwwroot.equals(designer), 'server/wwwroot/catalog.json differs from designer/public/catalog.json: run npm run build').toBe(true);
+  });
+});
+
+describe('catalogSeconds (the kiosk\'s rule, for the simulator)', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
+  const slide = (v: unknown) => catalogSeconds(catalog, v === 'missing' ? {} : { userScreens: { welcome: { slideSeconds: v } } }, 'userScreens.welcome.slideSeconds');
+
+  it('the catalog\'s default when the value is missing or not a number', () => {
+    expect([slide('missing'), slide(null), slide('six')]).toEqual([6, 6, 6]);
+  });
+  it('a fraction cut to its whole part, then kept within the catalog\'s 3–30', () => {
+    expect([slide(2), slide(3), slide(7.9), slide(30), slide(31), slide(601)]).toEqual([3, 3, 7, 30, 30, 30]);
+  });
+  it('the same for every number of seconds the kiosk reads', () => {
+    const idle = catalogSeconds(catalog, { kioskBehavior: { idleSeconds: 5 } }, 'kioskBehavior.idleSeconds');
+    expect(idle).toBe(15);
+    expect(() => catalogSeconds(catalog, {}, 'no.such.setting')).toThrow();
   });
 });

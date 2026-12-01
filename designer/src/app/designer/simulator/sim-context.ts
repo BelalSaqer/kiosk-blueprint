@@ -1,4 +1,4 @@
-import { fontFamily, getPath, paletteOf, pickWords } from '../core/catalog';
+import { catalogSeconds, fontFamily, getPath, paletteOf, pickWords } from '../core/catalog';
 import { KfMediaBook, mediaIdOf } from '../core/media';
 import { KfCatalog, KfJson, KfObject, KfProperty } from '../core/models';
 import { DemoLayout, DemoState, cartCount, cartTotal, demoStart, demoStep } from './sim-demo';
@@ -54,6 +54,8 @@ export class SimCtx {
   v(path: string): KfJson | undefined { return getPath(this.draft, path); }
   b(path: string): boolean { return this.v(path) === true; }
   n(path: string, fallback: number): number { const x = this.v(path); return typeof x === 'number' ? x : fallback; }
+  /** Seconds from the design within the catalog's limits, as the kiosk reads them (before the catalog loads: the value, else [fallback]). */
+  seconds(path: string, fallback: number): number { return this.catalog ? catalogSeconds(this.catalog, this.draft, path) : this.n(path, fallback); }
   s(path: string, fallback = ''): string { const x = this.v(path); return typeof x === 'string' ? x : fallback; }
   prop(path: string): KfProperty | undefined { return this.catalog?.properties.find((p) => p.path === path); }
 

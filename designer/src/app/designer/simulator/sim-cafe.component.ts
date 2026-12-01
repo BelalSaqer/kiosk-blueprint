@@ -354,7 +354,7 @@ export class KfSimCafeComponent {
     // Only what the kiosk itself would play in this mode.
     return welcomePlays(this.mediaMode(), ids, (id) => this.c.media.kind(id));
   }
-  slide() { return Math.floor(this.c.tick / Math.max(3, this.c.n('userScreens.welcome.slideSeconds', 6))); }
+  slide() { return Math.floor(this.c.tick / this.c.seconds('userScreens.welcome.slideSeconds', 6)); }
   currentMedia(): string | null { const ids = this.mediaIds(); return ids.length ? ids[this.slide() % ids.length] : null; }
   logo(): string | null { return this.c.logoUrl(); }
 
