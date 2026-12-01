@@ -1,0 +1,13 @@
+# Built output and caches
+dist
+.angular
+.firebase
+coverage
+wwwroot
+
+# Generated: test snapshots and the lockfile
+**/__snapshots__
+package-lock.json
+
+# public/catalog.json is the shared contract: byte-identical with server/wwwroot and kiosk_app/assets
+public
