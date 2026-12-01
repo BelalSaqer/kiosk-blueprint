@@ -108,11 +108,11 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 | Suite | Tests | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 547 in 19 files | `cd designer && npm test` |
+| Designer (Vitest) | 551 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Kiosk app (flutter_test) | 133 in 13 files | `cd kiosk_app && flutter test` |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
-| Server (xUnit) | 50 in 3 files | `dotnet test server.Tests` (from the repository root) |
+| Server (xUnit) | 55 in 3 files | `dotnet test server.Tests` (from the repository root) |
 
 The kiosk's flow tests run on a fake clock, so every countdown is checked to the second. More in [Testing](docs/TECHNICAL.md#6-testing).
 

@@ -498,7 +498,7 @@ App_Data/            (or --Designer:DataPath=<folder>)
 
 Writes go to a temporary file first and are then moved into place, so a crash never leaves half a design. Plain files keep the server dependency-free and make a backup a folder copy.
 
-**The read gate.** Every read of a design file, not only every write, goes through one `SemaphoreSlim` (`gate` in `DesignStore`). A save replaces the file by moving a new one over it, and Windows refuses that move while the file is open, so a read and a save must not overlap. The gate is held for one file at a time (a few milliseconds), never for a whole list, so listing many designs does not hold up a save.
+**The read gate.** Every read of a design file, not only every write, goes through one `SemaphoreSlim` (`gate` in `DesignStore`). A save replaces the file by moving a new one over it, and Windows refuses that move while the file is open, so a read and a save must not overlap. The gate is held for one file at a time (a few milliseconds), never for a whole list, so listing many designs does not hold up a save. Two places hold it longer, on purpose: a delete (section 4.4), and a design file, which opens its media files under the gate but reads them after releasing it, so a large video never holds up kiosks or saves.
 
 **Media never change.** A picture or video is kept under a GUID, and a GUID always means the same bytes. When a design file brings media this server already has (a design opened twice), the kept file stays as it is instead of being written again. A kiosk that is playing a video meanwhile is therefore never in the way: Windows cannot replace a file that is open.
 
@@ -539,7 +539,8 @@ Kiosks only read, so they work from anywhere on the network and under any name. 
   - MP4, MOV, M4V, WebM, MKV and AVI videos (`DesignStore.MediaTypes`).
 - **Measured in the browser:** the designer measures the width, height and duration before uploading. The server stores them, and the validator uses them to check shape and resolution.
 - **Shared files:** media are shared between designs (a duplicate keeps the same ids).
-- **Removed when a design is deleted, and only then.** Deleting a design deletes the media no other design uses **and** that are older than 24 hours (`DesignStore.MediaGracePeriod`). An upload belongs to a design only once the design is saved, so a file uploaded in an editing session still open is kept for that day. A file that cannot be deleted (on Windows, one a kiosk is playing) keeps its details and is tried again at the next delete; the design's delete does not fail because of it. There is no periodic clean-up: a small local server has no background service or schedule, and a delete is the only moment a file can lose its last design.
+- **Removed when a design is deleted, and only then.** Deleting a design deletes the media no other design uses **and** that are older than 24 hours (`DesignStore.MediaGracePeriod`). The design's delete, the list of media still in use and their deletes run under one hold of the gate, so a save cannot land between "nobody uses this file" and its delete (only unlocked readers run inside: the gate is not re-entrant). An upload belongs to a design only once the design is saved, so a file uploaded in an editing session still open is kept for that day. A file that cannot be deleted (on Windows, one a kiosk is playing) keeps its details and is tried again at the next delete; the design's delete does not fail because of it. There is no periodic clean-up: a small local server has no background service or schedule, and a delete is the only moment a file can lose its last design.
+- **A missing file is a 404.** A design file (`/api/designs/{id}/file`) whose media file is gone (its details kept, its bytes not) is a 404 with a clear message, not a 500, and every file already opened for it is closed again. One case is not prevented: a save that arrives after a delete with a draft still naming a file it removed (an editing session left open past the grace period); that design's file is then this 404, and uploading the picture again fixes it.
 
 ### 4.5 Serving the designer
 
@@ -774,11 +775,11 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer (Vitest) | 547 in 19 files | `cd designer && npm test` |
+| Designer (Vitest) | 551 in 20 files | `cd designer && npm test` |
 | Designer layers | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Kiosk app (flutter_test) | 133 in 13 files | `cd kiosk_app && flutter test` |
 | Kiosk app (analyzer) | no issues | `cd kiosk_app && flutter analyze` |
-| Server (xUnit) | 50 in 3 files | `dotnet test server.Tests` |
+| Server (xUnit) | 55 in 3 files | `dotnet test server.Tests` |
 
 **Designer** (`designer/src/app/designer/**/*.spec.ts`):
 
@@ -790,7 +791,7 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | `core/validator.spec.ts` | 49 | Every validator rule (explicit expectations; snapshots only for catalog-wide sweeps), and no Latin digit in an Arabic message |
 | `core/palettes.spec.ts` | 42 | The four colours, derived shades, hand-set colours kept, contrast fixes |
 | `core/local-designs.spec.ts`, `core/local-media.spec.ts`, `state/idb-blob-store.spec.ts` | 33 + 27 + 19 | The demo build's in-browser designs and media |
-| `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts` | 30 + 14 | The test-order state machine and cart arithmetic; preview states |
+| `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts`, `simulator/sim-numbers.spec.ts` | 30 + 14 + 4 | The test-order state machine and cart arithmetic; preview states; the preview's seconds and numbers read as the kiosk does |
 | `core/check.spec.ts`, `state/session.spec.ts` | 22 + 19 | The check panel's lists; save states and the leave dialog |
 | `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 13 + 13 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds` |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
@@ -808,7 +809,7 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
 | `welcome_media_test.dart`, `receipt_kind_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 3 + 1 | The welcome player; which paper is printed; amounts' text |
 
-**Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits), `MediaAndImportTests.cs` (type and first-byte checks, design files), `WriteRuleTests.cs` (the three write checks).
+**Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file), `WriteRuleTests.cs` (the three write checks).
 
 **Deliberate breaks.** The kiosk tests were checked by breaking the code on purpose (the 120 seconds, the log's 40 lines, the catalog's min, the card's 60 seconds, a late payment answer counting, a tax invoice without an address, "SR" in the log, Latin digits in Arabic, ice for a hot drink, a flow left undisposed): each break fails at least one test.
 
@@ -879,7 +880,7 @@ The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window 
    - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
    - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
 5. **A pure core layer, checked by a script.**
-   - **Why:** logic in plain functions is fast to test (the designer's 547 tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Why:** logic in plain functions is fast to test (the designer's 551 tests run in seconds), and the components stay thin. The layer check keeps it that way.
    - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
 6. **One mutable draft per open design.**
    - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.
@@ -895,9 +896,9 @@ The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window 
    - **Trade-off:** with remote edits on, the server's network names must be listed in `Designer:EditHosts`.
 10. **A read gate, and media that never change.**
    - **Why:** on Windows a save (a move over the file) fails while the file is open, so reads and saves of a design never overlap; and a media id always means the same bytes, so a file a kiosk is playing is never replaced.
-   - **Trade-off:** reads of design files are serialised (each for a few milliseconds); a media file can only be replaced by uploading it again under a new id.
+   - **Trade-off:** reads of design files are serialised (each for a few milliseconds); a media file can only be replaced by uploading it again under a new id; an upload holds the gate while it writes (section 9).
 11. **Media removed when a design is deleted, after a day.**
-   - **Why:** a delete is the only moment a file can lose its last design, so there is no background job to run or schedule; the 24-hour grace keeps uploads from an editing session that has not saved yet.
+   - **Why:** a delete is the only moment a file can lose its last design, so there is no background job to run or schedule; the 24-hour grace keeps uploads from an editing session that has not saved yet. The delete holds the gate from listing the media in use to removing the rest, so no save can slip in between.
    - **Trade-off:** an upload that is never saved stays until some design is deleted; a file that could not be deleted waits for the next delete.
 12. **The catalog is the single source of truth for limits.**
    - **Why:** the designer's validator, the kiosk and the simulator read a setting's default, min and max from `catalog.json` (`catalogSeconds` on both sides), so a value the designer accepts is the value the kiosk uses. The three copies of the file are one file, which a designer test checks.
@@ -920,6 +921,7 @@ The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window 
 - **Pull, not push.** Kiosks load a design when staff ask, and keep the last one. Nothing tells a kiosk that a design changed.
 - **Two palette implementations.** The TypeScript and Dart palette rules are kept equal by tests, not by shared code. The same holds for the money and digits rules and `catalogSeconds`, written in Dart for the kiosk and in TypeScript for the simulator.
 - **Whole-file downloads.** Every load fetches all media again, even when only a text changed.
+- **An upload holds the store's gate while it writes.** `PutMediaAsync` writes the file (up to 100 MB) inside the gate, so while a large video is written, kiosks' media requests and design reads wait. The known fix: write the upload to a temporary file outside the gate, and take the gate only to check whether the id is already kept and for the final move into place.
 - **Fonts on first run.** Fonts come from Google Fonts on first use; without a network, the system fonts are used until the next start with a connection.
 
 **Possible next steps:**
