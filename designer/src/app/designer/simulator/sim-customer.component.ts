@@ -35,7 +35,7 @@ const CATEGORIES = [
         <div class="kb-upsell">
           <i class="kb-handle"></i>
           <span class="kx-ring kb-upsell-ring" [class.kf-part]="c.can('userScreens.menu.addOnsSeconds')" [class.kf-still]="!c.can('userScreens.menu.addOnsSeconds')" [class.kf-hl]="c.on('userScreens.menu.addOnsSeconds')" (click)="c.go($event, 'userScreens.menu.addOnsSeconds')">
-            {{ c.num(c.countdown(c.n('userScreens.menu.addOnsSeconds', 15))) }}</span>
+            {{ c.num(c.countdown(c.seconds('userScreens.menu.addOnsSeconds', 15))) }}</span>
           <i class="kb-flame">🔥</i>
           <h3 [class.kf-part]="c.can('userScreens.addOns.title')" [class.kf-still]="!c.can('userScreens.addOns.title')" [class.kf-hl]="c.on('userScreens.addOns.title')" (click)="c.go($event, 'userScreens.addOns.title')">{{ c.t('userScreens.addOns.title') }}</h3>
           <div class="kb-upsell-row">
@@ -150,7 +150,7 @@ const CATEGORIES = [
           <span class="kb-done-logo" [class.kf-part]="c.can('branding.logo')" [class.kf-still]="!c.can('branding.logo')" [class.kf-hl]="c.on('branding.logo', 'branding.brandName')" (click)="c.go($event, 'branding.logo')">
             @if (logo(); as u) { <img [src]="u" alt="" /> } @else { <b>{{ c.brandName() }}</b> }</span>
           <small class="kb-done-back" [class.kf-part]="c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-still]="!c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-hl]="c.on('kioskBehavior.confirmationReturnSeconds', 'kioskBehavior.confirmationLingerSeconds')" (click)="c.go($event, 'kioskBehavior.confirmationReturnSeconds', 'home')">
-            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.num(c.countdown(c.n('kioskBehavior.confirmationReturnSeconds', 10))) }} {{ c.L('ثانية', 's') }}</small>
+            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.num(c.countdown(c.seconds('kioskBehavior.confirmationReturnSeconds', 10))) }} {{ c.L('ثانية', 's') }}</small>
         </div>
       }
       @case ('idle') {
@@ -159,13 +159,13 @@ const CATEGORIES = [
         <div class="kb-dialog">
           <b class="kb-dialog-title" [class.kf-part]="c.can('userScreens.idle.title')" [class.kf-still]="!c.can('userScreens.idle.title')" [class.kf-hl]="c.on('userScreens.idle.title')" (click)="c.go($event, 'userScreens.idle.title')">{{ c.t('userScreens.idle.title') }}</b>
           <small [class.kf-part]="c.can('kioskBehavior.idleWarningSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleWarningSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleWarningSeconds')" (click)="c.go($event, 'kioskBehavior.idleWarningSeconds')">
-            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.num(c.countdown(c.n('kioskBehavior.idleWarningSeconds', 10))) }} {{ c.L('ثانية.', 'seconds.') }}</small>
+            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.num(c.countdown(c.seconds('kioskBehavior.idleWarningSeconds', 10))) }} {{ c.L('ثانية.', 'seconds.') }}</small>
           <div class="kb-btns">
             <span class="kb-btn kb-btn-line" [class.kf-part]="c.can('userScreens.menu.startOver')" [class.kf-still]="!c.can('userScreens.menu.startOver')" [class.kf-hl]="c.on('userScreens.menu.startOver')" (click)="c.go($event, 'userScreens.menu.startOver')">{{ c.t('userScreens.menu.startOver') }}</span>
             <span class="kb-btn kb-btn-red kb-btn-wide" [class.kf-part]="c.can('userScreens.idle.continueButton')" [class.kf-still]="!c.can('userScreens.idle.continueButton')" [class.kf-hl]="c.on('userScreens.idle.continueButton')" (click)="c.go($event, 'userScreens.idle.continueButton')">{{ c.t('userScreens.idle.continueButton') }}</span>
           </div>
           <small class="kb-faint" [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">
-            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.num(c.n('kioskBehavior.idleSeconds', 30)) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
+            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.num(c.seconds('kioskBehavior.idleSeconds', 30)) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
         </div>
       }
     }
@@ -267,7 +267,7 @@ const CATEGORIES = [
             <div class="kb-grid">
               @for (p of grid(); track p.en; let first = $first) {
                 <div class="kb-tile" [class.kf-part]="c.can('branding.advancedColors.edge')" [class.kf-still]="!c.can('branding.advancedColors.edge')" [class.kb-tile-on]="first && !c.play" [class.kf-hl]="c.on('branding.advancedColors.edge', 'branding.advancedColors.shadow', 'branding.advancedColors.glow')" (click)="c.go($event, 'branding.advancedColors.edge', 'add:' + p.id)">
-                  @if (c.play ? c.inCart(p.id) : first) { <span class="kb-badge" [class.kf-part]="c.can('branding.colors.highlightAccent')" [class.kf-still]="!c.can('branding.colors.highlightAccent')" [class.kf-hl]="c.on('branding.colors.highlightAccent')" (click)="c.go($event, 'branding.colors.highlightAccent')">{{ c.play ? c.inCart(p.id) : 1 }}</span> }
+                  @if (c.play ? c.inCart(p.id) : first) { <span class="kb-badge" [class.kf-part]="c.can('branding.colors.highlightAccent')" [class.kf-still]="!c.can('branding.colors.highlightAccent')" [class.kf-hl]="c.on('branding.colors.highlightAccent')" (click)="c.go($event, 'branding.colors.highlightAccent')">{{ c.num(c.play ? c.inCart(p.id) : 1) }}</span> }
                   <i class="kb-tile-img"><span>{{ p.art }}</span></i>
                   <b [class.kf-part]="c.can('branding.colors.text')" [class.kf-still]="!c.can('branding.colors.text')" [class.kf-hl]="c.on('branding.colors.text')" (click)="c.go($event, 'branding.colors.text')">{{ c.L(p.ar, p.en) }}</b>
                   @if (c.b('userScreens.menu.showCalories')) {
@@ -284,7 +284,7 @@ const CATEGORIES = [
         </div>
         <div class="kb-tools">
           <i [class.kf-part]="c.can('kioskBehavior.tapSound')" [class.kf-still]="!c.can('kioskBehavior.tapSound')" [class.kf-hl]="c.on('kioskBehavior.tapSound')" (click)="c.go($event, 'kioskBehavior.tapSound')">{{ c.b('kioskBehavior.tapSound') ? '🔊' : '🔇' }}</i>
-          <i [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">⏱ <span dir="ltr">{{ c.num(c.n('kioskBehavior.idleSeconds', 30)) }}s</span></i>
+          <i [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">⏱ <span dir="ltr">{{ c.num(c.seconds('kioskBehavior.idleSeconds', 30)) }}s</span></i>
         </div>
         <div class="kb-cartbar" [class.kf-part]="c.can('branding.colors.background')" [class.kf-still]="!c.can('branding.colors.background')" [class.kf-hl]="c.on('branding.colors.background')" (click)="c.go($event, 'branding.colors.background')">
           <span class="kb-bag"><span>🛍</span><em>{{ c.num(c.count(fixedCount)) }}</em></span>

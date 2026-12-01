@@ -163,7 +163,7 @@ const SUGAR = [
             <em class="kc-tagline kc-tagline-foot" [class.kf-part]="c.can('branding.tagline')" [class.kf-still]="!c.can('branding.tagline')" [class.kf-hl]="c.on('branding.tagline')" (click)="c.go($event, 'branding.tagline')">{{ word('branding.tagline', 'en') || tag }}</em>
           }
           <small class="kc-back" [class.kf-part]="c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-still]="!c.can('kioskBehavior.confirmationReturnSeconds')" [class.kf-hl]="c.on('kioskBehavior.confirmationReturnSeconds', 'kioskBehavior.confirmationLingerSeconds')" (click)="c.go($event, 'kioskBehavior.confirmationReturnSeconds', 'home')">
-            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.num(c.countdown(c.n('kioskBehavior.confirmationReturnSeconds', 10))) }} {{ c.L('ثانية', 's') }}</small>
+            {{ c.L('العودة للبداية خلال', 'Back to the start in') }} {{ c.num(c.countdown(c.seconds('kioskBehavior.confirmationReturnSeconds', 10))) }} {{ c.L('ثانية', 's') }}</small>
         </div>
       }
       @case ('idle') {
@@ -172,13 +172,13 @@ const SUGAR = [
         <div class="kc-modal">
           <b class="kc-modal-title" [class.kf-part]="c.can('userScreens.idle.title')" [class.kf-still]="!c.can('userScreens.idle.title')" [class.kf-hl]="c.on('userScreens.idle.title')" (click)="c.go($event, 'userScreens.idle.title')">{{ c.t('userScreens.idle.title') }}</b>
           <small [class.kf-part]="c.can('kioskBehavior.idleWarningSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleWarningSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleWarningSeconds')" (click)="c.go($event, 'kioskBehavior.idleWarningSeconds')">
-            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.num(c.countdown(c.n('kioskBehavior.idleWarningSeconds', 10))) }} {{ c.L('ثانية.', 'seconds.') }}</small>
+            {{ c.L('سيتم مسح طلبك خلال', 'Your order will be cleared in') }} {{ c.num(c.countdown(c.seconds('kioskBehavior.idleWarningSeconds', 10))) }} {{ c.L('ثانية.', 'seconds.') }}</small>
           <div class="kc-btns">
             <span class="kc-btn kc-btn-red" [class.kf-part]="c.can('userScreens.idle.continueButton')" [class.kf-still]="!c.can('userScreens.idle.continueButton')" [class.kf-hl]="c.on('userScreens.idle.continueButton')" (click)="c.go($event, 'userScreens.idle.continueButton')">{{ c.t('userScreens.idle.continueButton') }}</span>
             <span class="kc-btn kc-btn-cream" [class.kf-part]="c.can('userScreens.menu.startOver')" [class.kf-still]="!c.can('userScreens.menu.startOver')" [class.kf-hl]="c.on('userScreens.menu.startOver')" (click)="c.go($event, 'userScreens.menu.startOver')">{{ c.t('userScreens.menu.startOver') }}</span>
           </div>
           <small class="kc-faint" [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">
-            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.num(c.n('kioskBehavior.idleSeconds', 30)) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
+            {{ c.L('يظهر بعد', 'Shown after') }} {{ c.num(c.seconds('kioskBehavior.idleSeconds', 30)) }} {{ c.L('ثانية بلا لمس', 's without a touch') }}</small>
         </div>
       }
     }
@@ -259,12 +259,12 @@ const SUGAR = [
           <div class="kc-grid">
             @for (d of grid(); track d.en; let i = $index) {
               <div class="kc-tile" [class.kf-part]="c.can('branding.advancedColors.edge')" [class.kf-still]="!c.can('branding.advancedColors.edge')" [class.on]="!c.play && i === 1" [class.kf-hl]="c.on('branding.advancedColors.edge', 'branding.colors.border')" (click)="c.go($event, 'branding.advancedColors.edge', 'drink:' + d.id)">
-                @if (c.play ? c.inCart(d.id) : i === 1) { <em class="kc-badge" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')">{{ c.play ? c.inCart(d.id) : 1 }}</em> }
+                @if (c.play ? c.inCart(d.id) : i === 1) { <em class="kc-badge" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')">{{ c.num(c.play ? c.inCart(d.id) : 1) }}</em> }
                 <i class="kc-cup"><span>☕</span></i>
                 <b [class.kf-part]="c.can('branding.colors.text')" [class.kf-still]="!c.can('branding.colors.text')" [class.kf-hl]="c.on('branding.colors.text')" (click)="c.go($event, 'branding.colors.text')">{{ c.L(d.ar, d.en) }}</b>
                 <small [class.kf-part]="c.can('branding.colors.textMuted')" [class.kf-still]="!c.can('branding.colors.textMuted')" [class.kf-hl]="c.on('branding.colors.textMuted')" (click)="c.go($event, 'branding.colors.textMuted')">{{ c.L(d.en, d.ar) }}</small>
                 @if (c.b('userScreens.menu.showCalories')) {
-                  <small class="kc-kcal" [class.kf-part]="c.can('userScreens.menu.showCalories')" [class.kf-still]="!c.can('userScreens.menu.showCalories')" [class.kf-hl]="c.on('userScreens.menu.showCalories')" (click)="c.go($event, 'userScreens.menu.showCalories')" dir="ltr">{{ c.play ? d.kcal : 180 + i * 40 }} kcal</small>
+                  <small class="kc-kcal" [class.kf-part]="c.can('userScreens.menu.showCalories')" [class.kf-still]="!c.can('userScreens.menu.showCalories')" [class.kf-hl]="c.on('userScreens.menu.showCalories')" (click)="c.go($event, 'userScreens.menu.showCalories')" dir="ltr">{{ c.num(c.play ? d.kcal : 180 + i * 40) }} kcal</small>
                 }
                 <span class="kc-price" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(d.price) }}</span></span>
               </div>
