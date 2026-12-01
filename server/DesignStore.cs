@@ -133,8 +133,14 @@ public class DesignStore
 
     public async Task<Guid> DuplicateAsync(Guid id, string? name)
     {
-        var copy = await ChangeAsync(id, d => d with { Id = Guid.NewGuid(), Name = CleanName(name), CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow, Draft = (JsonObject)d.Draft.DeepClone() });
+        var copy = await ChangeAsync(id, d => d with
+        {
+            Id = Guid.NewGuid(),
+            Name = CleanName(name),
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            Draft = (JsonObject)d.Draft.DeepClone()
+        });
         return copy.Id;
     }
 
@@ -261,8 +267,13 @@ public class DesignStore
     {
         return new JsonObject
         {
-            ["format"] = "kiosk-design", ["version"] = 1, ["name"] = d.Name, ["description"] = d.Description,
-            ["basePreset"] = d.BasePreset, ["config"] = d.Draft.DeepClone(), ["media"] = media,
+            ["format"] = "kiosk-design",
+            ["version"] = 1,
+            ["name"] = d.Name,
+            ["description"] = d.Description,
+            ["basePreset"] = d.BasePreset,
+            ["config"] = d.Draft.DeepClone(),
+            ["media"] = media,
         };
     }
 

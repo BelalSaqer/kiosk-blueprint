@@ -120,7 +120,9 @@ public sealed class DesignStoreTests : IDisposable
         var id = Guid.NewGuid();
         var file = new JsonObject
         {
-            ["format"] = "kiosk-design", ["name"] = "N", ["config"] = new JsonObject(),
+            ["format"] = "kiosk-design",
+            ["name"] = "N",
+            ["config"] = new JsonObject(),
             ["media"] = new JsonObject { [id.ToString()] = new JsonObject { ["data"] = $"data:image/png;base64,{Convert.ToBase64String(Bytes.Png(1024 * 1024 + 1))}" } },
         };
         var e = await Assert.ThrowsAsync<StoreException>(() => small.ImportAsync(file));
@@ -187,7 +189,9 @@ public sealed class DesignStoreTests : IDisposable
         var id = Guid.NewGuid();
         JsonObject FileWith(byte[] png) => new()
         {
-            ["format"] = "kiosk-design", ["name"] = "N", ["config"] = new JsonObject(),
+            ["format"] = "kiosk-design",
+            ["name"] = "N",
+            ["config"] = new JsonObject(),
             ["media"] = new JsonObject { [id.ToString()] = new JsonObject { ["data"] = $"data:image/png;base64,{Convert.ToBase64String(png)}" } },
         };
         byte[] first = Bytes.Png(100), second = Bytes.Png(300);

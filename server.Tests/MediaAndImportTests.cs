@@ -105,7 +105,9 @@ public sealed class ImportTests : IDisposable
     /// <summary>A design file whose one media entry (under LogoId) is the given object.</summary>
     private static string FileWithMedia(JsonObject entry) => new JsonObject
     {
-        ["format"] = "kiosk-design", ["name"] = "N", ["config"] = new JsonObject(),
+        ["format"] = "kiosk-design",
+        ["name"] = "N",
+        ["config"] = new JsonObject(),
         ["media"] = new JsonObject { [LogoId.ToString()] = entry },
     }.ToJsonString();
 
@@ -115,7 +117,11 @@ public sealed class ImportTests : IDisposable
         var png = Bytes.Png(120);
         var file = new JsonObject
         {
-            ["format"] = "kiosk-design", ["version"] = 1, ["name"] = "Opened", ["description"] = "from a file", ["basePreset"] = "cafe",
+            ["format"] = "kiosk-design",
+            ["version"] = 1,
+            ["name"] = "Opened",
+            ["description"] = "from a file",
+            ["basePreset"] = "cafe",
             ["config"] = new JsonObject { ["branding"] = new JsonObject { ["logo"] = new JsonObject { ["mediaId"] = LogoId.ToString() } } },
             ["media"] = new JsonObject { [LogoId.ToString()] = new JsonObject { ["fileName"] = "logo.png", ["contentType"] = "image/png", ["data"] = DataUrl("image/png", png) } },
         };
