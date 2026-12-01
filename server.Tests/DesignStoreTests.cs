@@ -217,4 +217,87 @@ public sealed class DesignStoreTests : IDisposable
         await reader;
         Assert.Equal(0, missing);
     }
+
+    // ── A delete and other requests at the same moment ──
+
+    /// <summary>Long enough for a slow machine, short enough that a deadlock fails the test instead of hanging the run.</summary>
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
+
+    [Fact(Timeout = 15_000)]
+    public async Task A_save_cannot_land_between_a_delete_listing_the_media_in_use_and_deleting_the_rest()
+    {
+        var old = await Upload();
+        Age(old, TimeSpan.FromDays(2));                           // an orphan old enough to go
+        var b = await store.CreateAsync("B", null, "neutral", new JsonObject());
+        var doomed = await store.CreateAsync("Doomed", null, "neutral", new JsonObject());
+        Task? save = null;
+        var savedInside = false;
+        store.AfterPruneScan = async () =>
+        {
+            // The delete has listed the media in use (old is not one of them). B is saved now, using old.
+            save = store.SaveAsync(b, DraftUsing(old));
+            savedInside = await Task.WhenAny(save, Task.Delay(500, Ct)) == save;
+        };
+
+        await store.DeleteAsync(doomed).WaitAsync(Wait, Ct);
+        await save!.WaitAsync(Wait, Ct);
+
+        // Had the save landed in between, B would now point at a file the delete went on to remove.
+        Assert.False(savedInside, "a save finished between the list of media in use and the deletes");
+    }
+
+    [Fact]
+    public async Task A_design_file_whose_media_bytes_are_gone_is_a_404_not_a_crash()
+    {
+        var m = await Upload();
+        var id = await store.CreateAsync("A", null, "neutral", DraftUsing(m));
+        File.Delete(store.MediaPath(m));                          // the details stay, the bytes are gone
+
+        var e = await Assert.ThrowsAsync<StoreException>(() => store.FileAsync(id));
+        Assert.Equal(404, e.Status);
+        Assert.Contains("missing", e.Message);
+    }
+
+    [Fact]
+    public async Task When_one_media_file_is_missing_every_file_opened_before_it_is_closed_again()
+    {
+        Guid a = await Upload(), b = await Upload(), c = await Upload();
+        var draft = DraftUsing(a, b, c);
+        var id = await store.CreateAsync("A", null, "neutral", draft);
+        var order = DesignStore.MediaIds(draft, []).ToList();    // the order FileAsync opens them in
+        File.Delete(store.MediaPath(order[^1]));                  // the last one is missing
+
+        await Assert.ThrowsAsync<StoreException>(() => store.FileAsync(id));
+
+        // Nothing stays open: Windows refuses to delete a file that is open, so these would throw.
+        foreach (var m in order.Take(2)) File.Delete(store.MediaPath(m));
+        Assert.All(order, m => Assert.False(File.Exists(store.MediaPath(m))));
+    }
+
+    [Fact(Timeout = 15_000)]
+    public async Task A_delete_while_a_design_file_is_read_neither_fails_nor_cuts_the_file()
+    {
+        var png = Bytes.Png(50_000);
+        var m = await Upload(png);
+        Age(m, TimeSpan.FromDays(2));
+        var reading = await store.CreateAsync("Reading", null, "neutral", DraftUsing(m));
+        store.BeforeFileRead = async () =>
+        {
+            // The file is open and the gate released: the design is deleted meanwhile, so its picture
+            // is an old orphan the delete tries to remove.
+            await store.DeleteAsync(reading).WaitAsync(Wait, Ct);
+        };
+
+        var file = await store.FileAsync(reading).WaitAsync(Wait, Ct);
+
+        var data = file["media"]![m.ToString()]!["data"]!.GetValue<string>();
+        Assert.Equal(png, Convert.FromBase64String(data[(data.IndexOf(',') + 1)..]));   // read whole
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.NotNull(await store.MediaInfoAsync(m));         // open while the delete ran: kept for the next one
+            store.BeforeFileRead = null;
+            await store.DeleteAsync(await store.CreateAsync("Next", null, null, new JsonObject())).WaitAsync(Wait, Ct);
+        }
+        Assert.Null(await store.MediaInfoAsync(m));                // gone (at once elsewhere, at the next delete on Windows)
+    }
 }

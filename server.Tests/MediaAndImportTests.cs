@@ -53,6 +53,21 @@ public sealed class MediaTests : IDisposable
     }
 
     [Fact]
+    public async Task A_design_file_whose_picture_bytes_are_gone_is_a_404_with_a_clear_message()
+    {
+        var up = await client.SendAsync(Upload(Bytes.Png(), "image/png", "logo.png"), Ct);
+        var mediaId = (await up.Content.ReadFromJsonAsync<JsonObject>(Ct))!["mediaId"]!.GetValue<string>();
+        var draft = new JsonObject { ["branding"] = new JsonObject { ["logo"] = new JsonObject { ["mediaId"] = mediaId } } };
+        var id = await CreateDesign(client, draft: draft);
+        File.Delete(Path.Combine(server.DataPath, "media", Guid.Parse(mediaId).ToString("N")));   // the bytes, not the details
+
+        var r = await client.GetAsync($"/api/designs/{id}/file", Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, r.StatusCode);
+        Assert.StartsWith("A picture or video in this design is missing", await Error(r));
+    }
+
+    [Fact]
     public async Task A_missing_file_is_a_clear_refusal()
     {
         var r = await client.SendAsync(Request(HttpMethod.Post, "/api/media", new MultipartFormDataContent { { new StringContent("1"), "width" } }), Ct);

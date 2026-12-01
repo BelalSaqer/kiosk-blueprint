@@ -3,6 +3,9 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
+// The tests reach the two test-only hooks below (AfterPruneScan, BeforeFileRead).
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("KioskDesigner.Server.Tests")]
+
 namespace KioskDesigner.Server;
 
 /// <summary>A saved design: its name and its settings (the kiosk's configuration).</summary>
@@ -65,6 +68,12 @@ public class DesignStore
     private readonly string mediaDir;
     private readonly long maxMediaBytes;
     private readonly SemaphoreSlim gate = new(1, 1);
+
+    /// <summary>Tests only: runs inside a delete, under the gate, after the media in use are listed and before any is deleted.</summary>
+    internal Func<Task>? AfterPruneScan { get; set; }
+
+    /// <summary>Tests only: runs in FileAsync after the media files are opened and the gate is released, before they are read.</summary>
+    internal Func<Task>? BeforeFileRead { get; set; }
     private readonly ILogger logger;
 
     /// <param name="root">The folder that holds designs/ and media/.</param>
@@ -135,12 +144,25 @@ public class DesignStore
     public async Task DeleteAsync(Guid id)
     {
         await GetAsync(id);
+        // One hold of the gate for the design's delete, the list of the media still in use and their
+        // deletes: a save cannot land between "nobody uses this file" and its delete. Inside, only the
+        // unlocked readers are called (the gate is not re-entrant).
         await gate.WaitAsync();
-        try { File.Delete(DesignPath(id)); }
+        try
+        {
+            File.Delete(DesignPath(id));
+            var used = new HashSet<Guid>();
+            foreach (var f in Directory.EnumerateFiles(designsDir, "*.json"))
+                if (await ReadUnlockedAsync(f) is { } other) MediaIds(other.Draft, used);
+            if (AfterPruneScan is { } afterScan) await afterScan();
+            PruneUnlocked(used);
+        }
         finally { gate.Release(); }
-        var used = new HashSet<Guid>();
-        foreach (var f in Directory.EnumerateFiles(designsDir, "*.json"))
-            if (await ReadAsync(f) is { } other) MediaIds(other.Draft, used);
+    }
+
+    /// <summary>Deletes the media nobody in <paramref name="used"/> needs and older than the grace period; call it inside the gate.</summary>
+    private void PruneUnlocked(HashSet<Guid> used)
+    {
         foreach (var f in Directory.EnumerateFiles(mediaDir, "*.json"))
             if (Guid.TryParse(Path.GetFileNameWithoutExtension(f), out var m) && !used.Contains(m)
                 && DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > MediaGracePeriod)
@@ -166,19 +188,57 @@ public class DesignStore
     public async Task<JsonObject> FileAsync(Guid id)
     {
         var d = await GetAsync(id);
-        var media = new JsonObject();
-        foreach (var m in MediaIds(d.Draft, []))
+        // The media files are opened under the gate (so a delete never takes a file between its
+        // details and its bytes) and read after it is released (a file can be hundreds of MB, and
+        // kiosks and saves should not wait for it). A delete that comes meanwhile cannot remove a file
+        // open for reading on Windows and tries again at the next delete; elsewhere the open file
+        // reads to its end. A file whose details are kept but whose bytes are gone is a 404.
+        var opened = new List<(Guid Id, MediaInfo Info, FileStream Stream)>();
+        try
         {
-            var info = await MediaInfoAsync(m);
-            if (info is null) continue;
-            var bytes = await File.ReadAllBytesAsync(MediaPath(m));
-            media[m.ToString()] = new JsonObject
+            await gate.WaitAsync();
+            try
             {
-                ["fileName"] = info.FileName,
-                ["contentType"] = info.ContentType,
-                ["data"] = $"data:{info.ContentType};base64,{Convert.ToBase64String(bytes)}",
-            };
+                foreach (var m in MediaIds(d.Draft, []))
+                {
+                    var info = await ReadMediaInfoAsync(m);
+                    if (info is null) continue;
+                    try
+                    {
+                        opened.Add((m, info, new FileStream(MediaPath(m), FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true)));
+                    }
+                    catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+                    {
+                        throw new StoreException("A picture or video in this design is missing; open the design and upload it again.", 404);
+                    }
+                }
+            }
+            finally { gate.Release(); }
+
+            if (BeforeFileRead is { } beforeRead) await beforeRead();
+            var media = new JsonObject();
+            foreach (var (m, info, stream) in opened)
+            {
+                using var bytes = new MemoryStream();
+                await stream.CopyToAsync(bytes);
+                media[m.ToString()] = new JsonObject
+                {
+                    ["fileName"] = info.FileName,
+                    ["contentType"] = info.ContentType,
+                    ["data"] = $"data:{info.ContentType};base64,{Convert.ToBase64String(bytes.GetBuffer(), 0, (int)bytes.Length)}",
+                };
+            }
+            return FileOf(d, media);
         }
+        finally
+        {
+            // Every file opened so far is closed, also when a later one was missing (the 404) or a read failed.
+            foreach (var o in opened) await o.Stream.DisposeAsync();
+        }
+    }
+
+    private static JsonObject FileOf(Design d, JsonObject media)
+    {
         return new JsonObject
         {
             ["format"] = "kiosk-design", ["version"] = 1, ["name"] = d.Name, ["description"] = d.Description,
@@ -269,13 +329,19 @@ public class DesignStore
     private async Task<Design?> ReadAsync(string path)
     {
         await gate.WaitAsync();
+        try { return await ReadUnlockedAsync(path); }
+        finally { gate.Release(); }
+    }
+
+    /// <summary>One design file, read without taking the gate; call it inside the gate.</summary>
+    private static async Task<Design?> ReadUnlockedAsync(string path)
+    {
         try
         {
             if (!File.Exists(path)) return null;
             return JsonSerializer.Deserialize<Design>(await File.ReadAllTextAsync(path), Json);
         }
         catch (JsonException) { return null; }
-        finally { gate.Release(); }
     }
 
     private async Task WriteAsync(Design d)
