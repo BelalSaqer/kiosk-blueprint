@@ -103,7 +103,6 @@ class Catalog {
       );
 }
 
-/// A setting's value in a preset: Restaurant's ("demo"), Café's ("cafe"), else the neutral default.
 /// A number of seconds from a design, as the catalog allows it: the catalog's default when the
 /// design's value is missing or not a number, a fraction cut to its whole part, then kept between
 /// the catalog's min and max. The catalog is the one place these limits live (the designer checks
@@ -119,6 +118,7 @@ int catalogSeconds(Catalog catalog, Map<String, Object?> config, String path) {
   return n;
 }
 
+/// A setting's value in a preset: Restaurant's ("demo"), Café's ("cafe"), else the neutral default.
 Object? presetValue(CatalogProperty p, String preset) {
   switch (preset) {
     case Preset.restaurant:

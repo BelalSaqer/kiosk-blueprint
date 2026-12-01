@@ -50,7 +50,6 @@ export function propertyOf(catalog: KfCatalog, path: string): KfProperty | undef
   return undefined;
 }
 
-/** The setting an issue is shown under: the one it names or is part of, else the first one under it ("receipts.seller"). */
 /**
  * A number of seconds from a design, as the catalog allows it (the kiosk's catalogSeconds, the
  * same rule): the catalog's default when the value is missing or not a number, a fraction cut to
@@ -67,6 +66,7 @@ export function catalogSeconds(catalog: KfCatalog, config: unknown, path: string
   return n;
 }
 
+/** The setting an issue is shown under: the one it names or is part of, else the first one under it ("receipts.seller"). */
 export function issueOwner(catalog: KfCatalog, issue: KfIssue): KfProperty | undefined {
   return propertyOf(catalog, issue.path) ?? catalog.properties.find((p) => p.path.startsWith(issue.path + '.'));
 }
