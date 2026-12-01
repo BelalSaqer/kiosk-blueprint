@@ -17,8 +17,7 @@ class DesignMedia {
   final String contentType;
   final Uint8List bytes;
 
-  bool get isVideo =>
-      contentType.startsWith('video/') || RegExp(r'\.(mp4|m4v|mov|webm)$', caseSensitive: false).hasMatch(fileName);
+  bool get isVideo => contentType.startsWith('video/') || RegExp(r'\.(mp4|m4v|mov|webm)$', caseSensitive: false).hasMatch(fileName);
   bool get isImage => !isVideo;
 
   /// The file extension to use when the video is written out for the player.
@@ -75,9 +74,9 @@ class KioskDesign {
     this.serverId,
     Map<String, DesignMedia>? media,
     DateTime? loadedAt,
-  })  : media = media ?? const {},
-        loadedAt = loadedAt ?? DateTime.now(),
-        palette = KioskPalette.of(config);
+  }) : media = media ?? const {},
+       loadedAt = loadedAt ?? DateTime.now(),
+       palette = KioskPalette.of(config);
 
   final String name;
   final String? description;
@@ -91,17 +90,17 @@ class KioskDesign {
 
   /// The built-in starting designs, worked out from the catalog's preset values.
   static KioskDesign builtIn(Catalog catalog, String preset) => KioskDesign(
-        name: builtInName(preset).en,
-        basePreset: preset,
-        config: normalize(catalog, const {}, preset),
-        origin: DesignOrigin.builtIn,
-      );
+    name: builtInName(preset).en,
+    basePreset: preset,
+    config: normalize(catalog, const {}, preset),
+    origin: DesignOrigin.builtIn,
+  );
 
   static Words builtInName(String preset) => switch (preset) {
-        Preset.restaurant => const Words('مطعم', 'Restaurant'),
-        Preset.cafe => const Words('كافيه', 'Café'),
-        _ => const Words('محايد', 'Neutral'),
-      };
+    Preset.restaurant => const Words('مطعم', 'Restaurant'),
+    Preset.cafe => const Words('كافيه', 'Café'),
+    _ => const Words('محايد', 'Neutral'),
+  };
 
   /// A design from a ".kiosk-design.json" file's JSON.
   static KioskDesign fromFile(Catalog catalog, Object? json, {required DesignOrigin origin, String? serverId}) {

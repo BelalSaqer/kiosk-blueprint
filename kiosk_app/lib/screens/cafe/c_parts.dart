@@ -16,31 +16,31 @@ class CField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = KxScope.of(context).p;
-    return Stack(children: [
-      Positioned.fill(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: cssLinear(160, [p.highlightAccent, p.primary, p.secondary], const [0, .38, 1]),
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: cssLinear(160, [p.highlightAccent, p.primary, p.secondary], const [0, .38, 1])),
           ),
         ),
-      ),
-      const Positioned.fill(child: CustomPaint(painter: WeavePainter())),
-      if (frame)
-        Positioned.fill(
-          left: 1.5.em,
-          top: 1.5.em,
-          right: 1.5.em,
-          bottom: 1.5.em,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(width: 1.5, color: const Color(0x38FFFFFF)),
-                borderRadius: BorderRadius.circular(.3.em),
+        const Positioned.fill(child: CustomPaint(painter: WeavePainter())),
+        if (frame)
+          Positioned.fill(
+            left: 1.5.em,
+            top: 1.5.em,
+            right: 1.5.em,
+            bottom: 1.5.em,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(width: 1.5, color: const Color(0x38FFFFFF)),
+                  borderRadius: BorderRadius.circular(.3.em),
+                ),
               ),
             ),
           ),
-        ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -71,7 +71,10 @@ class CRound extends StatelessWidget {
           border: border ? Border.all(width: 1.5, color: light ? kx.p.border : const Color(0x4DFFFFFF)) : null,
           boxShadow: shadow ? [drop(.05.em, .2.em, const Color(0x0F000000))] : null,
         ),
-        child: Text(label, style: kx.f(fs, w: FontWeight.w700, c: light ? kx.p.text : _white, height: 1)),
+        child: Text(
+          label,
+          style: kx.f(fs, w: FontWeight.w700, c: light ? kx.p.text : _white, height: 1),
+        ),
       ),
     );
   }
@@ -106,7 +109,11 @@ class CBtn extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: font * .6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(1.3 * font),
-          color: switch (kind) { CBtnKind.red => p.primary, CBtnKind.cream => p.surface, _ => null },
+          color: switch (kind) {
+            CBtnKind.red => p.primary,
+            CBtnKind.cream => p.surface,
+            _ => null,
+          },
           gradient: kind == CBtnKind.white ? down(_white, p.background) : null,
           border: switch (kind) {
             CBtnKind.cream => Border.all(width: 1.5, color: p.border),
@@ -115,11 +122,13 @@ class CBtn extends StatelessWidget {
           },
           boxShadow: kind == CBtnKind.white ? [drop(.15.em, 0, cmix(p.secondary, .7, _black))] : null,
         ),
-        child: Text(label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: kx.f(font, w: FontWeight.w800, c: color)),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: kx.f(font, w: FontWeight.w800, c: color),
+        ),
       ),
     );
   }
@@ -154,6 +163,7 @@ class Cup extends StatelessWidget {
 /// A café price: the riyal sign, then the serif figures (`.kc-price`).
 class CPrice extends StatelessWidget {
   const CPrice(this.amount, {super.key, this.size = .75 * kEm, this.color, this.prefix = ''});
+
   /// In halalas.
   final int amount;
   final double size;
@@ -163,10 +173,12 @@ class CPrice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
-    return Money(amount,
-        prefix: prefix,
-        style: kx.f(size, w: FontWeight.w600, c: color ?? kx.p.primary, font: KFont.display),
-        signColor: kx.p.textMuted);
+    return Money(
+      amount,
+      prefix: prefix,
+      style: kx.f(size, w: FontWeight.w600, c: color ?? kx.p.primary, font: KFont.display),
+      signColor: kx.p.textMuted,
+    );
   }
 }
 
@@ -183,19 +195,31 @@ class CChip extends StatelessWidget {
     return Container(
       width: wide ? double.infinity : null,
       padding: EdgeInsets.symmetric(horizontal: .9 * fs, vertical: .35 * fs),
-      decoration: BoxDecoration(
-        color: cmix(kx.p.primary, .1, kx.p.background),
-        borderRadius: BorderRadius.circular(fs),
+      decoration: BoxDecoration(color: cmix(kx.p.primary, .1, kx.p.background), borderRadius: BorderRadius.circular(fs)),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: kx.f(fs, c: kx.p.secondary),
       ),
-      child: Text(text, textAlign: TextAlign.center, style: kx.f(fs, c: kx.p.secondary)),
     );
   }
 }
 
 /// The café's "continue"/"pay" bar (`.kc-go`).
 class CGo extends StatelessWidget {
-  const CGo({super.key, required this.label, required this.amount, this.lead = '', required this.onTap, this.height = 2.2 * kEm, this.centered = false, this.labelSize = .55 * kEm, this.radius = .6 * kEm});
+  const CGo({
+    super.key,
+    required this.label,
+    required this.amount,
+    this.lead = '',
+    required this.onTap,
+    this.height = 2.2 * kEm,
+    this.centered = false,
+    this.labelSize = .55 * kEm,
+    this.radius = .6 * kEm,
+  });
   final String label;
+
   /// The amount at the bar's end in halalas, and what goes before it ("· ").
   final int amount;
   final String lead;
@@ -209,12 +233,18 @@ class CGo extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final p = kx.p;
-    final label = Text(this.label, style: kx.f(labelSize, w: FontWeight.w800, c: p.onPrimary));
+    final label = Text(
+      this.label,
+      style: kx.f(labelSize, w: FontWeight.w800, c: p.onPrimary),
+    );
     final style = kx.f(KType.bodyLarge.em, c: p.onPrimary, font: KFont.display);
-    final trail = Row(mainAxisSize: MainAxisSize.min, children: [
-      if (lead.isNotEmpty) Text(lead, style: style),
-      Money(amount, style: style),
-    ]);
+    final trail = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (lead.isNotEmpty) Text(lead, style: style),
+        Money(amount, style: style),
+      ],
+    );
     return Opacity(
       opacity: onTap == null ? .5 : 1,
       child: Tap(
@@ -228,7 +258,11 @@ class CGo extends StatelessWidget {
           ),
           child: Row(
             mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
-            children: [label, if (centered) SizedBox(width: .4.em), trail],
+            children: [
+              label,
+              if (centered) SizedBox(width: .4.em),
+              trail,
+            ],
           ),
         ),
       ),
@@ -240,11 +274,16 @@ class CGo extends StatelessWidget {
 Widget cTagline(Kx kx, String text, {double size = .85 * kEm, bool lines = true}) {
   final style = kx.f(size, c: cmix(_white, .85, kx.p.accent), font: KFont.display, italic: true, latinScript: !Kx.hasArabic(text));
   final line = Container(width: 1.9 * size, height: 1.5, color: const Color(0x59FFFFFF));
-  return Row(mainAxisSize: MainAxisSize.min, children: [
-    if (lines) ...[line, SizedBox(width: .6 * size)],
-    Flexible(child: Text(text, textAlign: TextAlign.center, style: style)),
-    if (lines) ...[SizedBox(width: .6 * size), line],
-  ]);
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (lines) ...[line, SizedBox(width: .6 * size)],
+      Flexible(
+        child: Text(text, textAlign: TextAlign.center, style: style),
+      ),
+      if (lines) ...[SizedBox(width: .6 * size), line],
+    ],
+  );
 }
 
 /// The brand in the serif, in capitals, or its logo.
@@ -256,8 +295,15 @@ Widget cBrand(Kx kx, {required double size, required double maxLogoHeight, requi
     textAlign: TextAlign.center,
     maxLines: 2,
     // Spaced capitals in Latin; Arabic is never spaced, and gets the Arabic line height.
-    style: kx.f(size, w: FontWeight.w500, c: _white, font: KFont.display, spacing: .12 * size,
-        height: arabic ? null : KLine.none, latinScript: !arabic),
+    style: kx.f(
+      size,
+      w: FontWeight.w500,
+      c: _white,
+      font: KFont.display,
+      spacing: .12 * size,
+      height: arabic ? null : KLine.none,
+      latinScript: !arabic,
+    ),
   );
   final logo = kx.logo;
   if (logo == null) return word;

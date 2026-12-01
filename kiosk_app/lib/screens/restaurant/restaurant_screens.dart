@@ -22,20 +22,22 @@ class RestaurantScreens extends StatelessWidget {
       KScreen.confirmation => ('confirmation', RConfirmation(flow: flow)),
       _ => ('welcome', RWelcome(flow: flow)),
     };
-    return Stack(children: [
-      Positioned.fill(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: SizedBox.expand(key: ValueKey(id), child: base),
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: SizedBox.expand(key: ValueKey(id), child: base),
+          ),
         ),
-      ),
-      if (s == KScreen.cart) ...[Scrim(onTap: flow.backToMenu), RCartSheet(flow: flow)],
-      if (s == KScreen.menu && flow.addOnsOpen) ...[Scrim(onTap: flow.skipAddOns), RAddOns(flow: flow)],
-      if (s == KScreen.payment && flow.pay != PayStage.page) ...[
-        const Scrim(share: .45),
-        flow.pay == PayStage.failed ? RPayFailed(flow: flow) : RPayModal(flow: flow),
+        if (s == KScreen.cart) ...[Scrim(onTap: flow.backToMenu), RCartSheet(flow: flow)],
+        if (s == KScreen.menu && flow.addOnsOpen) ...[Scrim(onTap: flow.skipAddOns), RAddOns(flow: flow)],
+        if (s == KScreen.payment && flow.pay != PayStage.page) ...[
+          const Scrim(share: .45),
+          flow.pay == PayStage.failed ? RPayFailed(flow: flow) : RPayModal(flow: flow),
+        ],
+        if (flow.idleWarning) ...[const Scrim(), RIdle(flow: flow)],
       ],
-      if (flow.idleWarning) ...[const Scrim(), RIdle(flow: flow)],
-    ]);
+    );
   }
 }

@@ -31,14 +31,14 @@ Future<KioskFlow> ordering(String path, Object? value) async {
 /// Values to try, and what each gives: missing or not a number → the default; a fraction → its
 /// whole part; below or above the catalog's bounds → the bound.
 Map<Object?, int> cases(int fallback, int min, int max) => {
-      null: fallback,
-      'twelve': fallback,
-      min - 1: min,
-      min: min,
-      min + 0.9: min, // toInt() drops the fraction
-      max: max,
-      max + 1: max,
-    };
+  null: fallback,
+  'twelve': fallback,
+  min - 1: min,
+  min: min,
+  min + 0.9: min, // toInt() drops the fraction
+  max: max,
+  max + 1: max,
+};
 
 void main() {
   group('flow seconds: the catalog\'s default and bounds', () {
@@ -104,8 +104,11 @@ void main() {
       expect(KioskFlow.paySeconds, 60);
       final flow = await startFlow(edits: {'kioskBehavior.idleSeconds': 5});
       flow.openStaffPin();
-      expect(await secondsUntil(tester, () => flow.screen == KScreen.welcome), 120,
-          reason: 'the staff time-out is not the design\'s idle seconds');
+      expect(
+        await secondsUntil(tester, () => flow.screen == KScreen.welcome),
+        120,
+        reason: 'the staff time-out is not the design\'s idle seconds',
+      );
     });
   });
 
@@ -123,7 +126,10 @@ void main() {
 
     testWidgets('restaurant posters: slideSeconds 6, kept within 3–30', (tester) async {
       for (final MapEntry(key: value, value: want) in {null: 6, 'six': 6, 2: 3, 7: 7, 31: 30}.entries) {
-        final flow = await showKiosk(tester, Preset.restaurant, {'userScreens.welcome.mediaMode': 'posters', 'userScreens.welcome.slideSeconds': value});
+        final flow = await showKiosk(tester, Preset.restaurant, {
+          'userScreens.welcome.mediaMode': 'posters',
+          'userScreens.welcome.slideSeconds': value,
+        });
         final start = flow.clock.value;
         final at = await firstChange(tester, find.text('Classic burger'), find.text('Double burger'));
         expect(at, want - start % want, reason: '$value (the posters follow the clock, which stood at $start)');
@@ -132,7 +138,10 @@ void main() {
 
     testWidgets('café posters: slideSeconds 6, kept within 3–30', (tester) async {
       for (final MapEntry(key: value, value: want) in {null: 6, 2: 3, 31: 30}.entries) {
-        final flow = await showKiosk(tester, Preset.cafe, {'userScreens.welcome.mediaMode': 'posters', 'userScreens.welcome.slideSeconds': value});
+        final flow = await showKiosk(tester, Preset.cafe, {
+          'userScreens.welcome.mediaMode': 'posters',
+          'userScreens.welcome.slideSeconds': value,
+        });
         final start = flow.clock.value;
         final first = cafeDrinks[0].name.pick(flow.isEnglish), second = cafeDrinks[1].name.pick(flow.isEnglish);
         final at = await firstChange(tester, find.text(first), find.text(second));

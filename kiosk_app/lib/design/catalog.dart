@@ -56,28 +56,24 @@ class CatalogProperty {
   final num? max;
 
   factory CatalogProperty.fromJson(Map<String, Object?> j) => CatalogProperty(
-        path: '${j['path']}',
-        type: '${j['type']}',
-        section: '${j['section'] ?? ''}',
-        group: '${j['group'] ?? ''}',
-        label: Words.of(j['label']),
-        defaultValue: j['default'],
-        demo: j['demo'],
-        cafe: j['cafe'],
-        screens: [for (final s in (j['screens'] as List? ?? const [])) '$s'],
-        min: j['min'] is num ? j['min'] as num : null,
-        max: j['max'] is num ? j['max'] as num : null,
-      );
+    path: '${j['path']}',
+    type: '${j['type']}',
+    section: '${j['section'] ?? ''}',
+    group: '${j['group'] ?? ''}',
+    label: Words.of(j['label']),
+    defaultValue: j['default'],
+    demo: j['demo'],
+    cafe: j['cafe'],
+    screens: [for (final s in (j['screens'] as List? ?? const [])) '$s'],
+    min: j['min'] is num ? j['min'] as num : null,
+    max: j['max'] is num ? j['max'] as num : null,
+  );
 }
 
 /// The catalog (assets/catalog.json): everything a design may set.
 class Catalog {
-  Catalog({
-    required this.schemaVersion,
-    required this.properties,
-    required this.ledConditions,
-    required this.adapters,
-  }) : _byPath = {for (final p in properties) p.path: p};
+  Catalog({required this.schemaVersion, required this.properties, required this.ledConditions, required this.adapters})
+    : _byPath = {for (final p in properties) p.path: p};
 
   final int schemaVersion;
   final List<CatalogProperty> properties;
@@ -90,17 +86,17 @@ class Catalog {
   CatalogProperty? prop(String path) => _byPath[path];
 
   factory Catalog.fromJson(Map<String, Object?> j) => Catalog(
-        schemaVersion: (j['schemaVersion'] as num?)?.toInt() ?? 1,
-        properties: [
-          for (final p in (j['properties'] as List? ?? const []))
-            if (p is Map) CatalogProperty.fromJson(asObject(p)),
-        ],
-        ledConditions: [for (final c in (j['ledConditions'] as List? ?? const [])) '$c'],
-        adapters: {
-          for (final a in (j['adapters'] as List? ?? const []))
-            if (a is Map) '${a['id']}': Words.of(a['label']),
-        },
-      );
+    schemaVersion: (j['schemaVersion'] as num?)?.toInt() ?? 1,
+    properties: [
+      for (final p in (j['properties'] as List? ?? const []))
+        if (p is Map) CatalogProperty.fromJson(asObject(p)),
+    ],
+    ledConditions: [for (final c in (j['ledConditions'] as List? ?? const [])) '$c'],
+    adapters: {
+      for (final a in (j['adapters'] as List? ?? const []))
+        if (a is Map) '${a['id']}': Words.of(a['label']),
+    },
+  );
 }
 
 /// A number of seconds from a design, as the catalog allows it: the catalog's default when the

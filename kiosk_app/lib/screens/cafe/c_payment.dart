@@ -20,121 +20,146 @@ class CPaymentPage extends StatelessWidget {
     final p = kx.p;
     final cart = flow.cart;
     final roundFs = .9.em;
-    return Stack(children: [
-      Positioned.fill(child: ColoredBox(color: p.background)),
-      Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        height: 4.6.em,
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: cssLinear(160, [p.highlightAccent, p.primary, p.secondary], const [0, .6, 1]),
-          ),
-          padding: EdgeInsets.only(bottom: .85.em),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(kx.t('userScreens.payment.title'), style: kx.f(KType.bodyLarge.em, w: FontWeight.w800, c: _white)),
-            Text(kx.other('userScreens.payment.title'), style: kx.f(KType.caption.em, c: const Color(0xBFFFFFFF), other: true)),
-          ]),
-        ),
-      ),
-      PositionedDirectional(
-        top: 1 * roundFs,
-        end: 1.1 * roundFs,
-        child: CRound(key: const ValueKey('pay-back'), label: kx.isEnglish ? '‹' : '›', onTap: flow.leavePayment),
-      ),
-      Positioned(
-        top: 3.75.em,
-        bottom: 0,
-        left: 0,
-        right: 0,
-        child: Container(
-          padding: EdgeInsets.fromLTRB(1.1.em, 1.4.em, 1.1.em, 1.em),
-          decoration: BoxDecoration(
-            gradient: down(cmix(_white, .7, p.background), p.surface),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em)),
-          ),
-          child: Column(children: [
-            Text(kx.L('المبلغ المستحق', 'Amount due'), style: kx.f(KType.small.em, c: p.textMuted)),
-            Padding(
-              padding: EdgeInsets.only(bottom: .55 * .5.em),
-              child: Money(cart.total,
-                  style: kx.f(KType.hero.em, w: FontWeight.w600, c: p.primary, font: KFont.display, height: 1.1), signColor: p.textMuted),
-            ),
-            CChip('${kx.number(cart.count)} ${kx.L('مشروبات · شامل الضريبة', 'drinks · VAT included')}', wide: true),
-            SizedBox(height: .4 * 1.4.em),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: .6 * .5.em),
-                child: Text(kx.L('اختر طريقة الدفع', 'Choose how to pay'), style: kx.f(KType.body.em, w: FontWeight.w800)),
-              ),
-            ),
-            Container(
-              padding: EdgeInsets.all(.8.em),
-              decoration: BoxDecoration(
-                color: _white,
-                borderRadius: BorderRadius.circular(.6.em),
-                border: Border.all(width: .08.em, color: p.primary),
-              ),
-              child: Row(children: [
-                Container(
-                  width: 2.4 * .8.em,
-                  height: 1.6 * .8.em,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(.3 * .8.em)),
-                  child: Emoji(flow.cardOn ? '💳' : '🧾', .8.em),
+    return Stack(
+      children: [
+        Positioned.fill(child: ColoredBox(color: p.background)),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 4.6.em,
+          child: Container(
+            decoration: BoxDecoration(gradient: cssLinear(160, [p.highlightAccent, p.primary, p.secondary], const [0, .6, 1])),
+            padding: EdgeInsets.only(bottom: .85.em),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  kx.t('userScreens.payment.title'),
+                  style: kx.f(KType.bodyLarge.em, w: FontWeight.w800, c: _white),
                 ),
-                SizedBox(width: .6.em),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(flow.cardOn ? kx.L('البطاقة', 'Card') : kx.L('ادفع عند الكاشير', 'Pay at the cashier'), style: kx.f(KType.body.em)),
-                    Text(flow.cardOn ? flow.cardHint : kx.L('خذ رقم طلبك وادفع عند الكاشير', 'Take your order number and pay at the cashier'), style: kx.f(KType.caption.em, c: p.textMuted)),
-                  ]),
+                Text(kx.other('userScreens.payment.title'), style: kx.f(KType.caption.em, c: const Color(0xBFFFFFFF), other: true)),
+              ],
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          top: 1 * roundFs,
+          end: 1.1 * roundFs,
+          child: CRound(key: const ValueKey('pay-back'), label: kx.isEnglish ? '‹' : '›', onTap: flow.leavePayment),
+        ),
+        Positioned(
+          top: 3.75.em,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(1.1.em, 1.4.em, 1.1.em, 1.em),
+            decoration: BoxDecoration(
+              gradient: down(cmix(_white, .7, p.background), p.surface),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em)),
+            ),
+            child: Column(
+              children: [
+                Text(kx.L('المبلغ المستحق', 'Amount due'), style: kx.f(KType.small.em, c: p.textMuted)),
+                Padding(
+                  padding: EdgeInsets.only(bottom: .55 * .5.em),
+                  child: Money(
+                    cart.total,
+                    style: kx.f(KType.hero.em, w: FontWeight.w600, c: p.primary, font: KFont.display, height: 1.1),
+                    signColor: p.textMuted,
+                  ),
+                ),
+                CChip('${kx.number(cart.count)} ${kx.L('مشروبات · شامل الضريبة', 'drinks · VAT included')}', wide: true),
+                SizedBox(height: .4 * 1.4.em),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: .6 * .5.em),
+                    child: Text(kx.L('اختر طريقة الدفع', 'Choose how to pay'), style: kx.f(KType.body.em, w: FontWeight.w800)),
+                  ),
                 ),
                 Container(
-                  width: .55.em,
-                  height: .55.em,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: p.primary),
-                  child: Text('✓', style: kx.f(KType.caption.em, c: _white, height: 1)),
+                  padding: EdgeInsets.all(.8.em),
+                  decoration: BoxDecoration(
+                    color: _white,
+                    borderRadius: BorderRadius.circular(.6.em),
+                    border: Border.all(width: .08.em, color: p.primary),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 2.4 * .8.em,
+                        height: 1.6 * .8.em,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(.3 * .8.em)),
+                        child: Emoji(flow.cardOn ? '💳' : '🧾', .8.em),
+                      ),
+                      SizedBox(width: .6.em),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              flow.cardOn ? kx.L('البطاقة', 'Card') : kx.L('ادفع عند الكاشير', 'Pay at the cashier'),
+                              style: kx.f(KType.body.em),
+                            ),
+                            Text(
+                              flow.cardOn
+                                  ? flow.cardHint
+                                  : kx.L('خذ رقم طلبك وادفع عند الكاشير', 'Take your order number and pay at the cashier'),
+                              style: kx.f(KType.caption.em, c: p.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        width: .55.em,
+                        height: .55.em,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: p.primary),
+                        child: Text('✓', style: kx.f(KType.caption.em, c: _white, height: 1)),
+                      ),
+                    ],
+                  ),
                 ),
-              ]),
+                SizedBox(height: .6.em),
+                if (flow.cardOn)
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(.7 * .42.em),
+                    decoration: BoxDecoration(color: cmix(p.success, .09, p.background), borderRadius: BorderRadius.circular(.6 * .42.em)),
+                    child: Text(
+                      '🛡 ${kx.L('عرض تجريبي · لا تُقرأ أي بطاقة ولا يُخصم أي مبلغ', 'Demo · no card is read and no money is taken')}',
+                      textAlign: TextAlign.center,
+                      style: kx.f(KType.caption.em, c: p.success),
+                    ),
+                  ),
+                const Spacer(),
+                CGo(
+                  key: const ValueKey('pay-now'),
+                  label: flow.cardOn ? kx.L('ادفع الآن', 'Pay now') : kx.L('ادفع عند الكاشير', 'Pay at the cashier'),
+                  lead: '· ',
+                  amount: cart.total,
+                  centered: true,
+                  height: 2.9.em,
+                  radius: 1.45.em,
+                  labelSize: .75.em,
+                  onTap: flow.pay == PayStage.page ? (flow.cardOn ? flow.payNow : flow.payAtCashier) : null,
+                ),
+                Padding(
+                  padding: EdgeInsets.only(top: .4 * .45.em),
+                  child: Text(
+                    kx.t('userScreens.payment.instruction'),
+                    textAlign: TextAlign.center,
+                    style: kx.f(KType.small.em, c: p.textMuted),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: .6.em),
-            if (flow.cardOn) Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(.7 * .42.em),
-              decoration: BoxDecoration(
-                color: cmix(p.success, .09, p.background),
-                borderRadius: BorderRadius.circular(.6 * .42.em),
-              ),
-              child: Text(
-                '🛡 ${kx.L('عرض تجريبي · لا تُقرأ أي بطاقة ولا يُخصم أي مبلغ', 'Demo · no card is read and no money is taken')}',
-                textAlign: TextAlign.center,
-                style: kx.f(KType.caption.em, c: p.success),
-              ),
-            ),
-            const Spacer(),
-            CGo(
-              key: const ValueKey('pay-now'),
-              label: flow.cardOn ? kx.L('ادفع الآن', 'Pay now') : kx.L('ادفع عند الكاشير', 'Pay at the cashier'),
-              lead: '· ',
-              amount: cart.total,
-              centered: true,
-              height: 2.9.em,
-              radius: 1.45.em,
-              labelSize: .75.em,
-              onTap: flow.pay == PayStage.page ? (flow.cardOn ? flow.payNow : flow.payAtCashier) : null,
-            ),
-            Padding(
-              padding: EdgeInsets.only(top: .4 * .45.em),
-              child: Text(kx.t('userScreens.payment.instruction'),
-                  textAlign: TextAlign.center, style: kx.f(KType.small.em, c: p.textMuted)),
-            ),
-          ]),
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }

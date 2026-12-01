@@ -35,14 +35,7 @@ enum KScreen {
   changePin,
 }
 
-const staffScreens = {
-  KScreen.staffPin,
-  KScreen.staffMenu,
-  KScreen.status,
-  KScreen.loadDesign,
-  KScreen.builtIns,
-  KScreen.changePin,
-};
+const staffScreens = {KScreen.staffPin, KScreen.staffMenu, KScreen.status, KScreen.loadDesign, KScreen.builtIns, KScreen.changePin};
 
 /// What the kiosk is doing: the screen, the language, the order and every
 /// countdown. One tick a second drives the timers; a touch resets "idle".
@@ -62,6 +55,7 @@ class KioskFlow extends ChangeNotifier {
   final Catalog catalog;
   final KioskSettings settings;
   final DesignLibrary library;
+
   /// The design shown.
   KioskDesign get design => _design;
   KioskDesign _design;
@@ -100,6 +94,7 @@ class KioskFlow extends ChangeNotifier {
   bool _addOnsOpen = false;
   int get addOnsLeft => _addOnsLeft;
   int _addOnsLeft = 0;
+
   /// The add-ons ticked in the pop-up (read only; see toggleAddOn).
   Set<String> get addOnsPicked => UnmodifiableSetView(_addOnsPicked);
   final Set<String> _addOnsPicked = {};
@@ -110,10 +105,13 @@ class KioskFlow extends ChangeNotifier {
   // Payment
   PayStage get pay => _payment.stage;
   int get payLeft => _payment.left;
+
   /// How long the kiosk waits for a card.
   static const paySeconds = PaymentFlow.paySeconds;
+
   /// The staff screens go back to the welcome screen after this long without a touch.
   static const staffTimeoutSeconds = 120;
+
   /// The log keeps this many lines, newest first.
   static const logLines = 40;
 
@@ -152,7 +150,12 @@ class KioskFlow extends ChangeNotifier {
 
   List<String> get languages {
     final l = _setting('localization.languages');
-    final out = l is List ? [for (final x in l) if (x == 'ar' || x == 'en') x as String] : <String>[];
+    final out = l is List
+        ? [
+            for (final x in l)
+              if (x == 'ar' || x == 'en') x as String,
+          ]
+        : <String>[];
     return out.isEmpty ? const ['ar', 'en'] : out;
   }
 
@@ -200,7 +203,9 @@ class KioskFlow extends ChangeNotifier {
       changed = true;
     }
 
-    if (_screen == KScreen.welcome && canSwitchLanguage && _isEnglish != defaultEn &&
+    if (_screen == KScreen.welcome &&
+        canSwitchLanguage &&
+        _isEnglish != defaultEn &&
         _idle.idleFor >= _seconds('kioskBehavior.languageResetSeconds')) {
       _isEnglish = defaultEn;
       changed = true;
@@ -311,14 +316,8 @@ class KioskFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  CartLine _productLine(Product p) => CartLine(
-        key: p.id,
-        name: p.name,
-        art: p.art,
-        unitPrice: p.price,
-        kcal: p.kcal,
-        options: [restaurantCategories[p.category].name],
-      );
+  CartLine _productLine(Product p) =>
+      CartLine(key: p.id, name: p.name, art: p.art, unitPrice: p.price, kcal: p.kcal, options: [restaurantCategories[p.category].name]);
 
   void toggleAddOn(String id) {
     _addOnsPicked.contains(id) ? _addOnsPicked.remove(id) : _addOnsPicked.add(id);
@@ -437,17 +436,19 @@ class KioskFlow extends ChangeNotifier {
     final reading = _payment.read(cart.total, device);
     if (reading == null) return;
     notifyListeners();
-    unawaited(reading.then((result) {
-      if (result == null || _screen != KScreen.payment) return;
-      if (result == PaymentResult.approved) {
-        _confirm(atCashier: false);
-      } else {
-        _payment.stage = PayStage.failed;
-        _idle.touch();
-        _note('Payment ${result.name} (${device!.provider})');
-        notifyListeners();
-      }
-    }));
+    unawaited(
+      reading.then((result) {
+        if (result == null || _screen != KScreen.payment) return;
+        if (result == PaymentResult.approved) {
+          _confirm(atCashier: false);
+        } else {
+          _payment.stage = PayStage.failed;
+          _idle.touch();
+          _note('Payment ${result.name} (${device!.provider})');
+          notifyListeners();
+        }
+      }),
+    );
   }
 
   /// No card: the order goes through, and the customer pays at the cashier.
@@ -458,8 +459,19 @@ class KioskFlow extends ChangeNotifier {
 
   void _confirm({required bool atCashier}) {
     final number = settings.nextOrderNumber();
-    _paid = PaidOrder(number: number, lines: cart.snapshot(), total: cart.total, type: _orderType, at: DateTime.now(), atCashier: atCashier);
-    _note(atCashier ? 'Order $number sent: pay at the cashier (${logAmount(cart.total)})' : 'Order $number paid (demo, ${logAmount(cart.total)})');
+    _paid = PaidOrder(
+      number: number,
+      lines: cart.snapshot(),
+      total: cart.total,
+      type: _orderType,
+      at: DateTime.now(),
+      atCashier: atCashier,
+    );
+    _note(
+      atCashier
+          ? 'Order $number sent: pay at the cashier (${logAmount(cart.total)})'
+          : 'Order $number paid (demo, ${logAmount(cart.total)})',
+    );
     cart.clear();
     _payment.stage = PayStage.page;
     _confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds');

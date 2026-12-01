@@ -31,12 +31,14 @@ void main() {
     expect(0.1 + 0.2 == 0.3, isFalse);
     expect(List.filled(10, 0.1).fold(0.0, (s, v) => s + v) == 1.0, isFalse);
 
-    final two = Cart()..add(_line('a', 10))..add(_line('b', 20));
+    final two = Cart()
+      ..add(_line('a', 10))
+      ..add(_line('b', 20));
     expect((two.total, money(two.total)), (30, '0.30'));
 
     final many = Cart();
     for (var i = 0; i < 1000; i++) {
-      many.add(_line('line $i', 10 + i % 7, qty: 1 + i % 3));   // small prices: 0.10 to 0.16, 1 to 3 of each
+      many.add(_line('line $i', 10 + i % 7, qty: 1 + i % 3)); // small prices: 0.10 to 0.16, 1 to 3 of each
     }
     var expected = 0;
     for (var i = 0; i < 1000; i++) {
@@ -48,7 +50,12 @@ void main() {
 
   test('the VAT: total × 15 ÷ 115 to the halala, as before', () {
     // The orders the tests and screenshots use: 24.00, 48.00, 9.00, 79.00, 101.00.
-    expect([for (final t in [2400, 4800, 900, 7900, 10100]) vatIncluded(t)], [313, 626, 117, 1030, 1317]);
+    expect(
+      [
+        for (final t in [2400, 4800, 900, 7900, 10100]) vatIncluded(t),
+      ],
+      [313, 626, 117, 1030, 1317],
+    );
     // Every total from 0.00 to 2000.00 gives the halala the old doubles gave.
     for (var t = 0; t <= 200000; t++) {
       final old = (_oldVat(t / 100) * 100).round();

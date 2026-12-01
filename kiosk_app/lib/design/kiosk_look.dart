@@ -119,7 +119,12 @@ class Kx {
 
   List<String> languages() {
     final l = v('localization.languages');
-    final out = l is List ? [for (final x in l) if (x == 'ar' || x == 'en') x as String] : <String>[];
+    final out = l is List
+        ? [
+            for (final x in l)
+              if (x == 'ar' || x == 'en') x as String,
+          ]
+        : <String>[];
     return out.isEmpty ? const ['ar', 'en'] : out;
   }
 
@@ -128,11 +133,11 @@ class Kx {
   String get arabicFace => fontFamily(v('branding.fonts.arabic'), 'Almarai');
 
   List<String> families(KFont f) => switch (f) {
-        KFont.main => isEnglish ? [latinFace, arabicFace] : [arabicFace, latinFace],
-        KFont.latin => [latinFace, arabicFace],
-        KFont.display => ['Bodoni Moda', latinFace, arabicFace],
-        KFont.plain => ['Almarai', 'Rubik'],
-      };
+    KFont.main => isEnglish ? [latinFace, arabicFace] : [arabicFace, latinFace],
+    KFont.latin => [latinFace, arabicFace],
+    KFont.display => ['Bodoni Moda', latinFace, arabicFace],
+    KFont.plain => ['Almarai', 'Rubik'],
+  };
 
   /// Whether text in [font] is Latin: the Latin and display faces always; the
   /// others when the text is in English (the shown language, or the other one

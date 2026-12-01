@@ -51,22 +51,31 @@ class RBtn extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
           gradient: kind == RBtnKind.red ? kbRed(kx) : null,
-          color: switch (kind) { RBtnKind.red => null, RBtnKind.line => p.background, RBtnKind.cream => p.surface2 },
+          color: switch (kind) {
+            RBtnKind.red => null,
+            RBtnKind.line => p.background,
+            RBtnKind.cream => p.surface2,
+          },
           border: kind == RBtnKind.line ? Border.all(width: font * .1, color: p.secondary) : null,
           boxShadow: kind == RBtnKind.red ? [drop(font * .25, 0, cmix(p.primary, .28))] : null,
         ),
         child: arrow == null
             ? Center(child: label)
-            : Row(children: [
-                Expanded(child: label),
-                Container(
-                  width: font * 1.7,
-                  height: font * 1.7,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
-                  child: Text(arrow!, style: kx.f(font, w: FontWeight.w800, c: color, height: 1)),
-                ),
-              ]),
+            : Row(
+                children: [
+                  Expanded(child: label),
+                  Container(
+                    width: font * 1.7,
+                    height: font * 1.7,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x33FFFFFF)),
+                    child: Text(
+                      arrow!,
+                      style: kx.f(font, w: FontWeight.w800, c: color, height: 1),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -74,13 +83,13 @@ class RBtn extends StatelessWidget {
 
 /// The brand's name written in place of a missing logo.
 Widget brandWord(Kx kx, double size, {Color? c}) => FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        kx.brandName(),
-        textAlign: TextAlign.center,
-        style: kx.f(size, w: FontWeight.w900, c: c ?? kx.p.primary, font: KFont.latin, height: 1.05),
-      ),
-    );
+  fit: BoxFit.scaleDown,
+  child: Text(
+    kx.brandName(),
+    textAlign: TextAlign.center,
+    style: kx.f(size, w: FontWeight.w900, c: c ?? kx.p.primary, font: KFont.latin, height: 1.05),
+  ),
+);
 
 /// A scrim over the screen below a pop-up (`.kx-scrim`).
 class Scrim extends StatelessWidget {

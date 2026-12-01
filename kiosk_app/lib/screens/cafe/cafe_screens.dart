@@ -24,19 +24,21 @@ class CafeScreens extends StatelessWidget {
       KScreen.confirmation => ('confirmation', CConfirmation(flow: flow)),
       _ => ('welcome', CWelcome(flow: flow)),
     };
-    return Stack(children: [
-      Positioned.fill(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: SizedBox.expand(key: ValueKey(id), child: base),
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: SizedBox.expand(key: ValueKey(id), child: base),
+          ),
         ),
-      ),
-      if (s == KScreen.cart) ...[Scrim(onTap: flow.backToMenu), CCartSheet(flow: flow)],
-      if (s == KScreen.payment && flow.pay != PayStage.page) ...[
-        const Scrim(share: .45),
-        flow.pay == PayStage.failed ? CPayFailed(flow: flow) : CPayModal(flow: flow),
+        if (s == KScreen.cart) ...[Scrim(onTap: flow.backToMenu), CCartSheet(flow: flow)],
+        if (s == KScreen.payment && flow.pay != PayStage.page) ...[
+          const Scrim(share: .45),
+          flow.pay == PayStage.failed ? CPayFailed(flow: flow) : CPayModal(flow: flow),
+        ],
+        if (flow.idleWarning) ...[const Scrim(), CIdle(flow: flow)],
       ],
-      if (flow.idleWarning) ...[const Scrim(), CIdle(flow: flow)],
-    ]);
+    );
   }
 }

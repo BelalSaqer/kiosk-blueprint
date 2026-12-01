@@ -22,30 +22,33 @@ class StaffPin extends StatelessWidget {
           width: 20.em,
           padding: EdgeInsets.all(1.4.em),
           decoration: BoxDecoration(color: Ops.white, borderRadius: BorderRadius.circular(1.2.em)),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (kx.logo != null) ...[
-              SizedBox(height: 1.5.em, child: MediaImage(kx.logo, fallback: const SizedBox())),
-              SizedBox(height: KGap.m.em),
-            ],
-            Emoji('🔒', 1.6.em),
-            SizedBox(height: KGap.l.em),
-            Text(kx.L('دخول الموظف', 'Staff sign-in'), style: Ops.t(kx, KType.title.em, w: FontWeight.w700)),
-            SizedBox(height: KGap.m.em),
-            Text(kx.L('رقم المشرف السري', 'Supervisor PIN'), style: Ops.t(kx, KType.body.em, c: Ops.muted)),
-            SizedBox(height: KGap.l.em),
-            PinDots(filled: flow.pinEntry.length),
-            SizedBox(height: KGap.l.em),
-            if (flow.pinWrong) ...[
-              OpsStrip(kx.L('الرقم غير صحيح', 'Wrong PIN'), kind: 'bad'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (kx.logo != null) ...[
+                SizedBox(
+                  height: 1.5.em,
+                  child: MediaImage(kx.logo, fallback: const SizedBox()),
+                ),
+                SizedBox(height: KGap.m.em),
+              ],
+              Emoji('🔒', 1.6.em),
               SizedBox(height: KGap.l.em),
+              Text(kx.L('دخول الموظف', 'Staff sign-in'), style: Ops.t(kx, KType.title.em, w: FontWeight.w700)),
+              SizedBox(height: KGap.m.em),
+              Text(kx.L('رقم المشرف السري', 'Supervisor PIN'), style: Ops.t(kx, KType.body.em, c: Ops.muted)),
+              SizedBox(height: KGap.l.em),
+              PinDots(filled: flow.pinEntry.length),
+              SizedBox(height: KGap.l.em),
+              if (flow.pinWrong) ...[OpsStrip(kx.L('الرقم غير صحيح', 'Wrong PIN'), kind: 'bad'), SizedBox(height: KGap.l.em)],
+              PinPad(onKey: flow.pinKey),
+              SizedBox(height: KGap.xl.em),
+              SizedBox(
+                width: double.infinity,
+                child: OpsButton(key: const ValueKey('pin-cancel'), label: kx.L('إلغاء', 'Cancel'), onTap: flow.closeStaff),
+              ),
             ],
-            PinPad(onKey: flow.pinKey),
-            SizedBox(height: KGap.xl.em),
-            SizedBox(
-              width: double.infinity,
-              child: OpsButton(key: const ValueKey('pin-cancel'), label: kx.L('إلغاء', 'Cancel'), onTap: flow.closeStaff),
-            ),
-          ]),
+          ),
         ),
       ),
     );

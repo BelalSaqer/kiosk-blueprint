@@ -70,7 +70,10 @@ void main() {
     expect((flow.screen, flow.customise), (KScreen.menu, null));
     final line = flow.cart.lines.single;
     expect((line.unitPrice, line.qty, line.art, line.key), (price, 1, '☕', 'brown-sugar|2|1|0|0,2'));
-    expect([for (final o in line.options) o.en], [cafeSizes[2].name.en, cafeSugar[1].name.en, cafeIce[0].name.en, cafeExtras[0].name.en, cafeExtras[2].name.en]);
+    expect(
+      [for (final o in line.options) o.en],
+      [cafeSizes[2].name.en, cafeSugar[1].name.en, cafeIce[0].name.en, cafeExtras[0].name.en, cafeExtras[2].name.en],
+    );
   });
 
   testWidgets('a hot drink: no ice and no extras in the line, whatever was picked', (tester) async {

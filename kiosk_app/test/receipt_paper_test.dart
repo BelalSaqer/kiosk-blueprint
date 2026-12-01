@@ -28,7 +28,10 @@ const _full = {'ar': 'مطعم', 'en': 'Restaurant'};
 ReceiptPaper paper(Map<String, Object?> receipts) {
   final design = KioskDesign.builtIn(_catalog, Preset.restaurant);
   receipts.forEach((k, v) => setPath(design.config, 'receipts.$k', v));
-  return ReceiptPaper(kx: Kx(design: design, catalog: _catalog, isEnglish: true), order: _order);
+  return ReceiptPaper(
+    kx: Kx(design: design, catalog: _catalog, isEnglish: true),
+    order: _order,
+  );
 }
 
 void main() {
@@ -40,9 +43,33 @@ void main() {
       ('an order receipt asked for', {'documentType': 'order-receipt', ...seller}, false, false),
       ('another documentType', {'documentType': 'invoice', ...seller}, false, false),
       ('no name', {...seller, 'seller.name': null}, true, false),
-      ('a name in Arabic only', {...seller, 'seller.name': {'ar': 'مطعم', 'en': ''}}, true, true),
-      ('a name in English only', {...seller, 'seller.name': {'ar': ' ', 'en': 'Restaurant'}}, true, true),
-      ('a blank name', {...seller, 'seller.name': {'ar': ' ', 'en': '  '}}, true, false),
+      (
+        'a name in Arabic only',
+        {
+          ...seller,
+          'seller.name': {'ar': 'مطعم', 'en': ''},
+        },
+        true,
+        true,
+      ),
+      (
+        'a name in English only',
+        {
+          ...seller,
+          'seller.name': {'ar': ' ', 'en': 'Restaurant'},
+        },
+        true,
+        true,
+      ),
+      (
+        'a blank name',
+        {
+          ...seller,
+          'seller.name': {'ar': ' ', 'en': '  '},
+        },
+        true,
+        false,
+      ),
       ('a name that is plain text', {...seller, 'seller.name': 'Restaurant'}, true, false),
       ('no address', {...seller, 'seller.address': null}, true, false),
       ('no VAT number', {...seller, 'seller.vatNumber': ''}, true, false),
@@ -56,17 +83,25 @@ void main() {
 
   test('the built-in designs have no seller yet: an order receipt', () {
     for (final preset in [Preset.restaurant, Preset.cafe]) {
-      final r = ReceiptPaper(kx: Kx(design: KioskDesign.builtIn(_catalog, preset), catalog: _catalog, isEnglish: true), order: _order);
+      final r = ReceiptPaper(
+        kx: Kx(design: KioskDesign.builtIn(_catalog, preset), catalog: _catalog, isEnglish: true),
+        order: _order,
+      );
       expect((r.wantsTax, r.taxInvoice), (true, false), reason: preset);
     }
   });
 
   testWidgets('the paper says which it is, in both languages', (tester) async {
     KioskFonts.online = false;
-    Future<void> show(ReceiptPaper r) => tester.pumpWidget(Directionality(
-          textDirection: TextDirection.ltr,
-          child: KxScope(kx: r.kx, child: SingleChildScrollView(child: SizedBox(width: 1000, child: r))),
-        ));
+    Future<void> show(ReceiptPaper r) => tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: KxScope(
+          kx: r.kx,
+          child: SingleChildScrollView(child: SizedBox(width: 1000, child: r)),
+        ),
+      ),
+    );
 
     await show(paper({'seller.name': _full, 'seller.address': _full, 'seller.vatNumber': '300000000000003'}));
     expect(find.text('SIMPLIFIED TAX INVOICE'), findsOneWidget);

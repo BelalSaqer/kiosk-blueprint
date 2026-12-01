@@ -19,48 +19,65 @@ class ReceiptPreview extends StatelessWidget {
     final order = flow.paid;
     if (order == null) return const SizedBox();
     final bar = kx.f(26, font: KFont.plain, c: const Color(0xFF374151));
-    return Stack(children: [
-      Positioned.fill(child: GestureDetector(onTap: flow.closeReceipt, child: ColoredBox(color: cmixShadow(kx)))),
-      PositionedDirectional(
-        top: 3.em,
-        bottom: 3.em,
-        start: 1.6.em,
-        end: 1.6.em,
-        child: Container(
-          decoration: BoxDecoration(color: const Color(0xFFD9DBE0), borderRadius: BorderRadius.circular(.9.em)),
-          padding: EdgeInsets.fromLTRB(.6.em, .5.em, .6.em, .6.em),
-          child: Column(children: [
-            Row(children: [
-              Expanded(child: Text('🧾  ${kx.L('معاينة الفاتورة — لا يُطبع شيء', 'Receipt preview — nothing is printed')}', style: bar)),
-              Tap(
-                key: const ValueKey('receipt-close'),
-                onTap: flow.closeReceipt,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: .6.em, vertical: .25.em),
-                  decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(.5.em)),
-                  child: Text('✕  ${kx.L('إغلاق', 'Close')}', style: bar.copyWith(fontWeight: FontWeight.w700)),
-                ),
-              ),
-            ]),
-            SizedBox(height: .4.em),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(children: [
-                  ReceiptPaper(kx: kx, order: order),
-                  SizedBox(height: .4.em),
-                  Text(
-                    kx.L('تُطبع الفاتورة دائماً باللغتين وبخط المراعي. هذه معاينة على الشاشة.',
-                        'The receipt is always in both languages, in Almarai. This is an on-screen preview.'),
-                    textAlign: TextAlign.center,
-                    style: kx.f(24, font: KFont.plain, c: const Color(0xFF4B5563)),
-                  ),
-                ]),
-              ),
-            ),
-          ]),
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            onTap: flow.closeReceipt,
+            child: ColoredBox(color: cmixShadow(kx)),
+          ),
         ),
-      ),
-    ]);
+        PositionedDirectional(
+          top: 3.em,
+          bottom: 3.em,
+          start: 1.6.em,
+          end: 1.6.em,
+          child: Container(
+            decoration: BoxDecoration(color: const Color(0xFFD9DBE0), borderRadius: BorderRadius.circular(.9.em)),
+            padding: EdgeInsets.fromLTRB(.6.em, .5.em, .6.em, .6.em),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('🧾  ${kx.L('معاينة الفاتورة — لا يُطبع شيء', 'Receipt preview — nothing is printed')}', style: bar),
+                    ),
+                    Tap(
+                      key: const ValueKey('receipt-close'),
+                      onTap: flow.closeReceipt,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: .6.em, vertical: .25.em),
+                        decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(.5.em)),
+                        child: Text('✕  ${kx.L('إغلاق', 'Close')}', style: bar.copyWith(fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: .4.em),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        ReceiptPaper(kx: kx, order: order),
+                        SizedBox(height: .4.em),
+                        Text(
+                          kx.L(
+                            'تُطبع الفاتورة دائماً باللغتين وبخط المراعي. هذه معاينة على الشاشة.',
+                            'The receipt is always in both languages, in Almarai. This is an on-screen preview.',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: kx.f(24, font: KFont.plain, c: const Color(0xFF4B5563)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   static Color cmixShadow(Kx kx) => kx.p.shadow.withValues(alpha: .62);
@@ -93,6 +110,7 @@ class ReceiptPaper extends StatelessWidget {
 
   /// The design asks for a simplified tax invoice (see receiptKind).
   bool get wantsTax => wantsTaxInvoice(kx.config);
+
   /// This paper is a simplified tax invoice: asked for, and the seller details are complete.
   bool get taxInvoice => receiptKind(kx.config) == ReceiptKind.simplifiedTaxInvoice;
   bool get narrow => kx.s('hardware.printer.headDots', 'auto') == '384';
@@ -101,34 +119,35 @@ class ReceiptPaper extends StatelessWidget {
   Widget build(BuildContext context) {
     final fs = (narrow ? 8.5 : 9.5) * s;
     const black = Color(0xFF000000);
-    TextStyle st(double size, {FontWeight w = FontWeight.w400}) =>
-        kx.f(size, w: w, c: black, font: KFont.plain, height: 1.35);
+    TextStyle st(double size, {FontWeight w = FontWeight.w400}) => kx.f(size, w: w, c: black, font: KFont.plain, height: 1.35);
     final base = st(fs);
     final bold = st(fs, w: FontWeight.w700);
     final small = st(8.5 * s);
 
-    Widget ar(String t, [TextStyle? style]) =>
-        Text(t, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style ?? bold);
-    Widget en(String t, [TextStyle? style]) =>
-        Text(t, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: style ?? base);
-    Widget pair(String a, String e, {TextStyle? aStyle, TextStyle? eStyle}) => Column(children: [
-          if (a.isNotEmpty) ar(a, aStyle),
-          if (e.isNotEmpty) en(e, eStyle),
-        ]);
+    Widget ar(String t, [TextStyle? style]) => Text(t, textAlign: TextAlign.center, textDirection: TextDirection.rtl, style: style ?? bold);
+    Widget en(String t, [TextStyle? style]) => Text(t, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: style ?? base);
+    Widget pair(String a, String e, {TextStyle? aStyle, TextStyle? eStyle}) =>
+        Column(children: [if (a.isNotEmpty) ar(a, aStyle), if (e.isNotEmpty) en(e, eStyle)]);
     Widget hr() => Padding(
-          padding: EdgeInsets.symmetric(vertical: 4 * s),
-          child: CustomPaint(size: Size(double.infinity, 1 * s), painter: _DashPainter()),
-        );
-    Widget amounts(String ar0, String en0, String value, {bool grand = false}) => Column(children: [
-          ar(ar0, grand ? st(11 * s, w: FontWeight.w700) : bold),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(children: [
-              Expanded(child: Text(en0, style: grand ? st(11 * s, w: FontWeight.w700) : base)),
+      padding: EdgeInsets.symmetric(vertical: 4 * s),
+      child: CustomPaint(size: Size(double.infinity, 1 * s), painter: _DashPainter()),
+    );
+    Widget amounts(String ar0, String en0, String value, {bool grand = false}) => Column(
+      children: [
+        ar(ar0, grand ? st(11 * s, w: FontWeight.w700) : bold),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(en0, style: grand ? st(11 * s, w: FontWeight.w700) : base),
+              ),
               Text(value, style: grand ? st(13 * s, w: FontWeight.w700) : base),
-            ]),
+            ],
           ),
-        ]);
+        ),
+      ],
+    );
 
     final now = order.at;
     String two(int x) => x.toString().padLeft(2, '0');
@@ -145,98 +164,140 @@ class ReceiptPaper extends StatelessWidget {
     final crNo = kx.s('receipts.seller.crNumber').trim();
     final phone = kx.s('receipts.seller.phone').trim();
     final collect = both('receipts.collectLine'), thanks = both('receipts.thankYou'), footer = both('receipts.footer');
-    final brandText = Text(brand.en.isNotEmpty ? brand.en : brand.ar,
-        textDirection: TextDirection.ltr,
-        style: KioskFonts.style(const ['Rubik', 'Almarai'],
-            TextStyle(fontSize: 17 * s, fontWeight: FontWeight.w900, color: black, height: 1.2)));
+    final brandText = Text(
+      brand.en.isNotEmpty ? brand.en : brand.ar,
+      textDirection: TextDirection.ltr,
+      style: KioskFonts.style(const [
+        'Rubik',
+        'Almarai',
+      ], TextStyle(fontSize: 17 * s, fontWeight: FontWeight.w900, color: black, height: 1.2)),
+    );
 
     final paper = Container(
       width: (narrow ? 176 : 236) * s,
       color: const Color(0xFFFFFFFF),
       padding: EdgeInsets.fromLTRB(8 * s, 10 * s, 8 * s, 14 * s),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Container(
-          constraints: BoxConstraints(minHeight: 30 * s),
-          alignment: Alignment.center,
-          child: logo != null
-              ? ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: 42 * s, maxWidth: 236 * s * .8),
-                  child: MediaImage(logo, grey: true, fallback: brandText))
-              : brandText,
-        ),
-        SizedBox(height: 5 * s),
-        taxInvoice
-            ? pair('فاتورة ضريبية مبسطة', 'SIMPLIFIED TAX INVOICE',
-                aStyle: st(11.5 * s, w: FontWeight.w700), eStyle: st(11.5 * s, w: FontWeight.w700))
-            : pair('إيصال الطلب', 'ORDER RECEIPT',
-                aStyle: st(11.5 * s, w: FontWeight.w700), eStyle: st(11.5 * s, w: FontWeight.w700)),
-        SizedBox(height: 5 * s),
-        if (name != null) pair(name.ar, name.en),
-        if (address != null) pair(address.ar, address.en, aStyle: st(8.5 * s, w: FontWeight.w700), eStyle: small),
-        if (vatNo.isNotEmpty) pair('الرقم الضريبي', 'VAT No. $vatNo'),
-        if (crNo.isNotEmpty) pair('السجل التجاري', 'CR No. $crNo'),
-        if (phone.isNotEmpty) pair('هاتف الفرع', 'Tel. $phone'),
-        hr(),
-        pair('رقم الفاتورة', 'Invoice No. $invoiceNo', eStyle: bold),
-        pair('تاريخ ووقت الإصدار', issued),
-        pair('الكاشير: كشك الطلب الذاتي', 'Cashier: Self-order kiosk'),
-        pair(dineIn ? 'نوع الطلب: محلي' : 'نوع الطلب: سفري', dineIn ? 'Order type: Dine in' : 'Order type: Take away'),
-        hr(),
-        pair('رقم الطلب', 'ORDER NUMBER'),
-        en(order.number,
-            KioskFonts.style(const ['Rubik', 'Almarai'],
-                TextStyle(fontSize: 30 * s, fontWeight: FontWeight.w900, color: black, height: 1.1))),
-        hr(),
-        ar('الأصناف — جميع المبالغ بالريال السعودي'),
-        en('ITEMS - ALL AMOUNTS IN $receiptCurrencyEn', bold),
-        ar('الأسعار والإجماليات تشمل الضريبة'),
-        for (final l in order.lines)
-          Padding(
-            padding: EdgeInsets.all(4 * s),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(l.name.ar, textAlign: TextAlign.right, textDirection: TextDirection.rtl, style: bold),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: Text(l.name.en, style: bold)),
-                  SizedBox(width: 6 * s),
-                  Text(money(l.total), style: bold),
-                ]),
-              ),
-              for (final o in l.options)
-                Text('${o.ar} · ${o.en}', textAlign: TextAlign.right, textDirection: TextDirection.rtl, style: small),
-              Text(
-                'الكمية: ${l.qty} × ${money(l.unitPrice)} $receiptCurrencyAr | الضريبة: 15%',
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-                style: small,
-              ),
-            ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            constraints: BoxConstraints(minHeight: 30 * s),
+            alignment: Alignment.center,
+            child: logo != null
+                ? ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: 42 * s, maxWidth: 236 * s * .8),
+                    child: MediaImage(logo, grey: true, fallback: brandText),
+                  )
+                : brandText,
           ),
-        hr(),
-        amounts('الإجمالي قبل الضريبة', 'Total excl. VAT', money(order.total - order.vat)),
-        amounts('ضريبة القيمة المضافة 15%', 'VAT 15%', money(order.vat)),
-        amounts('الإجمالي شامل الضريبة', 'TOTAL INCL. VAT', money(order.total), grand: true),
-        order.atCashier
-            ? amounts('طريقة الدفع: عند الكاشير', 'Payment: at the cashier', money(order.total))
-            : amounts('طريقة الدفع: بطاقة (عرض تجريبي)', 'Payment: Card (demo)', money(order.total)),
-        amounts('الباقي', 'Change', '0.00'),
-        if (taxInvoice) ...[
+          SizedBox(height: 5 * s),
+          taxInvoice
+              ? pair(
+                  'فاتورة ضريبية مبسطة',
+                  'SIMPLIFIED TAX INVOICE',
+                  aStyle: st(11.5 * s, w: FontWeight.w700),
+                  eStyle: st(11.5 * s, w: FontWeight.w700),
+                )
+              : pair(
+                  'إيصال الطلب',
+                  'ORDER RECEIPT',
+                  aStyle: st(11.5 * s, w: FontWeight.w700),
+                  eStyle: st(11.5 * s, w: FontWeight.w700),
+                ),
+          SizedBox(height: 5 * s),
+          if (name != null) pair(name.ar, name.en),
+          if (address != null)
+            pair(
+              address.ar,
+              address.en,
+              aStyle: st(8.5 * s, w: FontWeight.w700),
+              eStyle: small,
+            ),
+          if (vatNo.isNotEmpty) pair('الرقم الضريبي', 'VAT No. $vatNo'),
+          if (crNo.isNotEmpty) pair('السجل التجاري', 'CR No. $crNo'),
+          if (phone.isNotEmpty) pair('هاتف الفرع', 'Tel. $phone'),
           hr(),
-          pair('رمز الاستجابة السريعة', 'E-INVOICE QR CODE'),
-          SizedBox(height: 3 * s),
-          Center(child: CustomPaint(size: Size(70 * s, 70 * s), painter: _CheckerPainter(5 * s, 6 * s))),
+          pair('رقم الفاتورة', 'Invoice No. $invoiceNo', eStyle: bold),
+          pair('تاريخ ووقت الإصدار', issued),
+          pair('الكاشير: كشك الطلب الذاتي', 'Cashier: Self-order kiosk'),
+          pair(dineIn ? 'نوع الطلب: محلي' : 'نوع الطلب: سفري', dineIn ? 'Order type: Dine in' : 'Order type: Take away'),
+          hr(),
+          pair('رقم الطلب', 'ORDER NUMBER'),
+          en(
+            order.number,
+            KioskFonts.style(const [
+              'Rubik',
+              'Almarai',
+            ], TextStyle(fontSize: 30 * s, fontWeight: FontWeight.w900, color: black, height: 1.1)),
+          ),
+          hr(),
+          ar('الأصناف — جميع المبالغ بالريال السعودي'),
+          en('ITEMS - ALL AMOUNTS IN $receiptCurrencyEn', bold),
+          ar('الأسعار والإجماليات تشمل الضريبة'),
+          for (final l in order.lines)
+            Padding(
+              padding: EdgeInsets.all(4 * s),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l.name.ar, textAlign: TextAlign.right, textDirection: TextDirection.rtl, style: bold),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: Text(l.name.en, style: bold)),
+                        SizedBox(width: 6 * s),
+                        Text(money(l.total), style: bold),
+                      ],
+                    ),
+                  ),
+                  for (final o in l.options)
+                    Text('${o.ar} · ${o.en}', textAlign: TextAlign.right, textDirection: TextDirection.rtl, style: small),
+                  Text(
+                    'الكمية: ${l.qty} × ${money(l.unitPrice)} $receiptCurrencyAr | الضريبة: 15%',
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
+                    style: small,
+                  ),
+                ],
+              ),
+            ),
+          hr(),
+          amounts('الإجمالي قبل الضريبة', 'Total excl. VAT', money(order.total - order.vat)),
+          amounts('ضريبة القيمة المضافة 15%', 'VAT 15%', money(order.vat)),
+          amounts('الإجمالي شامل الضريبة', 'TOTAL INCL. VAT', money(order.total), grand: true),
+          order.atCashier
+              ? amounts('طريقة الدفع: عند الكاشير', 'Payment: at the cashier', money(order.total))
+              : amounts('طريقة الدفع: بطاقة (عرض تجريبي)', 'Payment: Card (demo)', money(order.total)),
+          amounts('الباقي', 'Change', '0.00'),
+          if (taxInvoice) ...[
+            hr(),
+            pair('رمز الاستجابة السريعة', 'E-INVOICE QR CODE'),
+            SizedBox(height: 3 * s),
+            Center(
+              child: CustomPaint(size: Size(70 * s, 70 * s), painter: _CheckerPainter(5 * s, 6 * s)),
+            ),
+          ],
+          SizedBox(height: 8 * s),
+          pair(collect.ar, collect.en),
+          SizedBox(height: 5 * s),
+          pair(
+            thanks.ar,
+            thanks.en,
+            aStyle: st(11 * s, w: FontWeight.w700),
+            eStyle: st(11 * s),
+          ),
+          if (footer.ar.isNotEmpty || footer.en.isNotEmpty) ...[SizedBox(height: 5 * s), pair(footer.ar, footer.en)],
         ],
-        SizedBox(height: 8 * s),
-        pair(collect.ar, collect.en),
-        SizedBox(height: 5 * s),
-        pair(thanks.ar, thanks.en, aStyle: st(11 * s, w: FontWeight.w700), eStyle: st(11 * s)),
-        if (footer.ar.isNotEmpty || footer.en.isNotEmpty) ...[SizedBox(height: 5 * s), pair(footer.ar, footer.en)],
-      ]),
+      ),
     );
     return Container(
       decoration: BoxDecoration(boxShadow: [drop(2 * s, 8 * s, const Color(0x33000000))]),
-      child: ClipPath(clipper: ScallopClipper(radius: 4 * s, step: 9 * s), child: paper),
+      child: ClipPath(
+        clipper: ScallopClipper(radius: 4 * s, step: 9 * s),
+        child: paper,
+      ),
     );
   }
 }

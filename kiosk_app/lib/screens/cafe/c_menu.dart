@@ -24,74 +24,99 @@ class CMenu extends StatelessWidget {
     final cat = cafeCategories[flow.category];
     final drinks = drinksIn(flow.category);
     final tileW = (21.75.em - 2 * 1.05.em - 2 * .6.em) / 3;
-    return Stack(children: [
-      const Positioned.fill(child: CField(frame: false)),
-      Positioned(top: 0, left: 0, right: 0, height: 4.95.em, child: _Head(flow: flow)),
-      PositionedDirectional(
-        top: 5.05.em,
-        end: .25.em,
-        width: 4.55.em,
-        child: Column(children: [
-          for (var i = 0; i < cafeCategories.length; i++) ...[
-            _Cat(
-              key: ValueKey('cat-$i'),
-              label: cafeCategories[i].name.pick(kx.isEnglish),
-              on: i == flow.category,
-              onTap: () => flow.pickCategory(i),
-            ),
-            SizedBox(height: .3.em),
-          ],
-          if (kx.b('hardware.scanner.enabled')) _Cat(label: '▦ ${kx.L('امسح', 'Scan')}', on: false, onTap: null),
-        ]),
-      ),
-      PositionedDirectional(
-        top: 4.95.em,
-        bottom: 0,
-        start: 0,
-        width: 21.75.em,
-        child: Container(
-          padding: EdgeInsets.fromLTRB(1.05.em, 1.4.em, 1.05.em, 0),
-          decoration: BoxDecoration(
-            gradient: down(cmix(_white, .6, p.background), p.menuGround),
-            borderRadius: BorderRadiusDirectional.only(topEnd: Radius.circular(1.4.em)),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(cat.name.pick(kx.isEnglish), style: kx.f(KType.title.em, w: FontWeight.w800, height: 1.1)),
-                  Text(cat.name.pick(!kx.isEnglish), style: kx.f(KType.body.em, c: p.textMuted, other: true)),
-                ]),
-              ),
-              Padding(
-                padding: EdgeInsets.only(top: 1.4 * .4.em),
-                child: CChip('${kx.number(drinks.length)} ${kx.L('مشروبات', 'drinks')}'),
-              ),
-            ]),
-            SizedBox(height: .6.em),
-            Expanded(
-              child: GridView.builder(
-                padding: EdgeInsets.only(bottom: 6.em),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: .6.em,
-                  mainAxisSpacing: .85.em,
-                  childAspectRatio: tileW / 9.2.em,
-                ),
-                itemCount: drinks.length,
-                itemBuilder: (context, i) => _Tile(
-                  key: ValueKey('tile-${drinks[i].id}'),
-                  drink: drinks[i],
-                  count: flow.cart.lines.where((l) => l.cafe?.drinkId == drinks[i].id).fold(0, (n, l) => n + l.qty),
-                  onTap: () => flow.openDrink(drinks[i]),
-                ),
-              ),
-            ),
-          ]),
+    return Stack(
+      children: [
+        const Positioned.fill(child: CField(frame: false)),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 4.95.em,
+          child: _Head(flow: flow),
         ),
-      ),
-      Positioned(bottom: 0, left: 0, right: 0, height: 5.4.em, child: CCartBar(flow: flow)),
-    ]);
+        PositionedDirectional(
+          top: 5.05.em,
+          end: .25.em,
+          width: 4.55.em,
+          child: Column(
+            children: [
+              for (var i = 0; i < cafeCategories.length; i++) ...[
+                _Cat(
+                  key: ValueKey('cat-$i'),
+                  label: cafeCategories[i].name.pick(kx.isEnglish),
+                  on: i == flow.category,
+                  onTap: () => flow.pickCategory(i),
+                ),
+                SizedBox(height: .3.em),
+              ],
+              if (kx.b('hardware.scanner.enabled')) _Cat(label: '▦ ${kx.L('امسح', 'Scan')}', on: false, onTap: null),
+            ],
+          ),
+        ),
+        PositionedDirectional(
+          top: 4.95.em,
+          bottom: 0,
+          start: 0,
+          width: 21.75.em,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(1.05.em, 1.4.em, 1.05.em, 0),
+            decoration: BoxDecoration(
+              gradient: down(cmix(_white, .6, p.background), p.menuGround),
+              borderRadius: BorderRadiusDirectional.only(topEnd: Radius.circular(1.4.em)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(cat.name.pick(kx.isEnglish), style: kx.f(KType.title.em, w: FontWeight.w800, height: 1.1)),
+                          Text(cat.name.pick(!kx.isEnglish), style: kx.f(KType.body.em, c: p.textMuted, other: true)),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(top: 1.4 * .4.em),
+                      child: CChip('${kx.number(drinks.length)} ${kx.L('مشروبات', 'drinks')}'),
+                    ),
+                  ],
+                ),
+                SizedBox(height: .6.em),
+                Expanded(
+                  child: GridView.builder(
+                    padding: EdgeInsets.only(bottom: 6.em),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: .6.em,
+                      mainAxisSpacing: .85.em,
+                      childAspectRatio: tileW / 9.2.em,
+                    ),
+                    itemCount: drinks.length,
+                    itemBuilder: (context, i) => _Tile(
+                      key: ValueKey('tile-${drinks[i].id}'),
+                      drink: drinks[i],
+                      count: flow.cart.lines.where((l) => l.cafe?.drinkId == drinks[i].id).fold(0, (n, l) => n + l.qty),
+                      onTap: () => flow.openDrink(drinks[i]),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 5.4.em,
+          child: CCartBar(flow: flow),
+        ),
+      ],
+    );
   }
 }
 
@@ -105,60 +130,72 @@ class _Head extends StatelessWidget {
     final p = kx.p;
     final fs = .45.em;
     Widget tool(String text, {bool on = false, VoidCallback? onTap, Key? key}) => Tap(
-          key: key,
-          onTap: onTap,
-          child: Container(
-            height: 3.2 * fs,
-            constraints: BoxConstraints(minWidth: 3.2 * fs),
-            padding: EdgeInsets.symmetric(horizontal: fs),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? _white : const Color(0x29FFFFFF),
-              borderRadius: BorderRadius.circular(1.6 * fs),
-            ),
-            child: Text(text, style: kx.f(fs, w: on ? FontWeight.w800 : FontWeight.w400, c: on ? p.secondary : _white)),
-          ),
-        );
+      key: key,
+      onTap: onTap,
+      child: Container(
+        height: 3.2 * fs,
+        constraints: BoxConstraints(minWidth: 3.2 * fs),
+        padding: EdgeInsets.symmetric(horizontal: fs),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: on ? _white : const Color(0x29FFFFFF), borderRadius: BorderRadius.circular(1.6 * fs)),
+        child: Text(
+          text,
+          style: kx.f(fs, w: on ? FontWeight.w800 : FontWeight.w400, c: on ? p.secondary : _white),
+        ),
+      ),
+    );
     final canSwitch = flow.canSwitchLanguage && kx.b('userScreens.welcome.showLanguageSwitch');
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 1.1.em),
-      child: Row(children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Tap(
-              key: const ValueKey('start-over'),
-              onTap: flow.startOver,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: fs, vertical: .6 * fs),
-                decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(1.4 * fs)),
-                child: Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Tap(
+                key: const ValueKey('start-over'),
+                onTap: flow.startOver,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: fs, vertical: .6 * fs),
+                  decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(1.4 * fs)),
+                  child: Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white)),
+                ),
               ),
             ),
           ),
-        ),
-        Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          cBrand(kx, size: 1.6.em, maxLogoHeight: 2.em, maxLogoWidth: 9.em),
-          SizedBox(height: .4 * fs),
-          Text(kx.t('userScreens.menu.sloganPrimary').toUpperCase(),
-              style: kx.f(fs, c: const Color(0xBFFFFFFF), spacing: .35 * fs)),
-        ]),
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              tool(kx.isEnglish ? 'English' : 'العربية', on: true),
-              if (canSwitch) ...[
-                SizedBox(width: .3.em),
-                tool(kx.isEnglish ? 'ع' : 'EN', key: const ValueKey('menu-lang'), onTap: () => flow.setLanguage(!kx.isEnglish)),
-              ],
-              SizedBox(width: .3.em),
-              tool(kx.b('kioskBehavior.tapSound') && flow.soundOn ? '🔊' : '🔇',
-                  onTap: kx.b('kioskBehavior.tapSound') ? flow.toggleSound : null),
-            ]),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              cBrand(kx, size: 1.6.em, maxLogoHeight: 2.em, maxLogoWidth: 9.em),
+              SizedBox(height: .4 * fs),
+              Text(
+                kx.t('userScreens.menu.sloganPrimary').toUpperCase(),
+                style: kx.f(fs, c: const Color(0xBFFFFFFF), spacing: .35 * fs),
+              ),
+            ],
           ),
-        ),
-      ]),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  tool(kx.isEnglish ? 'English' : 'العربية', on: true),
+                  if (canSwitch) ...[
+                    SizedBox(width: .3.em),
+                    tool(kx.isEnglish ? 'ع' : 'EN', key: const ValueKey('menu-lang'), onTap: () => flow.setLanguage(!kx.isEnglish)),
+                  ],
+                  SizedBox(width: .3.em),
+                  tool(
+                    kx.b('kioskBehavior.tapSound') && flow.soundOn ? '🔊' : '🔇',
+                    onTap: kx.b('kioskBehavior.tapSound') ? flow.toggleSound : null,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -187,10 +224,12 @@ class _Cat extends StatelessWidget {
           border: on ? null : Border.all(width: 1.5, color: const Color(0x24FFFFFF)),
           boxShadow: on ? [drop(.3 * fs, 0, cmix(p.secondary, .6, _black))] : null,
         ),
-        child: Text(label,
-            textAlign: TextAlign.center,
-            maxLines: 3,
-            style: kx.f(fs, w: on ? FontWeight.w800 : FontWeight.w400, c: on ? p.secondary : _white)),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 3,
+          style: kx.f(fs, w: on ? FontWeight.w800 : FontWeight.w400, c: on ? p.secondary : _white),
+        ),
       ),
     );
   }
@@ -218,46 +257,60 @@ class _Tile extends StatelessWidget {
           edge: on ? p.primary : p.border,
           edgeWidth: on ? .08.em : 1.5,
         ),
-        child: Stack(children: [
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(.4.em, .5.em, .4.em, .45.em),
-              child: Column(children: [
-                SizedBox(height: .4.em),
-                const Cup(),
-                SizedBox(height: .5.em),
-                Text(drink.name.pick(kx.isEnglish),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: kx.f(KType.small.em, w: FontWeight.w700, height: 1.25)),
-                SizedBox(height: .32 * .3.em),
-                Text(drink.name.pick(!kx.isEnglish),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: kx.f(KType.micro.em, c: p.textMuted, other: true, height: 1.25)),
-                if (kx.b('userScreens.menu.showCalories'))
-                  Text('${kx.number(drink.kcal)} kcal',
-                      textDirection: TextDirection.ltr, style: kx.f(KType.micro.em, c: p.textFaint, font: KFont.latin, height: 1.25)),
-                const Spacer(),
-                CPrice(drink.price),
-              ]),
-            ),
-          ),
-          if (on)
-            PositionedDirectional(
-              top: .45 * badgeFs,
-              start: .45 * badgeFs,
-              child: Container(
-                width: 1.25 * badgeFs,
-                height: 1.25 * badgeFs,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: p.primary),
-                child: Text(kx.number(count), style: kx.f(badgeFs, w: FontWeight.w800, c: p.onPrimary, height: 1)),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(.4.em, .5.em, .4.em, .45.em),
+                child: Column(
+                  children: [
+                    SizedBox(height: .4.em),
+                    const Cup(),
+                    SizedBox(height: .5.em),
+                    Text(
+                      drink.name.pick(kx.isEnglish),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: kx.f(KType.small.em, w: FontWeight.w700, height: 1.25),
+                    ),
+                    SizedBox(height: .32 * .3.em),
+                    Text(
+                      drink.name.pick(!kx.isEnglish),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: kx.f(KType.micro.em, c: p.textMuted, other: true, height: 1.25),
+                    ),
+                    if (kx.b('userScreens.menu.showCalories'))
+                      Text(
+                        '${kx.number(drink.kcal)} kcal',
+                        textDirection: TextDirection.ltr,
+                        style: kx.f(KType.micro.em, c: p.textFaint, font: KFont.latin, height: 1.25),
+                      ),
+                    const Spacer(),
+                    CPrice(drink.price),
+                  ],
+                ),
               ),
             ),
-        ]),
+            if (on)
+              PositionedDirectional(
+                top: .45 * badgeFs,
+                start: .45 * badgeFs,
+                child: Container(
+                  width: 1.25 * badgeFs,
+                  height: 1.25 * badgeFs,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: p.primary),
+                  child: Text(
+                    kx.number(count),
+                    style: kx.f(badgeFs, w: FontWeight.w800, c: p.onPrimary, height: 1),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -282,60 +335,79 @@ class CCartBar extends StatelessWidget {
         borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(1.4.em)),
         boxShadow: [drop(-.2.em, .6.em, const Color(0x2E000000))],
       ),
-      child: Row(children: [
-        SizedBox(
-          width: 2.2 * bagFs,
-          height: 2.2 * bagFs,
-          child: Stack(clipBehavior: Clip.none, children: [
-            Container(
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x29FFFFFF)),
-              child: Emoji('🛍', bagFs),
-            ),
-            PositionedDirectional(
-              top: -.35 * countFs,
-              end: -.35 * countFs,
-              child: Container(
-                width: 1.6 * countFs,
-                height: 1.6 * countFs,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: _white),
-                child: Text(kx.number(flow.cart.count),
-                    style: kx.f(countFs, w: FontWeight.w800, c: p.secondary, font: KFont.latin, height: 1)),
-              ),
-            ),
-          ]),
-        ),
-        const Spacer(),
-        Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(kx.t('userScreens.menu.inCart'), style: kx.f(KType.small.em, c: const Color(0xBFFFFFFF))),
-          Money(flow.cart.total,
-              style: kx.f(KType.heading.em, w: FontWeight.w500, c: _white, font: KFont.display, height: 1),
-              signColor: const Color(0xCCFFFFFF)),
-        ]),
-        SizedBox(width: .6.em),
-        Opacity(
-          opacity: empty ? .5 : 1,
-          child: Tap(
-            key: const ValueKey('review-order'),
-            onTap: empty ? null : flow.openCart,
-            child: Container(
-              height: 2.6.em,
-              padding: EdgeInsets.symmetric(horizontal: 1.2.em),
-              decoration: BoxDecoration(
-                gradient: down(_white, p.background),
-                borderRadius: BorderRadius.circular(1.3.em),
-                boxShadow: [drop(.15.em, 0, cmix(p.secondary, .7, _black))],
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(kx.t('userScreens.menu.reviewOrder'), style: kx.f(KType.bodyLarge.em, w: FontWeight.w800, c: p.secondary)),
-                SizedBox(width: .8.em),
-                Text(kx.isEnglish ? '›' : '‹', style: kx.f(KType.subtitle.em, c: p.secondary, height: 1)),
-              ]),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 2.2 * bagFs,
+            height: 2.2 * bagFs,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x29FFFFFF)),
+                  child: Emoji('🛍', bagFs),
+                ),
+                PositionedDirectional(
+                  top: -.35 * countFs,
+                  end: -.35 * countFs,
+                  child: Container(
+                    width: 1.6 * countFs,
+                    height: 1.6 * countFs,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: _white),
+                    child: Text(
+                      kx.number(flow.cart.count),
+                      style: kx.f(countFs, w: FontWeight.w800, c: p.secondary, font: KFont.latin, height: 1),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      ]),
+          const Spacer(),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(kx.t('userScreens.menu.inCart'), style: kx.f(KType.small.em, c: const Color(0xBFFFFFFF))),
+              Money(
+                flow.cart.total,
+                style: kx.f(KType.heading.em, w: FontWeight.w500, c: _white, font: KFont.display, height: 1),
+                signColor: const Color(0xCCFFFFFF),
+              ),
+            ],
+          ),
+          SizedBox(width: .6.em),
+          Opacity(
+            opacity: empty ? .5 : 1,
+            child: Tap(
+              key: const ValueKey('review-order'),
+              onTap: empty ? null : flow.openCart,
+              child: Container(
+                height: 2.6.em,
+                padding: EdgeInsets.symmetric(horizontal: 1.2.em),
+                decoration: BoxDecoration(
+                  gradient: down(_white, p.background),
+                  borderRadius: BorderRadius.circular(1.3.em),
+                  boxShadow: [drop(.15.em, 0, cmix(p.secondary, .7, _black))],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      kx.t('userScreens.menu.reviewOrder'),
+                      style: kx.f(KType.bodyLarge.em, w: FontWeight.w800, c: p.secondary),
+                    ),
+                    SizedBox(width: .8.em),
+                    Text(kx.isEnglish ? '›' : '‹', style: kx.f(KType.subtitle.em, c: p.secondary, height: 1)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

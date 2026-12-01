@@ -91,27 +91,30 @@ class _LoadDesignState extends State<LoadDesign> {
       subtitle: kx.L('من خادم مصمم الكشك', 'From the kiosk designer server'),
       actions: [OpsButton(label: kx.L('رجوع', 'Back'), main: true, onTap: () => widget.flow.openStaff(KScreen.staffMenu))],
       children: [
-        OpsCard(title: kx.L('عنوان الخادم', 'Server address'), children: [
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: TextField(
-              key: const ValueKey('server-url'),
-              controller: _url,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              style: Ops.t(kx, KType.body.em),
-              onSubmitted: (_) => _list(),
-              decoration: InputDecoration(
-                hintText: 'http://192.168.1.20:5100',
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(horizontal: .4.em, vertical: .35.em),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(.4.em)),
+        OpsCard(
+          title: kx.L('عنوان الخادم', 'Server address'),
+          children: [
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: TextField(
+                key: const ValueKey('server-url'),
+                controller: _url,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                style: Ops.t(kx, KType.body.em),
+                onSubmitted: (_) => _list(),
+                decoration: InputDecoration(
+                  hintText: 'http://192.168.1.20:5100',
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: .4.em, vertical: .35.em),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(.4.em)),
+                ),
               ),
             ),
-          ),
-          SizedBox(height: KGap.l.em),
-          OpsButton(label: kx.L('عرض التصاميم', 'Show designs'), main: true, onTap: _busy == null ? _list : null),
-        ]),
+            SizedBox(height: KGap.l.em),
+            OpsButton(label: kx.L('عرض التصاميم', 'Show designs'), main: true, onTap: _busy == null ? _list : null),
+          ],
+        ),
         if (_busy != null) OpsStrip('⏳ $_busy', kind: 'note'),
         if (_error != null) OpsStrip('⚠ $_error', kind: 'bad'),
         if (rows != null && rows.isEmpty) OpsStrip(kx.L('لا توجد تصاميم على الخادم', 'The server has no designs'), kind: 'note'),
@@ -138,19 +141,42 @@ class _DesignRowCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .5.em),
         decoration: BoxDecoration(color: Ops.white, borderRadius: BorderRadius.circular(.7.em)),
-        child: Row(children: [
-          Swatches(colors: [for (final c in row.colors) if (parseHex(c) != null) hexColor(c)]),
-          SizedBox(width: KGap.l.em),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Ops.t(kx, KType.body.em, w: FontWeight.w700)),
-              if ((row.description ?? '').isNotEmpty)
-                Text(row.description!, maxLines: 2, overflow: TextOverflow.ellipsis, style: Ops.t(kx, KType.small.em, c: Ops.body)),
-              Text('${KioskDesign.builtInName(row.basePreset).pick(kx.isEnglish)}$when', style: Ops.t(kx, KType.small.em, c: Ops.muted)),
-            ]),
-          ),
-          Text('⬇', style: Ops.t(kx, KType.bodyLarge.em)),
-        ]),
+        child: Row(
+          children: [
+            Swatches(
+              colors: [
+                for (final c in row.colors)
+                  if (parseHex(c) != null) hexColor(c),
+              ],
+            ),
+            SizedBox(width: KGap.l.em),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    row.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Ops.t(kx, KType.body.em, w: FontWeight.w700),
+                  ),
+                  if ((row.description ?? '').isNotEmpty)
+                    Text(
+                      row.description!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ops.t(kx, KType.small.em, c: Ops.body),
+                    ),
+                  Text(
+                    '${KioskDesign.builtInName(row.basePreset).pick(kx.isEnglish)}$when',
+                    style: Ops.t(kx, KType.small.em, c: Ops.muted),
+                  ),
+                ],
+              ),
+            ),
+            Text('⬇', style: Ops.t(kx, KType.bodyLarge.em)),
+          ],
+        ),
       ),
     );
   }
@@ -168,21 +194,23 @@ class Swatches extends StatelessWidget {
     return SizedBox(
       width: size + (shown.length - 1) * size * .55,
       height: size,
-      child: Stack(children: [
-        for (var i = 0; i < shown.length; i++)
-          PositionedDirectional(
-            start: i * size * .55,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: shown[i],
-                border: Border.all(width: 2, color: Ops.white),
+      child: Stack(
+        children: [
+          for (var i = 0; i < shown.length; i++)
+            PositionedDirectional(
+              start: i * size * .55,
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: shown[i],
+                  border: Border.all(width: 2, color: Ops.white),
+                ),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -202,34 +230,41 @@ class BuiltInDesigns extends StatelessWidget {
       actions: [OpsButton(label: kx.L('رجوع', 'Back'), main: true, onTap: () => flow.openStaff(KScreen.staffMenu))],
       children: [
         for (final preset in const [Preset.restaurant, Preset.cafe, Preset.neutral])
-          Builder(builder: (context) {
-            final d = KioskDesign.builtIn(flow.catalog, preset);
-            final p = d.palette;
-            final on = current.origin == DesignOrigin.builtIn && current.basePreset == preset;
-            return Tap(
-              key: ValueKey('builtin-$preset'),
-              onTap: () async {
-                final next = await flow.library.useBuiltIn(preset);
-                flow.applyDesign(next);
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .7.em),
-                decoration: BoxDecoration(
-                  color: Ops.white,
-                  borderRadius: BorderRadius.circular(.7.em),
-                  border: on ? Border.all(width: 3, color: Ops.ink) : null,
-                ),
-                child: Row(children: [
-                  Swatches(colors: [p.primary, p.secondary, p.accent, p.background]),
-                  SizedBox(width: KGap.l.em),
-                  Expanded(
-                    child: Text(KioskDesign.builtInName(preset).pick(kx.isEnglish), style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700)),
+          Builder(
+            builder: (context) {
+              final d = KioskDesign.builtIn(flow.catalog, preset);
+              final p = d.palette;
+              final on = current.origin == DesignOrigin.builtIn && current.basePreset == preset;
+              return Tap(
+                key: ValueKey('builtin-$preset'),
+                onTap: () async {
+                  final next = await flow.library.useBuiltIn(preset);
+                  flow.applyDesign(next);
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .7.em),
+                  decoration: BoxDecoration(
+                    color: Ops.white,
+                    borderRadius: BorderRadius.circular(.7.em),
+                    border: on ? Border.all(width: 3, color: Ops.ink) : null,
                   ),
-                  if (on) Text(kx.L('معروض الآن', 'Showing now'), style: Ops.t(kx, KType.small.em, c: Ops.muted)),
-                ]),
-              ),
-            );
-          }),
+                  child: Row(
+                    children: [
+                      Swatches(colors: [p.primary, p.secondary, p.accent, p.background]),
+                      SizedBox(width: KGap.l.em),
+                      Expanded(
+                        child: Text(
+                          KioskDesign.builtInName(preset).pick(kx.isEnglish),
+                          style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700),
+                        ),
+                      ),
+                      if (on) Text(kx.L('معروض الآن', 'Showing now'), style: Ops.t(kx, KType.small.em, c: Ops.muted)),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
       ],
     );
   }

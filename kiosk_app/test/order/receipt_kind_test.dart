@@ -23,9 +23,33 @@ void main() {
       ('an order receipt asked for', {'documentType': 'order-receipt', ..._seller}, false, ReceiptKind.orderReceipt),
       ('another documentType', {'documentType': 'invoice', ..._seller}, false, ReceiptKind.orderReceipt),
       ('no name', {..._seller, 'seller.name': null}, true, ReceiptKind.orderReceipt),
-      ('a name in Arabic only', {..._seller, 'seller.name': {'ar': 'مطعم', 'en': ''}}, true, ReceiptKind.simplifiedTaxInvoice),
-      ('a name in English only', {..._seller, 'seller.name': {'ar': ' ', 'en': 'Restaurant'}}, true, ReceiptKind.simplifiedTaxInvoice),
-      ('a blank name', {..._seller, 'seller.name': {'ar': ' ', 'en': '  '}}, true, ReceiptKind.orderReceipt),
+      (
+        'a name in Arabic only',
+        {
+          ..._seller,
+          'seller.name': {'ar': 'مطعم', 'en': ''},
+        },
+        true,
+        ReceiptKind.simplifiedTaxInvoice,
+      ),
+      (
+        'a name in English only',
+        {
+          ..._seller,
+          'seller.name': {'ar': ' ', 'en': 'Restaurant'},
+        },
+        true,
+        ReceiptKind.simplifiedTaxInvoice,
+      ),
+      (
+        'a blank name',
+        {
+          ..._seller,
+          'seller.name': {'ar': ' ', 'en': '  '},
+        },
+        true,
+        ReceiptKind.orderReceipt,
+      ),
       ('a name that is plain text', {..._seller, 'seller.name': 'Restaurant'}, true, ReceiptKind.orderReceipt),
       ('no address', {..._seller, 'seller.address': null}, true, ReceiptKind.orderReceipt),
       ('no VAT number', {..._seller, 'seller.vatNumber': ''}, true, ReceiptKind.orderReceipt),

@@ -31,6 +31,7 @@ class CartLine {
   final String key;
   final Words name;
   final String art;
+
   /// In halalas, like every amount (see money.dart).
   final int unitPrice;
   final List<Words> options;
@@ -95,17 +96,7 @@ class Cart {
 
   /// A copy, so a paid order keeps its lines after the cart is cleared.
   List<CartLine> snapshot() => [
-        for (final l in lines)
-          CartLine(
-            key: l.key,
-            name: l.name,
-            art: l.art,
-            unitPrice: l.unitPrice,
-            options: l.options,
-            qty: l.qty,
-            kcal: l.kcal,
-            cafe: l.cafe,
-          ),
-      ];
+    for (final l in lines)
+      CartLine(key: l.key, name: l.name, art: l.art, unitPrice: l.unitPrice, options: l.options, qty: l.qty, kcal: l.kcal, cafe: l.cafe),
+  ];
 }
-

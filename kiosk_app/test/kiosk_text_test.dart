@@ -37,7 +37,8 @@ void main() {
         final whole = tester.getRect(money);
         expect(sign.left - whole.left, lessThan(1), reason: 'the sign starts the amount (${(e.widget as Money).amount})');
         expect(whole.right - sign.right, greaterThan(sign.width), reason: 'the number follows, to the right');
-        final text = (tester.widget<RichText>(find.descendant(of: money, matching: find.byType(RichText)).first).text as TextSpan).toPlainText();
+        final text = (tester.widget<RichText>(find.descendant(of: money, matching: find.byType(RichText)).first).text as TextSpan)
+            .toPlainText();
         expect(RegExp(arabic ? r'[٠-٩]' : r'[0-9]').hasMatch(text), isTrue, reason: '"$text" in ${arabic ? 'Arabic' : 'English'} digits');
         expect(RegExp(arabic ? r'[0-9]' : r'[٠-٩]').hasMatch(text), isFalse, reason: '"$text"');
       }
@@ -92,10 +93,20 @@ void main() {
       );
       order.lines.first.qty = 2;
       final kx = Kx(design: design, catalog: catalog, isEnglish: false);
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.rtl,
-        child: KxScope(kx: kx, child: SingleChildScrollView(child: SizedBox(width: 1000, child: ReceiptPaper(kx: kx, order: order)))),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: KxScope(
+            kx: kx,
+            child: SingleChildScrollView(
+              child: SizedBox(
+                width: 1000,
+                child: ReceiptPaper(kx: kx, order: order),
+              ),
+            ),
+          ),
+        ),
+      );
       expect(find.text('ITEMS - ALL AMOUNTS IN SAR'), findsOneWidget);
       expect(find.text('الأصناف — جميع المبالغ بالريال السعودي'), findsOneWidget);
       expect(find.text('الكمية: 2 × 24.00 ر.س | الضريبة: 15%'), findsOneWidget);
@@ -176,7 +187,11 @@ void main() {
           final review = tester.getRect(find.byKey(const ValueKey('review-order')));
           if (n == 11) expect(drawn.width, closeTo(laid.width, .5), reason: 'a total that fits keeps its size');
           if (n == 1111) expect(drawn.width, lessThan(laid.width), reason: '9999.00 shrinks');
-          expect(isEnglish ? drawn.right <= review.left + .5 : drawn.left >= review.right - .5, isTrue, reason: 'the total stays clear of "review order"');
+          expect(
+            isEnglish ? drawn.right <= review.left + .5 : drawn.left >= review.right - .5,
+            isTrue,
+            reason: 'the total stays clear of "review order"',
+          );
           flow.openCart();
           await tester.pump(const Duration(milliseconds: 50));
           expect(tester.takeException(), isNull, reason: 'on the way to the cart');

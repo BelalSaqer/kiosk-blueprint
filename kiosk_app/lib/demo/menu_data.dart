@@ -50,7 +50,10 @@ const restaurantFeatured = ['classic', 'double', 'chicken', 'steak'];
 
 Product productById(String id) => restaurantProducts.firstWhere((p) => p.id == id);
 
-List<Product> productsIn(int category) => [for (final p in restaurantProducts) if (p.category == category) p];
+List<Product> productsIn(int category) => [
+  for (final p in restaurantProducts)
+    if (p.category == category) p,
+];
 
 // ── Café ──────────────────────────────────────────────────────────────────
 
@@ -92,7 +95,10 @@ const cafeDrinks = [
   Drink('hot-ginger', Words('شاي الزنجبيل ساخن', 'Hot Ginger Tea'), 1800, 4, kcal: 90),
 ];
 
-List<Drink> drinksIn(int category) => [for (final d in cafeDrinks) if (d.category == category) d];
+List<Drink> drinksIn(int category) => [
+  for (final d in cafeDrinks)
+    if (d.category == category) d,
+];
 
 /// One choice in a step: its name, the price it adds and its level (sugar, ice, size).
 class Choice {

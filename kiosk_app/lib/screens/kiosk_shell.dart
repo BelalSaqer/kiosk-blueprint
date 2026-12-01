@@ -53,14 +53,16 @@ class KioskShell extends StatelessWidget {
                               child: ClipRect(
                                 child: ColoredBox(
                                   color: kx.p.background,
-                                  child: Stack(children: [
-                                    Positioned.fill(
-                                      child: kx.isCafe ? CafeScreens(flow: flow) : RestaurantScreens(flow: flow),
-                                    ),
-                                    if (staffScreens.contains(flow.screen)) Positioned.fill(child: StaffScreens(flow: flow)),
-                                    if (flow.screen == KScreen.confirmation && flow.receiptOpen)
-                                      Positioned.fill(child: ReceiptPreview(flow: flow)),
-                                  ]),
+                                  child: Stack(
+                                    children: [
+                                      Positioned.fill(
+                                        child: kx.isCafe ? CafeScreens(flow: flow) : RestaurantScreens(flow: flow),
+                                      ),
+                                      if (staffScreens.contains(flow.screen)) Positioned.fill(child: StaffScreens(flow: flow)),
+                                      if (flow.screen == KScreen.confirmation && flow.receiptOpen)
+                                        Positioned.fill(child: ReceiptPreview(flow: flow)),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

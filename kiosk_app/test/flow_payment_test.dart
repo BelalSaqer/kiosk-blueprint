@@ -195,7 +195,12 @@ void main() {
   });
 
   testWidgets('the receipt opens by itself only when printed always', (tester) async {
-    for (final (enabled, mode, open) in [(true, 'always', true), (true, 'onRequest', false), (false, 'always', false), (true, 'junk', true)]) {
+    for (final (enabled, mode, open) in [
+      (true, 'always', true),
+      (true, 'onRequest', false),
+      (false, 'always', false),
+      (true, 'junk', true),
+    ]) {
       final flow = await atPayment(edits: {'hardware.printer.enabled': enabled, 'hardware.printer.autoPrint': mode});
       flow.payAtCashier();
       expect(flow.receiptOpen, open, reason: '$enabled $mode');

@@ -5,10 +5,10 @@ import '../order/cart.dart';
 /// A drink being chosen, one step at a time (café).
 class CustomiseState {
   CustomiseState(this.drink, {this.editIndex, CafeChoices? from})
-      : size = from?.size,
-        sugar = from?.sugar ?? cafeDefaultSugar,
-        ice = from?.ice ?? cafeDefaultIce,
-        extras = {...?from?.extras};
+    : size = from?.size,
+      sugar = from?.sugar ?? cafeDefaultSugar,
+      ice = from?.ice ?? cafeDefaultIce,
+      extras = {...?from?.extras};
 
   final Drink drink;
   final int? editIndex;
@@ -27,16 +27,15 @@ class CustomiseState {
   bool get last => step == steps.length - 1;
 
   int get unitPrice =>
-      drink.price +
-      (size == null ? 0 : cafeSizes[size!].price) +
-      (hot ? 0 : extras.fold(0, (s, i) => s + cafeExtras[i].price));
+      drink.price + (size == null ? 0 : cafeSizes[size!].price) + (hot ? 0 : extras.fold(0, (s, i) => s + cafeExtras[i].price));
 
   List<Words> get options => [
-        if (size != null) cafeSizes[size!].name,
-        cafeSugar[sugar].name,
-        if (!hot) cafeIce[ice].name,
-        if (!hot) for (final i in (extras.toList()..sort())) cafeExtras[i].name,
-      ];
+    if (size != null) cafeSizes[size!].name,
+    cafeSugar[sugar].name,
+    if (!hot) cafeIce[ice].name,
+    if (!hot)
+      for (final i in (extras.toList()..sort())) cafeExtras[i].name,
+  ];
 
   CafeChoices get choices =>
       CafeChoices(drinkId: drink.id, size: size, sugar: sugar, ice: hot ? null : ice, extras: hot ? const {} : extras);

@@ -65,12 +65,7 @@ class VideoWatch {
 /// seconds, a video plays muted to its end; a video that cannot play, or
 /// stalls, is skipped. One video alone loops.
 class WelcomeMedia extends StatefulWidget {
-  const WelcomeMedia({
-    super.key,
-    required this.items,
-    required this.slideSeconds,
-    this.overlay,
-  });
+  const WelcomeMedia({super.key, required this.items, required this.slideSeconds, this.overlay});
 
   final List<DesignMedia> items;
 
@@ -99,7 +94,8 @@ class _WelcomeMediaState extends State<WelcomeMedia> {
   @override
   void didUpdateWidget(WelcomeMedia old) {
     super.didUpdateWidget(old);
-    final same = old.items.length == widget.items.length &&
+    final same =
+        old.items.length == widget.items.length &&
         [for (var i = 0; i < old.items.length; i++) old.items[i].id == widget.items[i].id].every((x) => x);
     if (!same) _show(0);
   }
@@ -189,26 +185,33 @@ class _WelcomeMediaState extends State<WelcomeMedia> {
     Widget child;
     final video = _video;
     if (m.isImage) {
-      child = Image.memory(m.bytes,
-          key: ValueKey(m.id), fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox());
+      child = Image.memory(
+        m.bytes,
+        key: ValueKey(m.id),
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => const SizedBox(),
+      );
     } else if (video != null && video.value.isInitialized) {
       final size = video.value.size;
       child = FittedBox(
         key: ValueKey(m.id),
         fit: BoxFit.cover,
         clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: size.width <= 0 ? 16 : size.width,
-          height: size.height <= 0 ? 9 : size.height,
-          child: VideoPlayer(video),
-        ),
+        child: SizedBox(width: size.width <= 0 ? 16 : size.width, height: size.height <= 0 ? 9 : size.height, child: VideoPlayer(video)),
       );
     } else {
       child = const SizedBox.expand();
     }
-    return Stack(fit: StackFit.expand, children: [
-      AnimatedSwitcher(duration: const Duration(milliseconds: 400), child: SizedBox.expand(key: ValueKey(_index), child: child)),
-      if (widget.overlay != null && widget.items.length > 1) widget.overlay!(_index, widget.items.length),
-    ]);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 400),
+          child: SizedBox.expand(key: ValueKey(_index), child: child),
+        ),
+        if (widget.overlay != null && widget.items.length > 1) widget.overlay!(_index, widget.items.length),
+      ],
+    );
   }
 }

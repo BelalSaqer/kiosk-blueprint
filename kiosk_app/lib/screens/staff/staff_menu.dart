@@ -37,32 +37,46 @@ class StaffMenu extends StatelessWidget {
       title: kx.L('قائمة الموظف', 'Staff menu'),
       subtitle: '${kx.L('التصميم المعروض', 'Showing')}: ${d.name} · $origin',
       children: [
-        Wrap(spacing: KGap.xl.em, runSpacing: KGap.xl.em, children: [
-          for (final (key, icon, label, onTap) in tiles)
-            Tap(
-              key: ValueKey(key),
-              onTap: onTap,
-              child: Container(
-                width: (27.em - 2.4.em - KGap.xl.em) / 2,
-                height: 5.em,
-                padding: EdgeInsets.symmetric(horizontal: .5.em),
-                decoration: BoxDecoration(
-                  color: Ops.white,
-                  borderRadius: BorderRadius.circular(.6.em),
-                  boxShadow: [drop(.05.em, .2.em, const Color(0x14000000))],
+        Wrap(
+          spacing: KGap.xl.em,
+          runSpacing: KGap.xl.em,
+          children: [
+            for (final (key, icon, label, onTap) in tiles)
+              Tap(
+                key: ValueKey(key),
+                onTap: onTap,
+                child: Container(
+                  width: (27.em - 2.4.em - KGap.xl.em) / 2,
+                  height: 5.em,
+                  padding: EdgeInsets.symmetric(horizontal: .5.em),
+                  decoration: BoxDecoration(
+                    color: Ops.white,
+                    borderRadius: BorderRadius.circular(.6.em),
+                    boxShadow: [drop(.05.em, .2.em, const Color(0x14000000))],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(icon, style: Ops.t(kx, KType.heading.em, height: 1.1)),
+                      SizedBox(height: KGap.m.em),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: Ops.t(kx, KType.body.em, w: FontWeight.w700),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(icon, style: Ops.t(kx, KType.heading.em, height: 1.1)),
-                  SizedBox(height: KGap.m.em),
-                  Text(label, textAlign: TextAlign.center, maxLines: 2, style: Ops.t(kx, KType.body.em, w: FontWeight.w700)),
-                ]),
               ),
-            ),
-        ]),
+          ],
+        ),
         SizedBox(height: KGap.m.em),
         Text(
-          kx.L('هذا التطبيق عرض تجريبي: الدفع تجريبي ولا يتصل بأي جهاز.',
-              'This app is a demo: the payment is a demo and no device is connected.'),
+          kx.L(
+            'هذا التطبيق عرض تجريبي: الدفع تجريبي ولا يتصل بأي جهاز.',
+            'This app is a demo: the payment is a demo and no device is connected.',
+          ),
           style: Ops.t(kx, KType.small.em, c: Ops.muted),
         ),
       ],

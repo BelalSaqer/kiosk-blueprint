@@ -52,14 +52,14 @@ Rgb _fromHsl(double h, double s, double l) {
   final List<double> v = h < 60
       ? [c, x, 0]
       : h < 120
-          ? [x, c, 0]
-          : h < 180
-              ? [0, c, x]
-              : h < 240
-                  ? [0, x, c]
-                  : h < 300
-                      ? [x, 0, c]
-                      : [c, 0, x];
+      ? [x, c, 0]
+      : h < 180
+      ? [0, c, x]
+      : h < 240
+      ? [0, x, c]
+      : h < 300
+      ? [x, 0, c]
+      : [c, 0, x];
   return Rgb((v[0] + m) * 255, (v[1] + m) * 255, (v[2] + m) * 255);
 }
 
@@ -148,31 +148,31 @@ Color cmix(Color a, double share, [Color b = _transparent]) {
 /// The design's colours as Flutter colours.
 class KioskPalette {
   KioskPalette(this.hex)
-      : primary = hexColor(hex['primary']!),
-        onPrimary = hexColor(hex['onPrimary']!),
-        secondary = hexColor(hex['secondary']!),
-        accent = hexColor(hex['accent']!),
-        background = hexColor(hex['background']!),
-        surface = hexColor(hex['surface']!),
-        textMuted = hexColor(hex['textMuted']!),
-        border = hexColor(hex['border']!),
-        text = hexColor(hex['text']!),
-        success = hexColor(hex['success']!),
-        highlightAccent = hexColor(hex['highlightAccent']!),
-        primaryDeep = hexColor(hex['primaryDeep']!),
-        primaryShade = hexColor(hex['primaryShade']!),
-        accentSoft = hexColor(hex['accentSoft']!),
-        secondaryDeep = hexColor(hex['secondaryDeep']!),
-        surface2 = hexColor(hex['surface2']!),
-        surface3 = hexColor(hex['surface3']!),
-        menuGround = hexColor(hex['menuGround']!),
-        textFaint = hexColor(hex['textFaint']!),
-        edge = hexColor(hex['edge']!),
-        decoration = hexColor(hex['decoration']!),
-        glow = hexColor(hex['glow']!),
-        shadow = hexColor(hex['shadow']!),
-        secondaryLift = hexColor(hex['secondaryLift']!),
-        secondaryLift2 = hexColor(hex['secondaryLift2']!);
+    : primary = hexColor(hex['primary']!),
+      onPrimary = hexColor(hex['onPrimary']!),
+      secondary = hexColor(hex['secondary']!),
+      accent = hexColor(hex['accent']!),
+      background = hexColor(hex['background']!),
+      surface = hexColor(hex['surface']!),
+      textMuted = hexColor(hex['textMuted']!),
+      border = hexColor(hex['border']!),
+      text = hexColor(hex['text']!),
+      success = hexColor(hex['success']!),
+      highlightAccent = hexColor(hex['highlightAccent']!),
+      primaryDeep = hexColor(hex['primaryDeep']!),
+      primaryShade = hexColor(hex['primaryShade']!),
+      accentSoft = hexColor(hex['accentSoft']!),
+      secondaryDeep = hexColor(hex['secondaryDeep']!),
+      surface2 = hexColor(hex['surface2']!),
+      surface3 = hexColor(hex['surface3']!),
+      menuGround = hexColor(hex['menuGround']!),
+      textFaint = hexColor(hex['textFaint']!),
+      edge = hexColor(hex['edge']!),
+      decoration = hexColor(hex['decoration']!),
+      glow = hexColor(hex['glow']!),
+      shadow = hexColor(hex['shadow']!),
+      secondaryLift = hexColor(hex['secondaryLift']!),
+      secondaryLift2 = hexColor(hex['secondaryLift2']!);
 
   factory KioskPalette.of(Object? config) => KioskPalette(paletteOf(config));
 

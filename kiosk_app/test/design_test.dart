@@ -10,29 +10,28 @@ import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/design/kiosk_design.dart';
 import 'package:kiosk_app/design/palette.dart';
 
-const _png1x1 =
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const _png1x1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const _logoId = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
 Map<String, Object?> _designFile({String name = 'Blue burger', String preset = 'demo'}) => {
-      'format': 'kiosk-design',
-      'version': 1,
-      'name': name,
-      'description': null,
-      'basePreset': preset,
-      'config': {
-        'schemaVersion': 1,
-        'branding': {
-          'colors': {'primary': '#1E88E5'},
-          'logo': {'mediaId': _logoId},
-        },
-        'notInTheCatalog': true,
-      },
-      'media': {
-        _logoId: {'fileName': 'logo.png', 'contentType': 'image/png', 'data': 'data:image/png;base64,$_png1x1'},
-        'not-an-id!': {'fileName': 'x.png', 'contentType': 'image/png', 'data': 'data:image/png;base64,$_png1x1'},
-      },
-    };
+  'format': 'kiosk-design',
+  'version': 1,
+  'name': name,
+  'description': null,
+  'basePreset': preset,
+  'config': {
+    'schemaVersion': 1,
+    'branding': {
+      'colors': {'primary': '#1E88E5'},
+      'logo': {'mediaId': _logoId},
+    },
+    'notInTheCatalog': true,
+  },
+  'media': {
+    _logoId: {'fileName': 'logo.png', 'contentType': 'image/png', 'data': 'data:image/png;base64,$_png1x1'},
+    'not-an-id!': {'fileName': 'x.png', 'contentType': 'image/png', 'data': 'data:image/png;base64,$_png1x1'},
+  },
+};
 
 void main() {
   final catalog = Catalog.fromJson(jsonDecode(File('assets/catalog.json').readAsStringSync()) as Map<String, Object?>);
@@ -54,7 +53,10 @@ void main() {
     });
 
     test('drops what the catalog does not know', () {
-      final n = normalize(catalog, {'unknown': {'x': 1}, 'branding': {'nope': 2}}, Preset.neutral);
+      final n = normalize(catalog, {
+        'unknown': {'x': 1},
+        'branding': {'nope': 2},
+      }, Preset.neutral);
       expect(n.containsKey('unknown'), isFalse);
       expect(getPath(n, 'branding.nope'), isNull);
     });
@@ -71,7 +73,9 @@ void main() {
     });
 
     test('a null setting is filled; the result does not share the catalog\'s objects', () {
-      final n = normalize(catalog, {'localization': {'languages': null}}, Preset.neutral);
+      final n = normalize(catalog, {
+        'localization': {'languages': null},
+      }, Preset.neutral);
       expect(getPath(n, 'localization.languages'), ['ar', 'en']);
       (getPath(n, 'localization.languages') as List).add('fr');
       expect(catalog.prop('localization.languages')!.defaultValue, ['ar', 'en']);
@@ -178,8 +182,7 @@ void main() {
     });
 
     test('anything else is refused', () {
-      expect(() => KioskDesign.fromFile(catalog, {'format': 'other'}, origin: DesignOrigin.server),
-          throwsA(isA<DesignFileException>()));
+      expect(() => KioskDesign.fromFile(catalog, {'format': 'other'}, origin: DesignOrigin.server), throwsA(isA<DesignFileException>()));
       expect(() => KioskDesign.fromFile(catalog, 'text', origin: DesignOrigin.server), throwsA(isA<DesignFileException>()));
     });
   });
@@ -195,7 +198,14 @@ void main() {
         if (req.url.path == '/api/designs') {
           return http.Response(
             jsonEncode([
-              {'id': 'abc', 'name': 'Blue burger', 'description': 'Test', 'basePreset': 'demo', 'updatedAtUtc': '2026-10-30T10:00:00Z', 'colors': ['#1E88E5']},
+              {
+                'id': 'abc',
+                'name': 'Blue burger',
+                'description': 'Test',
+                'basePreset': 'demo',
+                'updatedAtUtc': '2026-10-30T10:00:00Z',
+                'colors': ['#1E88E5'],
+              },
             ]),
             200,
             headers: {'content-type': 'application/json'},

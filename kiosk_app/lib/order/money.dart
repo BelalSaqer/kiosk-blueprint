@@ -24,8 +24,7 @@ String money(int halalas) {
 }
 
 /// An amount as a screen writes it: Arabic-Indic digits and the Arabic decimal sign in Arabic.
-String screenAmount(int halalas, {required bool arabic}) =>
-    arabic ? arabicDigits(money(halalas)).replaceAll('.', '٫') : money(halalas);
+String screenAmount(int halalas, {required bool arabic}) => arabic ? arabicDigits(money(halalas)).replaceAll('.', '٫') : money(halalas);
 
 /// The currency on the receipt, in its Arabic and its English lines.
 const receiptCurrencyAr = 'ر.س';

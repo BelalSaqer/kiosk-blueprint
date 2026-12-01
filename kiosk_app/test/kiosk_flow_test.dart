@@ -135,8 +135,13 @@ void main() {
     await _tap(tester, 'customise-continue');
     expect(find.text('Add extras'), findsWidgets);
     await _tap(tester, 'opt-0');
-    expect(find.descendant(of: find.byKey(const ValueKey('customise-continue')), matching: find.byWidgetPredicate((w) => w is Money && w.amount == 3200)),
-        findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('customise-continue')),
+        matching: find.byWidgetPredicate((w) => w is Money && w.amount == 3200),
+      ),
+      findsOneWidget,
+    );
     await _tap(tester, 'customise-continue');
 
     await _tap(tester, 'review-order');
@@ -294,7 +299,18 @@ void main() {
   testWidgets('café, payment device off: the cashier, and the method says so', (tester) async {
     await _start(tester, 'cafe');
     _set(tester, 'hardware.payment.enabled', false);
-    for (final k in ['lang-en', 'type-takeAway', 'tile-brown-sugar', 'opt-1', 'customise-continue', 'customise-continue', 'customise-continue', 'customise-continue', 'review-order', 'checkout']) {
+    for (final k in [
+      'lang-en',
+      'type-takeAway',
+      'tile-brown-sugar',
+      'opt-1',
+      'customise-continue',
+      'customise-continue',
+      'customise-continue',
+      'customise-continue',
+      'review-order',
+      'checkout',
+    ]) {
       await _tap(tester, k);
     }
     expect(find.text('Card'), findsNothing);

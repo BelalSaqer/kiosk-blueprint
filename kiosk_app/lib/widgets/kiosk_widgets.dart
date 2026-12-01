@@ -21,25 +21,22 @@ LinearGradient cssLinear(double deg, List<Color> colors, [List<double>? stops]) 
   final r = deg * math.pi / 180;
   final dx = math.sin(r), dy = -math.cos(r);
   final m = math.max(dx.abs(), dy.abs());
-  return LinearGradient(
-    begin: Alignment(-dx / m, -dy / m),
-    end: Alignment(dx / m, dy / m),
-    colors: colors,
-    stops: stops,
-  );
+  return LinearGradient(begin: Alignment(-dx / m, -dy / m), end: Alignment(dx / m, dy / m), colors: colors, stops: stops);
 }
 
 /// Top to bottom.
-LinearGradient down(Color a, Color b) =>
-    LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [a, b]);
+LinearGradient down(Color a, Color b) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [a, b]);
 
 /// A shadow below (CSS `0 y blur color`).
 BoxShadow drop(double y, double blur, Color c, {double spread = 0}) =>
     BoxShadow(offset: Offset(0, y), blurRadius: blur, spreadRadius: spread, color: c);
 
 /// A ring drawn over the box's edge (CSS `inset 0 0 0 w color`).
-BoxDecoration ring(double width, Color color, {BorderRadiusGeometry? radius, BoxShape shape = BoxShape.rectangle}) =>
-    BoxDecoration(border: Border.all(width: width, color: color), borderRadius: radius, shape: shape);
+BoxDecoration ring(double width, Color color, {BorderRadiusGeometry? radius, BoxShape shape = BoxShape.rectangle}) => BoxDecoration(
+  border: Border.all(width: width, color: color),
+  borderRadius: radius,
+  shape: shape,
+);
 
 /// Something to tap: it dips a little while pressed and plays the tap sound.
 class Tap extends StatefulWidget {
@@ -78,11 +75,7 @@ class _TapState extends State<Tap> {
               widget.onTap!();
             },
       onLongPress: widget.onLongPress,
-      child: AnimatedScale(
-        scale: _down ? 0.97 : 1,
-        duration: const Duration(milliseconds: 90),
-        child: widget.child,
-      ),
+      child: AnimatedScale(scale: _down ? 0.97 : 1, duration: const Duration(milliseconds: 90), child: widget.child),
     );
   }
 }
@@ -130,16 +123,25 @@ class CountRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size * 2.1,
-        height: size * 2.1,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: size * .18, color: ring)),
-        child: Builder(builder: (context) {
-          // Arabic-Indic digits in an Arabic screen.
-          final digits = Directionality.maybeOf(context) == TextDirection.rtl ? arabicDigits('$value') : '$value';
-          return Text(digits, textDirection: TextDirection.ltr, style: style.copyWith(color: text, fontSize: size, height: 1));
-        }),
-      );
+    width: size * 2.1,
+    height: size * 2.1,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: Border.all(width: size * .18, color: ring),
+    ),
+    child: Builder(
+      builder: (context) {
+        // Arabic-Indic digits in an Arabic screen.
+        final digits = Directionality.maybeOf(context) == TextDirection.rtl ? arabicDigits('$value') : '$value';
+        return Text(
+          digits,
+          textDirection: TextDirection.ltr,
+          style: style.copyWith(color: text, fontSize: size, height: 1),
+        );
+      },
+    ),
+  );
 }
 
 /// A design picture (logo); when it cannot be shown, [fallback].
@@ -173,10 +175,7 @@ const _sarBox = Size(1124.14, 1256.39);
 
 /// An SVG path's "d" (M, L, H, V, C and Z, absolute or relative) as a [Path].
 Path parseSvgPath(String d) {
-  final tokens = RegExp(r'[MmLlHhVvCcZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?')
-      .allMatches(d)
-      .map((m) => m.group(0)!)
-      .toList();
+  final tokens = RegExp(r'[MmLlHhVvCcZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?').allMatches(d).map((m) => m.group(0)!).toList();
   final path = Path();
   var i = 0;
   var cmd = '';
@@ -269,8 +268,7 @@ class SarSign extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size(size * .82, size * .92), painter: _SarPainter(color));
+  Widget build(BuildContext context) => CustomPaint(size: Size(size * .82, size * .92), painter: _SarPainter(color));
 }
 
 /// An amount on a screen: the riyal sign to its LEFT with a space between, in
@@ -279,6 +277,7 @@ class SarSign extends StatelessWidget {
 /// between the sign and the number ("⃁ +3.00"); [signColor] tints the sign only.
 class Money extends StatelessWidget {
   const Money(this.amount, {super.key, required this.style, this.prefix = '', this.sign = true, this.signColor});
+
   /// In halalas.
   final int amount;
   final TextStyle style;
@@ -291,17 +290,20 @@ class Money extends StatelessWidget {
     final fs = style.fontSize ?? 14;
     final arabic = Directionality.maybeOf(context) == TextDirection.rtl;
     return Text.rich(
-      TextSpan(style: style, children: [
-        if (sign)
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: EdgeInsets.only(right: fs * .25),
-              child: SarSign(size: fs, color: signColor ?? style.color ?? const Color(0xFF000000)),
+      TextSpan(
+        style: style,
+        children: [
+          if (sign)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.only(right: fs * .25),
+                child: SarSign(size: fs, color: signColor ?? style.color ?? const Color(0xFF000000)),
+              ),
             ),
-          ),
-        TextSpan(text: '$prefix${screenAmount(amount, arabic: arabic)}'),
-      ]),
+          TextSpan(text: '$prefix${screenAmount(amount, arabic: arabic)}'),
+        ],
+      ),
       // Left to right in both languages, so the sign stays on the number's left.
       textDirection: TextDirection.ltr,
       maxLines: 1,
@@ -407,4 +409,3 @@ String fillStep(String pattern, int n, int total, {bool arabic = false}) {
   String d(int x) => arabic ? arabicDigits('$x') : '$x';
   return pattern.replaceAll('{n}', d(n)).replaceAll('{total}', d(total));
 }
-

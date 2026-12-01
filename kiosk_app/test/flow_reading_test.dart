@@ -48,7 +48,11 @@ void main() {
     });
 
     testWidgets('a language the design does not offer cannot be picked', (tester) async {
-      final flow = await startFlow(edits: {'localization.languages': ['ar']});
+      final flow = await startFlow(
+        edits: {
+          'localization.languages': ['ar'],
+        },
+      );
       flow.setLanguage(true);
       expect(flow.isEnglish, isFalse);
     });
@@ -56,7 +60,12 @@ void main() {
 
   group('device settings', () {
     testWidgets('the provider: "built-in-reader", else the card terminal', (tester) async {
-      for (final (value, want) in [('built-in-reader', 'built-in-reader'), ('terminal-a', 'terminal-a'), ('other', 'terminal-a'), (null, 'terminal-a')]) {
+      for (final (value, want) in [
+        ('built-in-reader', 'built-in-reader'),
+        ('terminal-a', 'terminal-a'),
+        ('other', 'terminal-a'),
+        (null, 'terminal-a'),
+      ]) {
         expect((await startFlow(edits: {'hardware.payment.provider': value})).provider, want, reason: '$value');
       }
     });

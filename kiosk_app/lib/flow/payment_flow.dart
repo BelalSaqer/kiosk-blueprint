@@ -12,9 +12,11 @@ enum OrderType { dineIn, takeAway }
 class PaidOrder {
   PaidOrder({required this.number, required this.lines, required this.total, required this.type, required this.at, this.atCashier = false});
   final String number;
+
   /// Sent without a card: the customer pays at the cashier.
   final bool atCashier;
   final List<CartLine> lines;
+
   /// In halalas, like every amount (see order/money.dart).
   final int total;
   final OrderType type;

@@ -8,7 +8,11 @@ void main() {
   test('a video that keeps playing is never cut, however long it is', () {
     final w = VideoWatch();
     for (var i = 0; i < 600; i++) {
-      expect(w.moveOn(position: s(i), duration: s(900), error: false, now: t0.add(s(i))), isFalse, reason: 'second $i');
+      expect(
+        w.moveOn(position: s(i), duration: s(900), error: false, now: t0.add(s(i))),
+        isFalse,
+        reason: 'second $i',
+      );
     }
   });
 

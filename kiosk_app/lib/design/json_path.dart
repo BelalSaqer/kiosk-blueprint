@@ -41,5 +41,4 @@ Object? deepCopy(Object? v) {
 }
 
 /// A JSON object as `Map<String, Object?>` (an empty map for anything else).
-Map<String, Object?> asObject(Object? v) =>
-    v is Map ? (deepCopy(v) as Map<String, Object?>) : <String, Object?>{};
+Map<String, Object?> asObject(Object? v) => v is Map ? (deepCopy(v) as Map<String, Object?>) : <String, Object?>{};

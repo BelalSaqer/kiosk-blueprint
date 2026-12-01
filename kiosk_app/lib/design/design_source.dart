@@ -89,10 +89,7 @@ class KioskSettings {
     }
   }
 
-  Future<void> save() => _store.write(
-        fileName,
-        jsonEncode({'design': design, 'serverUrl': serverUrl, 'pin': pin, 'lastOrder': lastOrder}),
-      );
+  Future<void> save() => _store.write(fileName, jsonEncode({'design': design, 'serverUrl': serverUrl, 'pin': pin, 'lastOrder': lastOrder}));
 
   /// The next order number (A-001 … A-999, then again), kept across runs.
   String nextOrderNumber() {
@@ -123,13 +120,13 @@ class DesignRow {
   final List<String> colors;
 
   factory DesignRow.fromJson(Map j) => DesignRow(
-        id: '${j['id']}',
-        name: '${j['name'] ?? j['id']}',
-        description: j['description'] is String ? j['description'] as String : null,
-        basePreset: Preset.of(j['basePreset']),
-        updatedAtUtc: j['updatedAtUtc'] is String ? DateTime.tryParse(j['updatedAtUtc'] as String) : null,
-        colors: [for (final c in (j['colors'] as List? ?? const [])) '$c'],
-      );
+    id: '${j['id']}',
+    name: '${j['name'] ?? j['id']}',
+    description: j['description'] is String ? j['description'] as String : null,
+    basePreset: Preset.of(j['basePreset']),
+    updatedAtUtc: j['updatedAtUtc'] is String ? DateTime.tryParse(j['updatedAtUtc'] as String) : null,
+    colors: [for (final c in (j['colors'] as List? ?? const [])) '$c'],
+  );
 }
 
 /// The server could not be reached or answered something else.
@@ -142,9 +139,7 @@ class DesignServerException implements Exception {
 
 /// The designer server: its list of designs and their files.
 class DesignServer {
-  DesignServer(String baseUrl, {http.Client? client})
-      : base = normalizeServerUrl(baseUrl),
-        _client = client ?? http.Client();
+  DesignServer(String baseUrl, {http.Client? client}) : base = normalizeServerUrl(baseUrl), _client = client ?? http.Client();
 
   final String base;
   final http.Client _client;
@@ -190,7 +185,10 @@ class DesignServer {
   Future<List<DesignRow>> list() async {
     final j = await _getJson('/api/designs', const Duration(seconds: 15));
     if (j is! List) throw DesignServerException('The server did not send a list of designs.');
-    return [for (final x in j) if (x is Map && x['id'] != null) DesignRow.fromJson(x)];
+    return [
+      for (final x in j)
+        if (x is Map && x['id'] != null) DesignRow.fromJson(x),
+    ];
   }
 
   /// The design file's JSON (the caller checks and caches it).

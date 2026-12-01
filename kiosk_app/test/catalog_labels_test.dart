@@ -69,25 +69,46 @@ void main() {
     expect(latin.properties.map((p) => p.path), shipped.properties.map((p) => p.path));
     for (final (a, b) in [for (var i = 0; i < shipped.properties.length; i++) (shipped.properties[i], latin.properties[i])]) {
       expect((b.type, b.section, b.group, b.screens.join(',')), (a.type, a.section, a.group, a.screens.join(',')), reason: a.path);
-      expect(jsonEncode([b.defaultValue, b.demo, b.cafe, b.min, b.max]), jsonEncode([a.defaultValue, a.demo, a.cafe, a.min, a.max]), reason: a.path);
+      expect(
+        jsonEncode([b.defaultValue, b.demo, b.cafe, b.min, b.max]),
+        jsonEncode([a.defaultValue, a.demo, a.cafe, a.min, a.max]),
+        reason: a.path,
+      );
       expect(b.label.en, a.label.en, reason: a.path);
     }
     expect(latin.ledConditions, shipped.ledConditions);
-    expect(latin.properties.where((p) => p.label.ar != shipped.prop(p.path)!.label.ar).map((p) => p.path),
-        ['branding.advancedColors.surface2', 'branding.advancedColors.surface3', 'branding.advancedColors.secondaryLift',
-          'branding.advancedColors.secondaryLift2', 'receipts.seller.vatNumber']);
+    expect(latin.properties.where((p) => p.label.ar != shipped.prop(p.path)!.label.ar).map((p) => p.path), [
+      'branding.advancedColors.surface2',
+      'branding.advancedColors.surface3',
+      'branding.advancedColors.secondaryLift',
+      'branding.advancedColors.secondaryLift2',
+      'receipts.seller.vatNumber',
+    ]);
   });
 
   test('every built-in design comes out the same', () {
     for (final preset in Preset.all) {
-      expect(jsonEncode(KioskDesign.builtIn(latin, preset).config), jsonEncode(KioskDesign.builtIn(shipped, preset).config), reason: preset);
+      expect(
+        jsonEncode(KioskDesign.builtIn(latin, preset).config),
+        jsonEncode(KioskDesign.builtIn(shipped, preset).config),
+        reason: preset,
+      );
     }
   });
 
   testWidgets('the flow decides the same: languages, seconds, devices, the order and the receipt', (tester) async {
     Future<List<Object?>> run(Catalog c, String preset) async {
       final flow = await startFlow(catalog: c, preset: preset);
-      final first = [flow.languages, flow.isEnglish, flow.idleSeconds, flow.idleWarningSeconds, flow.provider, flow.cardEnabled, flow.printerOn, flow.printMode];
+      final first = [
+        flow.languages,
+        flow.isEnglish,
+        flow.idleSeconds,
+        flow.idleWarningSeconds,
+        flow.provider,
+        flow.cardEnabled,
+        flow.printerOn,
+        flow.printMode,
+      ];
       flow.start(OrderType.takeAway);
       if (preset == Preset.cafe) {
         flow.openDrink(cafeDrinks[0]);
@@ -102,7 +123,10 @@ void main() {
       flow.skipAddOns();
       flow.checkout();
       flow.payAtCashier();
-      final r = ReceiptPaper(kx: Kx(design: flow.design, catalog: c, isEnglish: true), order: flow.paid!);
+      final r = ReceiptPaper(
+        kx: Kx(design: flow.design, catalog: c, isEnglish: true),
+        order: flow.paid!,
+      );
       return [...first, addOns, flow.paid!.total, flow.confirmLeft, flow.receiptOpen, r.wantsTax, r.taxInvoice];
     }
 

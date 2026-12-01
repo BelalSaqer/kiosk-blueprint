@@ -146,7 +146,11 @@ void main() {
       await seconds(tester, 50);
       expect(ordering.isEnglish, isFalse);
 
-      final one = await startFlow(edits: {'localization.languages': ['ar']});
+      final one = await startFlow(
+        edits: {
+          'localization.languages': ['ar'],
+        },
+      );
       expect((one.isEnglish, one.canSwitchLanguage), (false, false));
       await seconds(tester, 60);
       expect(one.isEnglish, isFalse);

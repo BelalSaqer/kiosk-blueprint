@@ -35,30 +35,41 @@ class OpsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
-    final content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: KGap.xl.em), children[i]],
-    ]);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: KGap.xl.em), children[i]],
+      ],
+    );
     return Container(
       color: Ops.ground,
       padding: EdgeInsets.all(1.2.em),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (kx.logo != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SizedBox(height: 1.5.em, child: MediaImage(kx.logo, fallback: const SizedBox())),
-          ),
-        SizedBox(height: KGap.m.em),
-        Text(title, style: Ops.t(kx, KType.title.em, w: FontWeight.w700)),
-        if (subtitle != null) Text(subtitle!, style: Ops.t(kx, KType.body.em, c: Ops.muted)),
-        SizedBox(height: KGap.xl.em),
-        Expanded(child: scroll ? SingleChildScrollView(child: content) : content),
-        if (actions.isNotEmpty) ...[
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (kx.logo != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                height: 1.5.em,
+                child: MediaImage(kx.logo, fallback: const SizedBox()),
+              ),
+            ),
+          SizedBox(height: KGap.m.em),
+          Text(title, style: Ops.t(kx, KType.title.em, w: FontWeight.w700)),
+          if (subtitle != null) Text(subtitle!, style: Ops.t(kx, KType.body.em, c: Ops.muted)),
           SizedBox(height: KGap.xl.em),
-          Row(children: [
-            for (var i = 0; i < actions.length; i++) ...[if (i > 0) SizedBox(width: KGap.l.em), Expanded(child: actions[i])],
-          ]),
+          Expanded(child: scroll ? SingleChildScrollView(child: content) : content),
+          if (actions.isNotEmpty) ...[
+            SizedBox(height: KGap.xl.em),
+            Row(
+              children: [
+                for (var i = 0; i < actions.length; i++) ...[if (i > 0) SizedBox(width: KGap.l.em), Expanded(child: actions[i])],
+              ],
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -79,11 +90,14 @@ class OpsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(.7.em),
         boxShadow: [drop(.05.em, .2.em, const Color(0x14000000))],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700)),
-        SizedBox(height: KGap.s.em),
-        ...children,
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700)),
+          SizedBox(height: KGap.s.em),
+          ...children,
+        ],
+      ),
     );
   }
 }
@@ -104,17 +118,24 @@ class OpsLine extends StatelessWidget {
         : Ops.t(kx, fs, c: Ops.body);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: .08.em),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        if (lamp != null) ...[
-          Container(
-            width: .9 * fs,
-            height: .9 * fs,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: lamp, border: Border.all(width: .1 * fs, color: Ops.ink)),
-          ),
-          SizedBox(width: .3 * fs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (lamp != null) ...[
+            Container(
+              width: .9 * fs,
+              height: .9 * fs,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: lamp,
+                border: Border.all(width: .1 * fs, color: Ops.ink),
+              ),
+            ),
+            SizedBox(width: .3 * fs),
+          ],
+          Expanded(child: Text(text, style: style)),
         ],
-        Expanded(child: Text(text, style: style)),
-      ]),
+      ),
     );
   }
 }
@@ -138,10 +159,12 @@ class OpsButton extends StatelessWidget {
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: .5.em),
           decoration: BoxDecoration(color: main ? Ops.ink : Ops.key, borderRadius: BorderRadius.circular(.5.em)),
-          child: Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Ops.t(kx, KType.body.em, w: FontWeight.w700, c: main ? Ops.white : Ops.ink)),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Ops.t(kx, KType.body.em, w: FontWeight.w700, c: main ? Ops.white : Ops.ink),
+          ),
         ),
       ),
     );
@@ -187,23 +210,27 @@ class PinPad extends StatelessWidget {
       textDirection: TextDirection.ltr,
       child: SizedBox(
         width: 3 * 3.6.em + 2 * KGap.l.em,
-        child: Wrap(spacing: KGap.l.em, runSpacing: KGap.l.em, children: [
-          for (final k in keys)
-            Tap(
-              key: ValueKey('pin-$k'),
-              onTap: () => onKey(k),
-              child: Container(
-                width: 3.6.em,
-                height: 2.6.em,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: k == '✓' ? Ops.ink : Ops.ground,
-                  borderRadius: BorderRadius.circular(.7.em),
+        child: Wrap(
+          spacing: KGap.l.em,
+          runSpacing: KGap.l.em,
+          children: [
+            for (final k in keys)
+              Tap(
+                key: ValueKey('pin-$k'),
+                onTap: () => onKey(k),
+                child: Container(
+                  width: 3.6.em,
+                  height: 2.6.em,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: k == '✓' ? Ops.ink : Ops.ground, borderRadius: BorderRadius.circular(.7.em)),
+                  child: Text(
+                    k,
+                    style: Ops.t(kx, KType.subtitle.em, w: FontWeight.w700, c: k == '✓' ? Ops.white : Ops.ink, height: 1),
+                  ),
                 ),
-                child: Text(k, style: Ops.t(kx, KType.subtitle.em, w: FontWeight.w700, c: k == '✓' ? Ops.white : Ops.ink, height: 1)),
               ),
-            ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -218,18 +245,21 @@ class PinDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = filled > slots ? filled : slots;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      for (var i = 0; i < n; i++)
-        Container(
-          margin: EdgeInsets.symmetric(horizontal: .25.em),
-          width: .8.em,
-          height: .8.em,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: i < filled ? Ops.ink : null,
-            border: i < filled ? null : Border.all(width: .12 * .8.em, color: const Color(0xFF9CA3AF)),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < n; i++)
+          Container(
+            margin: EdgeInsets.symmetric(horizontal: .25.em),
+            width: .8.em,
+            height: .8.em,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < filled ? Ops.ink : null,
+              border: i < filled ? null : Border.all(width: .12 * .8.em, color: const Color(0xFF9CA3AF)),
+            ),
           ),
-        ),
-    ]);
+      ],
+    );
   }
 }
