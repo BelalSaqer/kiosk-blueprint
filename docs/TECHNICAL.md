@@ -807,7 +807,7 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 12 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design |
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
-| `welcome_media_test.dart`, `receipt_kind_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 3 + 1 | The welcome player; which paper is printed; amounts' text |
+| `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text |
 
 **Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file), `WriteRuleTests.cs` (the three write checks).
 

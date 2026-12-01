@@ -1,5 +1,5 @@
 // receiptKind() on its own: the same table the receipt widget is pinned with
-// (test/receipt_kind_test.dart), straight on a design's settings.
+// (test/receipt_paper_test.dart), straight on a design's settings.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/design/json_path.dart';

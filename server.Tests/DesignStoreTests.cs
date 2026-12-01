@@ -247,6 +247,18 @@ public sealed class DesignStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Corrupt_media_details_count_as_missing()
+    {
+        var m = await Upload();
+        var id = await store.CreateAsync("A", null, "neutral", DraftUsing(m));
+        File.WriteAllText(MediaJson(m), "{ not json");
+
+        Assert.Null(await store.MediaInfoAsync(m));
+        var file = await store.FileAsync(id);                             // the design file leaves it out, as a missing one
+        Assert.Null(file["media"]![m.ToString()]);
+    }
+
+    [Fact]
     public async Task A_design_file_whose_media_bytes_are_gone_is_a_404_not_a_crash()
     {
         var m = await Upload();

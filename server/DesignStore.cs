@@ -326,12 +326,20 @@ public class DesignStore
         return info;
     }
 
-    /// <summary>A file's details as kept; call it inside the gate.</summary>
+    /// <summary>
+    /// A file's details as kept, or null when they are missing or not readable JSON: corrupt details
+    /// count as missing (a 404, a design file without that file, an upload that writes it again), not a 500.
+    /// Call it inside the gate.
+    /// </summary>
     private async Task<MediaInfo?> ReadMediaInfoAsync(Guid id)
     {
         var p = MediaPath(id) + ".json";
-        if (!File.Exists(p)) return null;
-        return JsonSerializer.Deserialize<MediaInfo>(await File.ReadAllTextAsync(p), Json);
+        try
+        {
+            if (!File.Exists(p)) return null;
+            return JsonSerializer.Deserialize<MediaInfo>(await File.ReadAllTextAsync(p), Json);
+        }
+        catch (JsonException) { return null; }
     }
 
     // ── Helpers ──

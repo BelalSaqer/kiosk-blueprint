@@ -53,6 +53,17 @@ public sealed class MediaTests : IDisposable
     }
 
     [Fact]
+    public async Task A_picture_whose_details_are_corrupt_is_a_404_not_a_500()
+    {
+        var up = await client.SendAsync(Upload(Bytes.Png(), "image/png", "logo.png"), Ct);
+        var mediaId = Guid.Parse((await up.Content.ReadFromJsonAsync<JsonObject>(Ct))!["mediaId"]!.GetValue<string>());
+        File.WriteAllText(Path.Combine(server.DataPath, "media", mediaId.ToString("N") + ".json"), "{ not json");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/media/{mediaId}", Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{mediaId}", Ct)).StatusCode);
+    }
+
+    [Fact]
     public async Task A_design_file_whose_picture_bytes_are_gone_is_a_404_with_a_clear_message()
     {
         var up = await client.SendAsync(Upload(Bytes.Png(), "image/png", "logo.png"), Ct);
