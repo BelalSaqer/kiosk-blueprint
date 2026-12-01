@@ -19,6 +19,11 @@ analyzer:
     - macos/**
     - linux/**
 
+# dart format: lines up to 140 characters, as the designer's Prettier (the code
+# is written wide; the default 80 would rewrap most of it).
+formatter:
+  page_width: 140
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`
