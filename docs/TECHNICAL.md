@@ -129,8 +129,13 @@ A design is stored by the server as `{ id, name, description, basePreset, create
 ```csharp
 return new JsonObject
 {
-    ["format"] = "kiosk-design", ["version"] = 1, ["name"] = d.Name, ["description"] = d.Description,
-    ["basePreset"] = d.BasePreset, ["config"] = d.Draft.DeepClone(), ["media"] = media,
+    ["format"] = "kiosk-design",
+    ["version"] = 1,
+    ["name"] = d.Name,
+    ["description"] = d.Description,
+    ["basePreset"] = d.BasePreset,
+    ["config"] = d.Draft.DeepClone(),
+    ["media"] = media,
 };
 ```
 
@@ -225,14 +230,24 @@ The designer is split into layers, and each layer may import only the layers bel
 
 ```ts
 export const STEPS: readonly KfStep[] = [
-  { id: 'brand', label: { ar: 'العلامة', en: 'Brand' }, short: { ar: 'العلامة', en: 'Brand' }, screen: 'welcome',
+  {
+    id: 'brand',
+    label: { ar: 'العلامة', en: 'Brand' },
+    short: { ar: 'العلامة', en: 'Brand' },
+    screen: 'welcome',
     title: { ar: 'الشعار والاسم', en: 'Logo and name' },
     groups: ['userScreens.brand', 'userScreens.languages'],
-    main: ['branding.logo', 'branding.brandName', 'branding.layout'] },
-  { id: 'colors', label: { ar: 'الألوان', en: 'Colours' }, short: { ar: 'الألوان', en: 'Colours' }, screen: 'welcome',
+    main: ['branding.logo', 'branding.brandName', 'branding.layout'],
+  },
+  {
+    id: 'colors',
+    label: { ar: 'الألوان', en: 'Colours' },
+    short: { ar: 'الألوان', en: 'Colours' },
+    screen: 'welcome',
     title: { ar: 'ألوان الكشك', en: 'Kiosk colours' },
     // The shades belong to this step (their issues mark it) but are never shown: they are worked out from the four colours.
-    groups: ['userScreens.colors', 'userScreens.advancedColors'] },
+    groups: ['userScreens.colors', 'userScreens.advancedColors'],
+  },
   // … welcome, menu, payment, device, review
 ];
 ```
@@ -255,7 +270,10 @@ export class KfEditorSession {
   private readonly saved = signal('');
   /** Moves on each change of the draft, for whatever reads it in place. */
   readonly tick = signal(0);
-  readonly dirty = computed(() => { this.tick(); return !!this.design() && JSON.stringify(this.draft) !== this.saved(); });
+  readonly dirty = computed(() => {
+    this.tick();
+    return !!this.design() && JSON.stringify(this.draft) !== this.saved();
+  });
 ```
 
 `dirty` compares the draft with the JSON of the last save, so undoing a change by hand clears it. The guided editor turns on the live check: `validateDesign` runs 400 ms after the last edit (`LIVE_CHECK_MS`).
@@ -268,7 +286,15 @@ The client edits four colours: **brand** (`branding.colors.primary`), **dark** (
 export function paletteOf(config: unknown): Record<string, string> {
   // … the main colours, each from the design or a fallback …
   return {
-    primary, onPrimary, secondary, accent, background, surface, textMuted, border,
+    primary,
+    onPrimary,
+    secondary,
+    accent,
+    background,
+    surface,
+    textMuted,
+    border,
+    // … text, success, highlightAccent
     primaryDeep: adv('primaryDeep', shade(primary, -0.24)),
     primaryShade: adv('primaryShade', shade(primary, -0.15)),
     accentSoft: adv('accentSoft', mix(accent, '#FFFFFF', 0.55)),
@@ -295,8 +321,7 @@ export function setFourColor(draft: KfObject, key: FourKey, hex: string): boolea
   // …
   const wasAdvanced = workedAdvanced(draft);
   const followingAdvanced = ADVANCED.filter((k) => follows(`branding.advancedColors.${k}`, wasAdvanced[k]));
-  for (const k of Object.keys(nowMain))
-    if (follows(`branding.colors.${k}`, wasMain[k])) setPath(draft, `branding.colors.${k}`, nowMain[k]);
+  for (const k of Object.keys(nowMain)) if (follows(`branding.colors.${k}`, wasMain[k])) setPath(draft, `branding.colors.${k}`, nowMain[k]);
   setPath(draft, FOUR_PATHS[key], code);
   const nowAdvanced = workedAdvanced(draft);
   for (const k of followingAdvanced) setPath(draft, `branding.advancedColors.${k}`, nowAdvanced[k]);
@@ -320,12 +345,23 @@ Contrast follows WCAG. The pairs the designer checks are:
 ```ts
 export const CONTRAST_PAIRS: readonly { fg: string; bg: string; what: string; whatAr: string }[] = [
   { fg: 'branding.colors.text', bg: 'branding.colors.background', what: 'The text colour', whatAr: 'لون النص' },
-  { fg: 'branding.colors.text', bg: 'branding.colors.surface', what: 'The text colour on the light surfaces', whatAr: 'لون النص على الأسطح الفاتحة' },
+  {
+    fg: 'branding.colors.text',
+    bg: 'branding.colors.surface',
+    what: 'The text colour on the light surfaces',
+    whatAr: 'لون النص على الأسطح الفاتحة',
+  },
   { fg: 'branding.colors.onPrimary', bg: 'branding.colors.primary', what: 'Text on the primary colour', whatAr: 'النص على اللون الأساسي' },
-  { fg: 'branding.colors.onPrimary', bg: 'branding.colors.secondary', what: 'Text on the secondary colour', whatAr: 'النص على اللون الثانوي' },
+  {
+    fg: 'branding.colors.onPrimary',
+    bg: 'branding.colors.secondary',
+    what: 'Text on the secondary colour',
+    whatAr: 'النص على اللون الثانوي',
+  },
 ];
 /** WCAG contrast: below 3 the text is hard to read, below 4.5 it may be from a distance. */
-const CONTRAST_HARD = 3, CONTRAST_FAR = 4.5;
+const CONTRAST_HARD = 3,
+  CONTRAST_FAR = 4.5;
 ```
 
 Below 3:1 is an error; below 4.5:1 is a warning. On the Review step a contrast issue offers a fix: `planContrastFix` first tries to move the text colour alone to the nearest colour that reaches 4.5:1 (else 3:1); if no text colour can, it darkens the failing background as little as possible. `applyContrastFix` applies it, and a new brand colour takes its shades with it.
@@ -356,7 +392,7 @@ export const cartTotal = (cart: readonly DemoLine[]) => cart.reduce((s, l) => s 
 
 `demoStep(state, action)` takes actions such as `start`, `cat:<n>`, `add:<id>`, `qty:<i>:<±1>`, `remove:<i>`, `checkout`, `pay` and `print`, and returns the next state.
 
-The demo menu matches the kiosk app's (`kiosk_app/lib/demo/menu_data.dart`), so the preview and the kiosk show the same items and prices.
+The demo menu matches the kiosk app's (`kiosk_app/lib/demo/menu_data.dart`), so the preview and the kiosk show the same items and prices. Prices and totals are whole halalas, as in the kiosk (section 5.10): `money()` writes them and `vatIncluded()` works out the receipt's VAT, both in `sim-demo.ts`.
 
 ![A test order in the preview on the Review step](screenshots/03-designer-test-order.png)
 
@@ -500,6 +536,8 @@ Writes go to a temporary file first and are then moved into place, so a crash ne
 
 **The read gate.** Every read of a design file, not only every write, goes through one `SemaphoreSlim` (`gate` in `DesignStore`). A save replaces the file by moving a new one over it, and Windows refuses that move while the file is open, so a read and a save must not overlap. The gate is held for one file at a time (a few milliseconds), never for a whole list, so listing many designs does not hold up a save. Two places hold it longer, on purpose: a delete (section 4.4), and a design file, which opens its media files under the gate but reads them after releasing it, so a large video never holds up kiosks or saves.
 
+**One hold per change.** A save, a rename and a duplicate read the design, make the next version and write it under one hold of the gate (`ChangeAsync`), so no other write lands between their read and their write. With two holds, a rename could put back the draft a save had just replaced, a save could bring back a design deleted meanwhile, and a delete could remove the media of a copy being made; a test shows each of these on the old code. A design already deleted is the usual 404. Inside the gate only the unlocked reader and writer are called (`ReadUnlockedAsync`, `WriteUnlockedAsync`): the gate is not re-entrant, and a check of every locked section finds no call to a method that takes it.
+
 **Media never change.** A picture or video is kept under a GUID, and a GUID always means the same bytes. When a design file brings media this server already has (a design opened twice), the kept file stays as it is instead of being written again. A kiosk that is playing a video meanwhile is therefore never in the way: Windows cannot replace a file that is open.
 
 ### 4.3 The same-machine write rule
@@ -540,6 +578,7 @@ Kiosks only read, so they work from anywhere on the network and under any name. 
 - **Measured in the browser:** the designer measures the width, height and duration before uploading. The server stores them, and the validator uses them to check shape and resolution.
 - **Shared files:** media are shared between designs (a duplicate keeps the same ids).
 - **Removed when a design is deleted, and only then.** Deleting a design deletes the media no other design uses **and** that are older than 24 hours (`DesignStore.MediaGracePeriod`). The design's delete, the list of media still in use and their deletes run under one hold of the gate, so a save cannot land between "nobody uses this file" and its delete (only unlocked readers run inside: the gate is not re-entrant). An upload belongs to a design only once the design is saved, so a file uploaded in an editing session still open is kept for that day. A file that cannot be deleted (on Windows, one a kiosk is playing) keeps its details and is tried again at the next delete; the design's delete does not fail because of it. There is no periodic clean-up: a small local server has no background service or schedule, and a delete is the only moment a file can lose its last design.
+- **Unreadable details count as missing.** A media file whose details (`media/{id}.json`) are not readable JSON is treated as missing, as an unreadable design file is: `/media/{id}` is a 404, a design file leaves it out, and an upload with the same id writes it again.
 - **A missing file is a 404.** A design file (`/api/designs/{id}/file`) whose media file is gone (its details kept, its bytes not) is a 404 with a clear message, not a 500, and every file already opened for it is closed again. One case is not prevented: a save that arrives after a delete with a draft still naming a file it removed (an editing session left open past the grace period); that design's file is then this 404, and uploading the picture again fixes it.
 
 ### 4.5 Serving the designer
@@ -752,9 +791,11 @@ Letter spacing is applied only when `latin` is true: spacing Arabic breaks its j
 | `PaymentFlow` | the payment's stage, the 60 seconds for a card, the reader for the design's provider, and which reader answer still counts (an answer after the customer left, or for an earlier try, is ignored) |
 | `CustomiseFlow` | choosing a café drink step by step, and the cart line it makes |
 
+**State changes only through methods.** The flow's state is private, with a getter for each field the screens read (`screen`, `isEnglish`, `orderType`, `category`, `paid`, `receiptOpen`, `confirmLeft`, `pinEntry`, `pinWrong` and the rest); the log and the ticked add-ons are read-only views. Only `KioskFlow`'s methods change them, and each calls `notifyListeners`, so no screen or test can change what another screen shows without it redrawing.
+
 One tick a second (`_tick`) drives every countdown in a fixed order. While "Still there?" shows, the other countdowns wait. The design's seconds come from `catalogSeconds`, so the catalog's default, min and max apply (section 8).
 
-**Why KioskFlow is still 547 lines.** It was 657 before the split; the three parts took 261 lines. What remains is the state every screen reads from one object (the screen, the language, the cart, the menu and add-ons, the confirmation, the staff PIN), with 98 public members the screens and tests use; the parts' public members are passed through with the same names so the screens kept one object to listen to. By section: the tick 96 lines, the payment device 66 (mostly documented one-line passes to `PaymentFlow`), staff and PIN 65, menu and add-ons 52, café 40, reading the design 34, the rest smaller; 44 lines are comments and 83 are blank. Splitting further (a `StaffFlow`, a `MenuFlow`) would mean more notifiers for the screens or more passes with no gain for the customer today; it is listed under next steps.
+**Why KioskFlow is still 587 lines.** It was 657 before the split; the three parts took 261 lines, leaving 547. Making its state private (a getter and a private field for each) and formatting at 140 columns brought it to 587. What remains is the state every screen reads from one object (the screen, the language, the cart, the menu and add-ons, the confirmation, the staff PIN), with the same 98 public members the screens and tests use; the parts' public members are passed through with the same names so the screens kept one object to listen to. By section: the state and its getters 140 lines, the tick 98, the payment device 79 (mostly documented one-line passes to `PaymentFlow`), staff and PIN 66, menu and add-ons 46, café 40, reading the design 39, the rest smaller; 49 lines are comments and 93 are blank. Splitting further (a `StaffFlow`, a `MenuFlow`) would mean more notifiers for the screens or more passes with no gain for the customer today; it is listed under next steps.
 
 ### 5.10 Amounts and digits
 
@@ -766,6 +807,8 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | Receipt (always both languages) | Latin digits for every amount, quantity and the VAT rate; `ر.س` after an amount; heading «جميع المبالغ بالريال السعودي» | Latin digits; `SAR` |
 | Staff log | — | `24.00 SAR` |
 
+**Amounts are whole halalas.** Every amount is an `int` of halalas (100 to the riyal): the menu's prices and the choices' prices, a cart line's unit price and total, the cart's total and VAT, the paid order's total and the amount the card reader is asked for. `money.dart` is the one place an amount becomes riyals, when it is written (`money(2400)` is `24.00`). Floating point cannot hold 0.10 exactly, so sums of prices in doubles drift (0.1 + 0.2 is 0.30000000000000004; ten lines of 0.10 add up to 0.9999999999999999), and an amount a hair below a half can round the wrong way when it is written or when the VAT is rounded; whole halalas add up exactly. The VAT inside a price that includes it is `(total * 30 + 115) ~/ 230`: total × 15 ÷ 115, rounded to the nearest halala, in whole numbers. It is never exactly half a halala (30 × total is a multiple of 10 and 115 is not), so no rounding rule for ties is needed. A test checks every total from 0.00 to 2000.00 against the old arithmetic in doubles; the simulator does the same in TypeScript.
+
 `Money` (`widgets/kiosk_widgets.dart`) draws the sign first in a left-to-right span, so it stays on the number's left in an Arabic screen too. Every other number a customer reads (counts, badges, quantities, the step, countdowns, kcal) goes through `kx.number()`, Arabic-Indic in Arabic. The reasons and references are in section 8.
 
 
@@ -775,11 +818,15 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer (Vitest) | 551 in 20 files | `cd designer && npm test` |
+| Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layers | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
-| Kiosk app (flutter_test) | 133 in 13 files | `cd kiosk_app && flutter test` |
-| Kiosk app (analyzer) | no issues | `cd kiosk_app && flutter analyze` |
-| Server (xUnit) | 55 in 3 files | `dotnet test server.Tests` |
+| Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
+| Kiosk app (flutter_test) | 135 in 13 files | `cd kiosk_app && flutter test` |
+| Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
+| Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` |
+| Server (format) | formatted, no analyzer warnings | `dotnet format server/KioskDesigner.Server.csproj --verify-no-changes` (and the tests' project) |
+
+CI runs all of these on every push and pull request to `main` (section 7).
 
 **Designer** (`designer/src/app/designer/**/*.spec.ts`):
 
@@ -791,7 +838,7 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | `core/validator.spec.ts` | 49 | Every validator rule (explicit expectations; snapshots only for catalog-wide sweeps), and no Latin digit in an Arabic message |
 | `core/palettes.spec.ts` | 42 | The four colours, derived shades, hand-set colours kept, contrast fixes |
 | `core/local-designs.spec.ts`, `core/local-media.spec.ts`, `state/idb-blob-store.spec.ts` | 33 + 27 + 19 | The demo build's in-browser designs and media |
-| `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts`, `simulator/sim-numbers.spec.ts` | 30 + 14 + 4 | The test-order state machine and cart arithmetic; preview states; the preview's seconds and numbers read as the kiosk does |
+| `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts`, `simulator/sim-numbers.spec.ts` | 33 + 14 + 4 | The test-order state machine and cart arithmetic in whole halalas, the VAT; preview states; the preview's seconds and numbers read as the kiosk does |
 | `core/check.spec.ts`, `state/session.spec.ts` | 22 + 19 | The check panel's lists; save states and the leave dialog |
 | `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 13 + 13 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds` |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
@@ -807,11 +854,11 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 12 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design |
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
-| `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text |
+| `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00 |
 
-**Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file), `WriteRuleTests.cs` (the three write checks).
+**Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file; a save, rename or duplicate reads and writes under one hold; corrupt media details), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file or unreadable details), `WriteRuleTests.cs` (the three write checks).
 
-**Deliberate breaks.** The kiosk tests were checked by breaking the code on purpose (the 120 seconds, the log's 40 lines, the catalog's min, the card's 60 seconds, a late payment answer counting, a tax invoice without an address, "SR" in the log, Latin digits in Arabic, ice for a hot drink, a flow left undisposed): each break fails at least one test.
+**Deliberate breaks.** The kiosk tests were checked by breaking the code on purpose (the 120 seconds, the log's 40 lines, the catalog's min, the card's 60 seconds, a late payment answer counting, a tax invoice without an address, "SR" in the log, Latin digits in Arabic, ice for a hot drink, a flow left undisposed, the VAT truncated instead of rounded): each break fails at least one test. The server's race tests fail on the old code with two holds of the gate, and the corrupt-details tests on the old reader. ESLint was checked with a file breaking one TypeScript rule and one rule in an inline template: both are reported.
 
 **The same shades on both sides.** The palette rules exist twice: TypeScript in the designer and Dart in the kiosk. A design must look the same in the preview and on the kiosk, so `kiosk_app/test/design_test.dart` pins the Dart results to the values the designer's `paletteOf` gives for the default palette:
 
@@ -859,6 +906,23 @@ cd kiosk_app && flutter build apk --release       # Android
 
 **Tests:** `cd designer && npm test`, `cd kiosk_app && flutter test`, `dotnet test server.Tests`.
 
+**Format and lint.** Each part has its formatter, set to lines of up to 140 characters (the code is written wide):
+- Designer: Prettier (`npm run format`, `npm run format:check`; `.prettierrc.json`: single quotes, `endOfLine: auto` because a Windows checkout has CRLF and Linux LF) and ESLint with angular-eslint's recommended rules for the TypeScript and the templates, then `eslint-config-prettier` (`npm run lint`; `eslint.config.mjs`). Prettier leaves the Angular templates inside the `.ts` files as they are (`embeddedLanguageFormatting: off`): reformatting them changes their whitespace text nodes, so the compiled templates would no longer be byte-identical. `public/` (the catalog) is not formatted: its three copies must stay byte-identical.
+- Kiosk app: `dart format lib test` (`formatter: page_width: 140` in `analysis_options.yaml`).
+- Server: `dotnet format` on each project.
+
+The three commits that only reformatted the code are listed in `.git-blame-ignore-revs`.
+
+**CI.** `.github/workflows/ci.yml` runs on every push and pull request to `main`, three jobs on Ubuntu 24.04:
+
+| Job | Steps | Pinned to |
+| --- | --- | --- |
+| designer | `npm ci`, `format:check`, `lint`, `npm test`, `check:layers`, `tsc` for the app and the specs | Node 24.14.1; npm cache |
+| kiosk | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test` | Flutter 3.50.0 (stable); SDK and pub cache |
+| server | `dotnet format --verify-no-changes` for both projects, `dotnet test` | .NET SDK 10.0.403; NuGet cache on `server.Tests/packages.lock.json` |
+
+The actions are pinned to exact versions (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `actions/setup-dotnet` v6.1.0, `subosito/flutter-action` v2.23.0). Without an SDK version in `global.json`, `dotnet` uses the newest SDK on the runner, preinstalled ones included, as `setup-dotnet`'s README warns under its usage example ([README, v6.1.0](https://github.com/actions/setup-dotnet/blob/v6.1.0/README.md)); so the server job writes the pinned version into its copy of `global.json`, keeping the test runner setting there.
+
 **Demo build.** The live demo is the same designer built with another store: `npm run build:demo` (`ng build --configuration demo`) swaps in, through `fileReplacements`, a store that keeps designs in the browser (localStorage) and media in IndexedDB, with smaller limits (5 MB per picture, 20 MB per video). It writes `designer/dist/demo`, which `designer/firebase.json` hosts on Firebase Hosting (`firebase deploy --only hosting`). `npm run build` is unchanged and writes into `server/wwwroot`.
 
 The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window opens at 540×960; maximise it, or run the kiosk full screen, to see the real size.
@@ -880,7 +944,7 @@ The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window 
    - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
    - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
 5. **A pure core layer, checked by a script.**
-   - **Why:** logic in plain functions is fast to test (the designer's 551 tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Why:** logic in plain functions is fast to test (the designer's 554 tests run in seconds), and the components stay thin. The layer check keeps it that way.
    - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
 6. **One mutable draft per open design.**
    - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.
@@ -910,6 +974,18 @@ The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window 
    - **Why:** an Arabic screen reads in Arabic-Indic digits: the designer's Arabic UI writes amounts with `localNumber` (with a thousands mark) and sizes with `localDigits` (without: ١٠٨٠×١٩٢٠), and the kiosk writes every number a customer reads with `kx.number()`.
    - **Exceptions, on purpose:** the receipt (Latin, decision 13), the staff screens (technical values: times, addresses, PINs, versions), the order number (it matches the printed receipt), values someone types (a port, an IP address) and format names in the catalog (H.264, ESC/POS, USB, JPG/PNG, MP4).
    - **Trade-off:** the same number reads differently on the screen and on the receipt.
+15. **Money in whole halalas.**
+   - **Why:** sums of prices in floating point drift (0.10 has no exact binary value), and a drifted amount can round the wrong way; an `int` of halalas adds up exactly, and riyals appear only where an amount is written (section 5.10).
+   - **Trade-off:** every price in the code is written in halalas (`2400` for 24.00), and anything that reads amounts must know the unit.
+16. **One hold of the gate per change.**
+   - **Why:** a change that reads a design and writes the next version must not let another write in between, or it undoes that write (a lost save, a deleted design back, a copy's media removed). `ChangeAsync` holds the gate from the read to the write (section 4.2).
+   - **Trade-off:** a save waits for any read or write in progress, for a few milliseconds; inside the gate only unlocked helpers may be called, which a check of every locked section confirms.
+17. **The flow's state changes only through its methods.**
+   - **Why:** the screens read one object; if they could set its fields, a change could skip `notifyListeners` and leave other screens showing old state. Private fields with getters make every change go through a method that notifies (section 5.9).
+   - **Trade-off:** a getter beside each private field, and a method for every change a screen asks for.
+18. **Formatters and CI, with every version pinned.**
+   - **Why:** one layout per language ends formatting differences in reviews, and CI runs the formatters' checks, the linter, the layer check and the three suites on every push, so a break is seen before it is merged. Exact versions (packages, actions, Node, Flutter, .NET SDK) make a run repeatable.
+   - **Trade-off:** pinned versions are updated by hand. ESLint stays on 9 because angular-eslint 20, the line for Angular 20, accepts nothing newer (section 9).
 
 ---
 
@@ -922,6 +998,7 @@ The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window 
 - **Two palette implementations.** The TypeScript and Dart palette rules are kept equal by tests, not by shared code. The same holds for the money and digits rules and `catalogSeconds`, written in Dart for the kiosk and in TypeScript for the simulator.
 - **Whole-file downloads.** Every load fetches all media again, even when only a text changed.
 - **An upload holds the store's gate while it writes.** `PutMediaAsync` writes the file (up to 100 MB) inside the gate, so while a large video is written, kiosks' media requests and design reads wait. The known fix: write the upload to a temporary file outside the gate, and take the gate only to check whether the id is already kept and for the final move into place.
+- **ESLint 9 is past its support.** npm marks eslint 9.39.5 as no longer supported, but angular-eslint 20 (the line for Angular 20) accepts only ESLint 8.57 or 9. angular-eslint 21, for Angular 21, also accepts ESLint 10, so moving the designer to a newer Angular lifts this.
 - **Fonts on first run.** Fonts come from Google Fonts on first use; without a network, the system fonts are used until the next start with a connection.
 
 **Possible next steps:**
@@ -929,5 +1006,4 @@ The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window 
 - A "design changed" notice or periodic check on the kiosk, and download by media id so unchanged files are reused.
 - Generating the Dart palette rules and the catalog copy from one source in the build.
 - Splitting `KioskFlow` further, as R2 did: a `StaffFlow` (PIN, staff screens) and a `MenuFlow` (categories, add-ons).
-- CI that runs the three suites and `npm run check:layers` on every push.
 - More end-to-end tests that load a saved design into the kiosk and compare it with the preview.

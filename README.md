@@ -110,17 +110,18 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 | Suite | Tests | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 551 in 20 files | `cd designer && npm test` |
+| Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
-| Kiosk app (flutter_test) | 133 in 13 files | `cd kiosk_app && flutter test` |
+| Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
+| Kiosk app (flutter_test) | 135 in 13 files | `cd kiosk_app && flutter test` |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
-| Server (xUnit) | 55 in 3 files | `dotnet test server.Tests` (from the repository root) |
+| Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
 
-The kiosk's flow tests run on a fake clock, so every countdown is checked to the second. More in [Testing](docs/TECHNICAL.md#6-testing).
+The kiosk's flow tests run on a fake clock, so every countdown is checked to the second. CI ([`ci.yml`](.github/workflows/ci.yml)) runs every row of this table, and the kiosk's and the server's format checks, on each push and pull request to `main`. More in [Testing](docs/TECHNICAL.md#6-testing).
 
 ## Contributing
 
-Format and check before a commit; CI runs the same checks on every push.
+Format and check before a commit; CI runs the same checks on every push. Lines are up to 140 characters in all three parts.
 
 | Part | Format | Check |
 | --- | --- | --- |
