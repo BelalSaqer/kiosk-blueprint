@@ -11,6 +11,8 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>KioskDesigner.Server.Tests</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- packages.lock.json records every package, the indirect ones too; CI keys its NuGet cache on it. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <ItemGroup>

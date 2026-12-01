@@ -1,5 +1,7 @@
 # Kiosk Blueprint
 
+[![CI](https://github.com/BelalSaqer/kiosk-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/BelalSaqer/kiosk-blueprint/actions/workflows/ci.yml)
+
 A guided web designer for a restaurant's self-order kiosk, a small server that keeps the designs, and a Flutter kiosk app that downloads a design and shows it.
 
 **Live demo:** [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (the designer alone, saving in your browser; see [Demo mode](#demo-mode))

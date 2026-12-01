@@ -1,0 +1,86 @@
+# Format, lint and tests for the three parts, on every push and pull request to main.
+# Every tool is pinned to an exact version, the same ones the project is built and tested with.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  designer:
+    name: Designer (Angular)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: designer
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24.14.1
+          cache: npm
+          cache-dependency-path: designer/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run check:layers
+      - name: Type-check the app and the specs
+        run: |
+          npx tsc -p tsconfig.app.json --noEmit
+          npx tsc -p tsconfig.spec.json --noEmit
+
+  kiosk:
+    name: Kiosk app (Flutter)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: kiosk_app
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          # The Flutter SDK, and the pub cache keyed on pubspec.lock.
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+  server:
+    name: Server (ASP.NET Core)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SDK_VERSION: 10.0.403
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: ${{ env.SDK_VERSION }}
+          cache: true
+          cache-dependency-path: server.Tests/packages.lock.json
+      # Without an SDK version in global.json, dotnet takes the newest SDK on the runner, also a
+      # preinstalled one. This pins the installed one for this job, keeping global.json's test runner.
+      - name: Use exactly the pinned .NET SDK
+        run: |
+          python3 -c "import json, os; g = json.load(open('global.json')); g['sdk'] = {'version': os.environ['SDK_VERSION'], 'rollForward': 'disable'}; json.dump(g, open('global.json', 'w'), indent=2)"
+          dotnet --version
+      - run: dotnet format server/KioskDesigner.Server.csproj --verify-no-changes
+      - run: dotnet format server.Tests/KioskDesigner.Server.Tests.csproj --verify-no-changes
+      - run: dotnet test server.Tests
