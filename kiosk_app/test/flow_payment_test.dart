@@ -17,11 +17,11 @@ class _Reader implements PaymentDevice {
   @override
   final String provider;
   final List<Completer<PaymentResult>> jobs = [];
-  final List<double> amounts = [];
+  final List<int> amounts = [];
   int cancels = 0;
 
   @override
-  Future<PaymentResult> pay(double amount) {
+  Future<PaymentResult> pay(int amount) {
     amounts.add(amount);
     jobs.add(Completer());
     return jobs.last.future;
@@ -63,13 +63,13 @@ void main() {
     expect(logText(flow).first, 'Demo payment started (24.00 SAR)');
     flow.presentCard();
     expect(flow.pay, PayStage.processing);
-    expect(reader.amounts, [24.0]);
+    expect(reader.amounts, [2400]);
     reader.jobs.single.complete(PaymentResult.approved);
     await tester.pump();
     expect(flow.screen, KScreen.confirmation);
     final paid = flow.paid!;
-    expect((paid.number, paid.total, paid.atCashier, paid.type, paid.lines.length), ('A-001', 24.0, false, OrderType.takeAway, 1));
-    expect(paid.vat, 3.13);
+    expect((paid.number, paid.total, paid.atCashier, paid.type, paid.lines.length), ('A-001', 2400, false, OrderType.takeAway, 1));
+    expect(paid.vat, 313);
     expect(flow.cart.isEmpty, isTrue);
     expect(flow.pay, PayStage.page);
     expect(logText(flow).first, 'Order A-001 paid (demo, 24.00 SAR)');
@@ -191,7 +191,7 @@ void main() {
     flow.addProduct(productById('fries'));
     flow.checkout();
     flow.payAtCashier();
-    expect((flow.paid?.number, flow.paid?.type, flow.paid?.total), ('A-002', OrderType.dineIn, 9.0));
+    expect((flow.paid?.number, flow.paid?.type, flow.paid?.total), ('A-002', OrderType.dineIn, 900));
   });
 
   testWidgets('the receipt opens by itself only when printed always', (tester) async {

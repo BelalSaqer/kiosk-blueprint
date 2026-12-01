@@ -141,7 +141,7 @@ void main() {
     });
 
     testWidgets('the menu band: bandSeconds 6, kept within 3–30', (tester) async {
-      Finder price(double p) => find.byWidgetPredicate((w) => w is Money && w.amount == p);
+      Finder price(int p) => find.byWidgetPredicate((w) => w is Money && w.amount == p);
       for (final MapEntry(key: value, value: want) in {null: 6, 2: 3, 31: 30}.entries) {
         // No "Still there?" while the band turns.
         final flow = await showKiosk(tester, Preset.restaurant, {'userScreens.menu.bandSeconds': value, 'kioskBehavior.idleSeconds': 3600});

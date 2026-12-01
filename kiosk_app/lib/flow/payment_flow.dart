@@ -15,10 +15,11 @@ class PaidOrder {
   /// Sent without a card: the customer pays at the cashier.
   final bool atCashier;
   final List<CartLine> lines;
-  final double total;
+  /// In halalas, like every amount (see order/money.dart).
+  final int total;
   final OrderType type;
   final DateTime at;
-  double get vat => vatIncluded(total);
+  int get vat => vatIncluded(total);
 }
 
 /// The card payment: its stage, the wait for a card, the reader for the
@@ -79,7 +80,7 @@ class PaymentFlow {
 
   /// Reads the card for [amount]: null when no card is asked for (or there is no reader);
   /// otherwise the reader's answer, or null when by then it no longer counts.
-  Future<PaymentResult?>? read(double amount, PaymentDevice? device) {
+  Future<PaymentResult?>? read(int amount, PaymentDevice? device) {
     if (stage != PayStage.presenting || device == null) return null;
     stage = PayStage.processing;
     final run = ++_run;

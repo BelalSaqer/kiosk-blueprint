@@ -26,10 +26,10 @@ class CustomiseState {
   String get current => steps[step];
   bool get last => step == steps.length - 1;
 
-  double get unitPrice =>
+  int get unitPrice =>
       drink.price +
       (size == null ? 0 : cafeSizes[size!].price) +
-      (hot ? 0 : extras.fold(0.0, (s, i) => s + cafeExtras[i].price));
+      (hot ? 0 : extras.fold(0, (s, i) => s + cafeExtras[i].price));
 
   List<Words> get options => [
         if (size != null) cafeSizes[size!].name,

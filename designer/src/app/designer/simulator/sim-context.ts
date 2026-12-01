@@ -1,7 +1,7 @@
 import { catalogSeconds, fontFamily, getPath, paletteOf, pickWords } from '../core/catalog';
 import { KfMediaBook, mediaIdOf } from '../core/media';
 import { KfCatalog, KfJson, KfObject, KfProperty } from '../core/models';
-import { DemoLayout, DemoState, cartCount, cartTotal, demoStart, demoStep } from './sim-demo';
+import { DemoLayout, DemoState, cartCount, cartTotal, demoStart, demoStep, money } from './sim-demo';
 
 /** What the simulator pretends is happening. Never a hardware test. */
 export interface SimState {
@@ -71,9 +71,10 @@ export class SimCtx {
   /**
    * An amount as the kiosk's screens write it (lib/order/money.dart): Arabic-Indic digits and "٫" in
    * Arabic, Latin in English. The riyal sign is drawn beside it, on its left (<i class="kb-sar">).
+   * The amount is in halalas.
    */
-  price(v: number, prefix = ''): string {
-    const s = prefix + v.toFixed(2);
+  price(halalas: number, prefix = ''): string {
+    const s = prefix + money(halalas);
     return this.en ? s : s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace('.', '٫');
   }
 

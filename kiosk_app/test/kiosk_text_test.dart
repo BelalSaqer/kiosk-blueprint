@@ -86,7 +86,7 @@ void main() {
           for (final p in [productById('classic'), productById('classic')])
             CartLine(key: p.id, name: p.name, art: p.art, unitPrice: p.price, options: const []),
         ],
-        total: 48,
+        total: 4800,
         type: OrderType.dineIn,
         at: DateTime(2026, 11, 30, 12),
       );

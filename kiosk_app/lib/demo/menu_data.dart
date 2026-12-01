@@ -1,5 +1,5 @@
 // The demo menus the kiosk shows (the simulator's sample items, with emoji
-// art), prices in SAR including VAT. Nothing here comes from a real menu.
+// art), prices in halalas (2400 is 24.00 SAR) including VAT. Nothing here comes from a real menu.
 
 import '../design/catalog.dart' show Words;
 
@@ -14,7 +14,7 @@ class Product {
   const Product(this.id, this.name, this.price, this.kcal, this.art, this.category);
   final String id;
   final Words name;
-  final double price;
+  final int price;
   final int kcal;
   final String art;
   final int category;
@@ -28,18 +28,18 @@ const restaurantCategories = [
 ];
 
 const restaurantProducts = [
-  Product('classic', Words('برجر كلاسيك', 'Classic burger'), 24, 660, '🍔', 0),
-  Product('double', Words('دبل برجر', 'Double burger'), 31, 900, '🍔', 0),
-  Product('chicken', Words('برجر دجاج', 'Chicken burger'), 22, 590, '🍗', 0),
-  Product('steak', Words('برجر ستيك', 'Steak burger'), 29, 820, '🥩', 0),
-  Product('fries', Words('بطاطس وسط', 'Medium fries'), 9, 340, '🍟', 1),
-  Product('drink', Words('مشروب غازي', 'Soft drink'), 7, 190, '🥤', 2),
-  Product('sundae', Words('صنداي', 'Sundae'), 6, 330, '🍦', 3),
-  Product('rings', Words('حلقات بصل', 'Onion rings'), 11, 410, '🧅', 1),
-  Product('salad', Words('سلطة خضراء', 'Garden salad'), 14, 180, '🥗', 1),
-  Product('juice', Words('عصير برتقال', 'Orange juice'), 9, 150, '🍊', 2),
-  Product('water', Words('مياه', 'Water'), 3, 0, '💧', 2),
-  Product('cookie', Words('كوكيز', 'Cookie'), 5, 220, '🍪', 3),
+  Product('classic', Words('برجر كلاسيك', 'Classic burger'), 2400, 660, '🍔', 0),
+  Product('double', Words('دبل برجر', 'Double burger'), 3100, 900, '🍔', 0),
+  Product('chicken', Words('برجر دجاج', 'Chicken burger'), 2200, 590, '🍗', 0),
+  Product('steak', Words('برجر ستيك', 'Steak burger'), 2900, 820, '🥩', 0),
+  Product('fries', Words('بطاطس وسط', 'Medium fries'), 900, 340, '🍟', 1),
+  Product('drink', Words('مشروب غازي', 'Soft drink'), 700, 190, '🥤', 2),
+  Product('sundae', Words('صنداي', 'Sundae'), 600, 330, '🍦', 3),
+  Product('rings', Words('حلقات بصل', 'Onion rings'), 1100, 410, '🧅', 1),
+  Product('salad', Words('سلطة خضراء', 'Garden salad'), 1400, 180, '🥗', 1),
+  Product('juice', Words('عصير برتقال', 'Orange juice'), 900, 150, '🍊', 2),
+  Product('water', Words('مياه', 'Water'), 300, 0, '💧', 2),
+  Product('cookie', Words('كوكيز', 'Cookie'), 500, 220, '🍪', 3),
 ];
 
 /// The add-ons the pop-up suggests after a meal is added: fries, a drink, a sundae.
@@ -58,7 +58,7 @@ class Drink {
   const Drink(this.id, this.name, this.price, this.category, {this.kcal = 220});
   final String id;
   final Words name;
-  final double price;
+  final int price;
   final int category;
   final int kcal;
 }
@@ -75,21 +75,21 @@ const cafeCategories = [
 const cafeHotCategory = 4;
 
 const cafeDrinks = [
-  Drink('brown-sugar', Words('شاي بالحليب والسكر البني مع اللؤلؤ', 'Brown Sugar Milk Tea with Pearls'), 26, 0, kcal: 180),
-  Drink('black-milk', Words('شاي أسود بالحليب مع اللؤلؤ', 'Black Milk Tea with Pearls'), 22, 0, kcal: 220),
-  Drink('creme-brulee', Words('كريم بروليه بالسكر البني واللؤلؤ', 'Creme Brulee Brown Sugar Milk Tea'), 29, 0, kcal: 260),
-  Drink('pistachio', Words('فستق بالحليب مع اللؤلؤ', 'Pistachio Milk Tea with Pearls'), 28, 0, kcal: 300),
-  Drink('taro', Words('تارو بالحليب مع رغوة الحليب', 'Taro Milk Tea with Milk Foam'), 27, 0, kcal: 340),
-  Drink('matcha', Words('ماتشا بالحليب مع رغوة الحليب', 'Matcha Milk Tea with Milk Foam'), 27, 0, kcal: 380),
-  Drink('mango', Words('شاي المانجو الأخضر', 'Mango Green Tea'), 21, 1, kcal: 150),
-  Drink('passion', Words('شاي الباشن فروت', 'Passion Fruit Green Tea'), 21, 1, kcal: 140),
-  Drink('strawberry', Words('شاي الفراولة', 'Strawberry Tea'), 22, 1, kcal: 160),
-  Drink('cookie-frappe', Words('فرابيه كوكيز', 'Cookie Frappé'), 27, 2, kcal: 420),
-  Drink('mango-frappe', Words('فرابيه مانجو', 'Mango Frappé'), 25, 2, kcal: 330),
-  Drink('jasmine', Words('شاي الياسمين الأخضر', 'Jasmine Green Tea'), 16, 3, kcal: 10),
-  Drink('oolong', Words('شاي أولونغ', 'Oolong Tea'), 16, 3, kcal: 10),
-  Drink('hot-milk-tea', Words('شاي بالحليب ساخن', 'Hot Milk Tea'), 20, 4, kcal: 210),
-  Drink('hot-ginger', Words('شاي الزنجبيل ساخن', 'Hot Ginger Tea'), 18, 4, kcal: 90),
+  Drink('brown-sugar', Words('شاي بالحليب والسكر البني مع اللؤلؤ', 'Brown Sugar Milk Tea with Pearls'), 2600, 0, kcal: 180),
+  Drink('black-milk', Words('شاي أسود بالحليب مع اللؤلؤ', 'Black Milk Tea with Pearls'), 2200, 0, kcal: 220),
+  Drink('creme-brulee', Words('كريم بروليه بالسكر البني واللؤلؤ', 'Creme Brulee Brown Sugar Milk Tea'), 2900, 0, kcal: 260),
+  Drink('pistachio', Words('فستق بالحليب مع اللؤلؤ', 'Pistachio Milk Tea with Pearls'), 2800, 0, kcal: 300),
+  Drink('taro', Words('تارو بالحليب مع رغوة الحليب', 'Taro Milk Tea with Milk Foam'), 2700, 0, kcal: 340),
+  Drink('matcha', Words('ماتشا بالحليب مع رغوة الحليب', 'Matcha Milk Tea with Milk Foam'), 2700, 0, kcal: 380),
+  Drink('mango', Words('شاي المانجو الأخضر', 'Mango Green Tea'), 2100, 1, kcal: 150),
+  Drink('passion', Words('شاي الباشن فروت', 'Passion Fruit Green Tea'), 2100, 1, kcal: 140),
+  Drink('strawberry', Words('شاي الفراولة', 'Strawberry Tea'), 2200, 1, kcal: 160),
+  Drink('cookie-frappe', Words('فرابيه كوكيز', 'Cookie Frappé'), 2700, 2, kcal: 420),
+  Drink('mango-frappe', Words('فرابيه مانجو', 'Mango Frappé'), 2500, 2, kcal: 330),
+  Drink('jasmine', Words('شاي الياسمين الأخضر', 'Jasmine Green Tea'), 1600, 3, kcal: 10),
+  Drink('oolong', Words('شاي أولونغ', 'Oolong Tea'), 1600, 3, kcal: 10),
+  Drink('hot-milk-tea', Words('شاي بالحليب ساخن', 'Hot Milk Tea'), 2000, 4, kcal: 210),
+  Drink('hot-ginger', Words('شاي الزنجبيل ساخن', 'Hot Ginger Tea'), 1800, 4, kcal: 90),
 ];
 
 List<Drink> drinksIn(int category) => [for (final d in cafeDrinks) if (d.category == category) d];
@@ -98,14 +98,14 @@ List<Drink> drinksIn(int category) => [for (final d in cafeDrinks) if (d.categor
 class Choice {
   const Choice(this.name, {this.price = 0, this.level = 0});
   final Words name;
-  final double price;
+  final int price;
   final int level;
 }
 
 const cafeSizes = [
   Choice(Words('وسط', 'Medium'), level: 34),
-  Choice(Words('كبير', 'Large'), price: 3, level: 67),
-  Choice(Words('كبير جداً', 'Extra large'), price: 5, level: 100),
+  Choice(Words('كبير', 'Large'), price: 300, level: 67),
+  Choice(Words('كبير جداً', 'Extra large'), price: 500, level: 100),
 ];
 
 /// The sugar step as a café menu's modifiers give it.
@@ -125,11 +125,11 @@ const cafeIce = [
 ];
 
 const cafeExtras = [
-  Choice(Words('لؤلؤ', 'Pearls'), price: 3),
-  Choice(Words('بودينغ', 'Pudding'), price: 3),
-  Choice(Words('رغوة الحليب', 'Milk foam'), price: 4),
-  Choice(Words('جيلي العشب', 'Grass jelly'), price: 3),
-  Choice(Words('جيلي جوز الهند', 'Coconut jelly'), price: 3),
+  Choice(Words('لؤلؤ', 'Pearls'), price: 300),
+  Choice(Words('بودينغ', 'Pudding'), price: 300),
+  Choice(Words('رغوة الحليب', 'Milk foam'), price: 400),
+  Choice(Words('جيلي العشب', 'Grass jelly'), price: 300),
+  Choice(Words('جيلي جوز الهند', 'Coconut jelly'), price: 300),
 ];
 
 /// The choices a drink starts with: no size yet, full sugar, normal ice.

@@ -154,7 +154,8 @@ class Cup extends StatelessWidget {
 /// A café price: the riyal sign, then the serif figures (`.kc-price`).
 class CPrice extends StatelessWidget {
   const CPrice(this.amount, {super.key, this.size = .75 * kEm, this.color, this.prefix = ''});
-  final double amount;
+  /// In halalas.
+  final int amount;
   final double size;
   final Color? color;
   final String prefix;
@@ -195,8 +196,8 @@ class CChip extends StatelessWidget {
 class CGo extends StatelessWidget {
   const CGo({super.key, required this.label, required this.amount, this.lead = '', required this.onTap, this.height = 2.2 * kEm, this.centered = false, this.labelSize = .55 * kEm, this.radius = .6 * kEm});
   final String label;
-  /// The amount at the bar's end, and what goes before it ("· ").
-  final double amount;
+  /// The amount at the bar's end in halalas, and what goes before it ("· ").
+  final int amount;
   final String lead;
   final VoidCallback? onTap;
   final double height;

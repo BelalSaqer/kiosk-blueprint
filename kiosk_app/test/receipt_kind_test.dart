@@ -17,8 +17,8 @@ import 'support/flow_harness.dart';
 final _catalog = loadCatalog();
 final _order = PaidOrder(
   number: 'A-007',
-  lines: [CartLine(key: 'classic', name: const Words('برجر كلاسيك', 'Classic burger'), art: '🍔', unitPrice: 24, options: const [])],
-  total: 24,
+  lines: [CartLine(key: 'classic', name: const Words('برجر كلاسيك', 'Classic burger'), art: '🍔', unitPrice: 2400, options: const [])],
+  total: 2400,
   type: OrderType.takeAway,
   at: DateTime(2026, 11, 30, 12),
 );

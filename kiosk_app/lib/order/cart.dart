@@ -31,25 +31,28 @@ class CartLine {
   final String key;
   final Words name;
   final String art;
-  final double unitPrice;
+  /// In halalas, like every amount (see money.dart).
+  final int unitPrice;
   final List<Words> options;
   final int? kcal;
   final CafeChoices? cafe;
   int qty;
 
-  double get total => unitPrice * qty;
+  int get total => unitPrice * qty;
 }
 
-/// VAT inside a price that includes it: total × 15 ÷ 115, to the halala.
-double vatIncluded(double total) => (total * 15 / 115 * 100).roundToDouble() / 100;
+/// VAT inside a price that includes it: total × 15 ÷ 115, rounded to the nearest
+/// halala, in whole numbers (total and VAT in halalas, total ≥ 0). It is never
+/// exactly half a halala: 30 × total is a multiple of 10 and 115 is not.
+int vatIncluded(int total) => (total * 30 + 115) ~/ 230;
 
 /// The customer's order.
 class Cart {
   final List<CartLine> lines = [];
 
   int get count => lines.fold(0, (n, l) => n + l.qty);
-  double get total => lines.fold(0.0, (s, l) => s + l.total);
-  double get vat => vatIncluded(total);
+  int get total => lines.fold(0, (s, l) => s + l.total);
+  int get vat => vatIncluded(total);
   bool get isEmpty => lines.isEmpty;
 
   int qtyOf(String key) => lines.where((l) => l.key == key).fold(0, (n, l) => n + l.qty);

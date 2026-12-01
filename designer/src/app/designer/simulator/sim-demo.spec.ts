@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEMO_DRINKS, DEMO_PRODUCTS, DemoState, FIXED_CAFE_CART, FIXED_RESTAURANT_CART, reChoose, addLine, cartCount, cartTotal, changeQty, demoMenu, demoStart, demoStep, playHint, removeLine, 
+  DEMO_DRINKS, DEMO_PRODUCTS, DemoState, FIXED_CAFE_CART, FIXED_RESTAURANT_CART, reChoose, addLine, cartCount, cartTotal, changeQty, demoMenu, demoStart, demoStep, money, playHint, removeLine, vatIncluded, 
 } from './sim-demo';
 import { SimCtx } from './sim-context';
 import { KfObject } from '../core/models';
@@ -11,8 +11,8 @@ const lines = (s: DemoState) => s.cart.map((l) => `${l.id}×${l.qty}${l.note ? '
 describe('the demo menus', () => {
   it('start with the items the fixed screens show, in the same order', () => {
     expect(DEMO_PRODUCTS.slice(0, 6).map((p) => [p.en, p.price])).toEqual([
-      ['Classic burger', 24], ['Double burger', 31], ['Chicken burger', 22], ['Steak burger', 29], ['Medium fries', 9], ['Soft drink', 7]]);
-    expect(DEMO_DRINKS.slice(0, 2).map((p) => [p.en, p.price])).toEqual([['Brown Sugar Milk Tea with Pearls', 26], ['Black Milk Tea with Pearls', 22]]);
+      ['Classic burger', 2400], ['Double burger', 3100], ['Chicken burger', 2200], ['Steak burger', 2900], ['Medium fries', 900], ['Soft drink', 700]]);
+    expect(DEMO_DRINKS.slice(0, 2).map((p) => [p.en, p.price])).toEqual([['Brown Sugar Milk Tea with Pearls', 2600], ['Black Milk Tea with Pearls', 2200]]);
   });
   it('have the kiosk\'s 12 products and 15 drinks', () => {
     expect(DEMO_PRODUCTS.length).toBe(12);
@@ -38,7 +38,7 @@ describe('the cart', () => {
   it('counts and totals: 2 × 24 + 31 = 79', () => {
     const c = addLine(addLine(addLine([], classic), classic), double);
     expect(cartCount(c)).toBe(3);
-    expect(cartTotal(c)).toBe(79);
+    expect(cartTotal(c)).toBe(7900);
   });
   it('removes a line at 0, or on 🗑', () => {
     const c = addLine(addLine([], classic), double);
@@ -108,11 +108,11 @@ describe('playHint', () => {
 
 describe('the fixed screens add up', () => {
   it('restaurant: 2 × 24 + 31 + 22 = 101, 4 items', () => {
-    expect(cartTotal(FIXED_RESTAURANT_CART)).toBe(101);
+    expect(cartTotal(FIXED_RESTAURANT_CART)).toBe(10100);
     expect(cartCount(FIXED_RESTAURANT_CART)).toBe(4);
   });
   it('café: 33 + 30 = 63, 2 drinks', () => {
-    expect(cartTotal(FIXED_CAFE_CART)).toBe(63);
+    expect(cartTotal(FIXED_CAFE_CART)).toBe(6300);
     expect(cartCount(FIXED_CAFE_CART)).toBe(2);
   });
 });
@@ -158,5 +158,30 @@ describe('the payment device', () => {
     expect(playHint('restaurant', 'payment', true, false)).toBe('اضغط «ادفع عند الكاشير»');
     expect(playHint('restaurant', 'payment', true)).not.toBe(playHint('restaurant', 'payment', true, false));
     expect(walk(demoStart('cafe', 'payment'), 'pay').screen).toBe('confirmation');
+  });
+});
+
+describe('amounts in whole halalas, as in the kiosk', () => {
+  const line = (id: string, unit: number, qty = 1) => ({ id, ar: id, en: id, unit, qty, art: '', note: null });
+
+  it('are written with two decimals, Latin digits, exactly as the riyal amounts were', () => {
+    expect([money(2400), money(950), money(0), money(123457), money(5)]).toEqual(['24.00', '9.50', '0.00', '1234.57', '0.05']);
+    for (let h = 0; h <= 200000; h++) if (money(h) !== (h / 100).toFixed(2)) throw new Error(`${h}: ${money(h)}`);
+  });
+
+  it('add up exactly where floating point does not', () => {
+    expect(0.1 + 0.2 === 0.3).toBe(false);                     // 0.30000000000000004
+    expect(cartTotal([line('a', 10), line('b', 20)])).toBe(30);
+    const many = Array.from({ length: 1000 }, (_, i) => line(`l${i}`, 10 + (i % 7), 1 + (i % 3)));
+    const expected = many.reduce((s, l) => s + l.unit * l.qty, 0);
+    expect(Number.isInteger(cartTotal(many))).toBe(true);
+    expect(cartTotal(many)).toBe(expected);
+    expect(money(cartTotal(many))).toBe(`${Math.trunc(expected / 100)}.${String(expected % 100).padStart(2, '0')}`);
+  });
+
+  it('VAT: total × 15 ÷ 115 to the halala, the same as the riyal arithmetic gave', () => {
+    expect([2400, 4800, 900, 7900, 10100].map(vatIncluded)).toEqual([313, 626, 117, 1030, 1317]);
+    const old = (riyals: number) => Math.round(((riyals * 15) / 115) * 100) / 100;
+    for (let t = 0; t <= 200000; t++) if (vatIncluded(t) !== Math.round(old(t / 100) * 100)) throw new Error(`VAT of ${money(t)}`);
   });
 });

@@ -44,7 +44,7 @@ const CATEGORIES = [
                 <div class="kb-tile-foot"><span class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(p.price, '+') }}</span></span><span class="kb-plus">+</span></div></div>
             }
             <div class="kb-tile" [class.kb-tile-on]="c.play && c.demo.picked.includes('sundae')" (click)="c.act($event, 'pick:sundae')"><i class="kb-tile-img"><span>🍦</span></i><b>{{ c.L('صنداي', 'Sundae') }}</b>
-              <div class="kb-tile-foot"><span class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(6, '+') }}</span></span><span class="kb-plus">+</span></div></div>
+              <div class="kb-tile-foot"><span class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(600, '+') }}</span></span><span class="kb-plus">+</span></div></div>
           </div>
           <div class="kb-btns">
             <span class="kb-btn kb-btn-red" [class.kf-part]="c.can('userScreens.addOns.addButton')" [class.kf-still]="!c.can('userScreens.addOns.addButton')" [class.kf-hl]="c.on('userScreens.addOns.addButton', 'branding.colors.primary')" (click)="c.go($event, 'userScreens.addOns.addButton', 'addons:add')">
@@ -246,7 +246,7 @@ const CATEGORIES = [
             <b [class.kf-part]="c.can('userScreens.menu.sloganPrimary')" [class.kf-still]="!c.can('userScreens.menu.sloganPrimary')" [class.kf-hl]="c.on('userScreens.menu.sloganPrimary')" (click)="c.go($event, 'userScreens.menu.sloganPrimary')">{{ c.t('userScreens.menu.sloganPrimary') }}</b>
             <small [class.kf-part]="c.can('userScreens.menu.sloganSecondary')" [class.kf-still]="!c.can('userScreens.menu.sloganSecondary')" [class.kf-hl]="c.on('userScreens.menu.sloganSecondary', 'branding.advancedColors.accentSoft')" (click)="c.go($event, 'userScreens.menu.sloganSecondary')">{{ c.t('userScreens.menu.sloganSecondary') }}</small>
             <span class="kb-pricepill">
-              <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(24) }}</span></b>
+              <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(2400) }}</span></b>
               <span class="kb-order" [class.kf-part]="c.can('userScreens.menu.orderButton')" [class.kf-still]="!c.can('userScreens.menu.orderButton')" [class.kf-hl]="c.on('userScreens.menu.orderButton')" (click)="c.go($event, 'userScreens.menu.orderButton', 'add:' + products[0].id)">{{ c.t('userScreens.menu.orderButton') }} {{ c.en ? '→' : '←' }}</span>
             </span>
             <span class="kb-dots kb-dots-top"><i class="on"></i><i></i><i></i><i></i></span>

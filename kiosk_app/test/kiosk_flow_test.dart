@@ -53,7 +53,7 @@ class _Declining implements PaymentDevice {
   @override
   String get provider => 'terminal-a';
   @override
-  Future<PaymentResult> pay(double amount) async => PaymentResult.declined;
+  Future<PaymentResult> pay(int amount) async => PaymentResult.declined;
   @override
   void cancel() {}
 }
@@ -135,7 +135,7 @@ void main() {
     await _tap(tester, 'customise-continue');
     expect(find.text('Add extras'), findsWidgets);
     await _tap(tester, 'opt-0');
-    expect(find.descendant(of: find.byKey(const ValueKey('customise-continue')), matching: find.byWidgetPredicate((w) => w is Money && w.amount == 32)),
+    expect(find.descendant(of: find.byKey(const ValueKey('customise-continue')), matching: find.byWidgetPredicate((w) => w is Money && w.amount == 3200)),
         findsOneWidget);
     await _tap(tester, 'customise-continue');
 

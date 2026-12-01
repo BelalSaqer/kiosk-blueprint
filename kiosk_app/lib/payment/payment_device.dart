@@ -13,9 +13,9 @@ abstract class PaymentDevice {
   /// The design's provider: 'terminal-a' or 'built-in-reader'.
   String get provider;
 
-  /// Asks the reader for [amount] SAR. Completes when the card is approved or
+  /// Asks the reader for [amount] halalas (2400 is 24.00 SAR). Completes when the card is approved or
   /// declined, or when the reader gives up (timeout).
-  Future<PaymentResult> pay(double amount);
+  Future<PaymentResult> pay(int amount);
 
   /// The customer left the payment: stop waiting for a card.
   void cancel();
@@ -31,7 +31,7 @@ class DemoPaymentDevice implements PaymentDevice {
   Timer? _timer;
 
   @override
-  Future<PaymentResult> pay(double amount) {
+  Future<PaymentResult> pay(int amount) {
     cancel();
     final job = Completer<PaymentResult>();
     _timer = Timer(const Duration(seconds: 2), () => job.complete(PaymentResult.approved));

@@ -131,8 +131,8 @@ class _Fact extends StatelessWidget {
   const _Fact({required this.label, this.value = '', this.amount});
   final String label;
   final String value;
-  /// An amount instead of [value], with the riyal sign.
-  final double? amount;
+  /// An amount in halalas instead of [value], with the riyal sign.
+  final int? amount;
 
   @override
   Widget build(BuildContext context) {

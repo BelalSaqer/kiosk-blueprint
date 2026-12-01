@@ -1,15 +1,17 @@
 import { Component, Input } from '@angular/core';
 import { SimCtx } from './sim-context';
+import { money, vatIncluded } from './sim-demo';
 
 interface Line { ar: string; en: string; }
+/** Amounts in halalas. */
 interface Priced extends Line { price: number; }
 interface Item extends Line { size: Line | null; base: number; extras: Priced[]; parts: Priced[]; qty: number; }
 
 const ITEMS: Item[] = [
-  { ar: 'وجبة كرسبي تشيكن', en: 'Crispy Chicken Meal', size: { ar: 'وسط', en: 'Medium' }, base: 32,
-    extras: [{ ar: 'اضافة لحم بقري مقدد', en: 'Add Beef Bacon', price: 3 }],
+  { ar: 'وجبة كرسبي تشيكن', en: 'Crispy Chicken Meal', size: { ar: 'وسط', en: 'Medium' }, base: 3200,
+    extras: [{ ar: 'اضافة لحم بقري مقدد', en: 'Add Beef Bacon', price: 300 }],
     parts: [{ ar: 'بطاطس وسط', en: 'Medium Fries', price: 0 }, { ar: 'مشروب غازي وسط', en: 'Medium Soft Drink', price: 0 }], qty: 1 },
-  { ar: 'صوص ثوم', en: 'Garlic Sauce', size: null, base: 2, extras: [], parts: [], qty: 1 },
+  { ar: 'صوص ثوم', en: 'Garlic Sauce', size: null, base: 200, extras: [], parts: [], qty: 1 },
 ];
 
 /**
@@ -71,19 +73,19 @@ const ITEMS: Item[] = [
         @for (it of shown(); track $index) {
           <div class="kx-r-item">
             <b>{{ it.ar }}</b>
-            <span class="kx-r-row" dir="ltr"><strong>{{ it.en }}</strong><strong>{{ lineTotal(it).toFixed(2) }}</strong></span>
+            <span class="kx-r-row" dir="ltr"><strong>{{ it.en }}</strong><strong>{{ money(lineTotal(it)) }}</strong></span>
             @if (it.size) { <small>{{ it.size.ar }} · <span dir="ltr">{{ it.size.en }}</span></small> }
-            @for (x of it.extras; track x.en) { <small>{{ x.ar }}</small><small dir="ltr">{{ x.en }} +{{ x.price.toFixed(2) }}</small> }
+            @for (x of it.extras; track x.en) { <small>{{ x.ar }}</small><small dir="ltr">{{ x.en }} +{{ money(x.price) }}</small> }
             @for (p of it.parts; track p.en) { <small>+ {{ p.ar }}</small><small dir="ltr">+ {{ p.en }}</small> }
-            <small>الكمية: {{ it.qty }} × {{ unitTotal(it).toFixed(2) }} ر.س | الضريبة: 15%</small>
+            <small>الكمية: {{ it.qty }} × {{ money(unitTotal(it)) }} ر.س | الضريبة: 15%</small>
           </div>
         }
         <hr />
         <div class="kx-r-totals">
-          <span><b>الإجمالي قبل الضريبة</b><i dir="ltr"><em>Total excl. VAT</em><em>{{ (total - vat).toFixed(2) }}</em></i></span>
-          <span><b>ضريبة القيمة المضافة 15%</b><i dir="ltr"><em>VAT 15%</em><em>{{ vat.toFixed(2) }}</em></i></span>
-          <span class="kx-r-grand"><b>الإجمالي شامل الضريبة</b><i dir="ltr"><em>TOTAL INCL. VAT</em><em>{{ total.toFixed(2) }}</em></i></span>
-          <span><b>طريقة الدفع: {{ c.cardOn() ? 'بطاقة' : 'عند الكاشير' }}</b><i dir="ltr"><em>Payment: {{ c.cardOn() ? 'card' : 'at the cashier' }}</em><em>{{ total.toFixed(2) }}</em></i></span>
+          <span><b>الإجمالي قبل الضريبة</b><i dir="ltr"><em>Total excl. VAT</em><em>{{ money(total - vat) }}</em></i></span>
+          <span><b>ضريبة القيمة المضافة 15%</b><i dir="ltr"><em>VAT 15%</em><em>{{ money(vat) }}</em></i></span>
+          <span class="kx-r-grand"><b>الإجمالي شامل الضريبة</b><i dir="ltr"><em>TOTAL INCL. VAT</em><em>{{ money(total) }}</em></i></span>
+          <span><b>طريقة الدفع: {{ c.cardOn() ? 'بطاقة' : 'عند الكاشير' }}</b><i dir="ltr"><em>Payment: {{ c.cardOn() ? 'card' : 'at the cashier' }}</em><em>{{ money(total) }}</em></i></span>
           <span><b>الباقي</b><i dir="ltr"><em>Change</em><em>0.00</em></i></span>
         </div>
         @if (taxInvoice()) {
@@ -113,8 +115,10 @@ export class KfSimReceiptComponent {
     return this.c.demo.cart.map((l) => ({ ar: l.ar, en: l.en, size: l.note, base: l.unit, extras: [], parts: [], qty: l.qty }));
   }
   get total() { return this.shown().reduce((s, it) => s + this.lineTotal(it), 0); }
-  /** VAT out of a price that includes it: total × 15 ÷ 115. */
-  get vat() { return Math.round(((this.total * 15) / 115) * 100) / 100; }
+  /** VAT out of a price that includes it: total × 15 ÷ 115, to the halala. */
+  get vat() { return vatIncluded(this.total); }
+  /** An amount in halalas as the receipt writes it. */
+  readonly money = money;
   readonly invoiceNo: string;
   readonly issued: string;
 

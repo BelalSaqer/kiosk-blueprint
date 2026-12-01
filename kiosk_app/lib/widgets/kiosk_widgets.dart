@@ -279,7 +279,8 @@ class SarSign extends StatelessWidget {
 /// between the sign and the number ("⃁ +3.00"); [signColor] tints the sign only.
 class Money extends StatelessWidget {
   const Money(this.amount, {super.key, required this.style, this.prefix = '', this.sign = true, this.signColor});
-  final double amount;
+  /// In halalas.
+  final int amount;
   final TextStyle style;
   final String prefix;
   final bool sign;
