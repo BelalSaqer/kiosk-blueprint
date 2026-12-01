@@ -24,6 +24,8 @@ A guided web designer for a restaurant's self-order kiosk, a small server that k
 - One self-contained design file (settings and media together) for kiosks and backups
 - Kiosk staff screens behind a PIN: status, load a design, built-in presets, change PIN
 - Two kiosk layouts (restaurant and café) with menu, add-ons or step-by-step customising, cart, demo payment, confirmation and an on-screen receipt
+- Arabic screens read in Arabic-Indic digits; prices show the riyal sign to the left of the number; the receipt stays a simplified tax invoice when the seller details are complete
+- The catalog sets every limit: the designer, its preview and the kiosk read the same defaults and bounds
 
 ## Architecture
 
@@ -61,7 +63,7 @@ cd server
 dotnet run
 ```
 
-Designs are kept in `server/App_Data/` (one JSON file per design, media next to them). Use another folder with `--Designer:DataPath=<folder>`. To let kiosks on the network read designs, listen on the network: `dotnet run --urls http://0.0.0.0:5100`. Designs can still be changed only from the server's own computer; to allow changes from other computers on a trusted network, add `--Designer:AllowRemoteEdits=true`. There is no sign-in: do not expose the server to the internet.
+Designs are kept in `server/App_Data/` (one JSON file per design, media next to them). Use another folder with `--Designer:DataPath=<folder>`. To let kiosks on the network read designs, listen on the network: `dotnet run --urls http://0.0.0.0:5100`. Designs can still be changed only from the server's own computer; to allow changes from other computers on a trusted network, add `--Designer:AllowRemoteEdits=true` together with the server's network address or name, for example `--Designer:EditHosts=192.168.1.20`. There is no sign-in: do not expose the server to the internet.
 
 **2. Designer in development** (port 4200; start the server first).
 
@@ -106,10 +108,13 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 | Suite | Tests | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 484 in 18 files | `cd designer && npm test` |
+| Designer (Vitest) | 547 in 19 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
-| Kiosk app (flutter_test) | 35 in 3 files | `cd kiosk_app && flutter test` |
-| Server | build check | `cd server && dotnet build` |
+| Kiosk app (flutter_test) | 133 in 13 files | `cd kiosk_app && flutter test` |
+| Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
+| Server (xUnit) | 50 in 3 files | `dotnet test server.Tests` (from the repository root) |
+
+The kiosk's flow tests run on a fake clock, so every countdown is checked to the second. More in [Testing](docs/TECHNICAL.md#6-testing).
 
 ## Screenshots
 
@@ -132,7 +137,7 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 ## My role
 
-I turned the editor into a guided seven-step designer with a live preview, a four-colour palette with derived shades and contrast checks, manual save, and an in-preview test order. I cleaned the designer's architecture into a pure core layer with a layer-check script (`npm run check:layers`). Later I integrated a production kiosk app with this designer through a single data-source interface, a local-only network guard and theme getters, verified with pixel comparison; that integration code is not included here. I also added a server-less demo build (browser storage, IndexedDB media) for the live demo.
+I turned the editor into a guided seven-step designer with a live preview, a four-colour palette with derived shades and contrast checks, manual save, and an in-preview test order. I cleaned the designer's architecture into a pure core layer with a layer-check script (`npm run check:layers`). Later I integrated a production kiosk app with this designer through a single data-source interface, a local-only network guard and theme getters, verified with pixel comparison. That production kiosk app, and the tests I added to it, are private and not in this repository; this repository is a brand-free sample. I also added a server-less demo build (browser storage, IndexedDB media) for the live demo.
 
 ---
 
