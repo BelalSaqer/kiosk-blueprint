@@ -116,6 +116,18 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 The kiosk's flow tests run on a fake clock, so every countdown is checked to the second. More in [Testing](docs/TECHNICAL.md#6-testing).
 
+## Contributing
+
+Format and check before a commit; CI runs the same checks on every push.
+
+| Part | Format | Check |
+| --- | --- | --- |
+| Designer | `npm run format` | `npm run format:check`, `npm run lint` |
+| Kiosk app | `dart format lib test` | `dart format --set-exit-if-changed lib test`, `flutter analyze` |
+| Server | `dotnet format server` and `dotnet format server.Tests` | `dotnet format <project> --verify-no-changes` |
+
+The commits that only reformatted the code are listed in `.git-blame-ignore-revs`; to have `git blame` skip them, run once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
 ## Screenshots
 
 | | | |
