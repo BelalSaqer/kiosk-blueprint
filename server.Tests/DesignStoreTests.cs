@@ -230,6 +230,7 @@ public sealed class DesignStoreTests : IDisposable
     [Fact(Timeout = 15_000)]
     public async Task A_save_cannot_land_between_a_delete_listing_the_media_in_use_and_deleting_the_rest()
     {
+        var ct = TestContext.Current.CancellationToken;   // here, so the Timeout can stop the test (xUnit1069)
         var old = await Upload();
         Age(old, TimeSpan.FromDays(2));                           // an orphan old enough to go
         var b = await store.CreateAsync("B", null, "neutral", new JsonObject());
@@ -240,11 +241,11 @@ public sealed class DesignStoreTests : IDisposable
         {
             // The delete has listed the media in use (old is not one of them). B is saved now, using old.
             save = store.SaveAsync(b, DraftUsing(old));
-            savedInside = await Task.WhenAny(save, Task.Delay(500, Ct)) == save;
+            savedInside = await Task.WhenAny(save, Task.Delay(500, ct)) == save;
         };
 
-        await store.DeleteAsync(doomed).WaitAsync(Wait, Ct);
-        await save!.WaitAsync(Wait, Ct);
+        await store.DeleteAsync(doomed).WaitAsync(Wait, ct);
+        await save!.WaitAsync(Wait, ct);
 
         // Had the save landed in between, B would now point at a file the delete went on to remove.
         Assert.False(savedInside, "a save finished between the list of media in use and the deletes");
@@ -293,6 +294,7 @@ public sealed class DesignStoreTests : IDisposable
     [Fact(Timeout = 15_000)]
     public async Task A_delete_while_a_design_file_is_read_neither_fails_nor_cuts_the_file()
     {
+        var ct = TestContext.Current.CancellationToken;   // here, so the Timeout can stop the test (xUnit1069)
         var png = Bytes.Png(50_000);
         var m = await Upload(png);
         Age(m, TimeSpan.FromDays(2));
@@ -301,10 +303,10 @@ public sealed class DesignStoreTests : IDisposable
         {
             // The file is open and the gate released: the design is deleted meanwhile, so its picture
             // is an old orphan the delete tries to remove.
-            await store.DeleteAsync(reading).WaitAsync(Wait, Ct);
+            await store.DeleteAsync(reading).WaitAsync(Wait, ct);
         };
 
-        var file = await store.FileAsync(reading).WaitAsync(Wait, Ct);
+        var file = await store.FileAsync(reading).WaitAsync(Wait, ct);
 
         var data = file["media"]![m.ToString()]!["data"]!.GetValue<string>();
         Assert.Equal(png, Convert.FromBase64String(data[(data.IndexOf(',') + 1)..]));   // read whole
@@ -312,7 +314,7 @@ public sealed class DesignStoreTests : IDisposable
         {
             Assert.NotNull(await store.MediaInfoAsync(m));         // open while the delete ran: kept for the next one
             store.BeforeFileRead = null;
-            await store.DeleteAsync(await store.CreateAsync("Next", null, null, new JsonObject())).WaitAsync(Wait, Ct);
+            await store.DeleteAsync(await store.CreateAsync("Next", null, null, new JsonObject())).WaitAsync(Wait, ct);
         }
         Assert.Null(await store.MediaInfoAsync(m));                // gone (at once elsewhere, at the next delete on Windows)
     }
@@ -322,6 +324,7 @@ public sealed class DesignStoreTests : IDisposable
     [Fact(Timeout = 15_000)]
     public async Task A_rename_cannot_put_back_the_draft_a_save_replaced_meanwhile()
     {
+        var ct = TestContext.Current.CancellationToken;   // here, so the Timeout can stop the test (xUnit1069)
         var id = await store.CreateAsync("Old name", null, "neutral", new JsonObject { ["v"] = 1 });
         Task? save = null;
         var savedInside = false;
@@ -330,11 +333,11 @@ public sealed class DesignStoreTests : IDisposable
             store.AfterChangeRead = null;
             // The rename has read the design (draft v1). A save of draft v2 comes now.
             save = store.SaveAsync(id, new JsonObject { ["v"] = 2 });
-            savedInside = await Task.WhenAny(save, Task.Delay(500, Ct)) == save;
+            savedInside = await Task.WhenAny(save, Task.Delay(500, ct)) == save;
         };
 
-        await store.RenameAsync(id, "New name", null).WaitAsync(Wait, Ct);
-        await save!.WaitAsync(Wait, Ct);
+        await store.RenameAsync(id, "New name", null).WaitAsync(Wait, ct);
+        await save!.WaitAsync(Wait, ct);
 
         var d = await store.GetAsync(id);
         Assert.Equal("New name", d.Name);
@@ -345,6 +348,7 @@ public sealed class DesignStoreTests : IDisposable
     [Fact(Timeout = 15_000)]
     public async Task A_save_cannot_bring_back_a_design_deleted_meanwhile()
     {
+        var ct = TestContext.Current.CancellationToken;   // here, so the Timeout can stop the test (xUnit1069)
         var id = await store.CreateAsync("A", null, "neutral", new JsonObject());
         Task? delete = null;
         var deletedInside = false;
@@ -352,11 +356,11 @@ public sealed class DesignStoreTests : IDisposable
         {
             store.AfterChangeRead = null;
             delete = store.DeleteAsync(id);                              // the save has read the design
-            deletedInside = await Task.WhenAny(delete, Task.Delay(500, Ct)) == delete;
+            deletedInside = await Task.WhenAny(delete, Task.Delay(500, ct)) == delete;
         };
 
-        await store.SaveAsync(id, new JsonObject { ["v"] = 2 }).WaitAsync(Wait, Ct);
-        await delete!.WaitAsync(Wait, Ct);
+        await store.SaveAsync(id, new JsonObject { ["v"] = 2 }).WaitAsync(Wait, ct);
+        await delete!.WaitAsync(Wait, ct);
 
         Assert.False(File.Exists(DesignFile(id)), "the save wrote back a design deleted meanwhile");
         Assert.Equal(404, (await Assert.ThrowsAsync<StoreException>(() => store.GetAsync(id))).Status);
@@ -366,6 +370,7 @@ public sealed class DesignStoreTests : IDisposable
     [Fact(Timeout = 15_000)]
     public async Task A_delete_cannot_remove_the_media_of_a_copy_being_made()
     {
+        var ct = TestContext.Current.CancellationToken;   // here, so the Timeout can stop the test (xUnit1069)
         var m = await Upload();
         Age(m, TimeSpan.FromDays(2));
         var source = await store.CreateAsync("Source", null, "neutral", DraftUsing(m));
@@ -376,11 +381,11 @@ public sealed class DesignStoreTests : IDisposable
             store.AfterChangeRead = null;
             // The duplicate has read the source. Deleting it now would leave m used by nobody yet.
             delete = store.DeleteAsync(source);
-            deletedInside = await Task.WhenAny(delete, Task.Delay(500, Ct)) == delete;
+            deletedInside = await Task.WhenAny(delete, Task.Delay(500, ct)) == delete;
         };
 
-        var copy = await store.DuplicateAsync(source, "Copy").WaitAsync(Wait, Ct);
-        await delete!.WaitAsync(Wait, Ct);
+        var copy = await store.DuplicateAsync(source, "Copy").WaitAsync(Wait, ct);
+        await delete!.WaitAsync(Wait, ct);
 
         Assert.False(File.Exists(DesignFile(source)));
         Assert.NotNull(await store.MediaInfoAsync(m));                  // the copy uses it, so the delete kept it
