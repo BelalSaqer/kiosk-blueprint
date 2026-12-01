@@ -76,8 +76,12 @@ export function issueOwner(catalog: KfCatalog, issue: KfIssue): KfProperty | und
 const GROUP_LABEL: Record<string, KfWords & { hintAr?: string; hintEn?: string }> = {
   brand: { ar: 'العلامة', en: 'Brand' },
   colors: { ar: 'الألوان', en: 'Colours' },
-  advancedColors: { ar: 'ألوان متقدمة (اختيارية)', en: 'Advanced colours (optional)',
-    hintAr: 'الفارغ يُحسب من الألوان الأساسية كما يفعل الكشك.', hintEn: 'Left empty, each is worked out from the main colours, as the kiosk does.' },
+  advancedColors: {
+    ar: 'ألوان متقدمة (اختيارية)',
+    en: 'Advanced colours (optional)',
+    hintAr: 'الفارغ يُحسب من الألوان الأساسية كما يفعل الكشك.',
+    hintEn: 'Left empty, each is worked out from the main colours, as the kiosk does.',
+  },
   welcome: { ar: 'الترحيب ونوع الطلب', en: 'Welcome and order type' },
   menu: { ar: 'المنيو', en: 'Menu' },
   'userScreens.payment': { ar: 'صفحة الدفع', en: 'Payment page' },
@@ -96,11 +100,19 @@ const GROUP_LABEL: Record<string, KfWords & { hintAr?: string; hintEn?: string }
   camera: { ar: 'الكاميرا', en: 'Camera' },
   scanner: { ar: 'الماسح', en: 'Scanner' },
   payment: { ar: 'جهاز الدفع', en: 'Payment device' },
-  led: { ar: 'ألوان ضوء الحالة', en: 'Status light colours',
-    hintAr: 'لون ونمط كل حالة، والأولوية عند اجتماع أكثر من حالة.', hintEn: 'Each condition’s colour and pattern, and which wins when several hold.' },
+  led: {
+    ar: 'ألوان ضوء الحالة',
+    en: 'Status light colours',
+    hintAr: 'لون ونمط كل حالة، والأولوية عند اجتماع أكثر من حالة.',
+    hintEn: 'Each condition’s colour and pattern, and which wins when several hold.',
+  },
   receipt: { ar: 'الفاتورة المطبوعة', en: 'Printed invoice' },
-  seller: { ar: 'بيانات البائع', en: 'Seller details',
-    hintAr: 'للفاتورة الضريبية المبسطة: الاسم والعنوان والرقم الضريبي.', hintEn: 'For a simplified tax invoice: name, address and VAT number.' },
+  seller: {
+    ar: 'بيانات البائع',
+    en: 'Seller details',
+    hintAr: 'للفاتورة الضريبية المبسطة: الاسم والعنوان والرقم الضريبي.',
+    hintEn: 'For a simplified tax invoice: name, address and VAT number.',
+  },
 };
 
 export function groupLabel(section: string, group: string): KfWords & { hintAr?: string; hintEn?: string } {
@@ -120,7 +132,11 @@ export function pickWords(v: unknown, en: boolean): string {
 
 // ── Colours as the kiosk works them out ───────────────────────────────────
 
-interface Rgb { r: number; g: number; b: number; }
+interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
 
 export function parseHex(v: unknown): Rgb | null {
   if (typeof v !== 'string') return null;
@@ -131,13 +147,19 @@ export function parseHex(v: unknown): Rgb | null {
 }
 
 function toHex(c: Rgb): string {
-  const h = (x: number) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0');
+  const h = (x: number) =>
+    Math.round(Math.max(0, Math.min(255, x)))
+      .toString(16)
+      .padStart(2, '0');
   return `#${h(c.r)}${h(c.g)}${h(c.b)}`.toUpperCase();
 }
 
 function toHsl({ r, g, b }: Rgb): [number, number, number] {
-  const R = r / 255, G = g / 255, B = b / 255;
-  const max = Math.max(R, G, B), min = Math.min(R, G, B);
+  const R = r / 255,
+    G = g / 255,
+    B = b / 255;
+  const max = Math.max(R, G, B),
+    min = Math.min(R, G, B);
   const l = (max + min) / 2;
   if (max === min) return [0, 0, l];
   const d = max - min;
@@ -165,15 +187,18 @@ export function shade(hex: string, amount: number): string {
 
 /** a moved t of the way towards b. */
 export function mix(a: string, b: string, t: number): string {
-  const x = parseHex(a), y = parseHex(b);
+  const x = parseHex(a),
+    y = parseHex(b);
   if (!x || !y) return a;
   return toHex({ r: x.r + (y.r - x.r) * t, g: x.g + (y.g - x.g) * t, b: x.b + (y.b - x.b) * t });
 }
 
 /** The kiosk's colour tokens from a design: the main colours, and each advanced one given or worked out. */
 export function paletteOf(config: unknown): Record<string, string> {
-  const col = (k: string, fb: string) => (parseHex(getPath(config, `branding.colors.${k}`)) ? (getPath(config, `branding.colors.${k}`) as string) : fb);
-  const adv = (k: string, derived: string) => (parseHex(getPath(config, `branding.advancedColors.${k}`)) ? (getPath(config, `branding.advancedColors.${k}`) as string) : derived);
+  const col = (k: string, fb: string) =>
+    parseHex(getPath(config, `branding.colors.${k}`)) ? (getPath(config, `branding.colors.${k}`) as string) : fb;
+  const adv = (k: string, derived: string) =>
+    parseHex(getPath(config, `branding.advancedColors.${k}`)) ? (getPath(config, `branding.advancedColors.${k}`) as string) : derived;
   const primary = col('primary', '#0F6B6B');
   const onPrimary = col('onPrimary', '#FFFFFF');
   const secondary = col('secondary', '#17323A');
@@ -183,7 +208,14 @@ export function paletteOf(config: unknown): Record<string, string> {
   const textMuted = col('textMuted', '#4C5960');
   const border = col('border', '#E2DDD3');
   return {
-    primary, onPrimary, secondary, accent, background, surface, textMuted, border,
+    primary,
+    onPrimary,
+    secondary,
+    accent,
+    background,
+    surface,
+    textMuted,
+    border,
     text: col('text', '#1E2B31'),
     success: col('success', '#2C7A51'),
     highlightAccent: col('highlightAccent', '#E07A5F'),

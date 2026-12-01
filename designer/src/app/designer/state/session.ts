@@ -35,8 +35,10 @@ export function saveState(dirty: boolean, saving: boolean, failed: boolean): KfS
 
 export function saveStateText(state: KfSaveState): KfWords {
   return {
-    saved: { ar: 'محفوظ', en: 'Saved' }, dirty: { ar: 'غير محفوظ', en: 'Not saved' },
-    saving: { ar: 'جارٍ الحفظ…', en: 'Saving…' }, failed: { ar: 'تعذّر الحفظ', en: "Couldn't save" },
+    saved: { ar: 'محفوظ', en: 'Saved' },
+    dirty: { ar: 'غير محفوظ', en: 'Not saved' },
+    saving: { ar: 'جارٍ الحفظ…', en: 'Saving…' },
+    failed: { ar: 'تعذّر الحفظ', en: "Couldn't save" },
   }[state];
 }
 
@@ -46,7 +48,7 @@ export function saveStateText(state: KfSaveState): KfWords {
  */
 export function saveErrorText(status: number, serverMessage: string | null, arabic: boolean): string {
   if (status < 500 && serverMessage) return serverMessage;
-  return arabic ? 'تعذّر الحفظ، أرجع الخادم خطأ. حاول مرة أخرى.' : 'Couldn\'t save: the server returned an error. Please try again.';
+  return arabic ? 'تعذّر الحفظ، أرجع الخادم خطأ. حاول مرة أخرى.' : "Couldn't save: the server returned an error. Please try again.";
 }
 
 /** Leaving asks first, unless nothing changed or the next page edits the same design (a step, or a page of All settings). */
@@ -86,7 +88,10 @@ export class KfEditorSession {
   readonly tick = signal(0);
   /** Moves whenever a media file's details come in (or fail), for what is worked out from them. */
   readonly mediaTick = signal(0);
-  readonly dirty = computed(() => { this.tick(); return !!this.design() && JSON.stringify(this.draft) !== this.saved(); });
+  readonly dirty = computed(() => {
+    this.tick();
+    return !!this.design() && JSON.stringify(this.draft) !== this.saved();
+  });
   /** The language the simulator shows. */
   readonly en = signal(false);
 
@@ -101,7 +106,10 @@ export class KfEditorSession {
   /** The draft as it was when a save last failed; cleared by a save that works. */
   private readonly failedDraft = signal<string | null>(null);
   /** The last save failed and nothing has changed since. */
-  readonly failed = computed(() => { this.tick(); return this.failedDraft() !== null && this.failedDraft() === JSON.stringify(this.draft); });
+  readonly failed = computed(() => {
+    this.tick();
+    return this.failedDraft() !== null && this.failedDraft() === JSON.stringify(this.draft);
+  });
   readonly saveState = computed(() => saveState(this.dirty(), this.saving(), this.failed()));
 
   // Validation
@@ -120,8 +128,14 @@ export class KfEditorSession {
 
   // The steps: which were opened on this device (view only: never part of the design).
   readonly visited = signal<ReadonlySet<KfStepId>>(new Set());
-  readonly issuesByStep = computed(() => { const c = this.catalog(); return c ? issuesByStep(c, this.issues() ?? []) : new Map<KfStepId | 'staff', KfIssue[]>(); });
-  readonly statuses = computed(() => { const c = this.catalog(); return c ? stepStatuses(c, this.issues() ?? [], this.visited()) : null; });
+  readonly issuesByStep = computed(() => {
+    const c = this.catalog();
+    return c ? issuesByStep(c, this.issues() ?? []) : new Map<KfStepId | 'staff', KfIssue[]>();
+  });
+  readonly statuses = computed(() => {
+    const c = this.catalog();
+    return c ? stepStatuses(c, this.issues() ?? [], this.visited()) : null;
+  });
 
   constructor() {
     effect((onCleanup) => {
@@ -161,7 +175,10 @@ export class KfEditorSession {
     media.setUrls(await this.store.mediaUrls(this.draft));
     // The saved files' details, without holding up the load; a failed request leaves each file known as failed.
     const ids = [...mediaIdsOf(this.draft)];
-    this.store.mediaInfo(this.draft).then((info) => media.setInfo(info, ids), () => media.setInfo(new Map(), ids));
+    this.store.mediaInfo(this.draft).then(
+      (info) => media.setInfo(info, ids),
+      () => media.setInfo(new Map(), ids),
+    );
     this.design.set(d);
     this.en.set(startsInEnglish(this.draft));
     this.tick.update((n) => n + 1);
@@ -209,8 +226,10 @@ export class KfEditorSession {
       this.info.set(this.s.t('تم الحفظ.', 'Saved.'));
       return true;
     } catch (e) {
-      if (e instanceof KfHttpError) { this.error.set(saveErrorText(e.status, e.serverMessage, this.s.arabic())); this.errorCode.set(e.status); }
-      else this.error.set(errorText(e));
+      if (e instanceof KfHttpError) {
+        this.error.set(saveErrorText(e.status, e.serverMessage, this.s.arabic()));
+        this.errorCode.set(e.status);
+      } else this.error.set(errorText(e));
       this.failedDraft.set(JSON.stringify(this.draft));
       return false;
     } finally {
@@ -236,13 +255,19 @@ export class KfEditorSession {
   async download() {
     const id = this.id;
     if (!id || !(await this.save())) return;
-    try { await this.store.download(id); } catch (e) { this.error.set(errorText(e)); }
+    try {
+      await this.store.download(id);
+    } catch (e) {
+      this.error.set(errorText(e));
+    }
   }
 
   // ── The live check ──
 
   /** Checks the design by itself after each edit, instead of on demand. */
-  enableLive() { this.live = true; }
+  enableLive() {
+    this.live = true;
+  }
 
   private scheduleLive() {
     clearTimeout(this.liveTimer);
@@ -274,25 +299,38 @@ export class KfEditorSession {
     this.issuesStale.set(false);
   }
 
-  issuesFor(path: string): KfIssue[] { return this.issuesStale() ? NO_ISSUES : this.issueMap.get(path) ?? NO_ISSUES; }
+  issuesFor(path: string): KfIssue[] {
+    return this.issuesStale() ? NO_ISSUES : (this.issueMap.get(path) ?? NO_ISSUES);
+  }
 
   // ── The steps opened ──
 
   private readVisited(id: string): KfStepId[] {
-    try { return parseVisited(localStorage.getItem(VISITED_KEY + id)); } catch { return []; }
+    try {
+      return parseVisited(localStorage.getItem(VISITED_KEY + id));
+    } catch {
+      return [];
+    }
   }
 
   markVisited(step: KfStepId) {
     if (this.visited().has(step)) return;
     const next = new Set(this.visited()).add(step);
     this.visited.set(next);
-    try { localStorage.setItem(VISITED_KEY + this.id, JSON.stringify([...next])); } catch { /* private mode */ }
+    try {
+      localStorage.setItem(VISITED_KEY + this.id, JSON.stringify([...next]));
+    } catch {
+      /* private mode */
+    }
   }
 
   // ── Leaving with unsaved changes ──
 
   onUnload(e: BeforeUnloadEvent) {
-    if (this.dirty()) { e.preventDefault(); e.returnValue = ''; }
+    if (this.dirty()) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   }
 
   /** Leaving asks first, unless the next page keeps this session. */
@@ -310,4 +348,5 @@ export class KfEditorSession {
 }
 
 /** Asks before a page with unsaved changes is left. */
-export const kfUnsavedGuard: CanDeactivateFn<{ canLeave(nextUrl: string): boolean | Promise<boolean> }> = (c, _route, _state, next) => c.canLeave(next.url);
+export const kfUnsavedGuard: CanDeactivateFn<{ canLeave(nextUrl: string): boolean | Promise<boolean> }> = (c, _route, _state, next) =>
+  c.canLeave(next.url);

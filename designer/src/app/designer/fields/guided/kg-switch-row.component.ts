@@ -20,5 +20,9 @@ export class KgSwitchRowComponent {
   readonly s = inject(Lang);
   readonly field = input.required<KfFieldHandle>();
   readonly icon = computed(() => guidedField(this.field().prop.path)?.icon);
-  hint() { const p = this.field().prop; const w = guidedField(p.path)?.hint ?? p.help; return w ? this.s.t(w.ar, w.en) : ''; }
+  hint() {
+    const p = this.field().prop;
+    const w = guidedField(p.path)?.hint ?? p.help;
+    return w ? this.s.t(w.ar, w.en) : '';
+  }
 }

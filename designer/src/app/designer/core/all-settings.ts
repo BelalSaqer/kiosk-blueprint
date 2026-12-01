@@ -20,24 +20,70 @@ export interface KfAllPage {
 }
 
 export const ALL_PAGES: KfAllPage[] = [
-  { id: 'brand', group: 'customer', label: { ar: 'العلامة واللغات', en: 'Brand & languages' },
-    groups: ['userScreens.brand', 'userScreens.languages'], screen: 'welcome' },
-  { id: 'colors', group: 'customer', label: { ar: 'الألوان', en: 'Colours' },
-    groups: ['userScreens.colors'], screen: 'welcome' },
-  { id: 'welcome', group: 'customer', label: { ar: 'شاشة الترحيب', en: 'Welcome screen' },
-    groups: ['userScreens.welcome'], screen: 'welcome' },
-  { id: 'menu', group: 'customer', label: { ar: 'المنيو والسلة', en: 'Menu & cart' },
-    groups: ['userScreens.menu', 'userScreens.cart', 'userScreens.addOns', 'userScreens.customise'], screen: 'menu' },
-  { id: 'payment', group: 'customer', label: { ar: 'الدفع والفاتورة', en: 'Payment & receipt' },
-    groups: ['data.receipt', 'data.seller', 'userScreens.payment', 'userScreens.confirmation'], screen: 'receipt' },
-  { id: 'devices', group: 'staff', label: { ar: 'الأجهزة', en: 'Devices' },
-    groups: ['hardware.printer', 'hardware.statusLed', 'hardware.presenceSensor', 'hardware.camera', 'hardware.scanner', 'hardware.payment'], screen: 'statusLight' },
-  { id: 'light', group: 'staff', label: { ar: 'ألوان ضوء الحالة', en: 'Status light colours' },
-    groups: ['hardware.led'], screen: 'statusLight' },
-  { id: 'behaviour', group: 'staff', label: { ar: 'السلوك والمهلات', en: 'Behaviour & timeouts' },
-    groups: ['userScreens.behavior', 'userScreens.idle'], screen: 'idle' },
-  { id: 'supervisor', group: 'staff', label: { ar: 'شاشات المشرف', en: 'Supervisor screens' },
-    groups: ['supervisorScreens.access', 'supervisorScreens.diagnostics'], screen: 'diagnostics' },
+  {
+    id: 'brand',
+    group: 'customer',
+    label: { ar: 'العلامة واللغات', en: 'Brand & languages' },
+    groups: ['userScreens.brand', 'userScreens.languages'],
+    screen: 'welcome',
+  },
+  { id: 'colors', group: 'customer', label: { ar: 'الألوان', en: 'Colours' }, groups: ['userScreens.colors'], screen: 'welcome' },
+  {
+    id: 'welcome',
+    group: 'customer',
+    label: { ar: 'شاشة الترحيب', en: 'Welcome screen' },
+    groups: ['userScreens.welcome'],
+    screen: 'welcome',
+  },
+  {
+    id: 'menu',
+    group: 'customer',
+    label: { ar: 'المنيو والسلة', en: 'Menu & cart' },
+    groups: ['userScreens.menu', 'userScreens.cart', 'userScreens.addOns', 'userScreens.customise'],
+    screen: 'menu',
+  },
+  {
+    id: 'payment',
+    group: 'customer',
+    label: { ar: 'الدفع والفاتورة', en: 'Payment & receipt' },
+    groups: ['data.receipt', 'data.seller', 'userScreens.payment', 'userScreens.confirmation'],
+    screen: 'receipt',
+  },
+  {
+    id: 'devices',
+    group: 'staff',
+    label: { ar: 'الأجهزة', en: 'Devices' },
+    groups: [
+      'hardware.printer',
+      'hardware.statusLed',
+      'hardware.presenceSensor',
+      'hardware.camera',
+      'hardware.scanner',
+      'hardware.payment',
+    ],
+    screen: 'statusLight',
+  },
+  {
+    id: 'light',
+    group: 'staff',
+    label: { ar: 'ألوان ضوء الحالة', en: 'Status light colours' },
+    groups: ['hardware.led'],
+    screen: 'statusLight',
+  },
+  {
+    id: 'behaviour',
+    group: 'staff',
+    label: { ar: 'السلوك والمهلات', en: 'Behaviour & timeouts' },
+    groups: ['userScreens.behavior', 'userScreens.idle'],
+    screen: 'idle',
+  },
+  {
+    id: 'supervisor',
+    group: 'staff',
+    label: { ar: 'شاشات المشرف', en: 'Supervisor screens' },
+    groups: ['supervisorScreens.access', 'supervisorScreens.diagnostics'],
+    screen: 'diagnostics',
+  },
 ];
 
 /** Worked out from the four colours (since the four-colour step): no page edits them; a tap on one opens the colours. */
@@ -75,8 +121,16 @@ export function tapMovedText(label: string, arabic: boolean): string {
 }
 
 /** The All settings page a guided step continues (the mode toggle keeps your place). */
-const PAGE_STEP: Partial<Record<KfAllPageId, KfStepId>> = { brand: 'brand', colors: 'colors', welcome: 'welcome', menu: 'menu', payment: 'payment', devices: 'device' };
-export const pageOfStep = (id: KfStepId): KfAllPageId => (Object.entries(PAGE_STEP).find(([, s]) => s === id)?.[0] as KfAllPageId) ?? 'brand';
+const PAGE_STEP: Partial<Record<KfAllPageId, KfStepId>> = {
+  brand: 'brand',
+  colors: 'colors',
+  welcome: 'welcome',
+  menu: 'menu',
+  payment: 'payment',
+  devices: 'device',
+};
+export const pageOfStep = (id: KfStepId): KfAllPageId =>
+  (Object.entries(PAGE_STEP).find(([, s]) => s === id)?.[0] as KfAllPageId) ?? 'brand';
 
 /** Card titles where the pictures name them otherwise; null: the fields stand without a card title. */
 const MAIN_TITLE: Partial<Record<KfAllPageId, KfWords>> = { payment: { ar: 'الفاتورة المطبوعة', en: 'The printed receipt' } };
@@ -101,11 +155,25 @@ function staffSections(catalog: KfCatalog, id: KfAllPageId): KfAllSection[] | nu
   const at = (paths: string[]) => paths.flatMap((x) => catalog.properties.filter((p) => p.path === x));
   const inGroup = (g: string) => catalog.properties.filter((p) => groupOf(p) === g);
   if (id === 'devices') {
-    const switches = at(['hardware.printer.enabled', 'hardware.statusLed.enabled', 'hardware.presenceSensor.enabled', 'hardware.camera.enabled', 'hardware.scanner.enabled', 'hardware.payment.enabled']);
+    const switches = at([
+      'hardware.printer.enabled',
+      'hardware.statusLed.enabled',
+      'hardware.presenceSensor.enabled',
+      'hardware.camera.enabled',
+      'hardware.scanner.enabled',
+      'hardware.payment.enabled',
+    ]);
     const printer = inGroup('hardware.printer').filter((p) => !switches.includes(p));
-    const others = ['hardware.statusLed', 'hardware.presenceSensor', 'hardware.camera', 'hardware.scanner', 'hardware.payment'].flatMap(inGroup).filter((p) => !switches.includes(p));
+    const others = ['hardware.statusLed', 'hardware.presenceSensor', 'hardware.camera', 'hardware.scanner', 'hardware.payment']
+      .flatMap(inGroup)
+      .filter((p) => !switches.includes(p));
     return [
-      { title: { ar: 'الأجهزة الموصولة', en: 'Connected devices' }, hint: { ar: 'الأجهزة المتصلة بالكشك', en: 'The devices connected to the kiosk' }, props: switches, link: 'light' },
+      {
+        title: { ar: 'الأجهزة الموصولة', en: 'Connected devices' },
+        hint: { ar: 'الأجهزة المتصلة بالكشك', en: 'The devices connected to the kiosk' },
+        props: switches,
+        link: 'light',
+      },
       { title: { ar: 'طابعة الفواتير', en: 'Receipt printer' }, props: printer },
       { title: { ar: 'أجهزة أخرى', en: 'Other devices' }, props: others },
     ];
@@ -152,7 +220,11 @@ export function pageSections(catalog: KfCatalog, id: KfAllPageId): KfAllSection[
     if (!props.length) continue;
     const [section, group] = g.split('.');
     const title = g in REST_TITLE ? REST_TITLE[g] : groupLabel(section, group);
-    out.push(id === 'supervisor' ? { title: title ? { ar: title.ar, en: title.en } : null, props: tileOrder(props), tiles: true } : { title: title ? { ar: title.ar, en: title.en } : null, props });
+    out.push(
+      id === 'supervisor'
+        ? { title: title ? { ar: title.ar, en: title.en } : null, props: tileOrder(props), tiles: true }
+        : { title: title ? { ar: title.ar, en: title.en } : null, props },
+    );
   }
   return out;
 }

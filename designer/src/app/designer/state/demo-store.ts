@@ -42,15 +42,25 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
     });
   }
 
-  design(id: string): Promise<KfDesign> { return this.run(() => this.local.get(id)); }
+  design(id: string): Promise<KfDesign> {
+    return this.run(() => this.local.get(id));
+  }
 
   create(name: string, preset: KfPreset, description: string | null): Promise<string> {
     return this.run(() => this.local.create(name, preset, description));
   }
 
-  save(id: string, draft: KfObject): Promise<void> { return this.run(() => { this.local.save(id, draft); }); }
-  duplicate(id: string, name: string): Promise<string> { return this.run(() => this.local.duplicate(id, name)); }
-  rename(id: string, name: string, description: string | null): Promise<void> { return this.run(() => this.local.rename(id, name, description)); }
+  save(id: string, draft: KfObject): Promise<void> {
+    return this.run(() => {
+      this.local.save(id, draft);
+    });
+  }
+  duplicate(id: string, name: string): Promise<string> {
+    return this.run(() => this.local.duplicate(id, name));
+  }
+  rename(id: string, name: string, description: string | null): Promise<void> {
+    return this.run(() => this.local.rename(id, name, description));
+  }
 
   /** Deletes a design, then the files no other design uses (as the server does). */
   remove(id: string): Promise<void> {
@@ -72,8 +82,11 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
       for (const mid of mediaIdsOf(d.draft)) {
         const m = await media.get(mid);
         if (!m) continue; // as the server: a missing file is left out
-        files[mid] = { fileName: m.info.fileName, contentType: m.info.contentType,
-          data: `data:${m.info.contentType};base64,${bytesToBase64(new Uint8Array(await m.blob.arrayBuffer()))}` };
+        files[mid] = {
+          fileName: m.info.fileName,
+          contentType: m.info.contentType,
+          data: `data:${m.info.contentType};base64,${bytesToBase64(new Uint8Array(await m.blob.arrayBuffer()))}`,
+        };
       }
       saveFile(new Blob([JSON.stringify(buildDesignFile(d, files))], { type: 'application/json' }), designFileName(d.name));
     });
@@ -94,8 +107,13 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
           const bytes = base64ToBytes(m.base64);
           if (!bytes) continue; // as the server: not base64, skipped
           const blob = new Blob([bytes as BlobPart], { type: m.contentType });
-          try { await media.check(blob, m.contentType); }
-          catch (e) { throw e instanceof KfLocalError ? new KfLocalError({ ar: `${m.fileName}: ${e.words.ar}`, en: `${m.fileName}: ${e.words.en}` }, e.status) : e; }
+          try {
+            await media.check(blob, m.contentType);
+          } catch (e) {
+            throw e instanceof KfLocalError
+              ? new KfLocalError({ ar: `${m.fileName}: ${e.words.ar}`, en: `${m.fileName}: ${e.words.en}` }, e.status)
+              : e;
+          }
           keep.push({ id: m.id, fileName: m.fileName, blob });
         }
       }
@@ -116,8 +134,18 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
       const kind = await media.check(file, type);
       const size = kind === 'image' ? await imageSize(file) : await videoSize(file);
       const m = await media.add({ blob: file, fileName: file.name, type, width: size.width, height: size.height, duration: size.duration });
-      return { mediaId: m.id, url: this.urlOf(m.id, file), fileName: m.fileName, contentType: m.contentType, size: m.size, kind: m.kind,
-        width: m.width, height: m.height, durationSeconds: m.durationSeconds, videoCodec: null };
+      return {
+        mediaId: m.id,
+        url: this.urlOf(m.id, file),
+        fileName: m.fileName,
+        contentType: m.contentType,
+        size: m.size,
+        kind: m.kind,
+        width: m.width,
+        height: m.height,
+        durationSeconds: m.durationSeconds,
+        videoCodec: null,
+      };
     });
   }
 
@@ -126,7 +154,10 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
     const media = await this.media();
     const out: Record<string, string> = {};
     for (const id of mediaIdsOf(config)) {
-      if (this.urls.has(id)) { out[id] = this.urls.get(id)!; continue; }
+      if (this.urls.has(id)) {
+        out[id] = this.urls.get(id)!;
+        continue;
+      }
       const m = await media.get(id);
       if (m) out[id] = this.urlOf(id, m.blob);
     }
@@ -158,14 +189,21 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
   private media(): Promise<KfLocalMedia> {
     // Another demo tab holding the database open can block it: then an upload says so, not "not available".
     let blocked = false;
-    this.idb ??= openMediaDb(typeof indexedDB === 'undefined' ? undefined : indexedDB, undefined, () => { blocked = true; });
-    this.mediaP ??= this.idb.then((db) => new KfLocalMedia(db, undefined, undefined, blocked ? MEDIA_ERRORS.blocked : MEDIA_ERRORS.unavailable));
+    this.idb ??= openMediaDb(typeof indexedDB === 'undefined' ? undefined : indexedDB, undefined, () => {
+      blocked = true;
+    });
+    this.mediaP ??= this.idb.then(
+      (db) => new KfLocalMedia(db, undefined, undefined, blocked ? MEDIA_ERRORS.blocked : MEDIA_ERRORS.unavailable),
+    );
     return this.mediaP;
   }
 
   private urlOf(id: string, blob: Blob): string {
     let url = this.urls.get(id);
-    if (!url) { url = URL.createObjectURL(blob); this.urls.set(id, url); }
+    if (!url) {
+      url = URL.createObjectURL(blob);
+      this.urls.set(id, url);
+    }
     return url;
   }
 
@@ -178,8 +216,11 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
 
   /** Runs one step; a refusal comes back in the designer's language. */
   private async run<T>(step: () => T | Promise<T>): Promise<T> {
-    try { return await step(); }
-    catch (e) { throw e instanceof KfLocalError ? new Error(this.s.t(e.words.ar, e.words.en)) : e; }
+    try {
+      return await step();
+    } catch (e) {
+      throw e instanceof KfLocalError ? new Error(this.s.t(e.words.ar, e.words.en)) : e;
+    }
   }
 }
 

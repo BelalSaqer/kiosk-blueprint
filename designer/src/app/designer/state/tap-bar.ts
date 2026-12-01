@@ -15,5 +15,8 @@ export class KfTapBar {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.bar.set(null), TAP_BAR_MS);
   }
-  close() { clearTimeout(this.timer); this.bar.set(null); }
+  close() {
+    clearTimeout(this.timer);
+    this.bar.set(null);
+  }
 }

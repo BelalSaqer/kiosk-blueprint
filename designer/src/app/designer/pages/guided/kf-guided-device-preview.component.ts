@@ -52,15 +52,25 @@ export class KfGuidedDevicePreviewComponent {
   readonly screen = input.required<string>();
   readonly screenChange = output<string>();
 
-  private readonly draft = computed(() => { this.session.tick(); return this.session.draft; });
+  private readonly draft = computed(() => {
+    this.session.tick();
+    return this.session.draft;
+  });
   readonly light = computed(() => ledColor(this.draft(), this.view.led()));
   /** The chip's state shows on the screen too, while the light is on. */
   readonly ledState = computed(() => (this.on('light') ? this.view.led() : null));
   readonly printing = computed(() => receiptOut(this.draft(), this.screen()));
 
-  on(id: KfDevicePartId) { return partOn(this.draft(), devicePart(id)); }
-  sel(id: KfDevicePartId) { return this.view.selected() === id; }
-  name(id: KfDevicePartId) { const p = devicePart(id); return this.s.t(p.name.ar, p.name.en); }
+  on(id: KfDevicePartId) {
+    return partOn(this.draft(), devicePart(id));
+  }
+  sel(id: KfDevicePartId) {
+    return this.view.selected() === id;
+  }
+  name(id: KfDevicePartId) {
+    const p = devicePart(id);
+    return this.s.t(p.name.ar, p.name.en);
+  }
 
   /** A part tapped: its setting flips (unsaved until «حفظ»), and its row is chosen. */
   tap(id: KfDevicePartId) {

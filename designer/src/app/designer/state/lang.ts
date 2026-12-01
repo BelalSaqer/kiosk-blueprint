@@ -8,7 +8,11 @@ export class Lang {
   readonly arabic = signal(Lang.readArabic());
 
   private static readArabic(): boolean {
-    try { return localStorage.getItem(LANG_KEY) !== 'en'; } catch { return true; }
+    try {
+      return localStorage.getItem(LANG_KEY) !== 'en';
+    } catch {
+      return true;
+    }
   }
 
   constructor() {
@@ -16,12 +20,18 @@ export class Lang {
   }
 
   setArabic(ar: boolean) {
-    try { localStorage.setItem(LANG_KEY, ar ? 'ar' : 'en'); } catch { /* private mode */ }
+    try {
+      localStorage.setItem(LANG_KEY, ar ? 'ar' : 'en');
+    } catch {
+      /* private mode */
+    }
     this.arabic.set(ar);
     this.apply();
   }
 
-  t(ar: string, en: string) { return this.arabic() ? ar : en; }
+  t(ar: string, en: string) {
+    return this.arabic() ? ar : en;
+  }
 
   private apply() {
     document.documentElement.lang = this.arabic() ? 'ar' : 'en';

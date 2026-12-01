@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_MEDIA_LIMITS, DEMO_MEDIA_LIMITS_MB, KfMediaBook, checkUpload, uniqueWords, VIDEO_ACCEPT, mediaBoxesFor, mediaLeftOut, mediaLeftOutNote, mediaTypeOf, recommendedLine, sniffMedia, uploadLimitMb, uploadLimits, welcomeMediaNote, welcomePlays } from './media';
+import {
+  DEMO_MEDIA_LIMITS,
+  DEMO_MEDIA_LIMITS_MB,
+  KfMediaBook,
+  checkUpload,
+  uniqueWords,
+  VIDEO_ACCEPT,
+  mediaBoxesFor,
+  mediaLeftOut,
+  mediaLeftOutNote,
+  mediaTypeOf,
+  recommendedLine,
+  sniffMedia,
+  uploadLimitMb,
+  uploadLimits,
+  welcomeMediaNote,
+  welcomePlays,
+} from './media';
 
 const kinds: Record<string, 'image' | 'video'> = { i1: 'image', i2: 'image', v1: 'video', v2: 'video' };
 const kindOf = (id: string) => kinds[id];
@@ -9,7 +26,8 @@ describe('welcomePlays (as the kiosk picks them)', () => {
     expect(welcomePlays('images', ['i1', 'v1', 'i2'], kindOf)).toEqual(['i1', 'i2']);
     expect(welcomePlays('video', ['i1', 'v1', 'v2'], kindOf)).toEqual(['v1', 'v2']);
   });
-  it('plays everything, in order, for "mixed"', () => expect(welcomePlays('mixed', ['v1', 'i1', 'v2'], kindOf)).toEqual(['v1', 'i1', 'v2']));
+  it('plays everything, in order, for "mixed"', () =>
+    expect(welcomePlays('mixed', ['v1', 'i1', 'v2'], kindOf)).toEqual(['v1', 'i1', 'v2']));
   it('plays nothing for posters or none', () => {
     expect(welcomePlays('posters', ['i1'], kindOf)).toEqual([]);
     expect(welcomePlays('none', ['i1'], kindOf)).toEqual([]);
@@ -24,27 +42,55 @@ describe('welcomePlays (as the kiosk picks them)', () => {
 describe('media the box hides', () => {
   const kinds: Record<string, 'image' | 'video'> = { i1: 'image', v1: 'video', v2: 'video' };
   const kindOf = (id: string) => kinds[id];
-  it('names the videos the kiosk plays when "images" has no pictures', () => expect(mediaLeftOut('images', ['v1', 'v2'], kindOf)).toEqual({ kind: 'video', count: 2 }));
-  it('names the pictures the kiosk plays when "video" has no videos', () => expect(mediaLeftOut('video', ['i1'], kindOf)).toEqual({ kind: 'image', count: 1 }));
+  it('names the videos the kiosk plays when "images" has no pictures', () =>
+    expect(mediaLeftOut('images', ['v1', 'v2'], kindOf)).toEqual({ kind: 'video', count: 2 }));
+  it('names the pictures the kiosk plays when "video" has no videos', () =>
+    expect(mediaLeftOut('video', ['i1'], kindOf)).toEqual({ kind: 'image', count: 1 }));
   it('says nothing when the chosen kind is there (the kiosk plays only it)', () => {
     expect(mediaLeftOut('images', ['i1', 'v1'], kindOf)).toBeNull();
     expect(mediaLeftOut('mixed', ['v1'], kindOf)).toBeNull();
     expect(mediaLeftOut('images', [], kindOf)).toBeNull();
   });
   it('words the note with the count', () => {
-    expect(mediaLeftOutNote({ kind: 'video', count: 2 }, true)).toBe('لا توجد صور، لذا يعرض الكشك ٢ فيديو محفوظ. ارفع صورًا أو احذف الفيديو من «صور وفيديوهات».');
-    expect(mediaLeftOutNote({ kind: 'image', count: 3 }, true)).toBe('لا توجد فيديوهات، لذا يعرض الكشك ٣ صور محفوظة. ارفع فيديو أو احذف الصور من «صور وفيديوهات».');
-    expect(mediaLeftOutNote({ kind: 'video', count: 1 }, false)).toBe('No pictures, so the kiosk shows the 1 saved video. Upload pictures, or delete it in "Pictures and videos".');
+    expect(mediaLeftOutNote({ kind: 'video', count: 2 }, true)).toBe(
+      'لا توجد صور، لذا يعرض الكشك ٢ فيديو محفوظ. ارفع صورًا أو احذف الفيديو من «صور وفيديوهات».',
+    );
+    expect(mediaLeftOutNote({ kind: 'image', count: 3 }, true)).toBe(
+      'لا توجد فيديوهات، لذا يعرض الكشك ٣ صور محفوظة. ارفع فيديو أو احذف الصور من «صور وفيديوهات».',
+    );
+    expect(mediaLeftOutNote({ kind: 'video', count: 1 }, false)).toBe(
+      'No pictures, so the kiosk shows the 1 saved video. Upload pictures, or delete it in "Pictures and videos".',
+    );
   });
 });
 
 describe('mediaBoxesFor', () => {
-  it.each([['images', ['image']], ['video', ['video']], ['mixed', ['image', 'video']], ['posters', []], ['none', []], ['', []]])('%s → %j', (mode, boxes) => expect(mediaBoxesFor(mode)).toEqual(boxes));
+  it.each([
+    ['images', ['image']],
+    ['video', ['video']],
+    ['mixed', ['image', 'video']],
+    ['posters', []],
+    ['none', []],
+    ['', []],
+  ])('%s → %j', (mode, boxes) => expect(mediaBoxesFor(mode)).toEqual(boxes));
 });
 
 describe('the video files taken', () => {
   it('accepts the six video kinds, by type and by name', () => {
-    for (const x of ['video/mp4', 'video/quicktime', 'video/x-m4v', 'video/webm', 'video/x-matroska', 'video/x-msvideo', '.mp4', '.mov', '.m4v', '.webm', '.mkv', '.avi'])
+    for (const x of [
+      'video/mp4',
+      'video/quicktime',
+      'video/x-m4v',
+      'video/webm',
+      'video/x-matroska',
+      'video/x-msvideo',
+      '.mp4',
+      '.mov',
+      '.m4v',
+      '.webm',
+      '.mkv',
+      '.avi',
+    ])
       expect(VIDEO_ACCEPT.split(',')).toContain(x);
   });
   it('takes the type from the name when the browser gives none or another spelling', () => {
@@ -67,10 +113,17 @@ describe('the upload box line', () => {
 });
 
 describe('the welcome media note waits for the details', () => {
-  const VIDEO = 'aaaaaaaa-0000-0000-0000-000000000001', PIC = 'aaaaaaaa-0000-0000-0000-000000000002';
-  const book = () => { const b = new KfMediaBook(); b.setUrls({ [VIDEO]: 'media/v', [PIC]: 'media/p' }); return b; };
+  const VIDEO = 'aaaaaaaa-0000-0000-0000-000000000001',
+    PIC = 'aaaaaaaa-0000-0000-0000-000000000002';
+  const book = () => {
+    const b = new KfMediaBook();
+    b.setUrls({ [VIDEO]: 'media/v', [PIC]: 'media/p' });
+    return b;
+  };
   it('shows no note while the details load, and no false «لا توجد فيديوهات» once they are in', () => {
-    const b = book(); let changes = 0; b.onChange = () => changes++;
+    const b = book();
+    let changes = 0;
+    b.onChange = () => changes++;
     expect(welcomeMediaNote('video', [VIDEO, PIC], b, true)).toBe('');
     b.loaded(VIDEO, 'video', 1080, 1920, 30);
     expect(welcomeMediaNote('video', [VIDEO, PIC], b, true)).toBe('');
@@ -79,13 +132,35 @@ describe('the welcome media note waits for the details', () => {
     expect(changes).toBe(2);
   });
   it('still names media the box hides, once known', () => {
-    const b = book(); b.loaded(PIC, 'image', 1080, 1920);
-    expect(welcomeMediaNote('video', [PIC], b, true)).toBe('لا توجد فيديوهات، لذا يعرض الكشك ١ صورة محفوظة. ارفع فيديو أو احذف الصور من «صور وفيديوهات».');
+    const b = book();
+    b.loaded(PIC, 'image', 1080, 1920);
+    expect(welcomeMediaNote('video', [PIC], b, true)).toBe(
+      'لا توجد فيديوهات، لذا يعرض الكشك ١ صورة محفوظة. ارفع فيديو أو احذف الصور من «صور وفيديوهات».',
+    );
   });
   it('takes the server details without undoing what the browser learnt, and a missing file does not hold the note back', () => {
-    const b = book(); let changes = 0; b.onChange = () => changes++;
+    const b = book();
+    let changes = 0;
+    b.onChange = () => changes++;
     b.loaded(PIC, 'image', 800, 600);
-    b.setInfo(new Map([[PIC, { id: PIC, fileName: 'p.png', contentType: 'image/png', size: 1, kind: 'image', width: 1080, height: 1920, durationSeconds: null }]]), [VIDEO, PIC]);
+    b.setInfo(
+      new Map([
+        [
+          PIC,
+          {
+            id: PIC,
+            fileName: 'p.png',
+            contentType: 'image/png',
+            size: 1,
+            kind: 'image',
+            width: 1080,
+            height: 1920,
+            durationSeconds: null,
+          },
+        ],
+      ]),
+      [VIDEO, PIC],
+    );
     expect(b.facts$(PIC)?.width).toBe(800);
     expect(b.known(VIDEO)).toBe(true);
     expect(changes).toBe(2);
@@ -191,7 +266,10 @@ describe('uploadLimitMb and uploadLimits', () => {
   });
 
   it('a pictures-or-videos box shows one limit per kind in the demo', () => {
-    expect(uploadLimits(either, null, demo)).toEqual([{ kind: 'image', mb: 5 }, { kind: 'video', mb: 20 }]);
+    expect(uploadLimits(either, null, demo)).toEqual([
+      { kind: 'image', mb: 5 },
+      { kind: 'video', mb: 20 },
+    ]);
   });
 
   it('a box limited to one kind shows that kind only', () => {
@@ -230,8 +308,17 @@ describe('checkUpload', () => {
   });
 
   it('a list takes up to its room: maxItems less what it holds, else 8', () => {
-    expect(checkUpload([png('a'), png('b'), png('c')], { kind: 'image', maxItems: 4 }, list(2)).take.map((f) => f.name)).toEqual(['a', 'b']);
-    expect(checkUpload(Array.from({ length: 10 }, (_, i) => png(`p${i}`)), { kind: 'image' }, list(0)).take).toHaveLength(8);
+    expect(checkUpload([png('a'), png('b'), png('c')], { kind: 'image', maxItems: 4 }, list(2)).take.map((f) => f.name)).toEqual([
+      'a',
+      'b',
+    ]);
+    expect(
+      checkUpload(
+        Array.from({ length: 10 }, (_, i) => png(`p${i}`)),
+        { kind: 'image' },
+        list(0),
+      ).take,
+    ).toHaveLength(8);
   });
 
   it('a full list takes nothing (and a list over its room never takes a negative count)', () => {
@@ -274,7 +361,8 @@ describe('checkUpload', () => {
   });
 
   it('keeps the files it takes, as they were given, in order', () => {
-    const a = png('a.png'), b = png('b.png');
+    const a = png('a.png'),
+      b = png('b.png');
     const r = checkUpload([a, mp4('x.mp4'), b], { kind: 'image', maxItems: 8 }, list(0));
     expect(r.take[0]).toBe(a);
     expect(r.take[1]).toBe(b);
@@ -282,7 +370,11 @@ describe('checkUpload', () => {
 
   it('lists its refusals in the order of the files, the count first', () => {
     const r = checkUpload([png('big.png', 9), mp4('clip.mp4'), png('c.png')], { kind: 'image', maxMb: 5, maxItems: 2 }, list(0));
-    expect(en(r)).toEqual(['Too many files: the rest were not uploaded.', 'big.png is over 5 MB.', 'clip.mp4: not the right kind of file.']);
+    expect(en(r)).toEqual([
+      'Too many files: the rest were not uploaded.',
+      'big.png is over 5 MB.',
+      'clip.mp4: not the right kind of file.',
+    ]);
   });
 });
 
@@ -309,11 +401,17 @@ describe('a batch an upload box refuses (checkUpload, then uniqueWords, as the b
   const MB = 1024 * 1024;
   const file = (name: string, type: string, mb = 1) => ({ name, type, size: mb * MB });
   const shown = (files: { name: string; type: string; size: number }[], maxItems: number) =>
-    uniqueWords(checkUpload(files, { kind: 'image', maxMb: 5, maxItems }, { list: true, count: 0, only: null, demo: null }).errors).map((e) => e.en);
+    uniqueWords(checkUpload(files, { kind: 'image', maxMb: 5, maxItems }, { list: true, count: 0, only: null, demo: null }).errors).map(
+      (e) => e.en,
+    );
 
   it('shows "too many files" together with the refusals after it, first', () => {
     const files = [file('big.png', 'image/png', 9), file('clip.mp4', 'video/mp4'), file('a.png', 'image/png'), file('b.png', 'image/png')];
-    expect(shown(files, 3)).toEqual(['Too many files: the rest were not uploaded.', 'big.png is over 5 MB.', 'clip.mp4: not the right kind of file.']);
+    expect(shown(files, 3)).toEqual([
+      'Too many files: the rest were not uploaded.',
+      'big.png is over 5 MB.',
+      'clip.mp4: not the right kind of file.',
+    ]);
   });
 
   it('shows one line for the same refusal twice', () => {

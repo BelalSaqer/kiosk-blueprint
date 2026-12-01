@@ -36,7 +36,10 @@ export function secondsText(n: number, arabic: boolean): string {
 
 /** A whole number as typed, in Latin or Arabic digits; null when it isn't one. */
 export function typedNumber(text: string): number | null {
-  const latin = text.trim().replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
+  const latin = text
+    .trim()
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
   return /^-?\d+$/.test(latin) ? Number(latin) : null;
 }
 
@@ -54,7 +57,8 @@ export function snapToStep(n: number, step?: number, min?: number): number {
 
 /** The next value on the step grid above (dir 1) or below (dir -1), counted from min (or 0). */
 export function stepFrom(n: number, dir: 1 | -1, step: number, min?: number): number {
-  const base = min ?? 0, k = (n - base) / step;
+  const base = min ?? 0,
+    k = (n - base) / step;
   return base + (dir > 0 ? Math.floor(k) + 1 : Math.ceil(k) - 1) * step;
 }
 
@@ -62,14 +66,19 @@ export function stepFrom(n: number, dir: 1 | -1, step: number, min?: number): nu
 export function lastEdited(iso: string | null | undefined, now: Date, arabic: boolean): string {
   const when = new Date(iso ?? '');
   if (isNaN(when.getTime())) return '—';
-  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - new Date(when.getFullYear(), when.getMonth(), when.getDate()).getTime()) / 86400000);
+  const days = Math.round(
+    (new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() -
+      new Date(when.getFullYear(), when.getMonth(), when.getDate()).getTime()) /
+      86400000,
+  );
   if (days === 0) return arabic ? 'آخر تعديل اليوم' : 'Edited today';
   if (days === 1) return arabic ? 'آخر تعديل أمس' : 'Edited yesterday';
   return `${arabic ? 'آخر تعديل' : 'Edited'} ${fmtDate(arabic, iso)}`;
 }
 
 /** A stepper moves by 5 on a range wider than 60, else by 1. */
-const WIDE_RANGE = 60, WIDE_STEP = 5;
+const WIDE_RANGE = 60,
+  WIDE_STEP = 5;
 export function stepSizeFor(min?: number, max?: number): number {
   return min !== undefined && max !== undefined && max - min > WIDE_RANGE ? WIDE_STEP : 1;
 }

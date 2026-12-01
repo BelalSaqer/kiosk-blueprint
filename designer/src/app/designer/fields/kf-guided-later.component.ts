@@ -33,5 +33,10 @@ export class KfGuidedLaterComponent {
   readonly s = inject(Lang);
   readonly orderTypes = ORDER_TYPES;
   readonly types = signal(new Set(['dineIn', 'takeaway']));
-  toggleType(id: string) { const next = new Set(this.types()); if (next.has(id)) next.delete(id); else next.add(id); this.types.set(next); }
+  toggleType(id: string) {
+    const next = new Set(this.types());
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    this.types.set(next);
+  }
 }

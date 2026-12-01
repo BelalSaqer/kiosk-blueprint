@@ -5,7 +5,16 @@ import { MEDIA_DB, deleteMediaDb, openMediaDb } from './idb-blob-store';
 
 /** A kept file with the given id. */
 const media = (id: string, text = 'bytes'): KfStoredMedia => ({
-  info: { id, fileName: `${id}.png`, contentType: 'image/png', size: text.length, kind: 'image', width: 10, height: 20, durationSeconds: null },
+  info: {
+    id,
+    fileName: `${id}.png`,
+    contentType: 'image/png',
+    size: text.length,
+    kind: 'image',
+    width: 10,
+    height: 20,
+    durationSeconds: null,
+  },
   blob: new Blob([text], { type: 'image/png' }),
 });
 
@@ -58,12 +67,22 @@ describe('openMediaDb when IndexedDB is not there', () => {
   });
 
   it('gives null when opening throws (some private windows)', async () => {
-    const throwing = { open: () => { throw new DOMException('denied', 'InvalidStateError'); } } as unknown as IDBFactory;
+    const throwing = {
+      open: () => {
+        throw new DOMException('denied', 'InvalidStateError');
+      },
+    } as unknown as IDBFactory;
     expect(await openMediaDb(throwing)).toBeNull();
   });
 
   it('gives null when opening fails', async () => {
-    const failing = { open: () => { const req = {} as IDBOpenDBRequest; setTimeout(() => req.onerror?.(new Event('error'))); return req; } } as unknown as IDBFactory;
+    const failing = {
+      open: () => {
+        const req = {} as IDBOpenDBRequest;
+        setTimeout(() => req.onerror?.(new Event('error')));
+        return req;
+      },
+    } as unknown as IDBFactory;
     expect(await openMediaDb(failing)).toBeNull();
   });
 
@@ -76,7 +95,7 @@ describe('openMediaDb when IndexedDB is not there', () => {
 });
 
 describe('deleteMediaDb (the reset)', () => {
-  it('deletes the files, closing this page\'s own connection first so it does not wait on it', async () => {
+  it("deletes the files, closing this page's own connection first so it does not wait on it", async () => {
     const factory = new IDBFactory();
     const store = (await openMediaDb(factory))!;
     await store.put(media('a'));
@@ -103,7 +122,10 @@ describe('deleteMediaDb (the reset)', () => {
   it('says "blocked", and does not hang, when another connection will not close', async () => {
     const factory = new IDBFactory();
     // A connection that ignores the request to close (an old tab, say).
-    await new Promise<void>((resolve) => { const req = factory.open(MEDIA_DB, 1); req.onsuccess = () => resolve(); });
+    await new Promise<void>((resolve) => {
+      const req = factory.open(MEDIA_DB, 1);
+      req.onsuccess = () => resolve();
+    });
     expect(await deleteMediaDb(factory, null, 2000)).toBe('blocked');
   });
 
@@ -119,14 +141,23 @@ describe('deleteMediaDb (the reset)', () => {
 
 describe('openMediaDb with a database that lost its store (N6)', () => {
   /** A database at this version with no media store, as a page that opened it without creating the store leaves it. */
-  const withoutStore = (factory: IDBFactory, version = 1) => new Promise<void>((resolve) => {
-    const req = factory.open(MEDIA_DB, version);
-    req.onsuccess = () => { req.result.close(); resolve(); };
-  });
-  const versionOf = (factory: IDBFactory) => new Promise<number>((resolve) => {
-    const req = factory.open(MEDIA_DB);
-    req.onsuccess = () => { const v = req.result.version; req.result.close(); resolve(v); };
-  });
+  const withoutStore = (factory: IDBFactory, version = 1) =>
+    new Promise<void>((resolve) => {
+      const req = factory.open(MEDIA_DB, version);
+      req.onsuccess = () => {
+        req.result.close();
+        resolve();
+      };
+    });
+  const versionOf = (factory: IDBFactory) =>
+    new Promise<number>((resolve) => {
+      const req = factory.open(MEDIA_DB);
+      req.onsuccess = () => {
+        const v = req.result.version;
+        req.result.close();
+        resolve(v);
+      };
+    });
 
   it('opens one version up, creating the store, and works', async () => {
     const factory = new IDBFactory();
@@ -142,8 +173,8 @@ describe('openMediaDb with a database that lost its store (N6)', () => {
   it('opens a database already one version up, with its store, as it is', async () => {
     const factory = new IDBFactory();
     await withoutStore(factory);
-    (await openMediaDb(factory))!.close();             // now at 2, with its store
-    const again = (await openMediaDb(factory))!;       // a later visit: no VersionError, no upgrade
+    (await openMediaDb(factory))!.close(); // now at 2, with its store
+    const again = (await openMediaDb(factory))!; // a later visit: no VersionError, no upgrade
     expect(again).not.toBeNull();
     again.close();
     expect(await versionOf(factory)).toBe(2);
@@ -159,10 +190,17 @@ describe('openMediaDb with a database that lost its store (N6)', () => {
     const factory = new IDBFactory();
     await withoutStore(factory);
     // An old tab: it holds the database open and ignores the request to close.
-    await new Promise<void>((resolve) => { const req = factory.open(MEDIA_DB, 1); req.onsuccess = () => resolve(); });
+    await new Promise<void>((resolve) => {
+      const req = factory.open(MEDIA_DB, 1);
+      req.onsuccess = () => resolve();
+    });
     let blocked = false;
     const started = Date.now();
-    expect(await openMediaDb(factory, 5000, () => { blocked = true; })).toBeNull();
+    expect(
+      await openMediaDb(factory, 5000, () => {
+        blocked = true;
+      }),
+    ).toBeNull();
     expect(blocked).toBe(true);
     expect(Date.now() - started).toBeLessThan(2000);
   });
@@ -171,7 +209,9 @@ describe('openMediaDb with a database that lost its store (N6)', () => {
     const factory = new IDBFactory();
     const otherTab = (await openMediaDb(factory))!;
     let blocked = false;
-    const mine = await openMediaDb(factory, 5000, () => { blocked = true; });
+    const mine = await openMediaDb(factory, 5000, () => {
+      blocked = true;
+    });
     expect(mine).not.toBeNull();
     expect(blocked).toBe(false);
     mine!.close();

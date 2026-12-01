@@ -18,5 +18,8 @@ import { KfFieldHandle } from '../field-handle';
 export class KgCheckCardsComponent {
   readonly s = inject(Lang);
   readonly field = input.required<KfFieldHandle>();
-  name(o: KfOption) { const w = optionWords(this.field().prop.path, o); return this.s.t(w.ar, w.en); }
+  name(o: KfOption) {
+    const w = optionWords(this.field().prop.path, o);
+    return this.s.t(w.ar, w.en);
+  }
 }

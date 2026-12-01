@@ -27,5 +27,7 @@ export class KfGuidedPublishedComponent {
   readonly back = output<void>();
   readonly again = output<void>();
   readonly t = computed(() => publishedTexts(this.name(), this.s.arabic()));
-  number(n: number) { return localNumber(n, this.s.arabic()); }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
 }

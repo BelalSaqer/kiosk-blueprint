@@ -93,10 +93,11 @@ describe('startsInEnglish', () => {
 });
 
 describe('saveErrorText', () => {
-  it('words a server error in the editor\'s language', () => {
+  it("words a server error in the editor's language", () => {
     expect(saveErrorText(500, null, true)).toBe('تعذّر الحفظ، أرجع الخادم خطأ. حاول مرة أخرى.');
     expect(saveErrorText(503, 'boom', false)).toBe("Couldn't save: the server returned an error. Please try again.");
   });
   it('keeps the words of a refusal the server explained', () => expect(saveErrorText(400, 'الاسم مطلوب', true)).toBe('الاسم مطلوب'));
-  it('is friendly for a refusal without words', () => expect(saveErrorText(404, null, true)).toBe('تعذّر الحفظ، أرجع الخادم خطأ. حاول مرة أخرى.'));
+  it('is friendly for a refusal without words', () =>
+    expect(saveErrorText(404, null, true)).toBe('تعذّر الحفظ، أرجع الخادم خطأ. حاول مرة أخرى.'));
 });

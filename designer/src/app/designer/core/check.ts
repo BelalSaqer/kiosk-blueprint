@@ -8,8 +8,15 @@ import { KfStepId, STEPS, inStepMain, stepOfPath } from './steps';
 /** Problems and optional notes, counted as Arabic says it: one, two (dual), three to ten (plural), eleven and up. */
 function things(n: number, kind: 'must' | 'optional'): string {
   const d = localNumber(n, true);
-  if (kind === 'optional') return n === 1 ? 'ملاحظة اختيارية واحدة' : n === 2 ? 'ملاحظتان اختياريتان' : n <= 10 ? `${d} ملاحظات اختيارية` : `${d} ملاحظة اختيارية`;
-  return n === 1 ? 'مشكلة واحدة مطلوب إصلاحها' : n === 2 ? 'مشكلتان مطلوب إصلاحهما' : n <= 10 ? `${d} مشكلات مطلوب إصلاحها` : `${d} مشكلة مطلوب إصلاحها`;
+  if (kind === 'optional')
+    return n === 1 ? 'ملاحظة اختيارية واحدة' : n === 2 ? 'ملاحظتان اختياريتان' : n <= 10 ? `${d} ملاحظات اختيارية` : `${d} ملاحظة اختيارية`;
+  return n === 1
+    ? 'مشكلة واحدة مطلوب إصلاحها'
+    : n === 2
+      ? 'مشكلتان مطلوب إصلاحهما'
+      : n <= 10
+        ? `${d} مشكلات مطلوب إصلاحها`
+        : `${d} مشكلة مطلوب إصلاحها`;
 }
 
 /** The check panel's first line. */
@@ -54,7 +61,11 @@ export function movedLine(errors: number, warnings: number, label: string, arabi
 }
 
 /** An issue as the Review step lists it. */
-export interface KfReviewItem { issue: KfIssue; place: KfStepId | 'staff'; prop: KfProperty; }
+export interface KfReviewItem {
+  issue: KfIssue;
+  place: KfStepId | 'staff';
+  prop: KfProperty;
+}
 
 /** What Review lists: errors before warnings, each in step order with the staff settings last. */
 export function reviewItems(catalog: KfCatalog, issues: readonly KfIssue[]): KfReviewItem[] {
@@ -69,7 +80,10 @@ export function reviewItems(catalog: KfCatalog, issues: readonly KfIssue[]): KfR
 }
 
 /** The check panel's rows: one per setting, in Review's order; an error if any of its problems is one. */
-export function checkRows(catalog: KfCatalog, issues: readonly KfIssue[]): { prop: KfProperty; place: KfStepId | 'staff'; error: boolean }[] {
+export function checkRows(
+  catalog: KfCatalog,
+  issues: readonly KfIssue[],
+): { prop: KfProperty; place: KfStepId | 'staff'; error: boolean }[] {
   const out = new Map<string, { prop: KfProperty; place: KfStepId | 'staff'; error: boolean }>();
   // Errors come first, so a setting's first item says whether it has one.
   for (const { issue, place, prop } of reviewItems(catalog, issues))
@@ -82,10 +96,16 @@ export function publishedTexts(name: string, arabic: boolean): { title: string; 
   // Isolated, so a name in the other language keeps its quotes around it.
   const n = '⁨' + (name.trim() || (arabic ? 'بلا اسم' : 'Untitled')) + '⁩';
   return arabic
-    ? { title: `تم حفظ «${n}»`, lead: 'لعرضه على الكشك:',
-        steps: ['افتح شاشة المشرف في الكشك', `اختر «تنزيل تصميم» ثم «${n}»`, 'يتحدّث الكشك خلال ثوانٍ'] }
-    : { title: `"${n}" is saved`, lead: 'To show it on the kiosk:',
-        steps: ['Open the supervisor screen on the kiosk', `Choose "Download design", then "${n}"`, 'The kiosk updates within seconds'] };
+    ? {
+        title: `تم حفظ «${n}»`,
+        lead: 'لعرضه على الكشك:',
+        steps: ['افتح شاشة المشرف في الكشك', `اختر «تنزيل تصميم» ثم «${n}»`, 'يتحدّث الكشك خلال ثوانٍ'],
+      }
+    : {
+        title: `"${n}" is saved`,
+        lead: 'To show it on the kiosk:',
+        steps: ['Open the supervisor screen on the kiosk', `Choose "Download design", then "${n}"`, 'The kiosk updates within seconds'],
+      };
 }
 
 /** Review's line under its title, only while something must be fixed: red before publishing, yellow optional. */

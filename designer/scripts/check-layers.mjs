@@ -53,7 +53,9 @@ function resolveImport(from, spec) {
   for (const path of [base, `${base}.ts`, join(base, 'index.ts')]) {
     try {
       if (statSync(path).isFile()) return path;
-    } catch { /* try the next form */ }
+    } catch {
+      /* try the next form */
+    }
   }
   return null;
 }

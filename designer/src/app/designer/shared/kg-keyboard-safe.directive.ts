@@ -24,10 +24,15 @@ export class KgKeyboardSafeDirective implements OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   private stop: (() => void) | null = null;
 
-  private typing(on: boolean) { document.documentElement.classList.toggle('kg-typing', on); }
+  private typing(on: boolean) {
+    document.documentElement.classList.toggle('kg-typing', on);
+  }
 
   /** Leaving the page with a field focused doesn't leave the footer hidden. */
-  ngOnDestroy() { this.stop?.(); this.typing(false); }
+  ngOnDestroy() {
+    this.stop?.();
+    this.typing(false);
+  }
 
   @HostListener('focusin', ['$event'])
   onFocus(e: FocusEvent) {
@@ -35,13 +40,20 @@ export class KgKeyboardSafeDirective implements OnDestroy {
     if (!isTextField(el.tagName, el.getAttribute('type'))) return;
     this.typing(true);
     this.stop?.();
-    const centre = () => { if (document.activeElement === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const centre = () => {
+      if (document.activeElement === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
     // The keyboard opens after the focus: centre once the viewport has settled, and again on each resize for a second.
     const vv = window.visualViewport;
     vv?.addEventListener('resize', centre);
     const fallback = setTimeout(centre, KEYBOARD_SETTLE_MS);
     const end = setTimeout(() => this.stop?.(), KEYBOARD_WATCH_MS);
-    this.stop = () => { vv?.removeEventListener('resize', centre); clearTimeout(fallback); clearTimeout(end); this.stop = null; };
+    this.stop = () => {
+      vv?.removeEventListener('resize', centre);
+      clearTimeout(fallback);
+      clearTimeout(end);
+      this.stop = null;
+    };
   }
 
   @HostListener('focusout', ['$event'])

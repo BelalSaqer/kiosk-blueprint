@@ -2,15 +2,35 @@ import { Component, Input } from '@angular/core';
 import { SimCtx } from './sim-context';
 import { money, vatIncluded } from './sim-demo';
 
-interface Line { ar: string; en: string; }
+interface Line {
+  ar: string;
+  en: string;
+}
 /** Amounts in halalas. */
-interface Priced extends Line { price: number; }
-interface Item extends Line { size: Line | null; base: number; extras: Priced[]; parts: Priced[]; qty: number; }
+interface Priced extends Line {
+  price: number;
+}
+interface Item extends Line {
+  size: Line | null;
+  base: number;
+  extras: Priced[];
+  parts: Priced[];
+  qty: number;
+}
 
 const ITEMS: Item[] = [
-  { ar: 'وجبة كرسبي تشيكن', en: 'Crispy Chicken Meal', size: { ar: 'وسط', en: 'Medium' }, base: 3200,
+  {
+    ar: 'وجبة كرسبي تشيكن',
+    en: 'Crispy Chicken Meal',
+    size: { ar: 'وسط', en: 'Medium' },
+    base: 3200,
     extras: [{ ar: 'اضافة لحم بقري مقدد', en: 'Add Beef Bacon', price: 300 }],
-    parts: [{ ar: 'بطاطس وسط', en: 'Medium Fries', price: 0 }, { ar: 'مشروب غازي وسط', en: 'Medium Soft Drink', price: 0 }], qty: 1 },
+    parts: [
+      { ar: 'بطاطس وسط', en: 'Medium Fries', price: 0 },
+      { ar: 'مشروب غازي وسط', en: 'Medium Soft Drink', price: 0 },
+    ],
+    qty: 1,
+  },
   { ar: 'صوص ثوم', en: 'Garlic Sauce', size: null, base: 200, extras: [], parts: [], qty: 1 },
 ];
 
@@ -114,9 +134,13 @@ export class KfSimReceiptComponent {
     if (!this.c.play) return ITEMS;
     return this.c.demo.cart.map((l) => ({ ar: l.ar, en: l.en, size: l.note, base: l.unit, extras: [], parts: [], qty: l.qty }));
   }
-  get total() { return this.shown().reduce((s, it) => s + this.lineTotal(it), 0); }
+  get total() {
+    return this.shown().reduce((s, it) => s + this.lineTotal(it), 0);
+  }
   /** VAT out of a price that includes it: total × 15 ÷ 115, to the halala. */
-  get vat() { return vatIncluded(this.total); }
+  get vat() {
+    return vatIncluded(this.total);
+  }
   /** An amount in halalas as the receipt writes it. */
   readonly money = money;
   readonly invoiceNo: string;
@@ -132,8 +156,12 @@ export class KfSimReceiptComponent {
     this.issued = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${tz}`;
   }
 
-  unitTotal(it: Item) { return it.base + it.extras.reduce((s, x) => s + x.price, 0) + it.parts.reduce((s, x) => s + x.price, 0); }
-  lineTotal(it: Item) { return this.unitTotal(it) * it.qty; }
+  unitTotal(it: Item) {
+    return it.base + it.extras.reduce((s, x) => s + x.price, 0) + it.parts.reduce((s, x) => s + x.price, 0);
+  }
+  lineTotal(it: Item) {
+    return this.unitTotal(it) * it.qty;
+  }
 
   /** Both languages of a text setting, each falling back to its default. */
   both(path: string): Line {
@@ -141,19 +169,30 @@ export class KfSimReceiptComponent {
     const d = this.c.prop(path)?.default as Partial<Line> | undefined;
     return { ar: (v?.ar || d?.ar || '').trim(), en: (v?.en || d?.en || '').trim() };
   }
-  brand(): Line { return this.both('branding.brandName'); }
+  brand(): Line {
+    return this.both('branding.brandName');
+  }
   seller(k: 'name' | 'address'): Line | null {
     const v = this.c.v(`receipts.seller.${k}`) as Partial<Line> | undefined;
-    const ar = (v?.ar ?? '').trim(), en = (v?.en ?? '').trim();
+    const ar = (v?.ar ?? '').trim(),
+      en = (v?.en ?? '').trim();
     return ar || en ? { ar, en } : null;
   }
-  wantsTax() { return this.c.s('receipts.documentType', 'simplified-tax-invoice') === 'simplified-tax-invoice'; }
+  wantsTax() {
+    return this.c.s('receipts.documentType', 'simplified-tax-invoice') === 'simplified-tax-invoice';
+  }
   /** "Simplified tax invoice" only with the seller's name, address and VAT number; else an order receipt. */
-  taxInvoice() { return this.wantsTax() && !!this.seller('name') && !!this.seller('address') && !!this.c.s('receipts.seller.vatNumber').trim(); }
-  narrow() { return this.c.s('hardware.printer.headDots', 'auto') === '384'; }
+  taxInvoice() {
+    return this.wantsTax() && !!this.seller('name') && !!this.seller('address') && !!this.c.s('receipts.seller.vatNumber').trim();
+  }
+  narrow() {
+    return this.c.s('hardware.printer.headDots', 'auto') === '384';
+  }
   paperLabel() {
     const d = this.c.s('hardware.printer.headDots', 'auto');
     return d === '384' ? '58 mm · 384 dots' : d === '512' ? '80 mm · 512 dots' : 'auto · 512 dots';
   }
-  logoKey() { return this.c.b('receipts.showLogo') ? 'branding.logoPrint' : 'receipts.showLogo'; }
+  logoKey() {
+    return this.c.b('receipts.showLogo') ? 'branding.logoPrint' : 'receipts.showLogo';
+  }
 }

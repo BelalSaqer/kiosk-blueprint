@@ -3,7 +3,11 @@
 @use './app/designer/styles/base.styles';
 @use './app/designer/styles/designer.styles';
 
-html, body { margin: 0; height: 100%; }
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
 body {
   background: var(--ui-bg);
   color: var(--ui-text);
@@ -11,29 +15,92 @@ body {
   line-height: var(--ui-lh-body);
   -webkit-font-smoothing: antialiased;
 }
-html[dir='rtl'] body { font-family: var(--ui-font-arabic); }
+html[dir='rtl'] body {
+  font-family: var(--ui-font-arabic);
+}
 
-.kd-shell { display: flex; flex-direction: column; min-height: 100vh; }
+.kd-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 .kd-top {
-  height: 64px; flex: 0 0 64px; display: flex; align-items: center; gap: var(--sp-4); padding: 0 24px; background: #fff;
-  border-bottom: 1px solid #eceef2; position: sticky; top: 0; z-index: 20;
+  height: 64px;
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0 24px;
+  background: #fff;
+  border-bottom: 1px solid #eceef2;
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 .kd-brand {
-  display: inline-flex; align-items: center; gap: var(--sp-3); font-weight: var(--ui-fw-bold); font-size: var(--ui-fs-lead); color: var(--ui-text); text-decoration: none;
-  i { font-style: normal; width: 32px; height: 32px; border-radius: 9px; background: var(--ui-primary); color: #fff; display: inline-flex;
-    align-items: center; justify-content: center; font-size: var(--ui-fs-lead); }
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-weight: var(--ui-fw-bold);
+  font-size: var(--ui-fs-lead);
+  color: var(--ui-text);
+  text-decoration: none;
+  i {
+    font-style: normal;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--ui-primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--ui-fs-lead);
+  }
 }
-.kd-grow { flex: 1; }
+.kd-grow {
+  flex: 1;
+}
 .kd-lang {
-  display: inline-flex; gap: var(--sp-0); padding: 3px; border-radius: 10px; background: #eceef2; font-size: var(--ui-fs-small);
-  button { border: 0; background: transparent; padding: 5px 12px; border-radius: 8px; cursor: pointer; color: #6b7280; font: inherit; }
-  button.on { background: #fff; color: var(--ui-text); font-weight: var(--ui-fw-semibold); box-shadow: 0 1px 2px rgba(16, 18, 24, 0.08); }
+  display: inline-flex;
+  gap: var(--sp-0);
+  padding: 3px;
+  border-radius: 10px;
+  background: #eceef2;
+  font-size: var(--ui-fs-small);
+  button {
+    border: 0;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #6b7280;
+    font: inherit;
+  }
+  button.on {
+    background: #fff;
+    color: var(--ui-text);
+    font-weight: var(--ui-fw-semibold);
+    box-shadow: 0 1px 2px rgba(16, 18, 24, 0.08);
+  }
 }
-.kd-shell > .ui-root { flex: 1; min-height: 0; }
+.kd-shell > .ui-root {
+  flex: 1;
+  min-height: 0;
+}
 @media (max-width: 960px) {
-  .kd-top { padding: 0 12px; }
-  .kd-shell > .ui-root { padding: 16px; }
+  .kd-top {
+    padding: 0 12px;
+  }
+  .kd-shell > .ui-root {
+    padding: 16px;
+  }
 }
 
 // The designs page opens a file through a hidden file field inside its button.
-.ui-root .kf-open-file { cursor: pointer; input { display: none; } }
+.ui-root .kf-open-file {
+  cursor: pointer;
+  input {
+    display: none;
+  }
+}

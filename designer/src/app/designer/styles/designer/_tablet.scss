@@ -2,28 +2,95 @@
 
 // ── Tablets (portrait): 48px touch targets in the guided editor, All settings, the designs page and the app bar ──
 @media (max-width: 1099.98px), (orientation: portrait) {
-  .kd-brand { min-height: 48px; }
-  .kd-lang > button { min-width: 48px; min-height: 48px; }
+  .kd-brand {
+    min-height: 48px;
+  }
+  .kd-lang > button {
+    min-width: 48px;
+    min-height: 48px;
+  }
   // While a text field has focus the keyboard needs the room: Previous / Next come back on blur.
-  html.kg-typing .kg-shell .kg-foot { display: none; }
+  html.kg-typing .kg-shell .kg-foot {
+    display: none;
+  }
   .ui-root .kg-shell {
-    .kg-square { width: 48px; height: 48px; }
-    .kg-tall, .kg-save, .kg-check { min-height: 48px; }
-    .ui-input, .ui-select { height: 48px; }
-    .kg-val, .kg-allside-link, summary, .kf-mode > button, .kg-expand, .kg-back-edit { min-height: 48px; }
-    .kg-seg > button, .kg-chips > button, .kf-g .kf-seg > button { min-width: 48px; min-height: 48px; }
-    .kf-g .kg-rowcard .kf-bool { min-height: 48px; }
-    .kg-stepbtn, .kg-ring { width: 48px; height: 48px; }
-    .kg-link { min-width: 48px; min-height: 48px; }
-    .kf-mini { min-width: 48px; min-height: 48px; }
+    .kg-square {
+      width: 48px;
+      height: 48px;
+    }
+    .kg-tall,
+    .kg-save,
+    .kg-check {
+      min-height: 48px;
+    }
+    .ui-input,
+    .ui-select {
+      height: 48px;
+    }
+    .kg-val,
+    .kg-allside-link,
+    summary,
+    .kf-mode > button,
+    .kg-expand,
+    .kg-back-edit {
+      min-height: 48px;
+    }
+    .kg-seg > button,
+    .kg-chips > button,
+    .kf-g .kf-seg > button {
+      min-width: 48px;
+      min-height: 48px;
+    }
+    .kf-g .kg-rowcard .kf-bool {
+      min-height: 48px;
+    }
+    .kg-stepbtn,
+    .kg-ring {
+      width: 48px;
+      height: 48px;
+    }
+    .kg-link {
+      min-width: 48px;
+      min-height: 48px;
+    }
+    .kf-mini {
+      min-width: 48px;
+      min-height: 48px;
+    }
   }
   .ui-root kf-designs {
-    .kd-how-close, .kd-card-more > summary { min-width: 48px; min-height: 48px; }
-    .kf-more-list > button { min-height: 48px; }
+    .kd-how-close,
+    .kd-card-more > summary {
+      min-width: 48px;
+      min-height: 48px;
+    }
+    .kf-more-list > button {
+      min-height: 48px;
+    }
   }
-  .ui-root .ui-modal { .ui-input, .ui-select { height: 48px; } .ui-btn { min-width: 48px; min-height: 48px; } }
+  .ui-root .ui-modal {
+    .ui-input,
+    .ui-select {
+      height: 48px;
+    }
+    .ui-btn {
+      min-width: 48px;
+      min-height: 48px;
+    }
+  }
 }
 
 // The kiosk-tap bar above the taller portrait footers.
-@media (max-width: 1099.98px), (orientation: portrait) { .ui-root .kg-tapbar { bottom: 108px; } html.kg-typing .ui-root .kg-tapbar { bottom: 22px; } }
-@media (orientation: portrait) and (min-height: 1600px) { .ui-root .kg-tapbar { bottom: 128px; } }
+@media (max-width: 1099.98px), (orientation: portrait) {
+  .ui-root .kg-tapbar {
+    bottom: 108px;
+  }
+  html.kg-typing .ui-root .kg-tapbar {
+    bottom: 22px;
+  }
+}
+@media (orientation: portrait) and (min-height: 1600px) {
+  .ui-root .kg-tapbar {
+    bottom: 128px;
+  }
+}

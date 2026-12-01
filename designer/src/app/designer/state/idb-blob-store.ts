@@ -18,12 +18,24 @@ export class IdbBlobStore implements KfBlobStore {
     db.onversionchange = () => db.close();
   }
 
-  async put(media: KfStoredMedia): Promise<void> { await this.run('readwrite', (s) => s.put(media)); }
-  async get(id: string): Promise<KfStoredMedia | null> { return ((await this.run('readonly', (s) => s.get(id))) as KfStoredMedia | undefined) ?? null; }
-  async ids(): Promise<string[]> { return (await this.run('readonly', (s) => s.getAllKeys())).map(String); }
-  async delete(id: string): Promise<void> { await this.run('readwrite', (s) => s.delete(id)); }
-  async clear(): Promise<void> { await this.run('readwrite', (s) => s.clear()); }
-  close() { this.db.close(); }
+  async put(media: KfStoredMedia): Promise<void> {
+    await this.run('readwrite', (s) => s.put(media));
+  }
+  async get(id: string): Promise<KfStoredMedia | null> {
+    return ((await this.run('readonly', (s) => s.get(id))) as KfStoredMedia | undefined) ?? null;
+  }
+  async ids(): Promise<string[]> {
+    return (await this.run('readonly', (s) => s.getAllKeys())).map(String);
+  }
+  async delete(id: string): Promise<void> {
+    await this.run('readwrite', (s) => s.delete(id));
+  }
+  async clear(): Promise<void> {
+    await this.run('readwrite', (s) => s.clear());
+  }
+  close() {
+    this.db.close();
+  }
 
   /** One request in its own transaction; done when the transaction is (so a write is really kept), or its error. */
   private run<T>(mode: IDBTransactionMode, ask: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
@@ -48,19 +60,26 @@ export class IdbBlobStore implements KfBlobStore {
  * is null at once, rather than a page that waits (the upgrade goes on once that tab closes).
  */
 export function openMediaDb(
-  factory: IDBFactory | undefined = globalThis.indexedDB, timeoutMs = OPEN_TIMEOUT_MS, onBlocked?: () => void,
+  factory: IDBFactory | undefined = globalThis.indexedDB,
+  timeoutMs = OPEN_TIMEOUT_MS,
+  onBlocked?: () => void,
 ): Promise<IdbBlobStore | null> {
   return new Promise((resolve) => {
     let done = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const finish = (db: IDBDatabase | null) => {
-      if (done) { db?.close(); return; } // answered after the time-out or the block: not used, so closed
+      if (done) {
+        db?.close();
+        return;
+      } // answered after the time-out or the block: not used, so closed
       done = true;
       clearTimeout(timer);
       resolve(db ? new IdbBlobStore(db) : null);
     };
     timer = setTimeout(() => finish(null), timeoutMs);
-    const createStore = (db: IDBDatabase) => { if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'info.id' }); };
+    const createStore = (db: IDBDatabase) => {
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'info.id' });
+    };
     try {
       if (!factory) return finish(null);
       const req = factory.open(MEDIA_DB);
@@ -75,7 +94,10 @@ export function openMediaDb(
         up.onupgradeneeded = () => createStore(up.result);
         up.onsuccess = () => finish(up.result);
         up.onerror = () => finish(null);
-        up.onblocked = () => { onBlocked?.(); finish(null); };
+        up.onblocked = () => {
+          onBlocked?.();
+          finish(null);
+        };
       };
     } catch {
       finish(null); // some private windows throw at open
@@ -89,13 +111,21 @@ export function openMediaDb(
  * (the delete goes on once that tab closes); it never waits longer than the time-out.
  */
 export function deleteMediaDb(
-  factory: IDBFactory | undefined = globalThis.indexedDB, open: IdbBlobStore | null = null, timeoutMs = DELETE_TIMEOUT_MS,
+  factory: IDBFactory | undefined = globalThis.indexedDB,
+  open: IdbBlobStore | null = null,
+  timeoutMs = DELETE_TIMEOUT_MS,
 ): Promise<'deleted' | 'blocked' | 'failed'> {
   open?.close();
   return new Promise((resolve) => {
     let done = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const finish = (r: 'deleted' | 'blocked' | 'failed') => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
+    const finish = (r: 'deleted' | 'blocked' | 'failed') => {
+      if (!done) {
+        done = true;
+        clearTimeout(timer);
+        resolve(r);
+      }
+    };
     timer = setTimeout(() => finish('blocked'), timeoutMs);
     try {
       if (!factory) return finish('failed');

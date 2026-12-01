@@ -1,6 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ALL_PAGES, DERIVED_GROUPS, TILE_LONG, allPageOf, guidedPickable, guidedTap, pageOfStep, pageSections, tapMovedText, tileOrder } from './all-settings';
+import {
+  ALL_PAGES,
+  DERIVED_GROUPS,
+  TILE_LONG,
+  allPageOf,
+  guidedPickable,
+  guidedTap,
+  pageOfStep,
+  pageSections,
+  tapMovedText,
+  tileOrder,
+} from './all-settings';
 import { KfCatalog } from './models';
 import { isRadioCards } from './fields';
 import { HIDDEN_GROUPS } from './steps';
@@ -10,8 +21,17 @@ const groupOf = (p: { section: string; group: string }) => `${p.section}.${p.gro
 
 describe('ALL_PAGES', () => {
   it('has nine pages, customer first', () => {
-    expect(ALL_PAGES.map((p) => `${p.group}:${p.id}`)).toEqual(['customer:brand', 'customer:colors', 'customer:welcome', 'customer:menu', 'customer:payment',
-      'staff:devices', 'staff:light', 'staff:behaviour', 'staff:supervisor']);
+    expect(ALL_PAGES.map((p) => `${p.group}:${p.id}`)).toEqual([
+      'customer:brand',
+      'customer:colors',
+      'customer:welcome',
+      'customer:menu',
+      'customer:payment',
+      'staff:devices',
+      'staff:light',
+      'staff:behaviour',
+      'staff:supervisor',
+    ]);
   });
   it('puts every setting but the hidden and derived ones on exactly one page', () => {
     for (const p of catalog.properties) {
@@ -36,16 +56,27 @@ describe('ALL_PAGES', () => {
 
 describe('allPageOf', () => {
   it.each([
-    ['branding.brandName', 'brand'], ['localization.languages', 'brand'], ['branding.colors.primary', 'colors'], ['branding.advancedColors.glow', 'colors'],
-    ['userScreens.welcome.subtitle', 'welcome'], ['userScreens.cart.checkout', 'menu'], ['receipts.seller.phone', 'payment'], ['userScreens.confirmation.title', 'payment'],
-    ['hardware.printer.adapter', 'devices'], ['ledStates.signals.ready', 'light'], ['kioskBehavior.idleSeconds', 'behaviour'], ['userScreens.idle.title', 'behaviour'],
-    ['supervisorScreens.sections.log', 'supervisor'], ['receipts.seller', 'payment'], ['userScreens.welcome.title.ar', 'welcome'],
+    ['branding.brandName', 'brand'],
+    ['localization.languages', 'brand'],
+    ['branding.colors.primary', 'colors'],
+    ['branding.advancedColors.glow', 'colors'],
+    ['userScreens.welcome.subtitle', 'welcome'],
+    ['userScreens.cart.checkout', 'menu'],
+    ['receipts.seller.phone', 'payment'],
+    ['userScreens.confirmation.title', 'payment'],
+    ['hardware.printer.adapter', 'devices'],
+    ['ledStates.signals.ready', 'light'],
+    ['kioskBehavior.idleSeconds', 'behaviour'],
+    ['userScreens.idle.title', 'behaviour'],
+    ['supervisorScreens.sections.log', 'supervisor'],
+    ['receipts.seller', 'payment'],
+    ['userScreens.welcome.title.ar', 'welcome'],
   ])('%s → %s', (path, page) => expect(allPageOf(catalog, path)).toBe(page));
   it('has no page for a font', () => expect(allPageOf(catalog, 'branding.fonts.latin')).toBeNull());
 });
 
 describe('pageSections', () => {
-  it('lists each of a page\'s settings exactly once', () => {
+  it("lists each of a page's settings exactly once", () => {
     for (const page of ALL_PAGES) {
       const shown = pageSections(catalog, page.id).flatMap((s) => s.props.map((p) => p.path));
       const owned = catalog.properties.filter((p) => page.groups.includes(groupOf(p))).map((p) => p.path);
@@ -53,14 +84,15 @@ describe('pageSections', () => {
       expect([...shown].sort(), page.id).toEqual([...owned].sort());
     }
   });
-  it('starts the brand page with the step\'s fields, then «أسماء إضافية» and the languages', () => {
+  it("starts the brand page with the step's fields, then «أسماء إضافية» and the languages", () => {
     const s = pageSections(catalog, 'brand');
     expect(s[0]).toMatchObject({ title: null });
     expect(s[0].props.map((p) => p.path)).toEqual(['branding.logo', 'branding.brandName', 'branding.layout']);
     expect(s.map((x) => x.title?.ar ?? null)).toEqual([null, 'أسماء إضافية', 'اللغات']);
   });
-  it('titles the payment page\'s first card «الفاتورة المطبوعة»', () => expect(pageSections(catalog, 'payment')[0].title?.ar).toBe('الفاتورة المطبوعة'));
-  it('leaves the welcome page\'s cards untitled', () => {
+  it("titles the payment page's first card «الفاتورة المطبوعة»", () =>
+    expect(pageSections(catalog, 'payment')[0].title?.ar).toBe('الفاتورة المطبوعة'));
+  it("leaves the welcome page's cards untitled", () => {
     for (const x of pageSections(catalog, 'welcome')) expect(x.title).toBeNull();
   });
 });
@@ -73,9 +105,24 @@ describe('the mode toggle', () => {
 });
 
 describe('a kiosk tap in the guided editor', () => {
-  it.each([['userScreens.welcome.title'], ['branding.brandName'], ['branding.colors.text'], ['branding.advancedColors.menuGround'], ['receipts.documentType']])('opens the step for %s', (p) => expect(guidedTap(catalog, p)).toBe('step'));
-  it.each([['branding.appName'], ['userScreens.welcome.subtitle'], ['hardware.printer.adapter'], ['ledStates.signals.ready'], ['kioskBehavior.tapSound'], ['supervisorScreens.staffButton']])('offers All settings for %s', (p) => expect(guidedTap(catalog, p)).toBe('all'));
-  it.each([['branding.colors.success'], ['branding.fonts.latin'], ['no.such.setting']])('keeps %s still', (p) => expect(guidedTap(catalog, p)).toBeNull());
+  it.each([
+    ['userScreens.welcome.title'],
+    ['branding.brandName'],
+    ['branding.colors.text'],
+    ['branding.advancedColors.menuGround'],
+    ['receipts.documentType'],
+  ])('opens the step for %s', (p) => expect(guidedTap(catalog, p)).toBe('step'));
+  it.each([
+    ['branding.appName'],
+    ['userScreens.welcome.subtitle'],
+    ['hardware.printer.adapter'],
+    ['ledStates.signals.ready'],
+    ['kioskBehavior.tapSound'],
+    ['supervisorScreens.staffButton'],
+  ])('offers All settings for %s', (p) => expect(guidedTap(catalog, p)).toBe('all'));
+  it.each([['branding.colors.success'], ['branding.fonts.latin'], ['no.such.setting']])('keeps %s still', (p) =>
+    expect(guidedTap(catalog, p)).toBeNull(),
+  );
   it('reacts whenever there is somewhere to go', () => {
     expect(guidedPickable(catalog, 'branding.appName')).toBe(true);
     expect(guidedPickable(catalog, 'branding.colors.success')).toBe(false);
@@ -90,9 +137,21 @@ describe('the staff pages', () => {
   const paths = (id: Parameters<typeof pageSections>[1]) => pageSections(catalog, id).map((s) => s.props.map((p) => p.path));
   it('opens Devices with the six device switches, then the printer, then the other devices', () => {
     const s = pageSections(catalog, 'devices');
-    expect(paths('devices')[0]).toEqual(['hardware.printer.enabled', 'hardware.statusLed.enabled', 'hardware.presenceSensor.enabled', 'hardware.camera.enabled', 'hardware.scanner.enabled', 'hardware.payment.enabled']);
+    expect(paths('devices')[0]).toEqual([
+      'hardware.printer.enabled',
+      'hardware.statusLed.enabled',
+      'hardware.presenceSensor.enabled',
+      'hardware.camera.enabled',
+      'hardware.scanner.enabled',
+      'hardware.payment.enabled',
+    ]);
     expect(s[0].link).toBe('light');
-    expect(paths('devices')[1]).toEqual(['hardware.printer.adapter', 'hardware.printer.headDots', 'hardware.printer.networkHost', 'hardware.printer.autoPrint']);
+    expect(paths('devices')[1]).toEqual([
+      'hardware.printer.adapter',
+      'hardware.printer.headDots',
+      'hardware.printer.networkHost',
+      'hardware.printer.autoPrint',
+    ]);
     expect(paths('devices')[2].at(-1)).toBe('hardware.payment.provider');
   });
   it('has the payment device settings, card terminal A by default, the built-in reader on Android only', () => {
@@ -100,7 +159,10 @@ describe('the staff pages', () => {
     const provider = catalog.properties.find((p) => p.path === 'hardware.payment.provider')!;
     expect([on.type, on.default, on.group]).toEqual(['bool', true, 'payment']);
     expect([provider.type, provider.default, provider.visibleWhen]).toEqual(['enum', 'terminal-a', 'hardware.payment.enabled=true']);
-    expect(provider.options!.map((o) => [o.value, o.platforms])).toEqual([['terminal-a', ['windows', 'android']], ['built-in-reader', ['android']]]);
+    expect(provider.options!.map((o) => [o.value, o.platforms])).toEqual([
+      ['terminal-a', ['windows', 'android']],
+      ['built-in-reader', ['android']],
+    ]);
   });
   it('folds the light priority in a details block', () => {
     const s = pageSections(catalog, 'light');
@@ -121,7 +183,10 @@ describe('tileOrder', () => {
     expect(tileOrder(list).map((x: { path: string }) => x.path)).toEqual(['a', 'c', 'b', 'd']);
   });
   it('calls a label long above ' + TILE_LONG + ' characters', () => {
-    expect(tileOrder([p('x', 'أ'.repeat(TILE_LONG + 1)), p('y', 'ب'.repeat(TILE_LONG))]).map((x: { path: string }) => x.path)).toEqual(['y', 'x']);
+    expect(tileOrder([p('x', 'أ'.repeat(TILE_LONG + 1)), p('y', 'ب'.repeat(TILE_LONG))]).map((x: { path: string }) => x.path)).toEqual([
+      'y',
+      'x',
+    ]);
   });
   it('puts «قسم الدفعات بانتظار الموظف» last among the supervisor sections', () => {
     const sec = pageSections(catalog, 'supervisor').find((s) => s.props.length > 2)!;

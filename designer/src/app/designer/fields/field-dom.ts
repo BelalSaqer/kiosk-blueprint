@@ -8,21 +8,29 @@ export function fieldAt(ev: Event): { key: string; en: boolean } | null {
 }
 
 /** How many times, and how often (ms), to look again for a field that is still being drawn. */
-const FLASH_TRIES = 20, FLASH_RETRY_MS = 60;
+const FLASH_TRIES = 20,
+  FLASH_RETRY_MS = 60;
 
 /** Scrolls to a setting's field inside `form`, flashes it and puts the cursor in it; waits for it while it is being drawn. */
 export function flashField(root: HTMLElement, form: string, key: string, en: boolean, tries = 0): void {
-  setTimeout(() => {
-    const k = CSS.escape(key);
-    const lang = en ? '[data-lang="en"]' : ':not([data-lang])';
-    const box = root.querySelector<HTMLElement>(`${form} [data-k="${k}"]${lang}`) ?? root.querySelector<HTMLElement>(`${form} [data-k="${k}"]`);
-    if (!box) { if (tries < FLASH_TRIES) flashField(root, form, key, en, tries + 1); return; }
-    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    box.classList.remove('ui-flash');
-    void box.offsetWidth;
-    box.classList.add('ui-flash');
-    box.querySelector<HTMLElement>('input:not([type=file]), textarea, select')?.focus({ preventScroll: true });
-  }, tries ? FLASH_RETRY_MS : 0);
+  setTimeout(
+    () => {
+      const k = CSS.escape(key);
+      const lang = en ? '[data-lang="en"]' : ':not([data-lang])';
+      const box =
+        root.querySelector<HTMLElement>(`${form} [data-k="${k}"]${lang}`) ?? root.querySelector<HTMLElement>(`${form} [data-k="${k}"]`);
+      if (!box) {
+        if (tries < FLASH_TRIES) flashField(root, form, key, en, tries + 1);
+        return;
+      }
+      box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      box.classList.remove('ui-flash');
+      void box.offsetWidth;
+      box.classList.add('ui-flash');
+      box.querySelector<HTMLElement>('input:not([type=file]), textarea, select')?.focus({ preventScroll: true });
+    },
+    tries ? FLASH_RETRY_MS : 0,
+  );
 }
 
 /**
@@ -35,12 +43,14 @@ export class KfPreviewLink {
   readonly hover = signal<string | null>(null);
   readonly hoverEn = signal(false);
 
-  constructor(private readonly page: {
-    prop: (key: string) => KfProperty | undefined;
-    en: WritableSignal<boolean>;
-    screen: WritableSignal<string>;
-    keepScreen?: () => boolean;
-  }) {}
+  constructor(
+    private readonly page: {
+      prop: (key: string) => KfProperty | undefined;
+      en: WritableSignal<boolean>;
+      screen: WritableSignal<string>;
+      keepScreen?: () => boolean;
+    },
+  ) {}
 
   /** A field was clicked or typed in: outline it on the screen that shows it, in its language. */
   onField(ev: Event) {

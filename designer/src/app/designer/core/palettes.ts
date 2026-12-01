@@ -13,16 +13,37 @@ export interface KfPalette {
   accent: string;
 }
 
-
-const ADVANCED = ['primaryDeep', 'primaryShade', 'accentSoft', 'secondaryDeep', 'surface2', 'surface3', 'menuGround', 'textFaint', 'edge',
-  'decoration', 'glow', 'shadow', 'secondaryLift', 'secondaryLift2'];
+const ADVANCED = [
+  'primaryDeep',
+  'primaryShade',
+  'accentSoft',
+  'secondaryDeep',
+  'surface2',
+  'surface3',
+  'menuGround',
+  'textFaint',
+  'edge',
+  'decoration',
+  'glow',
+  'shadow',
+  'secondaryLift',
+  'secondaryLift2',
+];
 
 /** The catalog's eleven main colours for a palette. */
 export function paletteColors(p: KfPalette): Record<string, string> {
   return {
-    primary: p.primary, onPrimary: '#FFFFFF', secondary: p.dark, accent: p.accent,
-    background: mix(p.background, '#FFFFFF', 0.75), surface: p.background, text: p.dark,
-    textMuted: mix(p.dark, p.background, 0.3), border: shade(p.background, -0.1), success: '#2C7A51', highlightAccent: p.accent,
+    primary: p.primary,
+    onPrimary: '#FFFFFF',
+    secondary: p.dark,
+    accent: p.accent,
+    background: mix(p.background, '#FFFFFF', 0.75),
+    surface: p.background,
+    text: p.dark,
+    textMuted: mix(p.dark, p.background, 0.3),
+    border: shade(p.background, -0.1),
+    success: '#2C7A51',
+    highlightAccent: p.accent,
   };
 }
 
@@ -41,22 +62,32 @@ export type FourKey = 'primary' | 'dark' | 'background' | 'accent';
 
 /** Where each of the four is stored. */
 export const FOUR_PATHS: Record<FourKey, string> = {
-  primary: 'branding.colors.primary', dark: 'branding.colors.secondary',
-  background: 'branding.colors.surface', accent: 'branding.colors.accent',
+  primary: 'branding.colors.primary',
+  dark: 'branding.colors.secondary',
+  background: 'branding.colors.surface',
+  accent: 'branding.colors.accent',
 };
 
 /** A design's four colours, upper case; a missing or broken one is what the kiosk would show. */
 export function fourColors(draft: KfObject): Record<FourKey, string> {
   const shown = paletteOf(draft);
-  const read = (path: string, fallback: string) => { const v = getPath(draft, path); return (parseHex(v) ? (v as string) : fallback).toUpperCase(); };
+  const read = (path: string, fallback: string) => {
+    const v = getPath(draft, path);
+    return (parseHex(v) ? (v as string) : fallback).toUpperCase();
+  };
   return {
-    primary: read(FOUR_PATHS.primary, shown['primary']), dark: read(FOUR_PATHS.dark, shown['secondary']),
-    background: read(FOUR_PATHS.background, shown['surface']), accent: read(FOUR_PATHS.accent, shown['accent']),
+    primary: read(FOUR_PATHS.primary, shown['primary']),
+    dark: read(FOUR_PATHS.dark, shown['secondary']),
+    background: read(FOUR_PATHS.background, shown['surface']),
+    accent: read(FOUR_PATHS.accent, shown['accent']),
   };
 }
 
 /** A stored colour, upper case; null when missing or broken. */
-const color = (draft: KfObject, path: string) => { const v = getPath(draft, path); return parseHex(v) ? (v as string).toUpperCase() : null; };
+const color = (draft: KfObject, path: string) => {
+  const v = getPath(draft, path);
+  return parseHex(v) ? (v as string).toUpperCase() : null;
+};
 
 /** A typed or picked colour as #RRGGBB in capitals; null for anything else. */
 function wholeColor(hex: string): string | null {
@@ -84,13 +115,16 @@ export function setFourColor(draft: KfObject, key: FourKey, hex: string): boolea
   const before = fourColors(draft);
   const after = { ...before, [key]: code };
   const asPalette = (f: Record<FourKey, string>): KfPalette => ({ id: 'custom', label: { ar: '', en: '' }, ...f });
-  const follows = (path: string, was: string) => { const v = color(draft, path); return v === null || v === was.toUpperCase(); };
+  const follows = (path: string, was: string) => {
+    const v = color(draft, path);
+    return v === null || v === was.toUpperCase();
+  };
 
-  const wasMain = paletteColors(asPalette(before)), nowMain = paletteColors(asPalette(after));
+  const wasMain = paletteColors(asPalette(before)),
+    nowMain = paletteColors(asPalette(after));
   const wasAdvanced = workedAdvanced(draft);
   const followingAdvanced = ADVANCED.filter((k) => follows(`branding.advancedColors.${k}`, wasAdvanced[k]));
-  for (const k of Object.keys(nowMain))
-    if (follows(`branding.colors.${k}`, wasMain[k])) setPath(draft, `branding.colors.${k}`, nowMain[k]);
+  for (const k of Object.keys(nowMain)) if (follows(`branding.colors.${k}`, wasMain[k])) setPath(draft, `branding.colors.${k}`, nowMain[k]);
   setPath(draft, FOUR_PATHS[key], code);
   const nowAdvanced = workedAdvanced(draft);
   for (const k of followingAdvanced) setPath(draft, `branding.advancedColors.${k}`, nowAdvanced[k]);
@@ -102,7 +136,8 @@ export type TextColorKey = 'text' | 'onPrimary';
 
 /** Where each text colour is stored. */
 export const TEXT_COLOR_PATHS: Record<TextColorKey, string> = {
-  text: 'branding.colors.text', onPrimary: 'branding.colors.onPrimary',
+  text: 'branding.colors.text',
+  onPrimary: 'branding.colors.onPrimary',
 };
 
 /** A text colour as the kiosk shows it, upper case. */
@@ -140,12 +175,17 @@ export function applyBrandColor(draft: KfObject, hex: string) {
 }
 
 /** A contrast fix: which colours change, so the button can say so before anything moves. */
-export interface KfContrastFix { kind: 'text' | 'ground'; steps: { path: string; from: string; to: string }[]; }
-
+export interface KfContrastFix {
+  kind: 'text' | 'ground';
+  steps: { path: string; from: string; to: string }[];
+}
 
 /** A text colour's pairs, with both of their colours known. */
 function pairsOf(draft: KfObject, fg: string): { bg: string; ground: string }[] {
-  return CONTRAST_PAIRS.filter((p) => p.fg === fg).flatMap((p) => { const ground = color(draft, p.bg); return ground ? [{ bg: p.bg, ground }] : []; });
+  return CONTRAST_PAIRS.filter((p) => p.fg === fg).flatMap((p) => {
+    const ground = color(draft, p.bg);
+    return ground ? [{ bg: p.bg, ground }] : [];
+  });
 }
 
 /** The nearest text colour reaching the target on all its grounds, moving towards black or white. */
@@ -181,11 +221,16 @@ export function planContrastFix(draft: KfObject, fg: string): KfContrastFix | nu
   const lowest = Math.min(...pairs.map((p) => contrastRatio(from, p.ground)));
   const targets = [4.5, 3].filter((t) => t > lowest);
   for (const target of targets) {
-    const to = nearestText(from, pairs.map((p) => p.ground), target);
+    const to = nearestText(
+      from,
+      pairs.map((p) => p.ground),
+      target,
+    );
     if (to) return { kind: 'text', steps: [{ path: fg, from, to }] };
   }
   for (const target of targets) {
-    const steps = pairs.filter((p) => contrastRatio(from, p.ground) < target)
+    const steps = pairs
+      .filter((p) => contrastRatio(from, p.ground) < target)
       .map((p) => ({ path: p.bg, from: p.ground, to: nearestGround(from, p.ground, target) }));
     if (steps.every((s) => s.to)) return { kind: 'ground', steps: steps as KfContrastFix['steps'] };
   }

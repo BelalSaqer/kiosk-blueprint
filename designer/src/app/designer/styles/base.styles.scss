@@ -5,21 +5,21 @@
 // The editor's tokens: a neutral indigo for actions, red only for errors. On :root so the app bar
 // outside .ui-root uses them too. The kiosk preview never reads them.
 :root {
-  --ui-bg: #F7F4F3;
-  --ui-surface: #FFFFFF;
+  --ui-bg: #f7f4f3;
+  --ui-surface: #ffffff;
   --ui-text: #101828;
   --ui-muted: #5b6270;
   --ui-line: #dadce1;
   --ui-line-soft: #eceef2;
   // White on the primary reaches 7.7:1, on the dark 10.4:1.
-  --ui-primary: #3949AB;
+  --ui-primary: #3949ab;
   --ui-primary-dark: #283593;
-  --ui-primary-soft: #E8EAF6;
+  --ui-primary-soft: #e8eaf6;
   // The required star and error text: 6.5:1 on white, 5.7:1 on the danger ground.
-  --ui-accent: #B91C1C;
+  --ui-accent: #b91c1c;
   // The tips lamp and its numbers.
-  --ui-tip: #F5B000;
-  --ui-tip-soft: #FFF6DB;
+  --ui-tip: #f5b000;
+  --ui-tip-soft: #fff6db;
   --ui-focus: rgba(57, 73, 171, 0.45);
   // Green text reaches 4.5:1 on white, the page and its own soft ground.
   --ui-ok: #15803d;
@@ -36,23 +36,23 @@
   --ui-shadow-pop: 0 16px 40px rgba(16, 24, 40, 0.16);
   // BC v3: the primary only for the one main action, red only for errors; the rest is dark and neutral.
   --ui-select: #101828;
-  --ui-neutral-soft: #F2F3F5;
-  --ui-row: #F6F7F9;
-  --ui-tip-bubble: #F3F4F6;
+  --ui-neutral-soft: #f2f3f5;
+  --ui-row: #f6f7f9;
+  --ui-tip-bubble: #f3f4f6;
   --ui-link: #101828;
 
   // ── Type ── Poppins for Latin, Almarai for Arabic (both loaded in index.html).
   --ui-font-latin: Poppins, Almarai, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ui-font-arabic: Almarai, Poppins, system-ui, -apple-system, 'Segoe UI', sans-serif;
   // The type scale (px). The receipt paper and icon glyphs keep their own sizes.
-  --ui-fs-micro: 11px;     // badges, counters
-  --ui-fs-caption: 12px;   // help and hints
-  --ui-fs-small: 13px;     // labels, buttons, chips
-  --ui-fs-body: 14px;      // body text
-  --ui-fs-lead: 16px;      // field and card titles
-  --ui-fs-title: 18px;     // section titles
-  --ui-fs-h1: 24px;        // page titles
-  --ui-fs-hero: 32px;      // step headings, big figures
+  --ui-fs-micro: 11px; // badges, counters
+  --ui-fs-caption: 12px; // help and hints
+  --ui-fs-small: 13px; // labels, buttons, chips
+  --ui-fs-body: 14px; // body text
+  --ui-fs-lead: 16px; // field and card titles
+  --ui-fs-title: 18px; // section titles
+  --ui-fs-h1: 24px; // page titles
+  --ui-fs-hero: 32px; // step headings, big figures
   // Weights the loaded fonts have (Poppins 400–700, Almarai 400/700/800): no synthesised bold.
   --ui-fw-regular: 400;
   --ui-fw-medium: 500;
@@ -86,77 +86,253 @@ html[dir='rtl'] {
   padding: 18px 20px;
   box-sizing: border-box;
 
-  &[dir='rtl'] { font-family: var(--ui-font-arabic); }
-  *, *::before, *::after { box-sizing: border-box; }
-  h1, h2, h3, p { margin: 0; }
-  a { color: var(--ui-primary); text-decoration: none; cursor: pointer; }
+  &[dir='rtl'] {
+    font-family: var(--ui-font-arabic);
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  a {
+    color: var(--ui-primary);
+    text-decoration: none;
+    cursor: pointer;
+  }
 
   // ── Layout ─────────────────────────────────────────────────────────────────
-  @media (max-width: 640px) { padding: 12px; }
+  @media (max-width: 640px) {
+    padding: 12px;
+  }
 
   // ── Fields ─────────────────────────────────────────────────────────────────
-  .ui-field { display: flex; flex-direction: column; gap: var(--sp-1); margin-bottom: var(--sp-3); }
-  .ui-label { font-size: var(--ui-fs-small); font-weight: var(--ui-fw-semibold); color: #374151; }
-  .ui-label .ui-req { color: var(--ui-primary); }
-  .ui-input, .ui-select, .ui-textarea {
-    width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-field);
-    background: #fff; color: var(--ui-text); font: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
-    &:focus { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-primary-soft); }
-    &:disabled { background: var(--ui-bg); color: var(--ui-muted); }
+  .ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin-bottom: var(--sp-3);
   }
-  .ui-textarea { height: auto; min-height: 92px; padding: 10px 12px; line-height: var(--ui-lh-body); resize: vertical; }
-  .ui-error-text { font-size: var(--ui-fs-caption); color: var(--ui-danger); }
-  .ui-check { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--ui-fs-body); margin: var(--sp-0) 0 var(--sp-3); cursor: pointer; user-select: none;
-    input { width: 18px; height: 18px; accent-color: var(--ui-primary); } }
-  .ui-ltr { direction: ltr; text-align: start; }
+  .ui-label {
+    font-size: var(--ui-fs-small);
+    font-weight: var(--ui-fw-semibold);
+    color: #374151;
+  }
+  .ui-label .ui-req {
+    color: var(--ui-primary);
+  }
+  .ui-input,
+  .ui-select,
+  .ui-textarea {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-field);
+    background: #fff;
+    color: var(--ui-text);
+    font: inherit;
+    outline: none;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+    &:focus {
+      border-color: var(--ui-primary);
+      box-shadow: 0 0 0 3px var(--ui-primary-soft);
+    }
+    &:disabled {
+      background: var(--ui-bg);
+      color: var(--ui-muted);
+    }
+  }
+  .ui-textarea {
+    height: auto;
+    min-height: 92px;
+    padding: 10px 12px;
+    line-height: var(--ui-lh-body);
+    resize: vertical;
+  }
+  .ui-error-text {
+    font-size: var(--ui-fs-caption);
+    color: var(--ui-danger);
+  }
+  .ui-check {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    font-size: var(--ui-fs-body);
+    margin: var(--sp-0) 0 var(--sp-3);
+    cursor: pointer;
+    user-select: none;
+    input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--ui-primary);
+    }
+  }
+  .ui-ltr {
+    direction: ltr;
+    text-align: start;
+  }
 
   // ── Buttons ────────────────────────────────────────────────────────────────
   .ui-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 40px; padding: 0 18px;
-    border-radius: var(--ui-radius); border: 1px solid transparent; font: inherit; font-weight: var(--ui-fw-semibold); cursor: pointer; white-space: nowrap;
-    transition: background .15s, box-shadow .15s, color .15s, border-color .15s;
-    &:disabled { opacity: .55; cursor: default; }
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    height: 40px;
+    padding: 0 18px;
+    border-radius: var(--ui-radius);
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: var(--ui-fw-semibold);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background 0.15s,
+      box-shadow 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+    &:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
   }
-  .ui-btn-primary { background: var(--ui-primary); color: #fff;
-    &:hover:not(:disabled) { background: var(--ui-primary-dark); } }
-  .ui-btn-light { background: #fff; color: var(--ui-text); border-color: var(--ui-line);
-    &:hover:not(:disabled) { border-color: var(--ui-primary); color: var(--ui-primary); } }
-  .ui-btn-sm { height: 36px; padding: 0 14px; font-size: var(--ui-fs-small); border-radius: var(--ui-radius-field); }
+  .ui-btn-primary {
+    background: var(--ui-primary);
+    color: #fff;
+    &:hover:not(:disabled) {
+      background: var(--ui-primary-dark);
+    }
+  }
+  .ui-btn-light {
+    background: #fff;
+    color: var(--ui-text);
+    border-color: var(--ui-line);
+    &:hover:not(:disabled) {
+      border-color: var(--ui-primary);
+      color: var(--ui-primary);
+    }
+  }
+  .ui-btn-sm {
+    height: 36px;
+    padding: 0 14px;
+    font-size: var(--ui-fs-small);
+    border-radius: var(--ui-radius-field);
+  }
 
   // ── Tables ─────────────────────────────────────────────────────────────────
-  .ui-empty { text-align: center; color: var(--ui-muted); padding: 28px; background: var(--ui-bg); border-radius: var(--ui-radius-field); }
+  .ui-empty {
+    text-align: center;
+    color: var(--ui-muted);
+    padding: 28px;
+    background: var(--ui-bg);
+    border-radius: var(--ui-radius-field);
+  }
 
   // ── Alerts ─────────────────────────────────────────────────────────────────
-  .ui-alert { padding: 12px 16px; border-radius: var(--ui-radius-field); margin-bottom: var(--sp-4); font-size: var(--ui-fs-small); }
-  .ui-alert-error { background: var(--ui-danger-soft); color: #991b1b; }
+  .ui-alert {
+    padding: 12px 16px;
+    border-radius: var(--ui-radius-field);
+    margin-bottom: var(--sp-4);
+    font-size: var(--ui-fs-small);
+  }
+  .ui-alert-error {
+    background: var(--ui-danger-soft);
+    color: #991b1b;
+  }
 
   // ── Modal ──────────────────────────────────────────────────────────────────
-  .ui-modal-backdrop { position: fixed; inset: 0; background: rgba(16, 18, 24, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
-  .ui-modal { background: #fff; border-radius: var(--ui-radius); width: 100%; max-width: 620px; max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25); }
-  .ui-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--ui-line-soft); h2 { font-size: var(--ui-fs-lead); } }
-  .ui-modal-body { padding: 20px 22px; }
-  .ui-modal-foot { display: flex; justify-content: flex-end; gap: var(--sp-3); padding: 14px 22px; border-top: 1px solid var(--ui-line-soft); }
-
+  .ui-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 18, 24, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .ui-modal {
+    background: #fff;
+    border-radius: var(--ui-radius);
+    width: 100%;
+    max-width: 620px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+  }
+  .ui-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--ui-line-soft);
+    h2 {
+      font-size: var(--ui-fs-lead);
+    }
+  }
+  .ui-modal-body {
+    padding: 20px 22px;
+  }
+  .ui-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sp-3);
+    padding: 14px 22px;
+    border-top: 1px solid var(--ui-line-soft);
+  }
 }
 
 // Keyboard focus is always visible, and numbers line up in columns.
 .ui-root {
-  .ui-btn:focus-visible, a:focus-visible, .ui-check input:focus-visible {
-    outline: 3px solid var(--ui-focus); outline-offset: 2px;
+  .ui-btn:focus-visible,
+  a:focus-visible,
+  .ui-check input:focus-visible {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: 2px;
   }
 }
 
 // ── The simulator: every part is clickable, the one being edited is outlined ──
 .ui-root {
-  .kf-part { cursor: pointer; border-radius: 8px; transition: box-shadow .15s, background .15s; }
-  .kf-part:hover { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55); }
+  .kf-part {
+    cursor: pointer;
+    border-radius: 8px;
+    transition:
+      box-shadow 0.15s,
+      background 0.15s;
+  }
+  .kf-part:hover {
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55);
+  }
   .kf-hl {
     box-shadow: 0 0 0 3px #f59e0b !important;
     background-color: rgba(254, 243, 199, 0.55);
-    position: relative; z-index: 3;
+    position: relative;
+    z-index: 3;
   }
 
   // A field the preview sent the editor to.
-  .ui-flash { animation: ui-flash 1.2s ease-out; border-radius: var(--ui-radius-field); }
-  @keyframes ui-flash { 0%, 40% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.55); background: rgba(254, 243, 199, 0.6); } 100% { box-shadow: none; background: transparent; } }
+  .ui-flash {
+    animation: ui-flash 1.2s ease-out;
+    border-radius: var(--ui-radius-field);
+  }
+  @keyframes ui-flash {
+    0%,
+    40% {
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.55);
+      background: rgba(254, 243, 199, 0.6);
+    }
+    100% {
+      box-shadow: none;
+      background: transparent;
+    }
+  }
 }

@@ -2,7 +2,19 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getPath, paletteOf, setPath } from './catalog';
 import { KfCatalog, KfObject } from './models';
-import { FOUR_PATHS, KfPalette, applyBrandColor, applyContrastFix, fourColors, fourKeyOf, paletteColors, planContrastFix, setFourColor, setTextColor, textColors } from './palettes';
+import {
+  FOUR_PATHS,
+  KfPalette,
+  applyBrandColor,
+  applyContrastFix,
+  fourColors,
+  fourKeyOf,
+  paletteColors,
+  planContrastFix,
+  setFourColor,
+  setTextColor,
+  textColors,
+} from './palettes';
 import { normalize } from './design';
 import { contrastRatio, validateDesign } from './validator';
 
@@ -21,9 +33,30 @@ function paint(draft: KfObject, p: KfPalette) {
 /** Four-colour sets as test data. */
 const SAMPLES: readonly KfPalette[] = [
   { id: 'harbour', label: { ar: 'مرفأ', en: 'Harbour' }, primary: '#0F6B6B', dark: '#17323A', background: '#F5F2EC', accent: '#E3A23B' },
-  { id: 'warmCoffee', label: { ar: 'قهوة دافئة', en: 'Warm coffee' }, primary: '#6F4E37', dark: '#2B1D14', background: '#F6EFE6', accent: '#C8A27C' },
-  { id: 'freshGreen', label: { ar: 'أخضر طازج', en: 'Fresh green' }, primary: '#1F7A3A', dark: '#123B22', background: '#F3F8F2', accent: '#F2B134' },
-  { id: 'calmBlue', label: { ar: 'أزرق هادئ', en: 'Calm blue' }, primary: '#1E5AA8', dark: '#0F2A4A', background: '#F2F6FB', accent: '#F28C28' },
+  {
+    id: 'warmCoffee',
+    label: { ar: 'قهوة دافئة', en: 'Warm coffee' },
+    primary: '#6F4E37',
+    dark: '#2B1D14',
+    background: '#F6EFE6',
+    accent: '#C8A27C',
+  },
+  {
+    id: 'freshGreen',
+    label: { ar: 'أخضر طازج', en: 'Fresh green' },
+    primary: '#1F7A3A',
+    dark: '#123B22',
+    background: '#F3F8F2',
+    accent: '#F2B134',
+  },
+  {
+    id: 'calmBlue',
+    label: { ar: 'أزرق هادئ', en: 'Calm blue' },
+    primary: '#1E5AA8',
+    dark: '#0F2A4A',
+    background: '#F2F6FB',
+    accent: '#F28C28',
+  },
 ];
 const colorKeys = catalog.properties.filter((p) => p.group === 'colors').map((p) => p.path.split('.').pop()!);
 
@@ -62,7 +95,12 @@ describe('the four colours', () => {
     const draft = fresh();
     paint(draft, SAMPLES[0]);
     expect(setFourColor(draft, 'dark', '#112233')).toBe(true);
-    expect(fourColors(draft)).toEqual({ primary: SAMPLES[0].primary, dark: '#112233', background: SAMPLES[0].background, accent: SAMPLES[0].accent });
+    expect(fourColors(draft)).toEqual({
+      primary: SAMPLES[0].primary,
+      dark: '#112233',
+      background: SAMPLES[0].background,
+      accent: SAMPLES[0].accent,
+    });
     expect(getPath(draft, 'branding.colors.text')).toBe('#112233');
   });
 
@@ -88,7 +126,9 @@ describe('the four colours', () => {
     const draft = fresh();
     paint(draft, SAMPLES[0]);
     setFourColor(draft, 'primary', '#1E5AA8');
-    expect(getPath(draft, 'branding.advancedColors.primaryDeep')).toBe(paletteOf({ branding: { colors: { primary: '#1E5AA8' } } })['primaryDeep']);
+    expect(getPath(draft, 'branding.advancedColors.primaryDeep')).toBe(
+      paletteOf({ branding: { colors: { primary: '#1E5AA8' } } })['primaryDeep'],
+    );
   });
 
   it('shows the four of a design with its own colours', () => {
@@ -127,7 +167,6 @@ describe('worked-out shades', () => {
     expect(getPath(loaded, 'branding.advancedColors.primaryDeep')).not.toBe('#0B5151');
   });
 });
-
 
 describe('applyBrandColor', () => {
   it('moves the primary and its shades, and leaves the rest', () => {
@@ -243,7 +282,6 @@ describe('planContrastFix', () => {
   });
 });
 
-
 describe('colours chosen by hand', () => {
   /** «Demo Café»'s case: text colours picked by hand, not worked out. */
   const handPicked = () => {
@@ -286,7 +324,9 @@ describe('colours chosen by hand', () => {
     setPath(draft, 'branding.advancedColors.primaryDeep', '#010203');
     setFourColor(draft, 'primary', '#1E5AA8');
     expect(getPath(draft, 'branding.advancedColors.primaryDeep')).toBe('#010203');
-    expect(getPath(draft, 'branding.advancedColors.primaryShade')).toBe(paletteOf({ branding: { colors: { primary: '#1E5AA8' } } })['primaryShade']);
+    expect(getPath(draft, 'branding.advancedColors.primaryShade')).toBe(
+      paletteOf({ branding: { colors: { primary: '#1E5AA8' } } })['primaryShade'],
+    );
   });
 
   it('colours left as worked out still follow the four', () => {

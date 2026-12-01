@@ -28,8 +28,12 @@ export class KfGuidedLeaveComponent implements AfterViewInit {
   readonly choose = output<KfLeaveChoice>();
   private readonly saveBtn = viewChild.required<ElementRef<HTMLButtonElement>>('save');
 
-  ngAfterViewInit() { this.saveBtn().nativeElement.focus(); }
+  ngAfterViewInit() {
+    this.saveBtn().nativeElement.focus();
+  }
 
   /** Escape means "back to editing", as the backdrop does. */
-  @HostListener('document:keydown.escape') escape() { if (!this.saving()) this.choose.emit('stay'); }
+  @HostListener('document:keydown.escape') escape() {
+    if (!this.saving()) this.choose.emit('stay');
+  }
 }

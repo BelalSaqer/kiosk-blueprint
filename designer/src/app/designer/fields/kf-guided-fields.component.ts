@@ -57,9 +57,20 @@ export class KfGuidedFieldsComponent {
 
   /** An order receipt hides the tax details: one note stands where the first of them would be. */
   readonly receiptNoteAt = computed(() => this.props().find((p) => isTaxInvoiceOnly(p.path))?.path ?? null);
-  readonly taxInvoice = computed(() => { this.session.tick(); return isTaxInvoice(this.session.draft); });
-  readonly vatOk = computed(() => { this.session.tick(); const v = getPath(this.session.draft, 'receipts.seller.vatNumber'); return isSaudiVat(typeof v === 'string' ? v : null); });
-  private readonly mediaMode = computed(() => { this.session.tick(); const v = getPath(this.session.draft, 'userScreens.welcome.mediaMode'); return typeof v === 'string' ? v : ''; });
+  readonly taxInvoice = computed(() => {
+    this.session.tick();
+    return isTaxInvoice(this.session.draft);
+  });
+  readonly vatOk = computed(() => {
+    this.session.tick();
+    const v = getPath(this.session.draft, 'receipts.seller.vatNumber');
+    return isSaudiVat(typeof v === 'string' ? v : null);
+  });
+  private readonly mediaMode = computed(() => {
+    this.session.tick();
+    const v = getPath(this.session.draft, 'userScreens.welcome.mediaMode');
+    return typeof v === 'string' ? v : '';
+  });
   /** The welcome boxes: pictures, videos, or both, as the mode asks. */
   readonly mediaBoxes = computed(() => mediaBoxesFor(this.mediaMode()));
   /** With posters or nothing on top, the chosen option's line says what happens instead. */
@@ -74,11 +85,21 @@ export class KfGuidedFieldsComponent {
     this.session.tick();
     this.session.mediaTick(); // worked out again when the files' details come in
     const v = getPath(this.session.draft, 'userScreens.welcome.media');
-    const ids = Array.isArray(v) ? v.map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? (x as { mediaId?: string }).mediaId : null)).filter((x): x is string => !!x) : [];
+    const ids = Array.isArray(v)
+      ? v
+          .map((x) => (x && typeof x === 'object' && !Array.isArray(x) ? (x as { mediaId?: string }).mediaId : null))
+          .filter((x): x is string => !!x)
+      : [];
     return welcomeMediaNote(this.mediaMode(), ids, this.session.media, this.s.arabic());
   });
 
-  number(n: number) { return localNumber(n, this.s.arabic()); }
-  shown(p: KfProperty) { return shownInStep(this.session.draft, p); }
-  tipAt(at: string) { return this.tips().find((t) => t.at === at) ?? null; }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
+  shown(p: KfProperty) {
+    return shownInStep(this.session.draft, p);
+  }
+  tipAt(at: string) {
+    return this.tips().find((t) => t.at === at) ?? null;
+  }
 }

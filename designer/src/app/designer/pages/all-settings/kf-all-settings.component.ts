@@ -26,7 +26,14 @@ const GROUPS = [
  */
 @Component({
   selector: 'kf-all-settings',
-  imports: [RouterLink, KfGuidedColorsComponent, KfGuidedFieldsComponent, KfGuidedPreviewComponent, KfIconComponent, KgKeyboardSafeDirective],
+  imports: [
+    RouterLink,
+    KfGuidedColorsComponent,
+    KfGuidedFieldsComponent,
+    KfGuidedPreviewComponent,
+    KfIconComponent,
+    KgKeyboardSafeDirective,
+  ],
   host: { class: 'kg-allview' },
   template: `
     <nav class="kg-allside" [attr.aria-label]="s.t('صفحات الإعدادات', 'Settings pages')">
@@ -87,7 +94,10 @@ export class KfAllSettingsComponent {
 
   readonly groups = GROUPS;
   readonly current = computed(() => allPage(this.page()) ?? ALL_PAGES[0]);
-  readonly sections = computed(() => { const c = this.session.catalog(); return c ? pageSections(c, this.current().id) : []; });
+  readonly sections = computed(() => {
+    const c = this.session.catalog();
+    return c ? pageSections(c, this.current().id) : [];
+  });
 
   // The preview
   readonly screen = signal('welcome');
@@ -102,7 +112,10 @@ export class KfAllSettingsComponent {
     effect(() => {
       const page = this.current();
       untracked(() => {
-        if (this.keepScreen) { this.keepScreen = false; return; }
+        if (this.keepScreen) {
+          this.keepScreen = false;
+          return;
+        }
         this.screen.set(page.screen);
         this.focus.set(null);
       });
@@ -113,9 +126,16 @@ export class KfAllSettingsComponent {
     });
   }
 
-  pagesOf(group: string) { return ALL_PAGES.filter((p) => p.group === group); }
-  linkTo(id: string | undefined) { return id ? allPage(id) ?? null : null; }
-  private prop(key: string) { const c = this.session.catalog(); return c ? propertyOf(c, key) ?? issueOwner(c, { path: key } as KfIssue) : undefined; }
+  pagesOf(group: string) {
+    return ALL_PAGES.filter((p) => p.group === group);
+  }
+  linkTo(id: string | undefined) {
+    return id ? (allPage(id) ?? null) : null;
+  }
+  private prop(key: string) {
+    const c = this.session.catalog();
+    return c ? (propertyOf(c, key) ?? issueOwner(c, { path: key } as KfIssue)) : undefined;
+  }
 
   /** A part of the kiosk was tapped: its setting, on its page. */
   pick(key: string) {
@@ -129,7 +149,10 @@ export class KfAllSettingsComponent {
     const c = this.session.catalog();
     const p = this.prop(key);
     const page = c ? allPageOf(c, key) : null;
-    if (!p || !page) { this.keepScreen = false; return; }
+    if (!p || !page) {
+      this.keepScreen = false;
+      return;
+    }
     this.focus.set(p.path);
     if (page !== this.current().id) this.router.navigate(['/designs', this.designId(), 'all', page as KfAllPageId]);
     else this.keepScreen = false;

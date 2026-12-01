@@ -1,21 +1,42 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { KfWords } from '../../core/models';
-import { FOUR_PATHS, FourKey, TEXT_COLOR_PATHS, TextColorKey, fourColors, setFourColor, setTextColor, textColors } from '../../core/palettes';
+import {
+  FOUR_PATHS,
+  FourKey,
+  TEXT_COLOR_PATHS,
+  TextColorKey,
+  fourColors,
+  setFourColor,
+  setTextColor,
+  textColors,
+} from '../../core/palettes';
 import { KfEditorSession } from '../../state/session';
 
 /** The four colours, in the order the step shows them, with where each one shows on the kiosk. */
 const ROWS: { key: FourKey; name: KfWords; where: KfWords }[] = [
   { key: 'primary', name: { ar: 'لون العلامة', en: 'Brand colour' }, where: { ar: 'الأزرار', en: 'Buttons' } },
-  { key: 'dark', name: { ar: 'اللون الغامق', en: 'Dark colour' }, where: { ar: 'خلفية الترحيب والعناوين', en: 'Welcome background and titles' } },
-  { key: 'background', name: { ar: 'لون الخلفية', en: 'Background colour' }, where: { ar: 'خلفية المنيو والسلة', en: 'Menu and cart background' } },
+  {
+    key: 'dark',
+    name: { ar: 'اللون الغامق', en: 'Dark colour' },
+    where: { ar: 'خلفية الترحيب والعناوين', en: 'Welcome background and titles' },
+  },
+  {
+    key: 'background',
+    name: { ar: 'لون الخلفية', en: 'Background colour' },
+    where: { ar: 'خلفية المنيو والسلة', en: 'Menu and cart background' },
+  },
   { key: 'accent', name: { ar: 'لون مميز', en: 'Accent colour' }, where: { ar: 'الأسعار والشارات', en: 'Prices and badges' } },
 ];
 
 /** The two text colours, set by hand; nothing else changes with them. */
 const TEXT_ROWS: { key: TextColorKey; name: KfWords; where: KfWords }[] = [
   { key: 'text', name: { ar: 'لون النص', en: 'Text colour' }, where: { ar: 'النصوص على الخلفية', en: 'Text on the background' } },
-  { key: 'onPrimary', name: { ar: 'النص على لون العلامة', en: 'Text on the brand colour' }, where: { ar: 'كتابة الأزرار', en: 'Button labels' } },
+  {
+    key: 'onPrimary',
+    name: { ar: 'النص على لون العلامة', en: 'Text on the brand colour' },
+    where: { ar: 'كتابة الأزرار', en: 'Button labels' },
+  },
 ];
 
 /**
@@ -66,8 +87,14 @@ export class KfGuidedColorsComponent {
   /** The row whose typed code wasn't a colour. */
   readonly bad = signal<FourKey | TextColorKey | null>(null);
 
-  readonly four = computed(() => { this.session.tick(); return fourColors(this.session.draft); });
-  readonly text = computed(() => { this.session.tick(); return textColors(this.session.draft); });
+  readonly four = computed(() => {
+    this.session.tick();
+    return fourColors(this.session.draft);
+  });
+  readonly text = computed(() => {
+    this.session.tick();
+    return textColors(this.session.draft);
+  });
   readonly contrast = computed(() => {
     const found = (this.session.issues() ?? []).filter((i) => i.code === 'contrast');
     return found.some((i) => i.severity === 'error') ? 'error' : found.length ? 'warning' : 'ok';
@@ -83,30 +110,50 @@ export class KfGuidedColorsComponent {
 
   /** The colour picker: every move shows on the kiosk at once. */
   pick(key: FourKey, hex: string) {
-    if (setFourColor(this.session.draft, key, hex)) { this.bad.set(null); this.session.changed(); }
+    if (setFourColor(this.session.draft, key, hex)) {
+      this.bad.set(null);
+      this.session.changed();
+    }
   }
 
   /** A typed code counts on Enter or leaving the box; anything but a whole colour is not written. */
   commit(key: FourKey, box: HTMLInputElement) {
     const now = this.four()[key];
     const typed = box.value.trim();
-    if (typed.replace(/^#?/, '#').toUpperCase() === now) { this.bad.set(null); return; }
-    if (setFourColor(this.session.draft, key, typed)) { this.bad.set(null); this.session.changed(); return; }
+    if (typed.replace(/^#?/, '#').toUpperCase() === now) {
+      this.bad.set(null);
+      return;
+    }
+    if (setFourColor(this.session.draft, key, typed)) {
+      this.bad.set(null);
+      this.session.changed();
+      return;
+    }
     this.bad.set(key);
     box.value = now;
   }
 
   /** A text colour's picker: only that colour changes. */
   pickText(key: TextColorKey, hex: string) {
-    if (setTextColor(this.session.draft, key, hex)) { this.bad.set(null); this.session.changed(); }
+    if (setTextColor(this.session.draft, key, hex)) {
+      this.bad.set(null);
+      this.session.changed();
+    }
   }
 
   /** A typed text colour counts on Enter or leaving the box. */
   commitText(key: TextColorKey, box: HTMLInputElement) {
     const now = this.text()[key];
     const typed = box.value.trim();
-    if (typed.replace(/^#?/, '#').toUpperCase() === now) { this.bad.set(null); return; }
-    if (setTextColor(this.session.draft, key, typed)) { this.bad.set(null); this.session.changed(); return; }
+    if (typed.replace(/^#?/, '#').toUpperCase() === now) {
+      this.bad.set(null);
+      return;
+    }
+    if (setTextColor(this.session.draft, key, typed)) {
+      this.bad.set(null);
+      this.session.changed();
+      return;
+    }
     this.bad.set(key);
     box.value = now;
   }

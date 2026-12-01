@@ -61,7 +61,10 @@ describe('catalog.json, the shared contract', () => {
 
   it('the kiosk app ships the same file (kiosk_app/assets/catalog.json)', () => {
     const kiosk = copy('../../../../../kiosk_app/assets/catalog.json');
-    expect(kiosk.equals(designer), 'kiosk_app/assets/catalog.json differs from designer/public/catalog.json: copy the designer one over it').toBe(true);
+    expect(
+      kiosk.equals(designer),
+      'kiosk_app/assets/catalog.json differs from designer/public/catalog.json: copy the designer one over it',
+    ).toBe(true);
   });
 
   it('the built designer in server/wwwroot carries the same file', () => {
@@ -70,14 +73,15 @@ describe('catalog.json, the shared contract', () => {
   });
 });
 
-describe('catalogSeconds (the kiosk\'s rule, for the simulator)', () => {
+describe("catalogSeconds (the kiosk's rule, for the simulator)", () => {
   const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
-  const slide = (v: unknown) => catalogSeconds(catalog, v === 'missing' ? {} : { userScreens: { welcome: { slideSeconds: v } } }, 'userScreens.welcome.slideSeconds');
+  const slide = (v: unknown) =>
+    catalogSeconds(catalog, v === 'missing' ? {} : { userScreens: { welcome: { slideSeconds: v } } }, 'userScreens.welcome.slideSeconds');
 
-  it('the catalog\'s default when the value is missing or not a number', () => {
+  it("the catalog's default when the value is missing or not a number", () => {
     expect([slide('missing'), slide(null), slide('six')]).toEqual([6, 6, 6]);
   });
-  it('a fraction cut to its whole part, then kept within the catalog\'s 3–30', () => {
+  it("a fraction cut to its whole part, then kept within the catalog's 3–30", () => {
     expect([slide(2), slide(3), slide(7.9), slide(30), slide(31), slide(601)]).toEqual([3, 3, 7, 30, 30, 30]);
   });
   it('the same for every number of seconds the kiosk reads', () => {

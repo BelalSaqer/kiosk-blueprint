@@ -16,7 +16,9 @@ const RADIO_CARDS: Record<string, Record<string, KfWords>> = {
   },
 };
 
-export function isRadioCards(path: string): boolean { return path in RADIO_CARDS; }
+export function isRadioCards(path: string): boolean {
+  return path in RADIO_CARDS;
+}
 
 /** How a setting reads in the guided steps, where the screens word it differently from the catalog. */
 export interface KfGuidedField {
@@ -43,10 +45,18 @@ export const GUIDED_FIELDS: Record<string, KfGuidedField> = {
   'hardware.presenceSensor.enabled': { label: { ar: 'حساس الحضور', en: 'Presence sensor' }, icon: 'presenceSensor' },
   'hardware.camera.enabled': { label: { ar: 'الكاميرا', en: 'Camera' }, icon: 'camera' },
   'hardware.scanner.enabled': { label: { ar: 'الماسح', en: 'Scanner' }, icon: 'scanner' },
-  'hardware.printer.adapter': { label: { ar: 'نوع الطابعة والاتصال', en: 'Printer type and connection' },
-    names: { 'windows-auto': { ar: 'ويندوز', en: 'Windows' }, 'android-usb': { ar: 'أندرويد USB', en: 'Android USB' }, 'network-escpos': { ar: 'طابعة شبكة', en: 'Network printer' } } },
+  'hardware.printer.adapter': {
+    label: { ar: 'نوع الطابعة والاتصال', en: 'Printer type and connection' },
+    names: {
+      'windows-auto': { ar: 'ويندوز', en: 'Windows' },
+      'android-usb': { ar: 'أندرويد USB', en: 'Android USB' },
+      'network-escpos': { ar: 'طابعة شبكة', en: 'Network printer' },
+    },
+  },
   // All settings › Supervisor screens
-  'supervisorScreens.diagnosticsGesture': { label: { ar: 'ضغط مطوّل على الشعار لفتح الحالة', en: 'Long press on the logo to open the status' } },
+  'supervisorScreens.diagnosticsGesture': {
+    label: { ar: 'ضغط مطوّل على الشعار لفتح الحالة', en: 'Long press on the logo to open the status' },
+  },
   'branding.logo': { label: { ar: 'شعار المطعم', en: 'Restaurant logo' } },
   'branding.brandName': { label: { ar: 'اسم المطعم', en: 'Restaurant name' } },
   'branding.tagline': { label: { ar: 'السطر تحت الاسم', en: 'Line under the name' } },
@@ -55,27 +65,43 @@ export const GUIDED_FIELDS: Record<string, KfGuidedField> = {
   'userScreens.welcome.mediaMode': {
     label: { ar: 'أعلى شاشة الترحيب', en: 'Top of the welcome screen' },
     dropdown: {
-      posters: { title: { ar: 'صور الأصناف', en: 'Item pictures' },
-        hint: { ar: 'تُعرض صور الأصناف تلقائيًا.', en: 'The item pictures show automatically.' } },
+      posters: {
+        title: { ar: 'صور الأصناف', en: 'Item pictures' },
+        hint: { ar: 'تُعرض صور الأصناف تلقائيًا.', en: 'The item pictures show automatically.' },
+      },
       images: { title: { ar: 'صور', en: 'Pictures' }, hint: { ar: 'صور تُعرض بالتناوب.', en: 'Pictures shown in turn.' } },
       video: { title: { ar: 'فيديو', en: 'Video' }, hint: { ar: 'فيديو بدون صوت.', en: 'A video without sound.' } },
-      mixed: { title: { ar: 'صور وفيديوهات', en: 'Pictures and videos' }, hint: { ar: 'صور وفيديوهات معًا.', en: 'Pictures and videos together.' } },
+      mixed: {
+        title: { ar: 'صور وفيديوهات', en: 'Pictures and videos' },
+        hint: { ar: 'صور وفيديوهات معًا.', en: 'Pictures and videos together.' },
+      },
       none: { title: { ar: 'بدون', en: 'Nothing' }, hint: { ar: 'لون الخلفية فقط.', en: 'Just the background colour.' } },
     },
   },
   'userScreens.menu.sloganPrimary': { label: { ar: 'عبارة شريط المنيو', en: 'Menu band line' } },
   'userScreens.menu.sloganSecondary': { label: { ar: 'العبارة الثانية', en: 'Second line' } },
   'userScreens.menu.showCalories': { label: { ar: 'إظهار السعرات', en: 'Show calories' } },
-  'receipts.documentType': { label: { ar: 'نوع الفاتورة', en: 'Receipt type' }, hideLabel: true, icons: { 'simplified-tax-invoice': 'qr', 'order-receipt': 'receipt' } },
+  'receipts.documentType': {
+    label: { ar: 'نوع الفاتورة', en: 'Receipt type' },
+    hideLabel: true,
+    icons: { 'simplified-tax-invoice': 'qr', 'order-receipt': 'receipt' },
+  },
   'receipts.seller.vatNumber': { label: { ar: 'الرقم الضريبي', en: 'VAT number' } },
   'receipts.seller.crNumber': { label: { ar: 'السجل التجاري', en: 'Commercial registration' }, optional: true },
   'receipts.seller.name': { label: { ar: 'اسم البائع', en: "Seller's name" } },
-  'receipts.showLogo': { label: { ar: 'الشعار أعلى الفاتورة', en: 'Logo at the top of the receipt' }, hint: { ar: 'يُطبع أعلى الورقة', en: 'Printed at the top of the paper' } },
+  'receipts.showLogo': {
+    label: { ar: 'الشعار أعلى الفاتورة', en: 'Logo at the top of the receipt' },
+    hint: { ar: 'يُطبع أعلى الورقة', en: 'Printed at the top of the paper' },
+  },
 };
 
-export function guidedField(path: string): KfGuidedField | undefined { return GUIDED_FIELDS[path]; }
+export function guidedField(path: string): KfGuidedField | undefined {
+  return GUIDED_FIELDS[path];
+}
 
-export function radioHint(path: string, value: string): KfWords | undefined { return RADIO_CARDS[path]?.[value]; }
+export function radioHint(path: string, value: string): KfWords | undefined {
+  return RADIO_CARDS[path]?.[value];
+}
 
 /** A label without its bracketed aside: «كاميرا الجمهور (أندرويد)» → «كاميرا الجمهور». */
 export const noBrackets = (text: string): string => text.replace(/\s*[(（][^)）]*[)）]\s*$/, '').trim();
@@ -97,11 +123,29 @@ export function issueLabel(prop: KfProperty): KfWords {
 
 /** A picture for the common choices, beside their words. */
 const OPTION_ICON: Record<string, string> = {
-  restaurant: '🍔', cafe: '🧋', posters: '🖼', images: '🏞', video: '🎞', mixed: '🎞', none: '⬜',
-  always: '⚡', onRequest: '👆', never: '🚫', ar: 'ع', en: 'EN',
-  tax: '🧾', order: '🎟', taxInvoice: '🧾', orderReceipt: '🎟', solid: '●', blink: '◌', pulse: '◎',
+  restaurant: '🍔',
+  cafe: '🧋',
+  posters: '🖼',
+  images: '🏞',
+  video: '🎞',
+  mixed: '🎞',
+  none: '⬜',
+  always: '⚡',
+  onRequest: '👆',
+  never: '🚫',
+  ar: 'ع',
+  en: 'EN',
+  tax: '🧾',
+  order: '🎟',
+  taxInvoice: '🧾',
+  orderReceipt: '🎟',
+  solid: '●',
+  blink: '◌',
+  pulse: '◎',
 };
-export function optionIcon(value: string): string { return OPTION_ICON[value] ?? ''; }
+export function optionIcon(value: string): string {
+  return OPTION_ICON[value] ?? '';
+}
 
 /** An option's name in the guided looks: the guided name, else the catalog's without brackets. */
 export function optionWords(path: string, o: KfOption): KfWords {
@@ -112,11 +156,17 @@ export function optionWords(path: string, o: KfOption): KfWords {
 export function dropdownOptions(prop: KfProperty): { value: string; title: KfWords; hint: KfWords }[] | null {
   const map = guidedField(prop.path)?.dropdown;
   if (!map || prop.type !== 'enum') return null;
-  return (prop.options ?? []).map((o) => ({ value: o.value, title: map[o.value]?.title ?? o.label, hint: map[o.value]?.hint ?? { ar: '', en: '' } }));
+  return (prop.options ?? []).map((o) => ({
+    value: o.value,
+    title: map[o.value]?.title ?? o.label,
+    hint: map[o.value]?.hint ?? { ar: '', en: '' },
+  }));
 }
 
 /** The status light's colour choices in All settings: every colour the catalog's states use (any other is picked freely). */
 export const LED_COLOURS: readonly { c: string; name: KfWords }[] = [
-  { c: '#FF0000', name: { ar: 'أحمر', en: 'Red' } }, { c: '#FF8000', name: { ar: 'كهرماني', en: 'Amber' } }, { c: '#00FF00', name: { ar: 'أخضر', en: 'Green' } },
+  { c: '#FF0000', name: { ar: 'أحمر', en: 'Red' } },
+  { c: '#FF8000', name: { ar: 'كهرماني', en: 'Amber' } },
+  { c: '#00FF00', name: { ar: 'أخضر', en: 'Green' } },
   { c: '#0000FF', name: { ar: 'أزرق', en: 'Blue' } },
 ];

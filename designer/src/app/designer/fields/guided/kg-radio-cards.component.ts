@@ -23,6 +23,11 @@ export class KgRadioCardsComponent {
   readonly s = inject(Lang);
   readonly field = input.required<KfFieldHandle>();
   readonly icons = computed(() => guidedField(this.field().prop.path)?.icons);
-  name(o: KfOption) { const w = optionWords(this.field().prop.path, o); return this.s.t(w.ar, w.en); }
-  hint(value: string) { return radioHint(this.field().prop.path, value); }
+  name(o: KfOption) {
+    const w = optionWords(this.field().prop.path, o);
+    return this.s.t(w.ar, w.en);
+  }
+  hint(value: string) {
+    return radioHint(this.field().prop.path, value);
+  }
 }

@@ -2,8 +2,12 @@ import { KfAssetRule, KfJson, KfMediaInfo, KfMediaUpload, KfWords } from './mode
 import { localDigits, localNumber } from './numbers';
 export interface KfMediaFacts {
   kind: 'image' | 'video' | null;
-  width?: number | null; height?: number | null; durationSeconds?: number | null;
-  fileName?: string | null; size?: number | null; videoCodec?: string | null;
+  width?: number | null;
+  height?: number | null;
+  durationSeconds?: number | null;
+  fileName?: string | null;
+  size?: number | null;
+  videoCodec?: string | null;
 }
 
 /** The upload boxes the welcome step shows for a media mode: pictures, videos, both, or none. */
@@ -47,8 +51,15 @@ export class KfMediaBook {
     const id = m.mediaId.toLowerCase();
     if (m.url) this.urls.set(id, m.url);
     const kind = m.kind === 'video' || m.contentType?.startsWith('video/') ? 'video' : 'image';
-    this.facts.set(id, { kind, width: m.width, height: m.height, durationSeconds: m.durationSeconds,
-      fileName: m.fileName, size: m.size, videoCodec: m.videoCodec });
+    this.facts.set(id, {
+      kind,
+      width: m.width,
+      height: m.height,
+      durationSeconds: m.durationSeconds,
+      fileName: m.fileName,
+      size: m.size,
+      videoCodec: m.videoCodec,
+    });
     this.onChange?.();
   }
 
@@ -61,13 +72,20 @@ export class KfMediaBook {
       const id = raw.toLowerCase();
       if (this.facts.has(id)) continue;
       const m = info.get(raw) ?? info.get(id);
-      this.facts.set(id, m ? { kind: m.kind, width: m.width, height: m.height, durationSeconds: m.durationSeconds, fileName: m.fileName, size: m.size } : { kind: null });
+      this.facts.set(
+        id,
+        m
+          ? { kind: m.kind, width: m.width, height: m.height, durationSeconds: m.durationSeconds, fileName: m.fileName, size: m.size }
+          : { kind: null },
+      );
     }
     this.onChange?.();
   }
 
   /** Whether the file's details are in (found or failed). */
-  known(id: string | null): boolean { return !!id && this.facts.has(id.toLowerCase()); }
+  known(id: string | null): boolean {
+    return !!id && this.facts.has(id.toLowerCase());
+  }
 
   url(id: string | null): string | null {
     if (!id) return null;
@@ -79,7 +97,9 @@ export class KfMediaBook {
     return (id && this.facts.get(id.toLowerCase())?.kind) || 'image';
   }
 
-  facts$(id: string | null): KfMediaFacts | null { return id ? this.facts.get(id.toLowerCase()) ?? null : null; }
+  facts$(id: string | null): KfMediaFacts | null {
+    return id ? (this.facts.get(id.toLowerCase()) ?? null) : null;
+  }
 
   /** A picture that would not load is tried as a video. */
   notImage(id: string) {
@@ -94,8 +114,13 @@ export class KfMediaBook {
   loaded(id: string, kind: 'image' | 'video', width: number, height: number, duration?: number) {
     const k = id.toLowerCase();
     const f = this.facts.get(k) ?? { kind };
-    this.facts.set(k, { ...f, kind, width: f.width ?? width, height: f.height ?? height,
-      durationSeconds: f.durationSeconds ?? (duration && isFinite(duration) ? duration : null) });
+    this.facts.set(k, {
+      ...f,
+      kind,
+      width: f.width ?? width,
+      height: f.height ?? height,
+      durationSeconds: f.durationSeconds ?? (duration && isFinite(duration) ? duration : null),
+    });
     this.onChange?.();
   }
 }
@@ -104,7 +129,11 @@ export class KfMediaBook {
  * Welcome media the kiosk plays although the mode's box doesn't show it: when
  * the chosen kind has none, the kiosk plays the whole list (see welcomePlays).
  */
-export function mediaLeftOut(mode: string, ids: readonly string[], kindOf: (id: string) => 'image' | 'video'): { kind: 'image' | 'video'; count: number } | null {
+export function mediaLeftOut(
+  mode: string,
+  ids: readonly string[],
+  kindOf: (id: string) => 'image' | 'video',
+): { kind: 'image' | 'video'; count: number } | null {
   if (mode !== 'images' && mode !== 'video') return null;
   const shownKind = mode === 'images' ? 'image' : 'video';
   if (ids.some((id) => kindOf(id) === shownKind)) return null;
@@ -116,9 +145,11 @@ export function mediaLeftOut(mode: string, ids: readonly string[], kindOf: (id: 
 export function mediaLeftOutNote(left: { kind: 'image' | 'video'; count: number }, arabic: boolean): string {
   const n = localNumber(left.count, arabic);
   if (left.kind === 'video')
-    return arabic ? `لا توجد صور، لذا يعرض الكشك ${n} فيديو محفوظ. ارفع صورًا أو احذف الفيديو من «صور وفيديوهات».`
+    return arabic
+      ? `لا توجد صور، لذا يعرض الكشك ${n} فيديو محفوظ. ارفع صورًا أو احذف الفيديو من «صور وفيديوهات».`
       : `No pictures, so the kiosk shows the ${n} saved video${left.count === 1 ? '' : 's'}. Upload pictures, or delete ${left.count === 1 ? 'it' : 'them'} in "Pictures and videos".`;
-  return arabic ? `لا توجد فيديوهات، لذا يعرض الكشك ${n} ${left.count === 1 ? 'صورة محفوظة' : 'صور محفوظة'}. ارفع فيديو أو احذف الصور من «صور وفيديوهات».`
+  return arabic
+    ? `لا توجد فيديوهات، لذا يعرض الكشك ${n} ${left.count === 1 ? 'صورة محفوظة' : 'صور محفوظة'}. ارفع فيديو أو احذف الصور من «صور وفيديوهات».`
     : `No videos, so the kiosk shows the ${n} saved picture${left.count === 1 ? '' : 's'}. Upload a video, or delete ${left.count === 1 ? 'it' : 'them'} in "Pictures and videos".`;
 }
 
@@ -148,9 +179,18 @@ export function recommendedLine(rule: KfAssetRule | undefined, only: 'image' | '
   const digits = (n: number) => localDigits(n, arabic);
   const size = `${digits(rule.recommendedWidth)}×${digits(rule.recommendedHeight)}`;
   const kind = only ?? (rule.kind === 'media' ? null : rule.kind);
-  const what = kind === 'image' ? (arabic ? 'صور JPG أو PNG' : 'JPG or PNG pictures')
-    : kind === 'video' ? (arabic ? 'فيديو MP4 بدون صوت' : 'an MP4 video without sound')
-    : (arabic ? 'صور أو فيديو MP4 بدون صوت' : 'pictures or an MP4 video without sound');
+  const what =
+    kind === 'image'
+      ? arabic
+        ? 'صور JPG أو PNG'
+        : 'JPG or PNG pictures'
+      : kind === 'video'
+        ? arabic
+          ? 'فيديو MP4 بدون صوت'
+          : 'an MP4 video without sound'
+        : arabic
+          ? 'صور أو فيديو MP4 بدون صوت'
+          : 'pictures or an MP4 video without sound';
   return arabic ? `المقاس المقترح: ${size} · ${what}` : `Suggested size: ${size} · ${what}`;
 }
 
@@ -227,7 +267,11 @@ export function uploadLimitMb(rule: KfAssetRule | undefined, kind: 'image' | 'vi
  * The limits a box's hint shows: one for the whole box when every kind it takes has the
  * same limit (kind null), else one per kind (a pictures-or-videos box in the demo).
  */
-export function uploadLimits(rule: KfAssetRule | undefined, only: 'image' | 'video' | null, demo: KfDemoLimitsMb | null): { kind: 'image' | 'video' | null; mb: number }[] {
+export function uploadLimits(
+  rule: KfAssetRule | undefined,
+  only: 'image' | 'video' | null,
+  demo: KfDemoLimitsMb | null,
+): { kind: 'image' | 'video' | null; mb: number }[] {
   const kind = only ?? (rule?.kind === 'image' || rule?.kind === 'video' ? rule.kind : null);
   if (kind) {
     const mb = uploadLimitMb(rule, kind, demo);
@@ -242,7 +286,11 @@ export function uploadLimits(rule: KfAssetRule | undefined, only: 'image' | 'vid
 // ── Which files an upload box takes ──
 
 /** A file offered to an upload box: what the checks read of it (a browser File is one). */
-export interface KfUploadFile { readonly name: string; readonly type: string; readonly size: number; }
+export interface KfUploadFile {
+  readonly name: string;
+  readonly type: string;
+  readonly size: number;
+}
 
 /**
  * Which of the files a box takes, in order, and why it turns the others away:
@@ -252,13 +300,15 @@ export interface KfUploadFile { readonly name: string; readonly type: string; re
  * A file's kind comes from mediaTypeOf, so an AVI or MKV without a type counts as a video.
  */
 export function checkUpload<F extends KfUploadFile>(
-  files: readonly F[], rule: KfAssetRule | undefined,
+  files: readonly F[],
+  rule: KfAssetRule | undefined,
   box: { list: boolean; count: number; only: 'image' | 'video' | null; demo: KfDemoLimitsMb | null },
 ): { take: F[]; errors: KfWords[] } {
   const errors: KfWords[] = [];
   const room = box.list ? (rule?.maxItems ?? 8) - box.count : 1;
   const offered = files.slice(0, Math.max(0, room));
-  if (offered.length < files.length) errors.push({ ar: 'تجاوزت عدد الملفات المسموح؛ لم تُرفع البقية.', en: 'Too many files: the rest were not uploaded.' });
+  if (offered.length < files.length)
+    errors.push({ ar: 'تجاوزت عدد الملفات المسموح؛ لم تُرفع البقية.', en: 'Too many files: the rest were not uploaded.' });
   const take: F[] = [];
   for (const f of offered) {
     const isVideo = mediaTypeOf(f.name, f.type).startsWith('video/');
@@ -267,7 +317,12 @@ export function checkUpload<F extends KfUploadFile>(
       errors.push({ ar: `${f.name} أكبر من ${localNumber(maxMb, true)} ميجا.`, en: `${f.name} is over ${maxMb} MB.` });
       continue;
     }
-    if ((rule?.kind === 'image' && isVideo) || (rule?.kind === 'video' && !isVideo) || (box.only === 'image' && isVideo) || (box.only === 'video' && !isVideo)) {
+    if (
+      (rule?.kind === 'image' && isVideo) ||
+      (rule?.kind === 'video' && !isVideo) ||
+      (box.only === 'image' && isVideo) ||
+      (box.only === 'video' && !isVideo)
+    ) {
       errors.push({ ar: `${f.name}: نوع الملف غير مناسب.`, en: `${f.name}: not the right kind of file.` });
       continue;
     }

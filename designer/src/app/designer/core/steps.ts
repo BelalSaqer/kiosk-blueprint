@@ -23,34 +23,92 @@ export interface KfStep {
 }
 
 export const STEPS: readonly KfStep[] = [
-  { id: 'brand', label: { ar: 'العلامة', en: 'Brand' }, short: { ar: 'العلامة', en: 'Brand' }, screen: 'welcome',
+  {
+    id: 'brand',
+    label: { ar: 'العلامة', en: 'Brand' },
+    short: { ar: 'العلامة', en: 'Brand' },
+    screen: 'welcome',
     title: { ar: 'الشعار والاسم', en: 'Logo and name' },
     groups: ['userScreens.brand', 'userScreens.languages'],
-    main: ['branding.logo', 'branding.brandName', 'branding.layout'] },
-  { id: 'colors', label: { ar: 'الألوان', en: 'Colours' }, short: { ar: 'الألوان', en: 'Colours' }, screen: 'welcome',
+    main: ['branding.logo', 'branding.brandName', 'branding.layout'],
+  },
+  {
+    id: 'colors',
+    label: { ar: 'الألوان', en: 'Colours' },
+    short: { ar: 'الألوان', en: 'Colours' },
+    screen: 'welcome',
     title: { ar: 'ألوان الكشك', en: 'Kiosk colours' },
     // The shades belong to this step (their issues mark it) but are never shown: they are worked out from the four colours.
-    groups: ['userScreens.colors', 'userScreens.advancedColors'] },
-  { id: 'welcome', label: { ar: 'الترحيب', en: 'Welcome' }, short: { ar: 'الترحيب', en: 'Welcome' }, screen: 'welcome',
+    groups: ['userScreens.colors', 'userScreens.advancedColors'],
+  },
+  {
+    id: 'welcome',
+    label: { ar: 'الترحيب', en: 'Welcome' },
+    short: { ar: 'الترحيب', en: 'Welcome' },
+    screen: 'welcome',
     title: { ar: 'شاشة الترحيب', en: 'Welcome screen' },
     groups: ['userScreens.welcome'],
-    main: ['userScreens.welcome.title', 'userScreens.welcome.mediaMode', 'userScreens.welcome.media'] },
-  { id: 'menu', label: { ar: 'المنيو', en: 'Menu' }, short: { ar: 'المنيو', en: 'Menu' }, screen: 'menu',
+    main: ['userScreens.welcome.title', 'userScreens.welcome.mediaMode', 'userScreens.welcome.media'],
+  },
+  {
+    id: 'menu',
+    label: { ar: 'المنيو', en: 'Menu' },
+    short: { ar: 'المنيو', en: 'Menu' },
+    screen: 'menu',
     title: { ar: 'قائمة الطعام', en: 'Menu' },
     groups: ['userScreens.menu', 'userScreens.cart', 'userScreens.addOns', 'userScreens.customise'],
-    main: ['userScreens.menu.sloganPrimary', 'userScreens.menu.showCalories'] },
-  { id: 'payment', label: { ar: 'الدفع والفاتورة', en: 'Payment & receipt' }, short: { ar: 'الدفع', en: 'Payment' }, screen: 'payment',
+    main: ['userScreens.menu.sloganPrimary', 'userScreens.menu.showCalories'],
+  },
+  {
+    id: 'payment',
+    label: { ar: 'الدفع والفاتورة', en: 'Payment & receipt' },
+    short: { ar: 'الدفع', en: 'Payment' },
+    screen: 'payment',
     title: { ar: 'الفاتورة', en: 'Receipt' },
     groups: ['userScreens.payment', 'userScreens.confirmation', 'data.receipt', 'data.seller'],
-    main: ['receipts.documentType', 'receipts.seller.vatNumber', 'receipts.seller.crNumber', 'receipts.seller.name', 'receipts.seller.address', 'receipts.showLogo'] },
+    main: [
+      'receipts.documentType',
+      'receipts.seller.vatNumber',
+      'receipts.seller.crNumber',
+      'receipts.seller.name',
+      'receipts.seller.address',
+      'receipts.showLogo',
+    ],
+  },
   // The kiosk's own parts, each a saved setting; their other settings stay in All settings › Devices.
-  { id: 'device', label: { ar: 'جهاز الكشك', en: 'Kiosk device' }, short: { ar: 'الجهاز', en: 'Device' }, screen: 'welcome',
+  {
+    id: 'device',
+    label: { ar: 'جهاز الكشك', en: 'Kiosk device' },
+    short: { ar: 'الجهاز', en: 'Device' },
+    screen: 'welcome',
     title: { ar: 'جهاز الكشك', en: 'Kiosk device' },
-    groups: ['hardware.printer', 'hardware.statusLed', 'hardware.presenceSensor', 'hardware.camera', 'hardware.scanner', 'hardware.payment'],
-    main: ['hardware.presenceSensor.enabled', 'hardware.camera.enabled', 'hardware.statusLed.enabled', 'hardware.printer.enabled', 'hardware.printer.autoPrint',
-      'hardware.scanner.enabled', 'hardware.payment.enabled', 'hardware.payment.provider'] },
-  { id: 'review', label: { ar: 'مراجعة ونشر', en: 'Review & publish' }, short: { ar: 'المراجعة', en: 'Review' }, screen: 'welcome',
-    title: { ar: 'المراجعة والنشر', en: 'Review and publish' }, groups: [] },
+    groups: [
+      'hardware.printer',
+      'hardware.statusLed',
+      'hardware.presenceSensor',
+      'hardware.camera',
+      'hardware.scanner',
+      'hardware.payment',
+    ],
+    main: [
+      'hardware.presenceSensor.enabled',
+      'hardware.camera.enabled',
+      'hardware.statusLed.enabled',
+      'hardware.printer.enabled',
+      'hardware.printer.autoPrint',
+      'hardware.scanner.enabled',
+      'hardware.payment.enabled',
+      'hardware.payment.provider',
+    ],
+  },
+  {
+    id: 'review',
+    label: { ar: 'مراجعة ونشر', en: 'Review & publish' },
+    short: { ar: 'المراجعة', en: 'Review' },
+    screen: 'welcome',
+    title: { ar: 'المراجعة والنشر', en: 'Review and publish' },
+    groups: [],
+  },
 ];
 
 /** Removed from BC in the 8 Nov meeting; the values stay in saved designs and the kiosk still uses them. */
@@ -73,7 +131,9 @@ function inGroups(p: KfProperty, groups: readonly string[]): boolean {
 }
 
 /** Whether a setting is one BC never shows. */
-export function isHiddenSetting(p: KfProperty): boolean { return inGroups(p, HIDDEN_GROUPS); }
+export function isHiddenSetting(p: KfProperty): boolean {
+  return inGroups(p, HIDDEN_GROUPS);
+}
 
 function stepById(id: KfStepId): KfStep {
   return STEPS.find((s) => s.id === id)!;
@@ -113,7 +173,11 @@ export function stepStatus(catalog: KfCatalog, issues: readonly KfIssue[], stepI
 }
 
 /** Which physical sides of a scrolling bar have an error item out of sight, given each item's edges and the bar's. */
-export function hiddenErrorSides(items: readonly { left: number; right: number; error: boolean }[], viewLeft: number, viewRight: number): { left: boolean; right: boolean } {
+export function hiddenErrorSides(
+  items: readonly { left: number; right: number; error: boolean }[],
+  viewLeft: number,
+  viewRight: number,
+): { left: boolean; right: boolean } {
   const errors = items.filter((i) => i.error);
   return { left: errors.some((i) => i.left < viewLeft - 1), right: errors.some((i) => i.right > viewRight + 1) };
 }
@@ -122,10 +186,14 @@ export function hiddenErrorSides(items: readonly { left: number; right: number; 
 const TAX_INVOICE_ONLY = ['receipts.seller.vatNumber', 'receipts.seller.crNumber', 'receipts.seller.name', 'receipts.seller.address'];
 
 /** Whether a setting is shown only for a simplified tax invoice. */
-export function isTaxInvoiceOnly(path: string): boolean { return TAX_INVOICE_ONLY.includes(path); }
+export function isTaxInvoiceOnly(path: string): boolean {
+  return TAX_INVOICE_ONLY.includes(path);
+}
 
 /** Whether the design prints a simplified tax invoice (else an order receipt). */
-export function isTaxInvoice(draft: unknown): boolean { return getPath(draft, 'receipts.documentType') === 'simplified-tax-invoice'; }
+export function isTaxInvoice(draft: unknown): boolean {
+  return getPath(draft, 'receipts.documentType') === 'simplified-tax-invoice';
+}
 
 /** Whether a step shows a setting now, as the design stands. */
 export function shownInStep(draft: unknown, p: KfProperty): boolean {
@@ -154,8 +222,15 @@ export function issuesByStep(catalog: KfCatalog, issues: readonly KfIssue[]): Ma
 }
 
 /** Every step's mark. */
-export function stepStatuses(catalog: KfCatalog, issues: readonly KfIssue[], visited: ReadonlySet<KfStepId>): Record<KfStepId, KfStepStatus> {
-  return Object.fromEntries(STEPS.map((s) => [s.id, stepStatus(catalog, issues, s.id, visited.has(s.id))])) as Record<KfStepId, KfStepStatus>;
+export function stepStatuses(
+  catalog: KfCatalog,
+  issues: readonly KfIssue[],
+  visited: ReadonlySet<KfStepId>,
+): Record<KfStepId, KfStepStatus> {
+  return Object.fromEntries(STEPS.map((s) => [s.id, stepStatus(catalog, issues, s.id, visited.has(s.id))])) as Record<
+    KfStepId,
+    KfStepStatus
+  >;
 }
 
 /** What a step's dot shows. Review always shows its number; so does the open step when nothing is wrong. */
@@ -167,8 +242,10 @@ export function stepDot(stepId: KfStepId, status: KfStepStatus, open: boolean): 
 /** A step's name with its state, for screen readers. */
 export function stepAria(label: KfWords, status: KfStepStatus, arabic: boolean): string {
   const state = {
-    error: { ar: 'فيها خطأ', en: 'has an error' }, warning: { ar: 'فيها تنبيه', en: 'has a warning' },
-    done: { ar: 'تمّت', en: 'done' }, todo: { ar: 'لم تكتمل', en: 'not done yet' },
+    error: { ar: 'فيها خطأ', en: 'has an error' },
+    warning: { ar: 'فيها تنبيه', en: 'has a warning' },
+    done: { ar: 'تمّت', en: 'done' },
+    todo: { ar: 'لم تكتمل', en: 'not done yet' },
   }[status];
   return arabic ? `${label.ar}: ${state.ar}` : `${label.en}: ${state.en}`;
 }
@@ -184,5 +261,7 @@ export function parseVisited(stored: string | null): KfStepId[] {
   try {
     const list: unknown = JSON.parse(stored ?? '[]');
     return Array.isArray(list) ? STEPS.map((s) => s.id).filter((id) => list.includes(id)) : [];
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 }

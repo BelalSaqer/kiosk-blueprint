@@ -4,7 +4,8 @@ import { Lang } from '../../state/lang';
 import { KfFieldHandle } from '../field-handle';
 
 /** A held − or +: the wait before it repeats, and the pace after. */
-const HOLD_DELAY_MS = 400, HOLD_EVERY_MS = 100;
+const HOLD_DELAY_MS = 400,
+  HOLD_EVERY_MS = 100;
 
 /** A number as − value +: the value becomes a box to type in, a held − or + repeats, and every step lands on the step grid. */
 @Component({
@@ -28,19 +29,33 @@ export class KgStepperComponent implements OnDestroy {
   readonly field = input.required<KfFieldHandle>();
   typing = false;
   private holdTimer?: ReturnType<typeof setTimeout>;
-  @ViewChild('typed') set typed(box: ElementRef<HTMLInputElement> | undefined) { box?.nativeElement.focus(); box?.nativeElement.select(); }
+  @ViewChild('typed') set typed(box: ElementRef<HTMLInputElement> | undefined) {
+    box?.nativeElement.focus();
+    box?.nativeElement.select();
+  }
 
-  private stepSize() { const p = this.field().prop; return stepSizeFor(p.min, p.max); }
-  atEdge(d: number) { const f = this.field(); return atNumberEdge(f.num(), d, f.prop.min, f.prop.max); }
+  private stepSize() {
+    const p = this.field().prop;
+    return stepSizeFor(p.min, p.max);
+  }
+  atEdge(d: number) {
+    const f = this.field();
+    return atNumberEdge(f.num(), d, f.prop.min, f.prop.max);
+  }
   /** One step, onto the step grid even from a value saved off it. */
   bump(d: number) {
-    const f = this.field(), p = f.prop, cur = f.num();
+    const f = this.field(),
+      p = f.prop,
+      cur = f.num();
     let n = cur !== null ? stepFrom(cur, d > 0 ? 1 : -1, this.stepSize(), p.min) : (p.min ?? 0) + d * this.stepSize();
     if (p.min !== undefined) n = Math.max(p.min, n);
     if (p.max !== undefined) n = Math.min(p.max, n);
     f.set(n);
   }
-  stepText() { const n = this.field().num(); return n === null ? '—' : secondsText(n, this.s.arabic()); }
+  stepText() {
+    const n = this.field().num();
+    return n === null ? '—' : secondsText(n, this.s.arabic());
+  }
   commitTyped(text: string) {
     if (!this.typing) return; // Enter removes the box, which blurs it.
     this.typing = false;
@@ -61,6 +76,10 @@ export class KgStepperComponent implements OnDestroy {
     this.bump(d);
     this.holdTimer = setTimeout(() => this.repeat(d), HOLD_EVERY_MS);
   }
-  stopHold() { clearTimeout(this.holdTimer); }
-  ngOnDestroy() { this.stopHold(); }
+  stopHold() {
+    clearTimeout(this.holdTimer);
+  }
+  ngOnDestroy() {
+    this.stopHold();
+  }
 }

@@ -15,12 +15,21 @@ export function videoSize(file: Blob): Promise<{ width: number | null; height: n
   return new Promise((resolve) => {
     const v = document.createElement('video');
     const url = URL.createObjectURL(file);
-    const done = (w: number | null, h: number | null, d: number | null) => { URL.revokeObjectURL(url); resolve({ width: w, height: h, duration: d }); };
+    const done = (w: number | null, h: number | null, d: number | null) => {
+      URL.revokeObjectURL(url);
+      resolve({ width: w, height: h, duration: d });
+    };
     const timer = setTimeout(() => done(null, null, null), 8000);
     v.preload = 'metadata';
     v.muted = true;
-    v.onloadedmetadata = () => { clearTimeout(timer); done(v.videoWidth || null, v.videoHeight || null, isFinite(v.duration) ? v.duration : null); };
-    v.onerror = () => { clearTimeout(timer); done(null, null, null); };
+    v.onloadedmetadata = () => {
+      clearTimeout(timer);
+      done(v.videoWidth || null, v.videoHeight || null, isFinite(v.duration) ? v.duration : null);
+    };
+    v.onerror = () => {
+      clearTimeout(timer);
+      done(null, null, null);
+    };
     v.src = url;
   });
 }

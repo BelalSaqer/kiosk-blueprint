@@ -10,7 +10,11 @@ import { KfMediaInfo, KfWords } from './models';
  */
 
 /** One kept file: what it is, its bytes, and when it was kept (ms; missing on files kept before this was recorded). */
-export interface KfStoredMedia { info: KfMediaInfo; blob: Blob; savedAt?: number; }
+export interface KfStoredMedia {
+  info: KfMediaInfo;
+  blob: Blob;
+  savedAt?: number;
+}
 
 /**
  * How long a file no design uses is kept, as on the server: a file belongs to a design only once
@@ -93,10 +97,14 @@ export class KfLocalMedia {
     private readonly off: KfWords = MEDIA_ERRORS.unavailable,
   ) {}
 
-  get available(): boolean { return this.store !== null; }
+  get available(): boolean {
+    return this.store !== null;
+  }
 
   /** Throws the clear refusal (not available, or held by another tab) when the media are off. */
-  ensureAvailable(): void { this.need(); }
+  ensureAvailable(): void {
+    this.need();
+  }
 
   /** Checks a file as the server does (type, first bytes), and against the demo's limit; returns its kind. */
   async check(blob: Blob, type: string): Promise<'image' | 'video'> {
@@ -104,7 +112,8 @@ export class KfLocalMedia {
     const kind = sniffMedia(type, head);
     if (kind === 'badType') throw new KfLocalError(MEDIA_ERRORS.badType);
     if (kind === 'mismatch') throw new KfLocalError(MEDIA_ERRORS.mismatch);
-    if (blob.size > DEMO_MEDIA_LIMITS[kind]) throw new KfLocalError(kind === 'image' ? MEDIA_ERRORS.imageTooBig : MEDIA_ERRORS.videoTooBig, 413);
+    if (blob.size > DEMO_MEDIA_LIMITS[kind])
+      throw new KfLocalError(kind === 'image' ? MEDIA_ERRORS.imageTooBig : MEDIA_ERRORS.videoTooBig, 413);
     return kind;
   }
 
@@ -114,19 +123,32 @@ export class KfLocalMedia {
     const type = cleanType(input.type);
     const kind = await this.check(input.blob, type);
     const info: KfMediaInfo = {
-      id: (input.id ?? this.newId()).toLowerCase(), fileName: cleanFileName(input.fileName), contentType: type,
-      size: input.blob.size, kind, width: positive(input.width), height: positive(input.height), durationSeconds: seconds(input.duration),
+      id: (input.id ?? this.newId()).toLowerCase(),
+      fileName: cleanFileName(input.fileName),
+      contentType: type,
+      size: input.blob.size,
+      kind,
+      width: positive(input.width),
+      height: positive(input.height),
+      durationSeconds: seconds(input.duration),
     };
     const blob = input.blob.type === type ? input.blob : new Blob([input.blob], { type });
-    try { await store.put({ info, blob, savedAt: this.now() }); }
-    catch (e) { throw new KfLocalError(isQuotaError(e) ? MEDIA_ERRORS.storageFull : MEDIA_ERRORS.storageRefused, 507); }
+    try {
+      await store.put({ info, blob, savedAt: this.now() });
+    } catch (e) {
+      throw new KfLocalError(isQuotaError(e) ? MEDIA_ERRORS.storageFull : MEDIA_ERRORS.storageRefused, 507);
+    }
     return info;
   }
 
   /** A kept file, or null (missing, media off, or the store would not read). */
   async get(id: string): Promise<KfStoredMedia | null> {
     if (!this.store) return null;
-    try { return await this.store.get(id.toLowerCase()); } catch { return null; }
+    try {
+      return await this.store.get(id.toLowerCase());
+    } catch {
+      return null;
+    }
   }
 
   /** What each kept file of these ids is; missing ones are left out. */
@@ -156,7 +178,9 @@ export class KfLocalMedia {
     return gone;
   }
 
-  async clear(): Promise<void> { await this.store?.clear(); }
+  async clear(): Promise<void> {
+    await this.store?.clear();
+  }
 
   private need(): KfBlobStore {
     if (!this.store) throw new KfLocalError(this.off, 503);
@@ -174,7 +198,11 @@ export function bytesToBase64(bytes: Uint8Array): string {
 /** base64 as bytes, or null when it is not base64 (the server skips such a file). */
 export function base64ToBytes(b64: string): Uint8Array | null {
   let s: string;
-  try { s = atob(b64); } catch { return null; }
+  try {
+    s = atob(b64);
+  } catch {
+    return null;
+  }
   const out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
   return out;

@@ -20,11 +20,21 @@ export interface KfKeyValue {
 /** A key-value store in memory: for a browser that refuses localStorage, and for tests. */
 export class KfMemoryStorage implements KfKeyValue {
   protected readonly map = new Map<string, string>();
-  get length() { return this.map.size; }
-  key(index: number) { return [...this.map.keys()][index] ?? null; }
-  getItem(key: string) { return this.map.get(key) ?? null; }
-  setItem(key: string, value: string) { this.map.set(key, String(value)); }
-  removeItem(key: string) { this.map.delete(key); }
+  get length() {
+    return this.map.size;
+  }
+  key(index: number) {
+    return [...this.map.keys()][index] ?? null;
+  }
+  getItem(key: string) {
+    return this.map.get(key) ?? null;
+  }
+  setItem(key: string, value: string) {
+    this.map.set(key, String(value));
+  }
+  removeItem(key: string) {
+    this.map.delete(key);
+  }
 }
 
 /** Every key the demo writes starts with this, so a reset can find them and nothing else. */
@@ -34,7 +44,12 @@ const SEEDED_KEY = DEMO_PREFIX + 'seeded';
 
 /** A refusal with words in both languages; the message is the English one. */
 export class KfLocalError extends Error {
-  constructor(readonly words: KfWords, readonly status = 400) { super(words.en); }
+  constructor(
+    readonly words: KfWords,
+    readonly status = 400,
+  ) {
+    super(words.en);
+  }
 }
 
 export const LOCAL_ERRORS = {
@@ -91,12 +106,31 @@ const isObject = (v: unknown): v is KfObject => !!v && typeof v === 'object' && 
 export function readDesign(text: string | null, id: string): KfDesign | null {
   if (text === null) return null;
   let v: unknown;
-  try { v = JSON.parse(text); } catch { return null; }
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return null;
+  }
   if (!isObject(v)) return null;
   const { name, draft, createdAtUtc, updatedAtUtc } = v;
-  if (v['id'] !== id || typeof name !== 'string' || !name.trim() || !isObject(draft)
-    || typeof createdAtUtc !== 'string' || typeof updatedAtUtc !== 'string') return null;
-  return { id, name, description: cleanDescription(v['description']), basePreset: cleanPreset(v['basePreset']), createdAtUtc, updatedAtUtc, draft };
+  if (
+    v['id'] !== id ||
+    typeof name !== 'string' ||
+    !name.trim() ||
+    !isObject(draft) ||
+    typeof createdAtUtc !== 'string' ||
+    typeof updatedAtUtc !== 'string'
+  )
+    return null;
+  return {
+    id,
+    name,
+    description: cleanDescription(v['description']),
+    basePreset: cleanPreset(v['basePreset']),
+    createdAtUtc,
+    updatedAtUtc,
+    draft,
+  };
 }
 
 export class KfLocalDesigns {
@@ -121,7 +155,14 @@ export class KfLocalDesigns {
   rows(): KfDesignRow[] {
     return this.all()
       .sort((a, b) => (a.updatedAtUtc < b.updatedAtUtc ? 1 : a.updatedAtUtc > b.updatedAtUtc ? -1 : 0))
-      .map((d) => ({ id: d.id, name: d.name, description: d.description, basePreset: d.basePreset, updatedAtUtc: d.updatedAtUtc, colors: rowColors(d.draft) }));
+      .map((d) => ({
+        id: d.id,
+        name: d.name,
+        description: d.description,
+        basePreset: d.basePreset,
+        updatedAtUtc: d.updatedAtUtc,
+        colors: rowColors(d.draft),
+      }));
   }
 
   /** A design as it was stored; throws when there is none (or it is broken). */
@@ -146,8 +187,15 @@ export class KfLocalDesigns {
   /** A design with the settings given (a new one, or one read from a file); returns its id. */
   add(name: unknown, description: unknown, preset: unknown, draft: KfObject): string {
     const at = this.now().toISOString();
-    const d: KfDesign = { id: this.newId(), name: cleanName(name), description: cleanDescription(description),
-      basePreset: cleanPreset(preset), createdAtUtc: at, updatedAtUtc: at, draft: clone(draft) };
+    const d: KfDesign = {
+      id: this.newId(),
+      name: cleanName(name),
+      description: cleanDescription(description),
+      basePreset: cleanPreset(preset),
+      createdAtUtc: at,
+      updatedAtUtc: at,
+      draft: clone(draft),
+    };
     this.write(d);
     return d.id;
   }
@@ -159,7 +207,12 @@ export class KfLocalDesigns {
   }
 
   rename(id: string, name: string, description: string | null): void {
-    this.write({ ...this.raw(id), name: cleanName(name), description: cleanDescription(description), updatedAtUtc: this.now().toISOString() });
+    this.write({
+      ...this.raw(id),
+      name: cleanName(name),
+      description: cleanDescription(description),
+      updatedAtUtc: this.now().toISOString(),
+    });
   }
 
   /** A copy with its own settings (changing one leaves the other); returns its id. */
@@ -205,12 +258,17 @@ export class KfLocalDesigns {
     return out;
   }
 
-  private write(d: KfDesign) { this.set(DESIGN_KEY + d.id, JSON.stringify(d)); }
+  private write(d: KfDesign) {
+    this.set(DESIGN_KEY + d.id, JSON.stringify(d));
+  }
 
   /** One write; the browser either keeps all of it or none, so a refused write leaves the old value. */
   private set(key: string, value: string) {
-    try { this.kv.setItem(key, value); }
-    catch (e) { throw new KfLocalError(isQuotaError(e) ? LOCAL_ERRORS.storageFull : LOCAL_ERRORS.storageRefused, 507); }
+    try {
+      this.kv.setItem(key, value);
+    } catch (e) {
+      throw new KfLocalError(isQuotaError(e) ? LOCAL_ERRORS.storageFull : LOCAL_ERRORS.storageRefused, 507);
+    }
   }
 }
 

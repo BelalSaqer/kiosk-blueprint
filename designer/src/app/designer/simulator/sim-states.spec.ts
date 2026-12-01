@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { newSimState } from './sim-context';
-import { EXTRA_CONDITIONS, SIM_FLAGS, STAFF_SCREENS, STATE_GROUPS, SimStateId, clearStates, isExtra, isPay, pretendState, stateOn, stateShownOn, statesFor } from './sim-states';
+import {
+  EXTRA_CONDITIONS,
+  SIM_FLAGS,
+  STAFF_SCREENS,
+  STATE_GROUPS,
+  SimStateId,
+  clearStates,
+  isExtra,
+  isPay,
+  pretendState,
+  stateOn,
+  stateShownOn,
+  statesFor,
+} from './sim-states';
 
 const ALL: SimStateId[] = STATE_GROUPS.flatMap((g) => g.states.map((s) => s.id));
 
@@ -37,7 +50,10 @@ describe('pretendState', () => {
     for (const id of ALL) {
       const st = newSimState();
       pretendState(st, id);
-      expect(ALL.filter((x) => stateOn(st, x)), id).toEqual([id]);
+      expect(
+        ALL.filter((x) => stateOn(st, x)),
+        id,
+      ).toEqual([id]);
     }
   });
 
@@ -64,7 +80,8 @@ describe('pretendState', () => {
   });
 
   it('leaves the screen alone for a state that shows on any screen', () => {
-    for (const id of ['offline', 'busy', 'paperOut', 'printerError', ...EXTRA_CONDITIONS] as SimStateId[]) expect(pretendState(newSimState(), id), id).toBeNull();
+    for (const id of ['offline', 'busy', 'paperOut', 'printerError', ...EXTRA_CONDITIONS] as SimStateId[])
+      expect(pretendState(newSimState(), id), id).toBeNull();
   });
 
   it('sets a payment result as the kiosk reads it', () => {
@@ -89,7 +106,7 @@ describe('clearStates', () => {
 describe('the states offered on a screen', () => {
   const ids = (screen: string) => statesFor(screen).flatMap((g) => g.states.map((s) => s.id));
 
-  it('offers the light\'s states only on the staff screens, the one place the light shows', () => {
+  it("offers the light's states only on the staff screens, the one place the light shows", () => {
     for (const screen of STAFF_SCREENS) expect(ids(screen), screen).toContain('criticalError');
     for (const screen of ['welcome', 'menu', 'payment', 'receipt']) {
       expect(ids(screen), screen).not.toContain('criticalError');
@@ -98,7 +115,8 @@ describe('the states offered on a screen', () => {
   });
 
   it('offers the network, payment and printer states everywhere', () => {
-    for (const screen of ['welcome', 'menu', 'diagnostics']) expect(ids(screen)).toEqual(expect.arrayContaining(['offline', 'pay:declined', 'printerError']));
+    for (const screen of ['welcome', 'menu', 'diagnostics'])
+      expect(ids(screen)).toEqual(expect.arrayContaining(['offline', 'pay:declined', 'printerError']));
   });
 
   it('keeps a chosen state where the screen can show it, and drops it where it cannot', () => {

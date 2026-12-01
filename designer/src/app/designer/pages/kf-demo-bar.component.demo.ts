@@ -43,14 +43,26 @@ export class KfDemoBarComponent {
 
   async reset() {
     const d = this.demo;
-    if (!d || !confirm(this.s.t('حذف كل تصاميم الديمو وصوره وفيديوهاته من هذا المتصفح؟ لا يمكن التراجع.',
-      'Delete every demo design, picture and video from this browser? This cannot be undone.'))) return;
+    if (
+      !d ||
+      !confirm(
+        this.s.t(
+          'حذف كل تصاميم الديمو وصوره وفيديوهاته من هذا المتصفح؟ لا يمكن التراجع.',
+          'Delete every demo design, picture and video from this browser? This cannot be undone.',
+        ),
+      )
+    )
+      return;
     this.busy.set(true);
     const result = await d.reset();
     if (result === 'blocked') {
       // The designs are gone; the files go once the other tab lets go. Reloading now would wait on it.
-      this.note.set(this.s.t('حُذفت التصاميم. أغلق تبويبات الديمو الأخرى ثم أعد تحميل الصفحة لإكمال حذف الصور والفيديوهات.',
-        'The designs were deleted. Close the other demo tabs, then reload the page to finish deleting the pictures and videos.'));
+      this.note.set(
+        this.s.t(
+          'حُذفت التصاميم. أغلق تبويبات الديمو الأخرى ثم أعد تحميل الصفحة لإكمال حذف الصور والفيديوهات.',
+          'The designs were deleted. Close the other demo tabs, then reload the page to finish deleting the pictures and videos.',
+        ),
+      );
       this.busy.set(false);
       return;
     }

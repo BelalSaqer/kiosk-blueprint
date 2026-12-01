@@ -41,19 +41,29 @@ export class KfGuidedReviewComponent {
   /** To a step. */
   readonly edit = output<KfStepId>();
 
-  readonly items = computed(() => { const c = this.session.catalog(); return c ? reviewItems(c, this.session.issues() ?? []) : []; });
+  readonly items = computed(() => {
+    const c = this.session.catalog();
+    return c ? reviewItems(c, this.session.issues() ?? []) : [];
+  });
   readonly rows = computed(() => {
     this.session.tick();
     return this.items().map(({ issue, place, prop }) => {
       const step = STEPS.find((x) => x.id === place);
       return {
-        path: prop.path, label: issueLabel(prop), ar: issue.ar, en: issue.en, warn: issue.severity !== 'error',
+        path: prop.path,
+        label: issueLabel(prop),
+        ar: issue.ar,
+        en: issue.en,
+        warn: issue.severity !== 'error',
         where: step ? this.s.t(step.label.ar, step.label.en) : this.s.t('للموظف والتقني', 'For staff'),
         fix: issue.code === 'contrast' ? planContrastFix(this.session.draft, issue.path) : null,
       };
     });
   });
-  readonly ok = computed(() => { const c = this.session.catalog(); return c ? okSteps(c, this.session.issues() ?? []) : []; });
+  readonly ok = computed(() => {
+    const c = this.session.catalog();
+    return c ? okSteps(c, this.session.issues() ?? []) : [];
+  });
   readonly hint = computed(() => reviewHint(this.session.errorCount(), this.session.warningCount(), this.s.arabic()));
 
   /** Applies the contrast fix the issue's button promised. */

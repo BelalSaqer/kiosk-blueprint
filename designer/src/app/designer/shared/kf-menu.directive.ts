@@ -15,11 +15,16 @@ export class KfMenuDirective {
     const d = this.el.nativeElement as HTMLDetailsElement;
     if (!d.open) return;
     const t = e.target as Node | null;
-    if (!t || !d.contains(t)) { d.open = false; return; }
+    if (!t || !d.contains(t)) {
+      d.open = false;
+      return;
+    }
     // A choice inside the list closes it; the summary toggles it itself.
     if ((t as HTMLElement).closest?.('.kf-more-list button, .kf-more-list a')) d.open = false;
   }
 
   @HostListener('document:keydown.escape')
-  onEscape() { (this.el.nativeElement as HTMLDetailsElement).open = false; }
+  onEscape() {
+    (this.el.nativeElement as HTMLDetailsElement).open = false;
+  }
 }

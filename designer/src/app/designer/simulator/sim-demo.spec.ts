@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEMO_DRINKS, DEMO_PRODUCTS, DemoState, FIXED_CAFE_CART, FIXED_RESTAURANT_CART, reChoose, addLine, cartCount, cartTotal, changeQty, demoMenu, demoStart, demoStep, money, playHint, removeLine, vatIncluded, 
+  DEMO_DRINKS,
+  DEMO_PRODUCTS,
+  DemoState,
+  FIXED_CAFE_CART,
+  FIXED_RESTAURANT_CART,
+  reChoose,
+  addLine,
+  cartCount,
+  cartTotal,
+  changeQty,
+  demoMenu,
+  demoStart,
+  demoStep,
+  money,
+  playHint,
+  removeLine,
+  vatIncluded,
 } from './sim-demo';
 import { SimCtx } from './sim-context';
 import { KfObject } from '../core/models';
@@ -11,10 +27,19 @@ const lines = (s: DemoState) => s.cart.map((l) => `${l.id}×${l.qty}${l.note ? '
 describe('the demo menus', () => {
   it('start with the items the fixed screens show, in the same order', () => {
     expect(DEMO_PRODUCTS.slice(0, 6).map((p) => [p.en, p.price])).toEqual([
-      ['Classic burger', 2400], ['Double burger', 3100], ['Chicken burger', 2200], ['Steak burger', 2900], ['Medium fries', 900], ['Soft drink', 700]]);
-    expect(DEMO_DRINKS.slice(0, 2).map((p) => [p.en, p.price])).toEqual([['Brown Sugar Milk Tea with Pearls', 2600], ['Black Milk Tea with Pearls', 2200]]);
+      ['Classic burger', 2400],
+      ['Double burger', 3100],
+      ['Chicken burger', 2200],
+      ['Steak burger', 2900],
+      ['Medium fries', 900],
+      ['Soft drink', 700],
+    ]);
+    expect(DEMO_DRINKS.slice(0, 2).map((p) => [p.en, p.price])).toEqual([
+      ['Brown Sugar Milk Tea with Pearls', 2600],
+      ['Black Milk Tea with Pearls', 2200],
+    ]);
   });
-  it('have the kiosk\'s 12 products and 15 drinks', () => {
+  it("have the kiosk's 12 products and 15 drinks", () => {
     expect(DEMO_PRODUCTS.length).toBe(12);
     expect(DEMO_DRINKS.length).toBe(15);
   });
@@ -28,7 +53,10 @@ describe('the cart', () => {
   const [classic, double] = DEMO_PRODUCTS;
   it('adds to a line with the same item and choice', () => {
     const c = addLine(addLine(addLine([], classic), classic), double);
-    expect(c.map((l) => [l.id, l.qty])).toEqual([['classic', 2], ['double', 1]]);
+    expect(c.map((l) => [l.id, l.qty])).toEqual([
+      ['classic', 2],
+      ['double', 1],
+    ]);
   });
   it('keeps a drink with another sugar on its own line', () => {
     const tea = DEMO_DRINKS[0];
@@ -51,18 +79,31 @@ describe('the cart', () => {
 describe('a restaurant walk', () => {
   const start = demoStart('restaurant', 'welcome');
   it('order type → menu → a meal opens the add-ons → add fries → cart → pay → confirmation → receipt → welcome', () => {
-    const steps: [string, string][] = [['start', 'menu'], ['add:classic', 'addOns'], ['pick:fries', 'addOns'], ['addons:add', 'menu'], ['cart', 'cart'],
-      ['checkout', 'payment'], ['pay', 'confirmation'], ['print', 'receipt'], ['home', 'welcome']];
+    const steps: [string, string][] = [
+      ['start', 'menu'],
+      ['add:classic', 'addOns'],
+      ['pick:fries', 'addOns'],
+      ['addons:add', 'menu'],
+      ['cart', 'cart'],
+      ['checkout', 'payment'],
+      ['pay', 'confirmation'],
+      ['print', 'receipt'],
+      ['home', 'welcome'],
+    ];
     let s = start;
-    for (const [action, screen] of steps) { s = demoStep(s, action); expect(s.screen, action).toBe(screen); }
+    for (const [action, screen] of steps) {
+      s = demoStep(s, action);
+      expect(s.screen, action).toBe(screen);
+    }
     expect(s.cart).toEqual([]);
   });
   it('a side stays on the menu; skipping the add-ons adds nothing', () => {
     expect(walk(start, 'start', 'cat:1', 'add:fries').screen).toBe('menu');
     expect(lines(walk(start, 'start', 'add:double', 'pick:drink', 'addons:skip'))).toEqual(['double×1']);
   });
-  it('ticking an add-on twice unticks it', () => expect(walk(start, 'start', 'add:classic', 'pick:fries', 'pick:fries').picked).toEqual([]));
-  it('can\'t check out an empty cart', () => expect(walk(start, 'start', 'cart', 'checkout').screen).toBe('cart'));
+  it('ticking an add-on twice unticks it', () =>
+    expect(walk(start, 'start', 'add:classic', 'pick:fries', 'pick:fries').picked).toEqual([]));
+  it("can't check out an empty cart", () => expect(walk(start, 'start', 'cart', 'checkout').screen).toBe('cart'));
 });
 
 describe('a café walk', () => {
@@ -73,7 +114,8 @@ describe('a café walk', () => {
     expect(lines(s)).toEqual(['taro×1 Quarter']);
   });
   it('✕ closes the sheet without adding', () => expect(walk(start, 'start', 'drink:taro', 'customise:close').cart).toEqual([]));
-  it('cart − to 0 removes the drink', () => expect(walk(start, 'start', 'drink:taro', 'customise:done', 'cart', 'qty:0:-1').cart).toEqual([]));
+  it('cart − to 0 removes the drink', () =>
+    expect(walk(start, 'start', 'drink:taro', 'customise:done', 'cart', 'qty:0:-1').cart).toEqual([]));
 });
 
 describe('the demo a chip jumps to', () => {
@@ -93,7 +135,7 @@ describe('the demo a chip jumps to', () => {
 });
 
 describe('playHint', () => {
-  it('uses the kiosk\'s own button words', () => {
+  it("uses the kiosk's own button words", () => {
     expect(playHint('restaurant', 'welcome', true)).toBe('اضغط «تناول هنا» أو «سفري»');
     expect(playHint('restaurant', 'welcome', false)).toBe('Tap "Dine in" or "Take away"');
     expect(playHint('cafe', 'welcome', false)).toBe('Tap "Dine In" or "Take Away"');
@@ -102,7 +144,8 @@ describe('playHint', () => {
     expect(playHint('restaurant', 'menu', true)).toBe('اضغط صنف عشان تضيفه');
     expect(playHint('cafe', 'menu', true)).toBe('اضغط مشروب عشان تختاره');
     expect(playHint('cafe', 'addOns', true)).toBe('اختر نسبة السكر وكمّل');
-    for (const sc of ['cart', 'payment', 'confirmation', 'receipt']) expect(playHint('restaurant', sc, true)).not.toBe(playHint('restaurant', 'idle', true));
+    for (const sc of ['cart', 'payment', 'confirmation', 'receipt'])
+      expect(playHint('restaurant', sc, true)).not.toBe(playHint('restaurant', 'idle', true));
   });
 });
 
@@ -118,7 +161,7 @@ describe('the fixed screens add up', () => {
 });
 
 describe('«تعديل» in the demo cart', () => {
-  it('restaurant: opens the meal\'s add-ons, adds the ticked ones, and goes back to the cart without a second meal', () => {
+  it("restaurant: opens the meal's add-ons, adds the ticked ones, and goes back to the cart without a second meal", () => {
     const s = walk(demoStart('restaurant', 'cart'), 'edit:0', 'pick:fries', 'addons:add');
     expect(s.screen).toBe('cart');
     expect(lines(s)).toEqual(['classic×2', 'double×1', 'fries×1']);
@@ -130,7 +173,7 @@ describe('«تعديل» in the demo cart', () => {
     const s = walk(demoStart('cafe', 'cart'), 'edit:1');
     expect([s.screen, s.drink, s.sugar]).toEqual(['addOns', 'black-milk', 2]);
   });
-  it('café: «كمّل» changes that line\'s sugar instead of adding a drink', () => {
+  it("café: «كمّل» changes that line's sugar instead of adding a drink", () => {
     const s = walk(demoStart('cafe', 'cart'), 'edit:1', 'sugar:0', 'customise:done');
     expect([s.screen, ...lines(s)]).toEqual(['cart', 'brown-sugar×1 Full', 'black-milk×1 None']);
   });
@@ -139,13 +182,21 @@ describe('«تعديل» in the demo cart', () => {
     expect([s.screen, ...lines(s)]).toEqual(['cart', 'brown-sugar×1 Full', 'black-milk×1 Half']);
   });
   it('joins a line that already has the new choice', () => {
-    const c = reChoose(FIXED_CAFE_CART.map((l) => ({ ...l, id: 'x', note: l === FIXED_CAFE_CART[0] ? { ar: 'أ', en: 'A' } : { ar: 'ب', en: 'B' } })), 1, { ar: 'أ', en: 'A' });
+    const c = reChoose(
+      FIXED_CAFE_CART.map((l) => ({ ...l, id: 'x', note: l === FIXED_CAFE_CART[0] ? { ar: 'أ', en: 'A' } : { ar: 'ب', en: 'B' } })),
+      1,
+      { ar: 'أ', en: 'A' },
+    );
     expect(c.map((l) => [l.note?.en, l.qty])).toEqual([['A', 2]]);
   });
 });
 
 describe('the payment device', () => {
-  const ctx = (hardware: Record<string, unknown>) => { const c = new SimCtx(); c.draft = { hardware } as KfObject; return c; };
+  const ctx = (hardware: Record<string, unknown>) => {
+    const c = new SimCtx();
+    c.draft = { hardware } as KfObject;
+    return c;
+  };
   it('card payment stays on for a design without the setting', () => {
     expect(ctx({}).cardOn()).toBe(true);
     expect(ctx({ payment: { enabled: false } }).cardOn()).toBe(false);
@@ -170,7 +221,7 @@ describe('amounts in whole halalas, as in the kiosk', () => {
   });
 
   it('add up exactly where floating point does not', () => {
-    expect(0.1 + 0.2 === 0.3).toBe(false);                     // 0.30000000000000004
+    expect(0.1 + 0.2 === 0.3).toBe(false); // 0.30000000000000004
     expect(cartTotal([line('a', 10), line('b', 20)])).toBe(30);
     const many = Array.from({ length: 1000 }, (_, i) => line(`l${i}`, 10 + (i % 7), 1 + (i % 3)));
     const expected = many.reduce((s, l) => s + l.unit * l.qty, 0);

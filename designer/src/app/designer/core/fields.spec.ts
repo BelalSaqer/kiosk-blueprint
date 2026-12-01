@@ -2,13 +2,25 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KfCatalog } from './models';
 import { KF_ICONS } from '../shared/kf-icon.component';
-import { GUIDED_FIELDS, LED_COLOURS, dropdownOptions, fieldTitle, isRadioCards, issueLabel, noBrackets, optionIcon, optionWords, radioHint } from './fields';
+import {
+  GUIDED_FIELDS,
+  LED_COLOURS,
+  dropdownOptions,
+  fieldTitle,
+  isRadioCards,
+  issueLabel,
+  noBrackets,
+  optionIcon,
+  optionWords,
+  radioHint,
+} from './fields';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
 
 describe('issueLabel', () => {
   const prop = (path: string) => catalog.properties.find((p) => p.path === path)!;
-  it('names the status light before a light state', () => expect(issueLabel(prop('ledStates.signals.criticalError')).ar).toBe('ضوء الحالة: خطأ حرج'));
+  it('names the status light before a light state', () =>
+    expect(issueLabel(prop('ledStates.signals.criticalError')).ar).toBe('ضوء الحالة: خطأ حرج'));
   it('uses the guided label, without brackets', () => {
     expect(issueLabel(prop('branding.brandName')).ar).toBe('اسم المطعم');
     expect(issueLabel(prop('hardware.camera.adapter')).ar).not.toMatch(/[()]/);
@@ -22,7 +34,10 @@ describe('the guided wording', () => {
       expect(p, path).toBeTruthy();
       const values = (p!.options ?? []).map((o) => o.value);
       for (const v of Object.keys(f.dropdown ?? {})) expect(values, path + ' ' + v).toContain(v);
-      for (const [v, icon] of Object.entries(f.icons ?? {})) { expect(values, path + ' ' + v).toContain(v); expect(KF_ICONS[icon], icon).toBeTruthy(); }
+      for (const [v, icon] of Object.entries(f.icons ?? {})) {
+        expect(values, path + ' ' + v).toContain(v);
+        expect(KF_ICONS[icon], icon).toBeTruthy();
+      }
     }
   });
 
@@ -59,10 +74,18 @@ describe('fieldTitle', () => {
 
 describe('guided options', () => {
   const prop = (path: string) => catalog.properties.find((p) => p.path === path)!;
-  it('gives the common choices a picture, and others none', () => { expect(optionIcon('cafe')).toBe('🧋'); expect(optionIcon('nothing-here')).toBe(''); });
+  it('gives the common choices a picture, and others none', () => {
+    expect(optionIcon('cafe')).toBe('🧋');
+    expect(optionIcon('nothing-here')).toBe('');
+  });
   it('names an option by its guided name, else its catalog label without brackets', () => {
     const adapter = prop('hardware.printer.adapter');
-    expect(optionWords(adapter.path, adapter.options!.find((o) => o.value === 'network-escpos')!).en).toBe('Network printer');
+    expect(
+      optionWords(
+        adapter.path,
+        adapter.options!.find((o) => o.value === 'network-escpos')!,
+      ).en,
+    ).toBe('Network printer');
     expect(optionWords('no.such.path', { value: 'x', label: { ar: 'نص (ملاحظة)', en: 'Text (note)' } })).toEqual({ ar: 'نص', en: 'Text' });
   });
   it('lists a dropdown only for a guided dropdown choice', () => {
@@ -74,7 +97,8 @@ describe('guided options', () => {
 
 describe('the status light colours', () => {
   const signals = catalog.properties.filter((p) => p.path.startsWith('ledStates.signals.'));
-  const colour = (state: string) => (catalog.properties.find((p) => p.path === `ledStates.signals.${state}`)!.default as { color: string }).color;
+  const colour = (state: string) =>
+    (catalog.properties.find((p) => p.path === `ledStates.signals.${state}`)!.default as { color: string }).color;
   it('gives the device step states their colours', () => {
     expect(['ready', 'busy', 'paymentProcessing', 'paperOut'].map(colour)).toEqual(['#00FF00', '#FF8000', '#0000FF', '#FF0000']);
   });
@@ -91,9 +115,10 @@ describe('the status light colours', () => {
   });
   it('uses only colours All settings offers, in every preset', () => {
     const choices = LED_COLOURS.map((r) => r.c);
-    for (const p of signals) for (const k of ['default', 'demo', 'cafe'] as const) {
-      const v = p[k] as { color?: string } | undefined;
-      if (v?.color) expect(choices, `${p.path} ${k}`).toContain(v.color.toUpperCase());
-    }
+    for (const p of signals)
+      for (const k of ['default', 'demo', 'cafe'] as const) {
+        const v = p[k] as { color?: string } | undefined;
+        if (v?.color) expect(choices, `${p.path} ${k}`).toContain(v.color.toUpperCase());
+      }
   });
 });

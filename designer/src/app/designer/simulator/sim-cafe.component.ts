@@ -11,13 +11,19 @@ const FIXED_CART = FIXED_CAFE_CART;
 const FIXED_TOTAL = cartTotal(FIXED_CART);
 const FIXED_COUNT = cartCount(FIXED_CART);
 const CATEGORIES = [
-  { ar: 'شاي بالحليب', en: 'Milk Tea' }, { ar: 'شاي بالفواكه', en: 'Fruit Tea' },
-  { ar: 'فرابيه', en: 'Frappé' }, { ar: 'الشاي الأصلي', en: 'Brewed Tea' }, { ar: 'ساخن', en: 'Hot' },
+  { ar: 'شاي بالحليب', en: 'Milk Tea' },
+  { ar: 'شاي بالفواكه', en: 'Fruit Tea' },
+  { ar: 'فرابيه', en: 'Frappé' },
+  { ar: 'الشاي الأصلي', en: 'Brewed Tea' },
+  { ar: 'ساخن', en: 'Hot' },
 ];
 /** The sugar step as a café menu's modifiers give it. */
 const SUGAR = [
-  { ar: 'بدون', en: 'None', level: 0 }, { ar: 'ربع', en: 'Quarter', level: 25 }, { ar: 'متوسط', en: 'Half', level: 50 },
-  { ar: 'ثلاثة أرباع', en: 'Three quarters', level: 75 }, { ar: 'كامل', en: 'Full', level: 100 },
+  { ar: 'بدون', en: 'None', level: 0 },
+  { ar: 'ربع', en: 'Quarter', level: 25 },
+  { ar: 'متوسط', en: 'Half', level: 50 },
+  { ar: 'ثلاثة أرباع', en: 'Three quarters', level: 75 },
+  { ar: 'كامل', en: 'Full', level: 100 },
 ];
 
 /**
@@ -320,17 +326,31 @@ export class KfSimCafeComponent {
   readonly fixedCount = FIXED_COUNT;
 
   // ── Play mode reads the demo; pick mode shows the fixed screens ──
-  cat() { return this.c.play ? this.c.demo.category : 0; }
-  grid() { return this.c.play ? demoMenu('cafe', this.c.demo.category) : this.drinks; }
-  cartLines(): DemoLine[] { return this.c.play ? this.c.demo.cart : FIXED_CART; }
+  cat() {
+    return this.c.play ? this.c.demo.category : 0;
+  }
+  grid() {
+    return this.c.play ? demoMenu('cafe', this.c.demo.category) : this.drinks;
+  }
+  cartLines(): DemoLine[] {
+    return this.c.play ? this.c.demo.cart : FIXED_CART;
+  }
   /** The drink on the sugar step. */
-  sheetDrink() { return (this.c.play ? demoItem('cafe', this.c.demo.drink) : null) ?? this.drinks[0]; }
-  sugarNow() { return DEMO_SUGAR[this.c.demo.sugar]; }
+  sheetDrink() {
+    return (this.c.play ? demoItem('cafe', this.c.demo.drink) : null) ?? this.drinks[0];
+  }
+  sugarNow() {
+    return DEMO_SUGAR[this.c.demo.sugar];
+  }
   /** The ticked sugar option: the chosen one in play, the last (full) on the fixed screen. */
-  sugarOn(i: number, last: boolean) { return this.c.play ? i === this.c.demo.sugar : last; }
+  sugarOn(i: number, last: boolean) {
+    return this.c.play ? i === this.c.demo.sugar : last;
+  }
 
   /** "Step {n} of {total}" with its numbers. */
-  stepOf(n: number, total: number) { return this.c.t('userScreens.customise.stepOf').replace('{n}', this.c.num(n)).replace('{total}', this.c.num(total)); }
+  stepOf(n: number, total: number) {
+    return this.c.t('userScreens.customise.stepOf').replace('{n}', this.c.num(n)).replace('{total}', this.c.num(total));
+  }
 
   /** A text in one language: the café prints its tagline in English (a Latin serif) over the Arabic. */
   word(path: string, lang: 'ar' | 'en'): string {
@@ -345,8 +365,12 @@ export class KfSimCafeComponent {
     return ((this.c.en ? v.ar : v.en) ?? '').trim();
   }
 
-  mediaMode() { return this.c.s('userScreens.welcome.mediaMode', 'none'); }
-  mediaKey() { return ['images', 'video', 'mixed'].includes(this.mediaMode()) ? 'userScreens.welcome.media' : 'userScreens.welcome.mediaMode'; }
+  mediaMode() {
+    return this.c.s('userScreens.welcome.mediaMode', 'none');
+  }
+  mediaKey() {
+    return ['images', 'video', 'mixed'].includes(this.mediaMode()) ? 'userScreens.welcome.media' : 'userScreens.welcome.mediaMode';
+  }
   private mediaIds(): string[] {
     const en = this.c.en ? this.c.v('userScreens.welcome.mediaEn') : null;
     const v = Array.isArray(en) && en.length ? en : this.c.v('userScreens.welcome.media');
@@ -354,9 +378,16 @@ export class KfSimCafeComponent {
     // Only what the kiosk itself would play in this mode.
     return welcomePlays(this.mediaMode(), ids, (id) => this.c.media.kind(id));
   }
-  slide() { return Math.floor(this.c.tick / this.c.seconds('userScreens.welcome.slideSeconds', 6)); }
-  currentMedia(): string | null { const ids = this.mediaIds(); return ids.length ? ids[this.slide() % ids.length] : null; }
-  logo(): string | null { return this.c.logoUrl(); }
+  slide() {
+    return Math.floor(this.c.tick / this.c.seconds('userScreens.welcome.slideSeconds', 6));
+  }
+  currentMedia(): string | null {
+    const ids = this.mediaIds();
+    return ids.length ? ids[this.slide() % ids.length] : null;
+  }
+  logo(): string | null {
+    return this.c.logoUrl();
+  }
 
   printStep(): 'none' | 'ask' | 'failed' | 'printed' {
     if (!this.c.b('hardware.printer.enabled')) return 'none';
@@ -364,5 +395,7 @@ export class KfSimCafeComponent {
     if (this.c.s('hardware.printer.autoPrint', 'always') === 'onRequest') return 'ask';
     return 'printed';
   }
-  printKey() { return this.printStep() === 'ask' ? 'hardware.printer.autoPrint' : 'hardware.printer.enabled'; }
+  printKey() {
+    return this.printStep() === 'ask' ? 'hardware.printer.autoPrint' : 'hardware.printer.enabled';
+  }
 }

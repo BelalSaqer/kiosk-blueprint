@@ -4,7 +4,28 @@ import { KfCatalog, KfIssue, KfObject } from './models';
 import { normalize } from './design';
 import { ALL_PAGES, pageSections } from './all-settings';
 import { isSaudiVat, validateDesign } from './validator';
-import { CATALOG_LATER, HIDDEN_GROUPS, KfStepId, STEPS, hiddenErrorSides, inStepMain, isHiddenSetting, isTaxInvoice, isTaxInvoiceOnly, issuesByStep, mainOfStep, okSteps, parseVisited, propsOfStep, shownInStep, stepAria, stepDot, stepOfPath, stepStatus, stepStatuses } from './steps';
+import {
+  CATALOG_LATER,
+  HIDDEN_GROUPS,
+  KfStepId,
+  STEPS,
+  hiddenErrorSides,
+  inStepMain,
+  isHiddenSetting,
+  isTaxInvoice,
+  isTaxInvoiceOnly,
+  issuesByStep,
+  mainOfStep,
+  okSteps,
+  parseVisited,
+  propsOfStep,
+  shownInStep,
+  stepAria,
+  stepDot,
+  stepOfPath,
+  stepStatus,
+  stepStatuses,
+} from './steps';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
 
@@ -82,7 +103,9 @@ describe('mainOfStep', () => {
     const allSettings = IN_ALL_SETTINGS;
     for (const s of STEPS) {
       const main = mainOfStep(catalog, s.id).map((p) => p.path);
-      const required = propsOfStep(catalog, s.id).filter((p) => p.required).map((p) => p.path);
+      const required = propsOfStep(catalog, s.id)
+        .filter((p) => p.required)
+        .map((p) => p.path);
       expect(required.filter((p) => !main.includes(p) && !allSettings.has(p))).toEqual([]);
     }
   });
@@ -104,8 +127,12 @@ describe('mainOfStep', () => {
 
   it('leaves out of the step whatever is not main (it is edited in All settings)', () => {
     const main = mainOfStep(catalog, 'brand').map((p) => p.path);
-    const more = propsOfStep(catalog, 'brand').map((p) => p.path).filter((p) => !main.includes(p));
-    expect(more).toEqual(expect.arrayContaining(['branding.appName', 'branding.tagline', 'localization.languages', 'localization.defaultLanguage']));
+    const more = propsOfStep(catalog, 'brand')
+      .map((p) => p.path)
+      .filter((p) => !main.includes(p));
+    expect(more).toEqual(
+      expect.arrayContaining(['branding.appName', 'branding.tagline', 'localization.languages', 'localization.defaultLanguage']),
+    );
     expect(more).not.toContain('branding.brandName');
   });
 });
@@ -116,12 +143,21 @@ describe('step contents', () => {
     expect(main('brand')).toEqual(['branding.logo', 'branding.brandName', 'branding.layout']);
     expect(main('welcome')).toEqual(['userScreens.welcome.title', 'userScreens.welcome.mediaMode', 'userScreens.welcome.media']);
     expect(main('menu')).toEqual(['userScreens.menu.sloganPrimary', 'userScreens.menu.showCalories']);
-    expect(main('payment')).toEqual(['receipts.documentType', 'receipts.seller.vatNumber', 'receipts.seller.crNumber', 'receipts.seller.name', 'receipts.seller.address', 'receipts.showLogo']);
+    expect(main('payment')).toEqual([
+      'receipts.documentType',
+      'receipts.seller.vatNumber',
+      'receipts.seller.crNumber',
+      'receipts.seller.name',
+      'receipts.seller.address',
+      'receipts.showLogo',
+    ]);
   });
 
   it('puts every setting in a step, in All settings, or among the hidden ones', () => {
     const allSettings = IN_ALL_SETTINGS;
-    const nowhere = catalog.properties.filter((p) => !inStepMain(catalog, p.path) && !allSettings.has(p.path) && !isHiddenSetting(p)).map((p) => p.path);
+    const nowhere = catalog.properties
+      .filter((p) => !inStepMain(catalog, p.path) && !allSettings.has(p.path) && !isHiddenSetting(p))
+      .map((p) => p.path);
     expect(nowhere).toEqual([]);
   });
 
@@ -146,7 +182,9 @@ describe('step contents', () => {
   });
 
   it('hides the VAT number, CR, seller name and address on an order receipt, and shows them on a tax invoice', () => {
-    const tax = ['receipts.seller.vatNumber', 'receipts.seller.crNumber', 'receipts.seller.name', 'receipts.seller.address'].map((path) => catalog.properties.find((p) => p.path === path)!);
+    const tax = ['receipts.seller.vatNumber', 'receipts.seller.crNumber', 'receipts.seller.name', 'receipts.seller.address'].map((path) =>
+      catalog.properties.find((p) => p.path === path)!,
+    );
     const shown = (documentType: string) => tax.map((p) => shownInStep({ receipts: { documentType } }, p));
     expect(shown('order-receipt')).toEqual([false, false, false, false]);
     expect(shown('simplified-tax-invoice')).toEqual([true, true, true, true]);
@@ -158,15 +196,24 @@ describe('step contents', () => {
 
 describe('the tax invoice warning', () => {
   it('sits under each missing seller field, not on the group', () => {
-    const draft = { receipts: { documentType: 'simplified-tax-invoice', seller: { name: { ar: 'مطعم', en: '' }, address: { ar: '', en: '' }, vatNumber: '' } } } as unknown as KfObject;
-    const paths = validateDesign(catalog, draft, new Map()).filter((i) => i.code === 'invoiceDetails').map((i) => i.path);
+    const draft = {
+      receipts: {
+        documentType: 'simplified-tax-invoice',
+        seller: { name: { ar: 'مطعم', en: '' }, address: { ar: '', en: '' }, vatNumber: '' },
+      },
+    } as unknown as KfObject;
+    const paths = validateDesign(catalog, draft, new Map())
+      .filter((i) => i.code === 'invoiceDetails')
+      .map((i) => i.path);
     expect(paths).toEqual(['receipts.seller.address', 'receipts.seller.vatNumber']);
   });
 });
 
 describe('an order receipt', () => {
   it('gets no VAT or invoice issue, even with a bad VAT number', () => {
-    const draft = { receipts: { documentType: 'order-receipt', seller: { name: { ar: '', en: '' }, address: { ar: '', en: '' }, vatNumber: '12345' } } } as unknown as KfObject;
+    const draft = {
+      receipts: { documentType: 'order-receipt', seller: { name: { ar: '', en: '' }, address: { ar: '', en: '' }, vatNumber: '12345' } },
+    } as unknown as KfObject;
     const codes = validateDesign(catalog, draft, new Map()).map((i) => i.code);
     expect(codes).not.toContain('vat');
     expect(codes).not.toContain('invoiceDetails');
@@ -180,9 +227,15 @@ describe('an order receipt', () => {
 
 describe('isSaudiVat', () => {
   it('takes 15 digits starting and ending with 3', () => expect(isSaudiVat('310123456700003')).toBe(true));
-  it.each([['31012345670003'], ['210123456700003'], ['310123456700002'], ['31012345670000A'], [''], [null]])('refuses %j', (v) => expect(isSaudiVat(v)).toBe(false));
+  it.each([['31012345670003'], ['210123456700003'], ['310123456700002'], ['31012345670000A'], [''], [null]])('refuses %j', (v) =>
+    expect(isSaudiVat(v)).toBe(false),
+  );
   it('is the rule the validator uses', () => {
-    const issues = validateDesign(catalog, normalize(catalog, { receipts: { seller: { vatNumber: '210123456700003' } } }, 'demo'), new Map());
+    const issues = validateDesign(
+      catalog,
+      normalize(catalog, { receipts: { seller: { vatNumber: '210123456700003' } } }, 'demo'),
+      new Map(),
+    );
     expect(issues.some((i) => i.code === 'vat')).toBe(true);
   });
 });
@@ -239,8 +292,20 @@ describe('issuesByStep', () => {
 
 describe('stepStatuses', () => {
   it('gives every step its mark', () => {
-    const marks = stepStatuses(catalog, [issue('branding.appName', 'error'), issue('userScreens.menu.bandSeconds', 'warning')], new Set<KfStepId>(['colors']));
-    expect(marks).toEqual({ brand: 'error', colors: 'done', welcome: 'todo', menu: 'warning', payment: 'todo', device: 'todo', review: 'error' });
+    const marks = stepStatuses(
+      catalog,
+      [issue('branding.appName', 'error'), issue('userScreens.menu.bandSeconds', 'warning')],
+      new Set<KfStepId>(['colors']),
+    );
+    expect(marks).toEqual({
+      brand: 'error',
+      colors: 'done',
+      welcome: 'todo',
+      menu: 'warning',
+      payment: 'todo',
+      device: 'todo',
+      review: 'error',
+    });
   });
 });
 

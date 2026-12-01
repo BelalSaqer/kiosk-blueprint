@@ -71,18 +71,44 @@ export class KfGuidedDeviceComponent {
   readonly ledChips = LED_CHIPS;
   readonly printWhen = PRINT_WHEN;
   readonly provider = PAYMENT_PROVIDER;
-  private readonly draft = computed(() => { this.session.tick(); return this.session.draft; });
+  private readonly draft = computed(() => {
+    this.session.tick();
+    return this.session.draft;
+  });
 
-  isOn(p: KfDevicePart) { return partOn(this.draft(), p); }
-  status(p: KfDevicePart) { return partStatus(this.draft(), p, this.view.led()); }
-  value(path: string) { return getPath(this.draft(), path); }
-  hasChoices(p: KfDevicePart) { return p.id === 'light' || p.id === 'printer' || p.id === 'payment'; }
-  ledDot(id: string) { const c = getPath(this.draft(), `ledStates.signals.${id}.color`); return typeof c === 'string' ? c : '#9ca3af'; }
-  words(w: KfWords) { return this.s.t(w.ar, w.en); }
-  number(n: number) { return localNumber(n, this.s.arabic()); }
+  isOn(p: KfDevicePart) {
+    return partOn(this.draft(), p);
+  }
+  status(p: KfDevicePart) {
+    return partStatus(this.draft(), p, this.view.led());
+  }
+  value(path: string) {
+    return getPath(this.draft(), path);
+  }
+  hasChoices(p: KfDevicePart) {
+    return p.id === 'light' || p.id === 'printer' || p.id === 'payment';
+  }
+  ledDot(id: string) {
+    const c = getPath(this.draft(), `ledStates.signals.${id}.color`);
+    return typeof c === 'string' ? c : '#9ca3af';
+  }
+  words(w: KfWords) {
+    return this.s.t(w.ar, w.en);
+  }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
 
   /** A row chosen: its part is outlined on the drawing, and its choices open. */
-  choose(id: KfDevicePartId) { this.view.selected.set(this.view.selected() === id ? null : id); }
-  toggle(p: KfDevicePart) { this.view.selected.set(p.id); this.set(p.path, !this.isOn(p)); }
-  set(path: string, value: string | boolean) { setPath(this.session.draft, path, value); this.session.changed(); }
+  choose(id: KfDevicePartId) {
+    this.view.selected.set(this.view.selected() === id ? null : id);
+  }
+  toggle(p: KfDevicePart) {
+    this.view.selected.set(p.id);
+    this.set(p.path, !this.isOn(p));
+  }
+  set(path: string, value: string | boolean) {
+    setPath(this.session.draft, path, value);
+    this.session.changed();
+  }
 }

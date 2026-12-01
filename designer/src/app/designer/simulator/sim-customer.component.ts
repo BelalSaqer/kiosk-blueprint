@@ -11,8 +11,10 @@ const FIXED_CART = FIXED_RESTAURANT_CART;
 const FIXED_TOTAL = cartTotal(FIXED_CART);
 const FIXED_COUNT = cartCount(FIXED_CART);
 const CATEGORIES = [
-  { ar: 'برجر', en: 'Burgers', art: '🍔' }, { ar: 'أطباق جانبية', en: 'Sides', art: '🍟' },
-  { ar: 'المشروبات', en: 'Drinks', art: '🥤' }, { ar: 'الحلى', en: 'Desserts', art: '🍦' },
+  { ar: 'برجر', en: 'Burgers', art: '🍔' },
+  { ar: 'أطباق جانبية', en: 'Sides', art: '🍟' },
+  { ar: 'المشروبات', en: 'Drinks', art: '🥤' },
+  { ar: 'الحلى', en: 'Desserts', art: '🍦' },
 ];
 
 /**
@@ -339,21 +341,34 @@ export class KfSimCustomerComponent {
   readonly products = PRODUCTS;
   readonly categories = CATEGORIES;
   readonly confetti = Array.from({ length: 18 }, (_, i) => ({
-    l: (i * 37) % 96, t: (i * 23) % 34, c: ['var(--k-accent)', 'var(--k-primary)', 'var(--k-highlight-accent)', 'var(--k-success)'][i % 4],
+    l: (i * 37) % 96,
+    t: (i * 23) % 34,
+    c: ['var(--k-accent)', 'var(--k-primary)', 'var(--k-highlight-accent)', 'var(--k-success)'][i % 4],
   }));
   private dotsCache: number[] = [];
 
-
   // ── Play mode reads the demo; pick mode shows the fixed screens ──
-  cat() { return this.c.play ? this.c.demo.category : 0; }
-  grid() { return this.c.play ? demoMenu('restaurant', this.c.demo.category) : this.products.slice(0, 4); }
-  cartLines(): DemoLine[] { return this.c.play ? this.c.demo.cart : FIXED_CART; }
-  payLines(): DemoLine[] { return this.c.play ? this.c.demo.cart : FIXED_CART; }
+  cat() {
+    return this.c.play ? this.c.demo.category : 0;
+  }
+  grid() {
+    return this.c.play ? demoMenu('restaurant', this.c.demo.category) : this.products.slice(0, 4);
+  }
+  cartLines(): DemoLine[] {
+    return this.c.play ? this.c.demo.cart : FIXED_CART;
+  }
+  payLines(): DemoLine[] {
+    return this.c.play ? this.c.demo.cart : FIXED_CART;
+  }
   readonly fixedTotal = FIXED_TOTAL;
   readonly fixedCount = FIXED_COUNT;
 
-  mediaMode() { return this.c.s('userScreens.welcome.mediaMode', 'posters'); }
-  mediaKey() { return ['images', 'video', 'mixed'].includes(this.mediaMode()) ? 'userScreens.welcome.media' : 'userScreens.welcome.mediaMode'; }
+  mediaMode() {
+    return this.c.s('userScreens.welcome.mediaMode', 'posters');
+  }
+  mediaKey() {
+    return ['images', 'video', 'mixed'].includes(this.mediaMode()) ? 'userScreens.welcome.media' : 'userScreens.welcome.mediaMode';
+  }
   mediaIds(): string[] {
     // As the kiosk picks them: in English the English list when it has media.
     const en = this.c.en ? this.c.v('userScreens.welcome.mediaEn') : null;
@@ -381,7 +396,9 @@ export class KfSimCustomerComponent {
     return this.dotsCache;
   }
   /** The design's logo; without one its brand name is written instead. */
-  logo(): string | null { return this.c.logoUrl(); }
+  logo(): string | null {
+    return this.c.logoUrl();
+  }
 
   /** The receipt steps as the confirmation shows them in the simulated state. */
   printStep(): 'none' | 'ask' | 'failed' | 'printed' {
@@ -390,5 +407,7 @@ export class KfSimCustomerComponent {
     if (this.c.s('hardware.printer.autoPrint', 'always') === 'onRequest') return 'ask';
     return 'printed';
   }
-  printKey() { return this.printStep() === 'ask' ? 'hardware.printer.autoPrint' : 'hardware.printer.enabled'; }
+  printKey() {
+    return this.printStep() === 'ask' ? 'hardware.printer.autoPrint' : 'hardware.printer.enabled';
+  }
 }

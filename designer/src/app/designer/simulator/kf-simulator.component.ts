@@ -1,4 +1,18 @@
-import { AfterViewChecked, Component, ElementRef, EventEmitter, HostBinding, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject, signal } from '@angular/core';
+import {
+  AfterViewChecked,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostBinding,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  inject,
+  signal,
+} from '@angular/core';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfObject, KfResolution } from '../core/models';
 import { SimCtx } from './sim-context';
@@ -60,7 +74,9 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
   @Input() screen = 'welcome';
   /** The screen alone fills the .kg-stage edge to edge, with no frame (the device step's kiosk drawing). */
   @Input() fill = false;
-  @HostBinding('class.kf-sim-fill') get fillClass() { return this.fill; }
+  @HostBinding('class.kf-sim-fill') get fillClass() {
+    return this.fill;
+  }
   /** The device's size against its fit; view only. */
   @Input() zoom = 1;
   /** Which parts react to a tap (the guided editor's rule); unset, every part does. */
@@ -97,7 +113,8 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
     if (this.mode === 'play') {
       // The demo starts again for another design, another layout, or a screen chosen from outside (not its own move, echoed back).
       const layout = this.ctx.layout();
-      if (changes['draft'] || changes['mode'] || layout !== this.ctx.demo.layout || this.screen !== this.ctx.demo.screen) this.ctx.demo = demoStart(layout, this.screen);
+      if (changes['draft'] || changes['mode'] || layout !== this.ctx.demo.layout || this.screen !== this.ctx.demo.screen)
+        this.ctx.demo = demoStart(layout, this.screen);
       this.ctx.screen = this.ctx.demo.screen;
     } else {
       this.ctx.screen = this.screen;
@@ -108,13 +125,20 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
       // Told after this check, so the page that chose the state can change its own screen.
       if (to) queueMicrotask(() => this.screenChange.emit(to));
     }
-    if (this.catalog && !this.catalog.resolutions.some((r) => r.id === this.resolutionId)) this.resolutionId = this.catalog.resolutions[0]?.id ?? '';
+    if (this.catalog && !this.catalog.resolutions.some((r) => r.id === this.resolutionId))
+      this.resolutionId = this.catalog.resolutions[0]?.id ?? '';
   }
 
-  ngOnDestroy() { if (this.timer) clearInterval(this.timer); }
+  ngOnDestroy() {
+    if (this.timer) clearInterval(this.timer);
+  }
 
-  isStaff() { return STAFF_SCREENS.includes(this.ctx.screen); }
-  res(): KfResolution | undefined { return this.catalog?.resolutions.find((r) => r.id === this.resolutionId) ?? this.catalog?.resolutions[0]; }
+  isStaff() {
+    return STAFF_SCREENS.includes(this.ctx.screen);
+  }
+  res(): KfResolution | undefined {
+    return this.catalog?.resolutions.find((r) => r.id === this.resolutionId) ?? this.catalog?.resolutions[0];
+  }
 
   /**
    * The frame keeps the resolution's shape and fits the .kg-stage it is in. The
@@ -122,15 +146,26 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
    */
   private readonly fitH = signal(typeof window === 'undefined' ? 480 : Math.max(300, Math.min(569, window.innerHeight - 440)));
   private readonly fitW = signal(240);
-  ngAfterViewChecked() { this.fitStage(this.host.nativeElement as HTMLElement); }
+  ngAfterViewChecked() {
+    this.fitStage(this.host.nativeElement as HTMLElement);
+  }
   /** The fit is the stage's whole size, whatever the zoom and its scrollbars. */
   private fitStage(el: HTMLElement) {
     const stage = el.closest('.kg-stage')?.getBoundingClientRect();
     if (!stage) return;
     const margin = this.fill ? 0 : STAGE_MARGIN;
-    const width = Math.round(stage.width) - margin, height = Math.round(stage.height) - margin;
-    if (Math.abs(width - this.fitW()) >= 2) setTimeout(() => { this.frameKey = ''; this.fitW.set(width); });
-    if (Math.abs(height - this.fitH()) >= 2) setTimeout(() => { this.frameKey = ''; this.fitH.set(height); });
+    const width = Math.round(stage.width) - margin,
+      height = Math.round(stage.height) - margin;
+    if (Math.abs(width - this.fitW()) >= 2)
+      setTimeout(() => {
+        this.frameKey = '';
+        this.fitW.set(width);
+      });
+    if (Math.abs(height - this.fitH()) >= 2)
+      setTimeout(() => {
+        this.frameKey = '';
+        this.fitH.set(height);
+      });
   }
   frame() {
     const r = this.res() ?? { width: 1080, height: 1920 };
@@ -140,8 +175,12 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
     const w = Math.round(Math.min(this.fitW(), portrait ? Math.round((this.fitH() * r.width) / r.height) : this.fitW()) * this.zoom);
     const h = Math.round((w * r.height) / r.width);
     const design = 1080 / 1920;
-    let cw = w, ch = h;
-    if (w / h > design + 0.01) { ch = h; cw = Math.round(h * design); }
+    let cw = w,
+      ch = h;
+    if (w / h > design + 0.01) {
+      ch = h;
+      cw = Math.round(h * design);
+    }
     this.frameKey = key;
     this.frameCache = { w, h, cw, ch };
     return this.frameCache;

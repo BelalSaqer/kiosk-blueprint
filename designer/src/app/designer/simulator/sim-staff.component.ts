@@ -121,8 +121,12 @@ export class KfSimStaffComponent {
   readonly sections = SECTIONS;
   readonly keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'];
 
-  winner() { return this.c.ledWinner(); }
-  lampColor() { return this.c.b('hardware.statusLed.enabled') ? this.c.signal(this.winner()).color : '#2a2a2a'; }
+  winner() {
+    return this.c.ledWinner();
+  }
+  lampColor() {
+    return this.c.b('hardware.statusLed.enabled') ? this.c.signal(this.winner()).color : '#2a2a2a';
+  }
   glow() {
     if (!this.c.b('hardware.statusLed.enabled')) return 'none';
     const col = this.c.signal(this.winner()).color;

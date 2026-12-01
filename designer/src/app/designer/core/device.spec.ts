@@ -13,7 +13,9 @@ describe('the kiosk device step', () => {
     for (const p of DEVICE_PARTS) expect(catalog.properties.find((x) => x.path === p.path)?.type, p.path).toBe('bool');
     expect(paths).toContain(PRINT_WHEN.path);
     expect(paths).toContain(PAYMENT_PROVIDER.path);
-    const main = mainOfStep(catalog, 'device').map((p) => p.path).sort();
+    const main = mainOfStep(catalog, 'device')
+      .map((p) => p.path)
+      .sort();
     expect(main).toEqual([...DEVICE_PARTS.map((p) => p.path), PRINT_WHEN.path, PAYMENT_PROVIDER.path].sort());
   });
 

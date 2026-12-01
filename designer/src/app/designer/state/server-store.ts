@@ -19,7 +19,9 @@ export class ServerDesignStore extends DesignStore {
 
   // ── Designs ──
 
-  rows(): Promise<KfDesignRow[]> { return this.call<KfDesignRow[]>('GET', 'api/designs'); }
+  rows(): Promise<KfDesignRow[]> {
+    return this.call<KfDesignRow[]>('GET', 'api/designs');
+  }
 
   async design(id: string): Promise<KfDesign> {
     const d = await this.call<KfDesign>('GET', `api/designs/${encodeURIComponent(id)}`);
@@ -64,7 +66,11 @@ export class ServerDesignStore extends DesignStore {
   /** Adds a design from a downloaded file; returns its id. */
   async open(file: File): Promise<string> {
     let body: unknown;
-    try { body = JSON.parse(await file.text()); } catch { throw new Error('This file is not a kiosk design.'); }
+    try {
+      body = JSON.parse(await file.text());
+    } catch {
+      throw new Error('This file is not a kiosk design.');
+    }
     return (await this.call<{ id: string }>('POST', 'api/designs/file', body)).id;
   }
 
@@ -82,10 +88,29 @@ export class ServerDesignStore extends DesignStore {
     if (size.width) form.append('width', String(size.width));
     if (size.height) form.append('height', String(size.height));
     if (size.duration) form.append('duration', String(size.duration));
-    const m = await this.call<{ mediaId: string; url: string; fileName: string; contentType: string; size: number; kind: string;
-      width: number | null; height: number | null; durationSeconds: number | null }>('POST', 'api/media', form);
-    return { mediaId: m.mediaId.toLowerCase(), url: m.url, fileName: m.fileName, contentType: m.contentType, size: m.size, kind: m.kind,
-      width: m.width, height: m.height, durationSeconds: m.durationSeconds, videoCodec: null };
+    const m = await this.call<{
+      mediaId: string;
+      url: string;
+      fileName: string;
+      contentType: string;
+      size: number;
+      kind: string;
+      width: number | null;
+      height: number | null;
+      durationSeconds: number | null;
+    }>('POST', 'api/media', form);
+    return {
+      mediaId: m.mediaId.toLowerCase(),
+      url: m.url,
+      fileName: m.fileName,
+      contentType: m.contentType,
+      size: m.size,
+      kind: m.kind,
+      width: m.width,
+      height: m.height,
+      durationSeconds: m.durationSeconds,
+      videoCodec: null,
+    };
   }
 
   /** Addresses of the media a configuration uses. */
@@ -101,9 +126,25 @@ export class ServerDesignStore extends DesignStore {
     for (const id of mediaIdsOf(config)) {
       const r = await fetch(`api/media/${encodeURIComponent(id)}`);
       if (!r.ok) continue;
-      const m = await r.json() as { fileName: string; contentType: string; size: number; kind: string; width: number | null; height: number | null; durationSeconds: number | null };
-      out.set(id, { id, fileName: m.fileName, contentType: m.contentType, size: m.size, kind: m.kind === 'video' ? 'video' : 'image',
-        width: m.width, height: m.height, durationSeconds: m.durationSeconds });
+      const m = (await r.json()) as {
+        fileName: string;
+        contentType: string;
+        size: number;
+        kind: string;
+        width: number | null;
+        height: number | null;
+        durationSeconds: number | null;
+      };
+      out.set(id, {
+        id,
+        fileName: m.fileName,
+        contentType: m.contentType,
+        size: m.size,
+        kind: m.kind === 'video' ? 'video' : 'image',
+        width: m.width,
+        height: m.height,
+        durationSeconds: m.durationSeconds,
+      });
     }
     return out;
   }
@@ -113,13 +154,23 @@ export class ServerDesignStore extends DesignStore {
     const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' };
     let payload: BodyInit | undefined;
     if (body instanceof FormData) payload = body;
-    else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+    else if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      payload = JSON.stringify(body);
+    }
     let r: Response;
-    try { r = await fetch(url, { method, headers, body: payload }); }
-    catch { throw new Error(this.s.t('تعذّر الوصول لخادم المصمّم.', 'The designer server could not be reached.')); }
+    try {
+      r = await fetch(url, { method, headers, body: payload });
+    } catch {
+      throw new Error(this.s.t('تعذّر الوصول لخادم المصمّم.', 'The designer server could not be reached.'));
+    }
     if (!r.ok) {
       let said: string | null = null;
-      try { said = ((await r.json()) as { error?: string }).error ?? null; } catch { /* not JSON */ }
+      try {
+        said = ((await r.json()) as { error?: string }).error ?? null;
+      } catch {
+        /* not JSON */
+      }
       throw new KfHttpError(r.status, said, said ?? `${r.status} ${r.statusText}`);
     }
     return (r.status === 204 ? undefined : await r.json()) as T;

@@ -49,7 +49,8 @@ export class KfGuidedCheckComponent {
       const step = STEPS.find((x) => x.id === place);
       const label = issueLabel(prop);
       return {
-        path: prop.path, warn: !error,
+        path: prop.path,
+        warn: !error,
         title: this.s.t(label.ar, label.en),
         where: step && inStepMain(c, prop.path) ? this.s.t(step.label.ar, step.label.en) : this.s.t('كل الإعدادات', 'All settings'),
       };
@@ -60,18 +61,33 @@ export class KfGuidedCheckComponent {
   readonly count = computed(() => this.rows().length);
   readonly summary = computed(() => checkSummary(this.errors(), this.count() - this.errors(), this.s.arabic()));
 
-  number(n: number) { return localNumber(n, this.s.arabic()); }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
 
   /** Opening checks the design first, so the list is current. */
   async toggle() {
-    if (this.open()) { this.open.set(false); return; }
+    if (this.open()) {
+      this.open.set(false);
+      return;
+    }
     this.open.set(true);
     await this.session.validate();
   }
-  goTo(path: string) { this.open.set(false); this.go.emit(path); }
-  openReview() { this.open.set(false); this.review.emit(); }
+  goTo(path: string) {
+    this.open.set(false);
+    this.go.emit(path);
+  }
+  openReview() {
+    this.open.set(false);
+    this.review.emit();
+  }
 
   @HostListener('document:click', ['$event'])
-  outside(e: MouseEvent) { if (this.open() && !(this.host.nativeElement as HTMLElement).contains(e.target as Node)) this.open.set(false); }
-  @HostListener('document:keydown.escape') escape() { this.open.set(false); }
+  outside(e: MouseEvent) {
+    if (this.open() && !(this.host.nativeElement as HTMLElement).contains(e.target as Node)) this.open.set(false);
+  }
+  @HostListener('document:keydown.escape') escape() {
+    this.open.set(false);
+  }
 }

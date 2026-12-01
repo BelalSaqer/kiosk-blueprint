@@ -5,7 +5,11 @@ import { initialTips } from '../core/tips';
 const TIPS_KEY = 'kiosk-designer.tips';
 let tipsMemory: boolean | null = null;
 function readTipsChoice(): string | null | undefined {
-  try { return localStorage.getItem(TIPS_KEY); } catch { return undefined; }
+  try {
+    return localStorage.getItem(TIPS_KEY);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Whether the 💡 tips show. Provided by the guided page, so each opening reads the stored choice again. */
@@ -17,6 +21,10 @@ export class KfTipsChoice {
     const on = !this.on();
     this.on.set(on);
     tipsMemory = on;
-    try { localStorage.setItem(TIPS_KEY, on ? 'on' : 'off'); } catch { /* storage off: kept for this page load */ }
+    try {
+      localStorage.setItem(TIPS_KEY, on ? 'on' : 'off');
+    } catch {
+      /* storage off: kept for this page load */
+    }
   }
 }

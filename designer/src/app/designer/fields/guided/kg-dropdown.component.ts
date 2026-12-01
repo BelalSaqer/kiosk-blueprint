@@ -29,22 +29,43 @@ export class KgDropdownComponent {
   open = false;
   active = 0;
 
-  title() { const o = this.options().find((x) => x.value === this.field().str()); return o ? this.s.t(o.title.ar, o.title.en) : this.s.t('— اختر —', '— choose —'); }
-  private index() { return Math.max(0, this.options().findIndex((x) => x.value === this.field().str())); }
-  toggle() { this.open = !this.open; this.active = this.index(); }
-  pick(value: string) { this.field().set(value); this.open = false; }
+  title() {
+    const o = this.options().find((x) => x.value === this.field().str());
+    return o ? this.s.t(o.title.ar, o.title.en) : this.s.t('— اختر —', '— choose —');
+  }
+  private index() {
+    return Math.max(
+      0,
+      this.options().findIndex((x) => x.value === this.field().str()),
+    );
+  }
+  toggle() {
+    this.open = !this.open;
+    this.active = this.index();
+  }
+  pick(value: string) {
+    this.field().set(value);
+    this.open = false;
+  }
   /** The arrows move, Enter or Space picks (or opens), Escape and Tab close. */
   key(e: KeyboardEvent) {
     const list = this.options();
     if (!list.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      if (!this.open) { this.open = true; this.active = this.index(); return; }
+      if (!this.open) {
+        this.open = true;
+        this.active = this.index();
+        return;
+      }
       this.active = (this.active + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length;
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (this.open) this.pick(list[this.active].value);
-      else { this.open = true; this.active = this.index(); }
+      else {
+        this.open = true;
+        this.active = this.index();
+      }
     } else if (e.key === 'Escape' || e.key === 'Tab') this.open = false;
   }
   /** Focus leaving the dropdown closes it. */

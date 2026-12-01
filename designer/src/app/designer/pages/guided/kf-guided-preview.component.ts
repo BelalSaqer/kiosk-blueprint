@@ -11,10 +11,16 @@ import { KfWords } from '../../core/models';
 
 /** The kiosk screens the preview offers. */
 const CHIPS = [
-  { id: 'welcome', ar: 'الترحيب', en: 'Welcome' }, { id: 'menu', ar: 'المنيو', en: 'Menu' }, { id: 'addOns', ar: 'الإضافات', en: 'Add-ons' },
-  { id: 'cart', ar: 'السلة', en: 'Cart' }, { id: 'payment', ar: 'الدفع', en: 'Payment' }, { id: 'receipt', ar: 'الفاتورة', en: 'Receipt' },
+  { id: 'welcome', ar: 'الترحيب', en: 'Welcome' },
+  { id: 'menu', ar: 'المنيو', en: 'Menu' },
+  { id: 'addOns', ar: 'الإضافات', en: 'Add-ons' },
+  { id: 'cart', ar: 'السلة', en: 'Cart' },
+  { id: 'payment', ar: 'الدفع', en: 'Payment' },
+  { id: 'receipt', ar: 'الفاتورة', en: 'Receipt' },
 ];
-const ZOOM_MIN = 0.5, ZOOM_MAX = 2, ZOOM_STEP = 0.25;
+const ZOOM_MIN = 0.5,
+  ZOOM_MAX = 2,
+  ZOOM_STEP = 0.25;
 
 /** The guided editor's preview column: the kiosk, its language and zoom, and the screens to look at. */
 @Component({
@@ -99,9 +105,15 @@ export class KfGuidedPreviewComponent {
   readonly pickable = (key: string): boolean => {
     const c = this.session.catalog();
     if (!c) return false;
-    if (c !== this.pickCatalog) { this.pickCatalog = c; this.pickCache.clear(); }
+    if (c !== this.pickCatalog) {
+      this.pickCatalog = c;
+      this.pickCache.clear();
+    }
     let v = this.pickCache.get(key);
-    if (v === undefined) { v = guidedPickable(c, key); this.pickCache.set(key, v); }
+    if (v === undefined) {
+      v = guidedPickable(c, key);
+      this.pickCache.set(key, v);
+    }
     return v;
   };
   /** What to try on the screen the demo shows, with the kiosk's own words. */
@@ -118,7 +130,9 @@ export class KfGuidedPreviewComponent {
     this.pick.emit(key);
   }
 
-  @HostListener('document:keydown.escape') close() { this.full.set(false); }
+  @HostListener('document:keydown.escape') close() {
+    this.full.set(false);
+  }
 
   /** A state chosen in the menu ("" is the normal kiosk). */
   pickState(value: string) {
@@ -133,5 +147,7 @@ export class KfGuidedPreviewComponent {
     return p ? this.s.t(p.label.ar, p.label.en) : st.id;
   }
 
-  zoomBy(steps: number) { this.zoom.update((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + steps * ZOOM_STEP))); }
+  zoomBy(steps: number) {
+    this.zoom.update((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + steps * ZOOM_STEP)));
+  }
 }

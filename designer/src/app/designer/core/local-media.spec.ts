@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { KfLocalError } from './local-designs';
 import { DEMO_MEDIA_LIMITS } from './media';
-import { KfBlobStore, KfLocalMedia, KfStoredMedia, MEDIA_ERRORS, MEDIA_GRACE_MS, base64ToBytes, bytesToBase64, cleanFileName } from './local-media';
+import {
+  KfBlobStore,
+  KfLocalMedia,
+  KfStoredMedia,
+  MEDIA_ERRORS,
+  MEDIA_GRACE_MS,
+  base64ToBytes,
+  bytesToBase64,
+  cleanFileName,
+} from './local-media';
 
 /** A store of files in memory, that can refuse writes like a full disk. */
 class MemoryBlobStore implements KfBlobStore {
@@ -11,10 +20,18 @@ class MemoryBlobStore implements KfBlobStore {
     if (this.full) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
     this.map.set(m.info.id, m);
   }
-  async get(id: string) { return this.map.get(id) ?? null; }
-  async ids() { return [...this.map.keys()]; }
-  async delete(id: string) { this.map.delete(id); }
-  async clear() { this.map.clear(); }
+  async get(id: string) {
+    return this.map.get(id) ?? null;
+  }
+  async ids() {
+    return [...this.map.keys()];
+  }
+  async delete(id: string) {
+    this.map.delete(id);
+  }
+  async clear() {
+    this.map.clear();
+  }
 }
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52];
@@ -37,19 +54,38 @@ beforeEach(() => {
   store = new MemoryBlobStore();
   ids = 0;
   clock = Date.UTC(2026, 0, 1);
-  media = new KfLocalMedia(store, () => `00000000-0000-0000-0000-00000000000${++ids}`, () => clock);
+  media = new KfLocalMedia(
+    store,
+    () => `00000000-0000-0000-0000-00000000000${++ids}`,
+    () => clock,
+  );
 });
 
 describe('add', () => {
   it('keeps a picture with what it is, and gives it a new id', async () => {
     const info = await media.add({ blob: file(PNG, 100), fileName: 'logo.png', type: 'image/png', width: 512, height: 256 });
-    expect(info).toEqual({ id: '00000000-0000-0000-0000-000000000001', fileName: 'logo.png', contentType: 'image/png', size: 100,
-      kind: 'image', width: 512, height: 256, durationSeconds: null });
+    expect(info).toEqual({
+      id: '00000000-0000-0000-0000-000000000001',
+      fileName: 'logo.png',
+      contentType: 'image/png',
+      size: 100,
+      kind: 'image',
+      width: 512,
+      height: 256,
+      durationSeconds: null,
+    });
     expect(store.map.get(info.id)?.blob.size).toBe(100);
   });
 
   it('keeps a video with its length', async () => {
-    const info = await media.add({ blob: file(MP4, 64), fileName: 'welcome.mp4', type: 'video/mp4', width: 1080, height: 1920, duration: 12.5 });
+    const info = await media.add({
+      blob: file(MP4, 64),
+      fileName: 'welcome.mp4',
+      type: 'video/mp4',
+      width: 1080,
+      height: 1920,
+      duration: 12.5,
+    });
     expect(info).toMatchObject({ kind: 'video', durationSeconds: 12.5 });
   });
 
@@ -59,33 +95,46 @@ describe('add', () => {
   });
 
   it('cleans what it keeps as the server does: name, type, sizes', async () => {
-    const info = await media.add({ blob: file(PNG), fileName: '  C:\\photos\\menu.png ', type: 'IMAGE/PNG; x=1', width: 0, height: 200_000, duration: -1 });
+    const info = await media.add({
+      blob: file(PNG),
+      fileName: '  C:\\photos\\menu.png ',
+      type: 'IMAGE/PNG; x=1',
+      width: 0,
+      height: 200_000,
+      duration: -1,
+    });
     expect(info).toMatchObject({ fileName: 'menu.png', contentType: 'image/png', width: null, height: null, durationSeconds: null });
     expect(store.map.get(info.id)?.blob.type).toBe('image/png');
   });
 
   it('refuses a type the designer does not take, and keeps nothing', async () => {
-    await expect(media.add({ blob: file([0x3c, 0x73, 0x76, 0x67]), fileName: 'a.svg', type: 'image/svg+xml' }))
-      .rejects.toMatchObject({ words: MEDIA_ERRORS.badType });
+    await expect(media.add({ blob: file([0x3c, 0x73, 0x76, 0x67]), fileName: 'a.svg', type: 'image/svg+xml' })).rejects.toMatchObject({
+      words: MEDIA_ERRORS.badType,
+    });
     expect(store.map.size).toBe(0);
   });
 
   it('refuses a file that is not what its type says', async () => {
-    await expect(media.add({ blob: file(MP4), fileName: 'fake.png', type: 'image/png' })).rejects.toMatchObject({ words: MEDIA_ERRORS.mismatch });
+    await expect(media.add({ blob: file(MP4), fileName: 'fake.png', type: 'image/png' })).rejects.toMatchObject({
+      words: MEDIA_ERRORS.mismatch,
+    });
     expect(store.map.size).toBe(0);
   });
 
   it('takes a picture of exactly 5 MB and refuses one byte more', async () => {
     await media.add({ blob: file(PNG, DEMO_MEDIA_LIMITS.image), fileName: 'a.png', type: 'image/png' });
-    await expect(media.add({ blob: file(PNG, DEMO_MEDIA_LIMITS.image + 1), fileName: 'b.png', type: 'image/png' }))
-      .rejects.toMatchObject({ words: MEDIA_ERRORS.imageTooBig, status: 413 });
+    await expect(media.add({ blob: file(PNG, DEMO_MEDIA_LIMITS.image + 1), fileName: 'b.png', type: 'image/png' })).rejects.toMatchObject({
+      words: MEDIA_ERRORS.imageTooBig,
+      status: 413,
+    });
     expect(store.map.size).toBe(1);
   });
 
   it('takes a video of exactly 20 MB and refuses one byte more', async () => {
     await media.add({ blob: file(MP4, DEMO_MEDIA_LIMITS.video), fileName: 'a.mp4', type: 'video/mp4' });
-    await expect(media.add({ blob: file(MP4, DEMO_MEDIA_LIMITS.video + 1), fileName: 'b.mp4', type: 'video/mp4' }))
-      .rejects.toMatchObject({ words: MEDIA_ERRORS.videoTooBig });
+    await expect(media.add({ blob: file(MP4, DEMO_MEDIA_LIMITS.video + 1), fileName: 'b.mp4', type: 'video/mp4' })).rejects.toMatchObject({
+      words: MEDIA_ERRORS.videoTooBig,
+    });
   });
 
   it('a full store is a clear error, not a silent loss', async () => {
@@ -102,7 +151,9 @@ describe('without IndexedDB', () => {
   it('says the media are not available, with clear words', async () => {
     expect(off().available).toBe(false);
     expect(() => off().ensureAvailable()).toThrow(MEDIA_ERRORS.unavailable.en);
-    await expect(off().add({ blob: file(PNG), fileName: 'a.png', type: 'image/png' })).rejects.toMatchObject({ words: MEDIA_ERRORS.unavailable });
+    await expect(off().add({ blob: file(PNG), fileName: 'a.png', type: 'image/png' })).rejects.toMatchObject({
+      words: MEDIA_ERRORS.unavailable,
+    });
   });
 
   it('still answers every read, with nothing, so designs open', async () => {
@@ -127,7 +178,9 @@ describe('get, info, prune', () => {
   });
 
   it('a store that fails to read counts as missing, not as a crash', async () => {
-    store.get = async () => { throw new Error('broken'); };
+    store.get = async () => {
+      throw new Error('broken');
+    };
     expect(await media.get('x')).toBeNull();
   });
 
@@ -216,7 +269,9 @@ describe('when the media are off', () => {
   it('says why it was given: held by another tab', async () => {
     const blocked = new KfLocalMedia(null, undefined, undefined, MEDIA_ERRORS.blocked);
     expect(() => blocked.ensureAvailable()).toThrow(MEDIA_ERRORS.blocked.en);
-    await expect(blocked.add({ blob: file(PNG), fileName: 'a.png', type: 'image/png' })).rejects.toMatchObject({ words: MEDIA_ERRORS.blocked });
+    await expect(blocked.add({ blob: file(PNG), fileName: 'a.png', type: 'image/png' })).rejects.toMatchObject({
+      words: MEDIA_ERRORS.blocked,
+    });
   });
 
   it('says "not available" when given no reason', () => {

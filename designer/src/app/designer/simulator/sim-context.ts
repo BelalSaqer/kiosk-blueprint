@@ -16,7 +16,13 @@ export interface SimState {
 }
 
 export const newSimState = (): SimState => ({
-  offline: false, busy: false, processing: false, paperOut: false, printerError: false, payment: 'none', extra: {},
+  offline: false,
+  busy: false,
+  processing: false,
+  paperOut: false,
+  printerError: false,
+  payment: 'none',
+  extra: {},
 });
 
 /**
@@ -40,7 +46,9 @@ export class SimCtx {
   pick: (key: string) => void = () => {};
   /** pick: a tap opens the part's setting; play: taps walk through the kiosk with a small cart (Review's demo). */
   mode: 'pick' | 'play' = 'pick';
-  get play() { return this.mode === 'play'; }
+  get play() {
+    return this.mode === 'play';
+  }
   demo: DemoState = demoStart('restaurant', 'welcome');
   /** Play: the demo went to another screen. */
   moved: (screen: string) => void = () => {};
@@ -51,22 +59,40 @@ export class SimCtx {
   private varsCache: Record<string, string> = {};
 
   // ── Values ──
-  v(path: string): KfJson | undefined { return getPath(this.draft, path); }
-  b(path: string): boolean { return this.v(path) === true; }
-  n(path: string, fallback: number): number { const x = this.v(path); return typeof x === 'number' ? x : fallback; }
+  v(path: string): KfJson | undefined {
+    return getPath(this.draft, path);
+  }
+  b(path: string): boolean {
+    return this.v(path) === true;
+  }
+  n(path: string, fallback: number): number {
+    const x = this.v(path);
+    return typeof x === 'number' ? x : fallback;
+  }
   /** Seconds from the design within the catalog's limits, as the kiosk reads them (before the catalog loads: the value, else [fallback]). */
-  seconds(path: string, fallback: number): number { return this.catalog ? catalogSeconds(this.catalog, this.draft, path) : this.n(path, fallback); }
-  s(path: string, fallback = ''): string { const x = this.v(path); return typeof x === 'string' ? x : fallback; }
-  prop(path: string): KfProperty | undefined { return this.catalog?.properties.find((p) => p.path === path); }
+  seconds(path: string, fallback: number): number {
+    return this.catalog ? catalogSeconds(this.catalog, this.draft, path) : this.n(path, fallback);
+  }
+  s(path: string, fallback = ''): string {
+    const x = this.v(path);
+    return typeof x === 'string' ? x : fallback;
+  }
+  prop(path: string): KfProperty | undefined {
+    return this.catalog?.properties.find((p) => p.path === path);
+  }
 
   /** A text setting as the kiosk shows it: the shown language, else the other one, else the kiosk's own default. */
   t(path: string): string {
     return pickWords(this.v(path), this.en) || pickWords(this.prop(path)?.default, this.en);
   }
   /** The kiosk's built-in words. */
-  L(ar: string, en: string): string { return this.en ? en : ar; }
+  L(ar: string, en: string): string {
+    return this.en ? en : ar;
+  }
   /** A number as the customer reads it (Kx.number in the kiosk): Arabic-Indic digits in Arabic. */
-  num(n: number): string { return this.en ? String(n) : String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]); }
+  num(n: number): string {
+    return this.en ? String(n) : String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+  }
 
   /**
    * An amount as the kiosk's screens write it (lib/order/money.dart): Arabic-Indic digits and "٫" in
@@ -79,20 +105,29 @@ export class SimCtx {
   }
 
   // ── The two-way key ──
-  on(...keys: string[]): boolean { return !this.play && this.focus !== null && keys.includes(this.focus); }
+  on(...keys: string[]): boolean {
+    return !this.play && this.focus !== null && keys.includes(this.focus);
+  }
   /** Which parts react to a tap; null (the full editor) means every part. */
   pickable: ((key: string) => boolean) | null = null;
-  can(key: string): boolean { return !this.play && (!this.pickable || this.pickable(key)); }
+  can(key: string): boolean {
+    return !this.play && (!this.pickable || this.pickable(key));
+  }
   /** A part tapped: pick opens its setting; play does what the kiosk does (action), or lets the part around it answer. */
   go(ev: Event, key: string, action?: string) {
-    if (this.play) { if (action) this.act(ev, action); return; }
+    if (this.play) {
+      if (action) this.act(ev, action);
+      return;
+    }
     ev.stopPropagation(); // A part that doesn't react doesn't pass the tap to the part around it either.
     if (this.can(key)) this.pick(key);
   }
 
   // ── The payment device ──
   /** Card payment is on unless the design turns the payment device off. */
-  cardOn(): boolean { return this.v('hardware.payment.enabled') !== false; }
+  cardOn(): boolean {
+    return this.v('hardware.payment.enabled') !== false;
+  }
   /** The card option's line, as the chosen payment device asks. */
   cardHint(): string {
     return this.s('hardware.payment.provider') === 'built-in-reader'
@@ -101,24 +136,46 @@ export class SimCtx {
   }
 
   // ── Play ──
-  layout(): DemoLayout { return this.s('branding.layout', 'restaurant') === 'cafe' ? 'cafe' : 'restaurant'; }
+  layout(): DemoLayout {
+    return this.s('branding.layout', 'restaurant') === 'cafe' ? 'cafe' : 'restaurant';
+  }
   /** A tap in play mode; in pick mode nothing happens and the tap goes on to the part around it. */
   act(ev: Event, action: string) {
     if (!this.play) return;
     ev.stopPropagation();
     this.demo = demoStep(this.demo, action);
-    if (this.demo.screen !== this.screen) { this.screen = this.demo.screen; this.moved(this.screen); }
+    if (this.demo.screen !== this.screen) {
+      this.screen = this.demo.screen;
+      this.moved(this.screen);
+    }
   }
   /** The cart's numbers in play; the fixed screens' own numbers in pick. */
-  count(fixed: number): number { return this.play ? cartCount(this.demo.cart) : fixed; }
-  total(fixed: number): number { return this.play ? cartTotal(this.demo.cart) : fixed; }
-  inCart(id: string): number { return this.demo.cart.filter((l) => l.id === id).reduce((n, l) => n + l.qty, 0); }
+  count(fixed: number): number {
+    return this.play ? cartCount(this.demo.cart) : fixed;
+  }
+  total(fixed: number): number {
+    return this.play ? cartTotal(this.demo.cart) : fixed;
+  }
+  inCart(id: string): number {
+    return this.demo.cart.filter((l) => l.id === id).reduce((n, l) => n + l.qty, 0);
+  }
 
   // ── Looks ──
-  logoUrl(): string | null { const id = mediaIdOf(this.v('branding.logo')); return id ? this.media.url(id) : null; }
-  printLogoUrl(): string | null { const id = mediaIdOf(this.v('branding.logoPrint')); return id ? this.media.url(id) : this.logoUrl(); }
-  brandName(): string { return this.t('branding.brandName'); }
-  languages(): string[] { const l = this.v('localization.languages'); return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string') : ['ar', 'en']; }
+  logoUrl(): string | null {
+    const id = mediaIdOf(this.v('branding.logo'));
+    return id ? this.media.url(id) : null;
+  }
+  printLogoUrl(): string | null {
+    const id = mediaIdOf(this.v('branding.logoPrint'));
+    return id ? this.media.url(id) : this.logoUrl();
+  }
+  brandName(): string {
+    return this.t('branding.brandName');
+  }
+  languages(): string[] {
+    const l = this.v('localization.languages');
+    return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string') : ['ar', 'en'];
+  }
 
   /** The design's colours and fonts as CSS variables (the same object while they stay the same). */
   vars(): Record<string, string> {
@@ -132,7 +189,10 @@ export class SimCtx {
     // The café screens set their names and figures in a serif, as the café kiosk does.
     out['--k-font-display'] = `'Bodoni Moda', ${latin}, serif`;
     const key = JSON.stringify(out);
-    if (key !== this.varsKey) { this.varsKey = key; this.varsCache = out; }
+    if (key !== this.varsKey) {
+      this.varsKey = key;
+      this.varsCache = out;
+    }
     return this.varsCache;
   }
 
@@ -140,7 +200,11 @@ export class SimCtx {
   /** The status-light conditions that hold in the simulation. */
   activeConditions(): string[] {
     const st = this.state;
-    const on = new Set<string>(Object.entries(st.extra).filter(([, v]) => v).map(([k]) => k));
+    const on = new Set<string>(
+      Object.entries(st.extra)
+        .filter(([, v]) => v)
+        .map(([k]) => k),
+    );
     if (st.offline) on.add('offline');
     if (st.paperOut) on.add('paperOut');
     if (st.printerError) on.add('printerError');
@@ -165,7 +229,10 @@ export class SimCtx {
   signal(cond: string): { color: string; pattern: string } {
     const v = this.v(`ledStates.signals.${cond}`);
     const o = (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as KfObject;
-    return { color: typeof o['color'] === 'string' ? o['color'] : '#00FF00', pattern: typeof o['pattern'] === 'string' ? o['pattern'] : 'solid' };
+    return {
+      color: typeof o['color'] === 'string' ? o['color'] : '#00FF00',
+      pattern: typeof o['pattern'] === 'string' ? o['pattern'] : 'solid',
+    };
   }
 
   conditionLabel(cond: string): string {
@@ -174,5 +241,7 @@ export class SimCtx {
   }
 
   /** A countdown that runs while it is watched: from `max` down to 0, then again. */
-  countdown(max: number): number { return max <= 0 ? 0 : max - (this.tick % (max + 1)); }
+  countdown(max: number): number {
+    return max <= 0 ? 0 : max - (this.tick % (max + 1));
+  }
 }

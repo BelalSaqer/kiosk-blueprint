@@ -3,7 +3,7 @@ import { KfCatalog, KfJson, KfObject, KfPreset, KfProperty } from './models';
 
 /** A setting's value in a preset: Restaurant's ("demo"), Café's ("cafe"), else the neutral default. */
 export function presetValue(p: KfProperty, preset: KfPreset): KfJson | undefined {
-  return preset === 'demo' ? p.demo ?? p.default : preset === 'cafe' ? p.cafe ?? p.default : p.default;
+  return preset === 'demo' ? (p.demo ?? p.default) : preset === 'cafe' ? (p.cafe ?? p.default) : p.default;
 }
 
 /** A design brought up to the catalog: missing settings get the preset's value, unknown ones are dropped. */
@@ -21,7 +21,13 @@ export function normalize(catalog: KfCatalog, draft: KfObject, preset: KfPreset)
 
 /** A reply from the designer server that wasn't OK: its status, and the server's own words if it sent any. */
 export class KfHttpError extends Error {
-  constructor(readonly status: number, readonly serverMessage: string | null, message: string) { super(message); }
+  constructor(
+    readonly status: number,
+    readonly serverMessage: string | null,
+    message: string,
+  ) {
+    super(message);
+  }
 }
 
 /** Every mediaId a configuration uses. */

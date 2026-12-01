@@ -131,37 +131,70 @@ export class KfDesignsPage implements OnInit {
   readonly showHow = signal(KfDesignsPage.readShowHow());
 
   private static readShowHow(): boolean {
-    try { return localStorage.getItem(HOW_KEY) !== 'hidden'; } catch { return true; }
+    try {
+      return localStorage.getItem(HOW_KEY) !== 'hidden';
+    } catch {
+      return true;
+    }
   }
 
   hideHow() {
     this.showHow.set(false);
-    try { localStorage.setItem(HOW_KEY, 'hidden'); } catch { /* private mode */ }
+    try {
+      localStorage.setItem(HOW_KEY, 'hidden');
+    } catch {
+      /* private mode */
+    }
   }
 
-  number(n: number) { return localNumber(n, this.s.arabic()); }
-  edited(r: KfDesignRow) { return lastEdited(r.updatedAtUtc, new Date(), this.s.arabic()); }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
+  edited(r: KfDesignRow) {
+    return lastEdited(r.updatedAtUtc, new Date(), this.s.arabic());
+  }
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    this.load();
+  }
 
   async load() {
     this.error.set('');
-    try { this.rows.set(await this.store.rows()); } catch (e) { this.error.set(errorText(e)); }
+    try {
+      this.rows.set(await this.store.rows());
+    } catch (e) {
+      this.error.set(errorText(e));
+    }
     this.loading.set(false);
   }
 
   /** A design opens as the routes say (DEFAULT_MODE). */
-  open(r: KfDesignRow) { this.router.navigate(['/designs', r.id]); }
+  open(r: KfDesignRow) {
+    this.router.navigate(['/designs', r.id]);
+  }
 
-  openCreate() { this.modalError.set(''); this.dialog.set({ kind: 'create', name: '', description: '', preset: 'neutral' }); }
-  openDuplicate(r: KfDesignRow) { this.modalError.set(''); this.dialog.set({ kind: 'duplicate', row: r, name: this.s.t(`${r.name} (نسخة)`, `${r.name} (copy)`) }); }
-  openRename(r: KfDesignRow) { this.modalError.set(''); this.dialog.set({ kind: 'rename', row: r, name: r.name, description: r.description ?? '' }); }
+  openCreate() {
+    this.modalError.set('');
+    this.dialog.set({ kind: 'create', name: '', description: '', preset: 'neutral' });
+  }
+  openDuplicate(r: KfDesignRow) {
+    this.modalError.set('');
+    this.dialog.set({ kind: 'duplicate', row: r, name: this.s.t(`${r.name} (نسخة)`, `${r.name} (copy)`) });
+  }
+  openRename(r: KfDesignRow) {
+    this.modalError.set('');
+    this.dialog.set({ kind: 'rename', row: r, name: r.name, description: r.description ?? '' });
+  }
 
   /** A new design with a name typed stays open: only ✕ or Cancel drop it. */
-  backdrop(d: Dialog) { if (d.kind !== 'create' || !d.name.trim()) this.dialog.set(null); }
+  backdrop(d: Dialog) {
+    if (d.kind !== 'create' || !d.name.trim()) this.dialog.set(null);
+  }
 
   /** Enter in the name of a new design: the same as pressing Create. */
-  enter(d: Dialog) { if (d.kind === 'create' && d.name.trim() && !this.busy()) this.submit(d); }
+  enter(d: Dialog) {
+    if (d.kind === 'create' && d.name.trim() && !this.busy()) this.submit(d);
+  }
 
   async submit(d: Dialog) {
     this.busy.set(true);
@@ -192,7 +225,13 @@ export class KfDesignsPage implements OnInit {
   async download(r: KfDesignRow) {
     this.busy.set(true);
     this.error.set('');
-    try { await this.store.download(r.id); } catch (e) { this.error.set(errorText(e)); } finally { this.busy.set(false); }
+    try {
+      await this.store.download(r.id);
+    } catch (e) {
+      this.error.set(errorText(e));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   async openFile(ev: Event) {
@@ -227,5 +266,7 @@ export class KfDesignsPage implements OnInit {
   }
 
   /** The card's picture: the design's own colour. */
-  art(r: KfDesignRow) { return r.colors[0] || 'var(--ui-line)'; }
+  art(r: KfDesignRow) {
+    return r.colors[0] || 'var(--ui-line)';
+  }
 }

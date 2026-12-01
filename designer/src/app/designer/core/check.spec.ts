@@ -11,12 +11,21 @@ const issue = (path: string, severity: 'error' | 'warning') => ({ path, severity
 describe('checkRows', () => {
   const rows = (list: KfIssue[]) => checkRows(catalog, list).map((r) => [r.prop.path, r.place, r.error]);
   it('makes one row of an app name empty in both languages', () =>
-    expect(rows([issue('branding.appName.ar', 'error'), issue('branding.appName.en', 'error')])).toEqual([['branding.appName', 'brand', true]]));
+    expect(rows([issue('branding.appName.ar', 'error'), issue('branding.appName.en', 'error')])).toEqual([
+      ['branding.appName', 'brand', true],
+    ]));
   it('makes an error row of a setting with an error and a warning', () =>
-    expect(rows([issue('branding.appName.en', 'warning'), issue('branding.appName.ar', 'error')])).toEqual([['branding.appName', 'brand', true]]));
+    expect(rows([issue('branding.appName.en', 'warning'), issue('branding.appName.ar', 'error')])).toEqual([
+      ['branding.appName', 'brand', true],
+    ]));
   it('keeps the places: errors first, staff settings last', () =>
-    expect(rows([issue('kioskBehavior.idleSeconds', 'error'), issue('receipts.seller', 'warning'), issue('branding.brandName.ar', 'error')]))
-      .toEqual([['branding.brandName', 'brand', true], ['kioskBehavior.idleSeconds', 'staff', true], ['receipts.seller.name', 'payment', false]]));
+    expect(
+      rows([issue('kioskBehavior.idleSeconds', 'error'), issue('receipts.seller', 'warning'), issue('branding.brandName.ar', 'error')]),
+    ).toEqual([
+      ['branding.brandName', 'brand', true],
+      ['kioskBehavior.idleSeconds', 'staff', true],
+      ['receipts.seller.name', 'payment', false],
+    ]));
 });
 
 describe('checkSummary', () => {
@@ -38,7 +47,11 @@ describe('checkSummary', () => {
 
 describe('problems on settings a step no longer shows', () => {
   it('lists the welcome subtitle on Welcome, not the title, and no staff setting', () => {
-    const list = [issue('userScreens.welcome.subtitle.ar', 'error'), issue('userScreens.welcome.title.ar', 'error'), issue('kioskBehavior.idleSeconds', 'error')];
+    const list = [
+      issue('userScreens.welcome.subtitle.ar', 'error'),
+      issue('userScreens.welcome.title.ar', 'error'),
+      issue('kioskBehavior.idleSeconds', 'error'),
+    ];
     expect(movedIssues(catalog, list, 'welcome').map((i) => i.path)).toEqual(['userScreens.welcome.subtitle.ar']);
     for (const s of STEPS) expect(movedIssues(catalog, [issue('kioskBehavior.idleSeconds', 'error')], s.id)).toEqual([]);
   });
@@ -58,13 +71,17 @@ describe('problems on settings a step no longer shows', () => {
 });
 
 describe('publishedTexts', () => {
-  const plain = (x: { title: string; steps: string[] }) => ({ title: x.title.replace(/[⁨⁩]/g, ''), steps: x.steps.map((s) => s.replace(/[⁨⁩]/g, '')) });
+  const plain = (x: { title: string; steps: string[] }) => ({
+    title: x.title.replace(/[⁨⁩]/g, ''),
+    steps: x.steps.map((s) => s.replace(/[⁨⁩]/g, '')),
+  });
   it('names the design in the title and the second step', () => {
     const t = plain(publishedTexts('مطعم الحي', true));
     expect(t.title).toBe('تم حفظ «مطعم الحي»');
     expect(t.steps).toEqual(['افتح شاشة المشرف في الكشك', 'اختر «تنزيل تصميم» ثم «مطعم الحي»', 'يتحدّث الكشك خلال ثوانٍ']);
   });
-  it('isolates the name, so a Latin name keeps its quotes in Arabic', () => expect(publishedTexts('test 2', true).title).toBe('تم حفظ «⁨test 2⁩»'));
+  it('isolates the name, so a Latin name keeps its quotes in Arabic', () =>
+    expect(publishedTexts('test 2', true).title).toBe('تم حفظ «⁨test 2⁩»'));
   it('in English too, and never with an empty name', () => {
     expect(plain(publishedTexts('Al Hay', false)).steps[1]).toBe('Choose "Download design", then "Al Hay"');
     expect(plain(publishedTexts('  ', true)).title).toBe('تم حفظ «بلا اسم»');
@@ -74,11 +91,19 @@ describe('publishedTexts', () => {
 describe('reviewItems', () => {
   it('puts errors first, in step order, with staff last', () => {
     const list = reviewItems(catalog, [
-      issue('kioskBehavior.idleSeconds', 'warning'), issue('kioskBehavior.idleWarningSeconds', 'error'), issue('receipts.seller', 'warning'),
-      issue('userScreens.welcome.title', 'error'), issue('branding.appName', 'error'), issue('no.such.setting', 'error'),
+      issue('kioskBehavior.idleSeconds', 'warning'),
+      issue('kioskBehavior.idleWarningSeconds', 'error'),
+      issue('receipts.seller', 'warning'),
+      issue('userScreens.welcome.title', 'error'),
+      issue('branding.appName', 'error'),
+      issue('no.such.setting', 'error'),
     ]);
     expect(list.map((i) => [i.issue.severity, i.place])).toEqual([
-      ['error', 'brand'], ['error', 'welcome'], ['error', 'staff'], ['warning', 'payment'], ['warning', 'staff'],
+      ['error', 'brand'],
+      ['error', 'welcome'],
+      ['error', 'staff'],
+      ['warning', 'payment'],
+      ['warning', 'staff'],
     ]);
   });
 
@@ -101,4 +126,3 @@ describe('reviewHint', () => {
     expect(reviewHint(2, 0, false)).toBe('Red must be fixed before publishing.');
   });
 });
-

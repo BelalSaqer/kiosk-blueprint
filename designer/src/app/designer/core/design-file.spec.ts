@@ -4,14 +4,22 @@ import { KfLocalError } from './local-designs';
 import { KfDesign } from './models';
 
 const design: KfDesign = {
-  id: 'd1', name: 'Lunch', description: 'noon', basePreset: 'cafe',
-  createdAtUtc: '2026-01-01T00:00:00.000Z', updatedAtUtc: '2026-01-02T00:00:00.000Z',
+  id: 'd1',
+  name: 'Lunch',
+  description: 'noon',
+  basePreset: 'cafe',
+  createdAtUtc: '2026-01-01T00:00:00.000Z',
+  updatedAtUtc: '2026-01-02T00:00:00.000Z',
   draft: { branding: { logo: { mediaId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' } } },
 };
 const ID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
 const refusal = (text: string) => {
-  try { parseDesignFile(text); } catch (e) { return e; }
+  try {
+    parseDesignFile(text);
+  } catch (e) {
+    return e;
+  }
   return null;
 };
 
@@ -19,7 +27,13 @@ describe('buildDesignFile', () => {
   it('writes the server format: format, version, name, description, preset, config, media', () => {
     const media = { [ID]: { fileName: 'logo.png', contentType: 'image/png', data: 'data:image/png;base64,AAAA' } };
     expect(buildDesignFile(design, media)).toEqual({
-      format: 'kiosk-design', version: 1, name: 'Lunch', description: 'noon', basePreset: 'cafe', config: design.draft, media,
+      format: 'kiosk-design',
+      version: 1,
+      name: 'Lunch',
+      description: 'noon',
+      basePreset: 'cafe',
+      config: design.draft,
+      media,
     });
   });
 
@@ -34,12 +48,24 @@ describe('parseDesignFile', () => {
   it('reads back what buildDesignFile wrote', () => {
     const media = { [ID]: { fileName: 'logo.png', contentType: 'image/png', data: 'data:image/png;base64,iVBORw0K' } };
     const f = parseDesignFile(JSON.stringify(buildDesignFile(design, media)));
-    expect(f).toEqual({ name: 'Lunch', description: 'noon', basePreset: 'cafe', config: design.draft,
-      media: [{ id: ID, fileName: 'logo.png', contentType: 'image/png', base64: 'iVBORw0K' }] });
+    expect(f).toEqual({
+      name: 'Lunch',
+      description: 'noon',
+      basePreset: 'cafe',
+      config: design.draft,
+      media: [{ id: ID, fileName: 'logo.png', contentType: 'image/png', base64: 'iVBORw0K' }],
+    });
   });
 
   it('refuses text that is not JSON, another format, or a file without settings', () => {
-    for (const text of ['not json', '[]', 'null', '{"format":"other","config":{}}', '{"format":"kiosk-design"}', '{"format":"kiosk-design","config":[]}']) {
+    for (const text of [
+      'not json',
+      '[]',
+      'null',
+      '{"format":"other","config":{}}',
+      '{"format":"kiosk-design"}',
+      '{"format":"kiosk-design","config":[]}',
+    ]) {
       const e = refusal(text);
       expect(e, text).toBeInstanceOf(KfLocalError);
       expect((e as KfLocalError).words).toEqual(NOT_A_DESIGN);
@@ -48,7 +74,9 @@ describe('parseDesignFile', () => {
 
   it('skips a media entry the server would skip, and keeps the good one', () => {
     const file = {
-      format: 'kiosk-design', config: {}, media: {
+      format: 'kiosk-design',
+      config: {},
+      media: {
         'not-a-guid': { data: 'data:image/png;base64,AAAA' },
         'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb': { data: 'https://example.com/a.png' },
         'cccccccc-cccc-cccc-cccc-cccccccccccc': { data: 'data:image/png,AAAA' },
@@ -62,7 +90,11 @@ describe('parseDesignFile', () => {
   });
 
   it('opens a file with no media at all', () => {
-    expect(parseDesignFile('{"format":"kiosk-design","config":{"a":1},"name":"N"}')).toMatchObject({ name: 'N', config: { a: 1 }, media: [] });
+    expect(parseDesignFile('{"format":"kiosk-design","config":{"a":1},"name":"N"}')).toMatchObject({
+      name: 'N',
+      config: { a: 1 },
+      media: [],
+    });
   });
 });
 

@@ -36,7 +36,22 @@ import { KfIconComponent } from '../../shared/kf-icon.component';
  */
 @Component({
   selector: 'kf-guided',
-  imports: [RouterLink, KgKeyboardSafeDirective, KfAllSettingsComponent, KfGuidedCheckComponent, KfGuidedColorsComponent, KfGuidedDeviceComponent, KfGuidedDevicePreviewComponent, KfGuidedFieldsComponent, KfGuidedLeaveComponent, KfGuidedPreviewComponent, KfGuidedPublishedComponent, KfGuidedReviewComponent, KfGuidedStepsComponent, KfIconComponent],
+  imports: [
+    RouterLink,
+    KgKeyboardSafeDirective,
+    KfAllSettingsComponent,
+    KfGuidedCheckComponent,
+    KfGuidedColorsComponent,
+    KfGuidedDeviceComponent,
+    KfGuidedDevicePreviewComponent,
+    KfGuidedFieldsComponent,
+    KfGuidedLeaveComponent,
+    KfGuidedPreviewComponent,
+    KfGuidedPublishedComponent,
+    KfGuidedReviewComponent,
+    KfGuidedStepsComponent,
+    KfIconComponent,
+  ],
   providers: [KfEditorSession, KfTipsChoice, KfTapBar, KfDeviceView],
   template: `
     @if (session.loadError(); as e) {
@@ -168,11 +183,19 @@ export class KfGuidedPage {
   /** The open leave dialog: how to answer the navigation that is waiting for it. */
   readonly leaving = signal<((leave: boolean) => void) | null>(null);
 
-  readonly index = computed(() => Math.max(0, STEPS.findIndex((x) => x.id === this.guidedStep())));
+  readonly index = computed(() =>
+    Math.max(
+      0,
+      STEPS.findIndex((x) => x.id === this.guidedStep()),
+    ),
+  );
   readonly current = computed(() => STEPS[this.index()]);
   readonly prev = computed(() => STEPS[this.index() - 1]);
   readonly next = computed(() => STEPS[this.index() + 1]);
-  readonly main = computed(() => { const c = this.session.catalog(); return c ? mainOfStep(c, this.current().id) : []; });
+  readonly main = computed(() => {
+    const c = this.session.catalog();
+    return c ? mainOfStep(c, this.current().id) : [];
+  });
   /** The order-type cards, until the catalog supports them. */
   readonly later = CATALOG_LATER;
 
@@ -183,10 +206,21 @@ export class KfGuidedPage {
     if (!this.tipsChoice.on()) return [];
     this.session.tick();
     const step = this.current().id;
-    return stepTips(step, step === 'colors' ? [] : this.main().filter((p) => this.shown(p)).map((p) => p.path), this.later);
+    return stepTips(
+      step,
+      step === 'colors'
+        ? []
+        : this.main()
+            .filter((p) => this.shown(p))
+            .map((p) => p.path),
+      this.later,
+    );
   });
   readonly colorTips = computed(() => {
-    const at = (k: string) => { const t = this.tips().find((x) => x.at === k); return t ? { n: this.number(t.n), text: this.s.t(t.words.ar, t.words.en) } : null; };
+    const at = (k: string) => {
+      const t = this.tips().find((x) => x.at === k);
+      return t ? { n: this.number(t.n), text: this.s.t(t.words.ar, t.words.en) } : null;
+    };
     return { rows: at('colors:rows'), banner: at('colors:banner') };
   });
 
@@ -216,7 +250,12 @@ export class KfGuidedPage {
 
   // The preview
   readonly screen = signal('welcome');
-  readonly link = new KfPreviewLink({ prop: (k) => this.prop(k), en: this.session.en, screen: this.screen, keepScreen: () => this.chipPicked });
+  readonly link = new KfPreviewLink({
+    prop: (k) => this.prop(k),
+    en: this.session.en,
+    screen: this.screen,
+    keepScreen: () => this.chipPicked,
+  });
   readonly focus = this.link.focus;
   readonly hover = this.link.hover;
   readonly hoverEn = this.link.hoverEn;
@@ -245,7 +284,10 @@ export class KfGuidedPage {
       if (this.isAll()) return;
       untracked(() => {
         this.session.markVisited(st.id);
-        if (this.keepOnce) { this.keepOnce = false; return; }
+        if (this.keepOnce) {
+          this.keepOnce = false;
+          return;
+        }
         this.chipPicked = false;
         this.screen.set(st.screen);
         this.focus.set(null);
@@ -253,9 +295,16 @@ export class KfGuidedPage {
     });
   }
 
-  number(n: number) { return localNumber(n, this.s.arabic()); }
-  shown(p: KfProperty) { return shownInStep(this.session.draft, p); }
-  pickChip(id: string) { this.chipPicked = true; this.screen.set(id); }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
+  shown(p: KfProperty) {
+    return shownInStep(this.session.draft, p);
+  }
+  pickChip(id: string) {
+    this.chipPicked = true;
+    this.screen.set(id);
+  }
 
   /** To All settings (same session, nothing saved): a setting's page, flashing it, or the page the open step continues. */
   goAll(field?: string) {
@@ -265,19 +314,31 @@ export class KfGuidedPage {
     this.router.navigate(['/designs', this.id(), 'all', page]);
   }
   /** Back to the steps, at the last one open. */
-  toGuided() { this.goStep(this.current().id); }
+  toGuided() {
+    this.goStep(this.current().id);
+  }
 
   /** Saves, whatever the check says: this is what puts the design within the staff's reach. */
   async publish() {
-    if (await this.session.save()) this.session.info.set(this.s.t('تم الحفظ. يمكن تنزيله على الكشك من شاشة المشرف.', 'Saved. Staff can load it on the kiosk from the supervisor screen.'));
+    if (await this.session.save())
+      this.session.info.set(
+        this.s.t('تم الحفظ. يمكن تنزيله على الكشك من شاشة المشرف.', 'Saved. Staff can load it on the kiosk from the supervisor screen.'),
+      );
   }
 
   /** The Published screen, once «احفظ وانشر» has saved the design. */
   readonly published = signal(false);
   /** Saves, then shows the Published screen; a failed save stays on Review with its error. */
-  async saveAndPublish() { if (await this.session.save()) this.published.set(true); }
-  toDesigns() { this.router.navigate(['/designs']); }
-  openAgain() { this.published.set(false); this.goStep('brand'); }
+  async saveAndPublish() {
+    if (await this.session.save()) this.published.set(true);
+  }
+  toDesigns() {
+    this.router.navigate(['/designs']);
+  }
+  openAgain() {
+    this.published.set(false);
+    this.goStep('brand');
+  }
 
   /** To a setting's field: its step, or its page in All settings (staff, moved, or already there). */
   goField(path: string) {
@@ -286,16 +347,26 @@ export class KfGuidedPage {
     else this.pickPart(path);
   }
 
-  goStep(step: KfStepId) { return this.router.navigate(['/designs', this.id(), 'guided', step]); }
-  private prop(key: string) { const c = this.session.catalog(); return c ? propertyOf(c, key) : undefined; }
+  goStep(step: KfStepId) {
+    return this.router.navigate(['/designs', this.id(), 'guided', step]);
+  }
+  private prop(key: string) {
+    const c = this.session.catalog();
+    return c ? propertyOf(c, key) : undefined;
+  }
 
   // ── The two-way key (data-k) ──
 
   // ── A kiosk tap on a setting edited in All settings: a bar that offers it ──
   readonly tapMovedText = tapMovedText;
   readonly tapBar = inject(KfTapBar);
-  openTapped(path: string) { this.tapBar.close(); this.goAll(path); }
-  @HostListener('document:keydown.escape') onEscape() { if (this.tapBar.bar()) this.tapBar.close(); }
+  openTapped(path: string) {
+    this.tapBar.close();
+    this.goAll(path);
+  }
+  @HostListener('document:keydown.escape') onEscape() {
+    if (this.tapBar.bar()) this.tapBar.close();
+  }
 
   /** A part of the preview was clicked: open the step that owns it and show the field, or offer its All settings page. */
   pickPart(key: string) {
@@ -303,14 +374,25 @@ export class KfGuidedPage {
     const p = this.prop(key);
     if (!c || !p) return;
     const tap = guidedTap(c, p.path);
-    if (tap === 'all') { this.tapBar.show(p.path, fieldTitle(p)); return; }
+    if (tap === 'all') {
+      this.tapBar.show(p.path, fieldTitle(p));
+      return;
+    }
     const place = stepOfPath(c, p.path);
     if (tap !== 'step' || !place || place === 'staff') return;
     this.hover.set(null);
     this.focus.set(p.path);
-    if (place !== this.current().id) { this.keepOnce = true; this.goStep(place); }
+    if (place !== this.current().id) {
+      this.keepOnce = true;
+      this.goStep(place);
+    }
     if (!isVisible(this.session.draft, p))
-      this.session.info.set(this.s.t(`«${p.label.ar}» يظهر فقط مع إعداد آخر (${p.visibleWhen}).`, `"${p.label.en}" shows only with another setting (${p.visibleWhen}).`));
+      this.session.info.set(
+        this.s.t(
+          `«${p.label.ar}» يظهر فقط مع إعداد آخر (${p.visibleWhen}).`,
+          `"${p.label.en}" shows only with another setting (${p.visibleWhen}).`,
+        ),
+      );
     // On the colours step, any colour shows on the row it is worked out from.
     const four = place === 'colors' ? fourKeyOf(p.path) : null;
     flashField(this.host.nativeElement as HTMLElement, '.kg-form', four ? FOUR_PATHS[four] : p.path, this.session.en());
@@ -319,12 +401,17 @@ export class KfGuidedPage {
   // ── Leaving with unsaved changes ──
 
   @HostListener('window:beforeunload', ['$event'])
-  onUnload(e: BeforeUnloadEvent) { this.session.onUnload(e); }
+  onUnload(e: BeforeUnloadEvent) {
+    this.session.onUnload(e);
+  }
 
   /** Moving between the steps keeps the changes; leaving with unsaved ones waits for the leave dialog. */
   canLeave(nextUrl: string): boolean | Promise<boolean> {
     if (!needsLeaveDialog(this.session.dirty(), nextUrl, this.id() ?? '')) return true;
-    return new Promise<boolean>((resolve) => { this.leaving()?.(false); this.leaving.set(resolve); });
+    return new Promise<boolean>((resolve) => {
+      this.leaving()?.(false);
+      this.leaving.set(resolve);
+    });
   }
 
   /** "Save and leave" leaves only if the save worked; otherwise the page stays and the header says why. */

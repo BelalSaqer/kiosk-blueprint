@@ -33,8 +33,19 @@ const PLATFORM: Record<string, KfWords> = { windows: { ar: 'ويندوز', en: '
  */
 @Component({
   selector: 'kf-field',
-  imports: [FormsModule, NgTemplateOutlet, KfAssetsComponent, KgCheckCardsComponent, KgChipsComponent, KgDropdownComponent, KgLedRowComponent,
-    KgPairComponent, KgRadioCardsComponent, KgStepperComponent, KgSwitchRowComponent],
+  imports: [
+    FormsModule,
+    NgTemplateOutlet,
+    KfAssetsComponent,
+    KgCheckCardsComponent,
+    KgChipsComponent,
+    KgDropdownComponent,
+    KgLedRowComponent,
+    KgPairComponent,
+    KgRadioCardsComponent,
+    KgStepperComponent,
+    KgSwitchRowComponent,
+  ],
   host: { class: 'kf-cell kf-g', '[class.kf-wide]': 'wide()' },
   template: `
     <ng-template #head>
@@ -139,7 +150,9 @@ const PLATFORM: Record<string, KfWords> = { windows: { ar: 'ويندوز', en: '
 export class KfFieldComponent implements KfFieldHandle {
   readonly s = inject(Lang);
   /** A number as the UI writes it (Arabic-Indic in Arabic): counters and list places. */
-  number(n: number) { return localNumber(n, this.s.arabic()); }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
   @Input({ required: true }) prop!: KfProperty;
   /** Where the value is read and written (by the setting's path). */
   @Input({ required: true }) model!: KfObject;
@@ -154,18 +167,31 @@ export class KfFieldComponent implements KfFieldHandle {
   @Output() changed = new EventEmitter<string>();
 
   /** The label without what it says in brackets. */
-  short() { return noBrackets(this.s.t(this.prop.label.ar, this.prop.label.en)); }
+  short() {
+    return noBrackets(this.s.t(this.prop.label.ar, this.prop.label.en));
+  }
 
   wide() {
-    if (this.prop.type === 'int' || this.prop.type === 'bool' || this.prop.type === 'ledSignal' || this.optCards() || !!this.dropdown()) return true;
+    if (this.prop.type === 'int' || this.prop.type === 'bool' || this.prop.type === 'ledSignal' || this.optCards() || !!this.dropdown())
+      return true;
     if (this.prop.type === 'i18n') return true;
     if (this.prop.type === 'enum' && this.seg()) return (this.prop.options?.length ?? 0) > 2 || this.prop.path === 'branding.layout';
     return WIDE.includes(this.prop.type);
   }
-  value(): KfJson | undefined { return getPath(this.model, this.prop.path); }
-  str(): string { const v = this.value(); return typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v); }
-  num(): number | null { const v = this.value(); return typeof v === 'number' ? v : null; }
-  bool(): boolean { return this.value() === true; }
+  value(): KfJson | undefined {
+    return getPath(this.model, this.prop.path);
+  }
+  str(): string {
+    const v = this.value();
+    return typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v);
+  }
+  num(): number | null {
+    const v = this.value();
+    return typeof v === 'number' ? v : null;
+  }
+  bool(): boolean {
+    return this.value() === true;
+  }
 
   set(v: KfJson | undefined) {
     setPath(this.model, this.prop.path, v);
@@ -182,45 +208,75 @@ export class KfFieldComponent implements KfFieldHandle {
     this.set({ ...this.words(), [lang]: text ?? '' });
   }
   /** Whether an error is about this language's text. */
-  bad(lang: 'ar' | 'en') { return this.issues.some((i) => i.severity === 'error' && i.path.endsWith(`.${lang}`)); }
+  bad(lang: 'ar' | 'en') {
+    return this.issues.some((i) => i.severity === 'error' && i.path.endsWith(`.${lang}`));
+  }
   /** A language box with only warnings (on it, or on the whole setting) gets the yellow border. */
   warned(lang: 'ar' | 'en') {
     return !this.bad(lang) && this.issues.some((i) => i.severity !== 'error' && (i.path === this.prop.path || i.path.endsWith(`.${lang}`)));
   }
-  hasError() { return this.issues.some((i) => i.severity === 'error'); }
+  hasError() {
+    return this.issues.some((i) => i.severity === 'error');
+  }
 
   // ── Colours ──
-  advanced() { return this.prop.path.startsWith('branding.advancedColors.'); }
-  derived() { return derivedColor(this.model, this.prop.path); }
-  colorOr() { return parseHex(this.str()) ? this.str() : this.derived() ?? '#000000'; }
+  advanced() {
+    return this.prop.path.startsWith('branding.advancedColors.');
+  }
+  derived() {
+    return derivedColor(this.model, this.prop.path);
+  }
+  colorOr() {
+    return parseHex(this.str()) ? this.str() : (this.derived() ?? '#000000');
+  }
   setColor(v: string) {
     const t = (v ?? '').trim();
-    if (!t && this.advanced()) { this.set(undefined); return; }
+    if (!t && this.advanced()) {
+      this.set(undefined);
+      return;
+    }
     this.set(/^#[0-9a-f]{6}$/i.test(t) ? t.toUpperCase() : t);
   }
 
   // ── Guided wording ──
-  gf() { return guidedField(this.prop.path); }
+  gf() {
+    return guidedField(this.prop.path);
+  }
   /** The label as the guided screens say it, else the catalog's short one. */
-  label() { const w = this.gf()?.label; return w ? this.s.t(w.ar, w.en) : this.short(); }
+  label() {
+    const w = this.gf()?.label;
+    return w ? this.s.t(w.ar, w.en) : this.short();
+  }
   /** The guided dropdown's options, when the setting is drawn as one. */
-  dropdown() { return dropdownOptions(this.prop); }
+  dropdown() {
+    return dropdownOptions(this.prop);
+  }
 
   // ── Choices ──
-  optCards() { return isRadioCards(this.prop.path); }
-  selected(): KfOption | undefined { return this.prop.options?.find((o) => o.value === this.str()); }
+  optCards() {
+    return isRadioCards(this.prop.path);
+  }
+  selected(): KfOption | undefined {
+    return this.prop.options?.find((o) => o.value === this.str());
+  }
   /** A short list of plain choices is shown as buttons; devices (with their platform notes) keep their list. */
   seg(): boolean {
     if (this.optCards()) return true; // a guided radio-card choice, devices included
     const o = this.prop.options ?? [];
     return o.length > 0 && o.length <= 6 && !o.some((x) => x.platforms?.length) && !this.prop.path.endsWith('.adapter');
   }
-  platformName(p: string) { const w = PLATFORM[p]; return w ? this.s.t(w.ar, w.en) : p; }
+  platformName(p: string) {
+    const w = PLATFORM[p];
+    return w ? this.s.t(w.ar, w.en) : p;
+  }
   platformsSuffix(o: KfOption) {
     return o.platforms?.length && o.platforms.length < 2 ? ` · ${o.platforms.map((p) => this.platformName(p)).join('/')}` : '';
   }
 
-  listHas(v: string) { const l = this.value(); return Array.isArray(l) && l.includes(v); }
+  listHas(v: string) {
+    const l = this.value();
+    return Array.isArray(l) && l.includes(v);
+  }
   toggle(v: string) {
     const l = this.value();
     const cur = Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string') : [];
@@ -235,9 +291,15 @@ export class KfFieldComponent implements KfFieldHandle {
   led(): { color: string; pattern: string } {
     const v = this.value();
     const o = (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as KfObject;
-    return { color: typeof o['color'] === 'string' ? o['color'] : '#000000', pattern: typeof o['pattern'] === 'string' ? o['pattern'] : 'solid' };
+    return {
+      color: typeof o['color'] === 'string' ? o['color'] : '#000000',
+      pattern: typeof o['pattern'] === 'string' ? o['pattern'] : 'solid',
+    };
   }
-  ledColorOr() { const c = this.led().color; return parseHex(c) ? c : '#000000'; }
+  ledColorOr() {
+    const c = this.led().color;
+    return parseHex(c) ? c : '#000000';
+  }
   setLed(k: 'color' | 'pattern', v: string) {
     const val = k === 'color' && /^#[0-9a-f]{6}$/i.test((v ?? '').trim()) ? v.trim().toUpperCase() : v;
     this.set({ ...this.led(), [k]: val });
@@ -281,7 +343,9 @@ export class KfFieldComponent implements KfFieldHandle {
         return this.str() && !parseHex(this.str()) ? this.s.t('لون مثل #1A2B3C.', 'A colour like #1A2B3C.') : '';
       case 'i18n': {
         const w = this.words();
-        return p.required && !w.ar.trim() && !w.en.trim() ? this.s.t('مطلوب بلغة واحدة على الأقل.', 'Needed in at least one language.') : '';
+        return p.required && !w.ar.trim() && !w.en.trim()
+          ? this.s.t('مطلوب بلغة واحدة على الأقل.', 'Needed in at least one language.')
+          : '';
       }
       case 'enumList':
         return p.min && (Array.isArray(v) ? v.length : 0) < p.min ? this.s.t('اختر واحدًا على الأقل.', 'Choose at least one.') : '';

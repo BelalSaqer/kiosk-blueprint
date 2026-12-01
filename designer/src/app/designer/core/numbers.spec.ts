@@ -1,7 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KfCatalog } from './models';
-import { atNumberEdge, boundsText, clampNumber, lastEdited, localDigits, localNumber, secondsText, snapToStep, stepFrom, stepSizeFor, typedNumber } from './numbers';
+import {
+  atNumberEdge,
+  boundsText,
+  clampNumber,
+  lastEdited,
+  localDigits,
+  localNumber,
+  secondsText,
+  snapToStep,
+  stepFrom,
+  stepSizeFor,
+  typedNumber,
+} from './numbers';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../../public/catalog.json', import.meta.url), 'utf8')) as KfCatalog;
 
@@ -44,8 +56,18 @@ describe('localNumber', () => {
 
 describe('secondsText', () => {
   it.each([
-    [1, 'ثانية واحدة'], [2, 'ثانيتين'], [3, '٣ ثواني'], [6, '٦ ثواني'], [10, '١٠ ثواني'], [11, '١١ ثانية'], [30, '٣٠ ثانية'],
-    [100, '١٠٠ ثانية'], [103, '١٠٣ ثواني'], [110, '١١٠ ثواني'], [120, '١٢٠ ثانية'], [0, '٠ ثانية'],
+    [1, 'ثانية واحدة'],
+    [2, 'ثانيتين'],
+    [3, '٣ ثواني'],
+    [6, '٦ ثواني'],
+    [10, '١٠ ثواني'],
+    [11, '١١ ثانية'],
+    [30, '٣٠ ثانية'],
+    [100, '١٠٠ ثانية'],
+    [103, '١٠٣ ثواني'],
+    [110, '١١٠ ثواني'],
+    [120, '١٢٠ ثانية'],
+    [0, '٠ ثانية'],
   ])('says %i in Arabic', (n, text) => expect(secondsText(n, true)).toBe(text));
 
   it('has English singular and plural', () => {
@@ -56,7 +78,14 @@ describe('secondsText', () => {
 });
 
 describe('typedNumber', () => {
-  it.each([['6', 6], [' 15 ', 15], ['٢٤', 24], ['۳۰', 30], ['1٢', 12], ['-4', -4]])('reads %s', (text, n) => expect(typedNumber(text)).toBe(n));
+  it.each([
+    ['6', 6],
+    [' 15 ', 15],
+    ['٢٤', 24],
+    ['۳۰', 30],
+    ['1٢', 12],
+    ['-4', -4],
+  ])('reads %s', (text, n) => expect(typedNumber(text)).toBe(n));
   it.each([[''], ['  '], ['abc'], ['6.5'], ['1e3'], ['6s']])('refuses %j', (text) => expect(typedNumber(text)).toBeNull());
 });
 
@@ -141,7 +170,11 @@ describe('lastEdited', () => {
 });
 
 describe('stepper range', () => {
-  it('steps by 5 only on a range wider than 60', () => { expect(stepSizeFor(0, 300)).toBe(5); expect(stepSizeFor(0, 60)).toBe(1); expect(stepSizeFor(undefined, 300)).toBe(1); });
+  it('steps by 5 only on a range wider than 60', () => {
+    expect(stepSizeFor(0, 300)).toBe(5);
+    expect(stepSizeFor(0, 60)).toBe(1);
+    expect(stepSizeFor(undefined, 300)).toBe(1);
+  });
   it('knows when a step would leave the range', () => {
     expect(atNumberEdge(10, -1, 10, 20)).toBe(true);
     expect(atNumberEdge(10, 1, 10, 20)).toBe(false);

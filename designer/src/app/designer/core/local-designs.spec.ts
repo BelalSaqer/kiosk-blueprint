@@ -2,8 +2,17 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { normalize } from './design';
 import {
-  DEMO_PREFIX, KfLocalDesigns, KfLocalError, KfMemoryStorage, LOCAL_ERRORS,
-  cleanDescription, cleanName, cleanPreset, isQuotaError, readDesign, rowColors,
+  DEMO_PREFIX,
+  KfLocalDesigns,
+  KfLocalError,
+  KfMemoryStorage,
+  LOCAL_ERRORS,
+  cleanDescription,
+  cleanName,
+  cleanPreset,
+  isQuotaError,
+  readDesign,
+  rowColors,
 } from './local-designs';
 import { KfCatalog, KfObject } from './models';
 
@@ -30,12 +39,22 @@ beforeEach(() => {
   clock = Date.UTC(2026, 0, 1);
   ids = 0;
   // Each call is one second later, and ids count up, so the order and the ids can be checked.
-  store = new KfLocalDesigns(kv, async () => catalog, () => new Date((clock += 1000)), () => `id-${++ids}`);
+  store = new KfLocalDesigns(
+    kv,
+    async () => catalog,
+    () => new Date((clock += 1000)),
+    () => `id-${++ids}`,
+  );
 });
 
 /** The error a call throws, so its words can be checked. */
 function refusal(f: () => unknown): KfLocalError {
-  try { f(); } catch (e) { if (e instanceof KfLocalError) return e; throw e; }
+  try {
+    f();
+  } catch (e) {
+    if (e instanceof KfLocalError) return e;
+    throw e;
+  }
   throw new Error('expected a refusal');
 }
 
@@ -214,13 +233,25 @@ describe('broken data in the storage', () => {
   it('skips JSON that is not a design', async () => {
     await store.create('Good', 'neutral', null);
     const base = { id: 'x', name: 'X', draft: {}, createdAtUtc: 't', updatedAtUtc: 't' };
-    const bad = [null, 7, [], 'text', { ...base, id: 'other' }, { ...base, name: ' ' }, { ...base, draft: [] }, { ...base, updatedAtUtc: 3 }];
+    const bad = [
+      null,
+      7,
+      [],
+      'text',
+      { ...base, id: 'other' },
+      { ...base, name: ' ' },
+      { ...base, draft: [] },
+      { ...base, updatedAtUtc: 3 },
+    ];
     bad.forEach((v, i) => kv.setItem(`${DESIGN}x${i}`, JSON.stringify(v)));
     expect(store.rows().map((r) => r.name)).toEqual(['Good']);
   });
 
   it('repairs what can be repaired: an unknown preset and a blank description', () => {
-    const d = readDesign(JSON.stringify({ id: 'x', name: 'X', description: '  ', basePreset: 'zzz', draft: {}, createdAtUtc: 't', updatedAtUtc: 't' }), 'x');
+    const d = readDesign(
+      JSON.stringify({ id: 'x', name: 'X', description: '  ', basePreset: 'zzz', draft: {}, createdAtUtc: 't', updatedAtUtc: 't' }),
+      'x',
+    );
     expect(d).toMatchObject({ basePreset: 'neutral', description: null });
   });
 

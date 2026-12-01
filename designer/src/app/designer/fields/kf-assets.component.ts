@@ -50,7 +50,9 @@ export class KfAssetsComponent implements KfAssetsHandle {
   /** What the last batch could not take, and why (empty when it took everything). */
   errors: string[] = [];
 
-  get list() { return this.prop.type === 'assetList'; }
+  get list() {
+    return this.prop.type === 'assetList';
+  }
 
   ids(): string[] {
     const v = getPath(this.model, this.prop.path);
@@ -60,9 +62,14 @@ export class KfAssetsComponent implements KfAssetsHandle {
   }
 
   /** The items this box shows. */
-  shown(): string[] { return this.only ? this.ids().filter((id) => this.media.kind(id) === this.only) : this.ids(); }
+  shown(): string[] {
+    return this.only ? this.ids().filter((id) => this.media.kind(id) === this.only) : this.ids();
+  }
 
-  removeId(id: string) { const i = this.ids().indexOf(id); if (i >= 0) this.remove(i); }
+  removeId(id: string) {
+    const i = this.ids().indexOf(id);
+    if (i >= 0) this.remove(i);
+  }
 
   canAdd() {
     if (!this.list) return true;
@@ -73,9 +80,12 @@ export class KfAssetsComponent implements KfAssetsHandle {
     if (this.only === 'image') return 'image/png,image/jpeg,image/webp';
     if (this.only === 'video') return VIDEO_ACCEPT;
     switch (this.prop.asset?.kind) {
-      case 'video': return VIDEO_ACCEPT;
-      case 'media': return 'image/png,image/jpeg,image/webp,' + VIDEO_ACCEPT;
-      default: return 'image/png,image/jpeg,image/webp';
+      case 'video':
+        return VIDEO_ACCEPT;
+      case 'media':
+        return 'image/png,image/jpeg,image/webp,' + VIDEO_ACCEPT;
+      default:
+        return 'image/png,image/jpeg,image/webp';
     }
   }
 
@@ -84,9 +94,11 @@ export class KfAssetsComponent implements KfAssetsHandle {
     if (!this.list && this.ids().length) return this.s.t('استبدال الملف', 'Replace file');
     if (this.only === 'image') return this.s.t('إضافة صور', 'Add pictures');
     if (this.only === 'video') return this.s.t('إضافة فيديو', 'Add a video');
-    return k === 'video' ? this.s.t('رفع فيديو MP4', 'Upload an MP4 video')
-      : k === 'media' ? this.s.t('رفع صور أو فيديوهات', 'Upload pictures or videos')
-      : this.s.t('رفع صورة', 'Upload a picture');
+    return k === 'video'
+      ? this.s.t('رفع فيديو MP4', 'Upload an MP4 video')
+      : k === 'media'
+        ? this.s.t('رفع صور أو فيديوهات', 'Upload pictures or videos')
+        : this.s.t('رفع صورة', 'Upload a picture');
   }
 
   rule() {
@@ -100,11 +112,16 @@ export class KfAssetsComponent implements KfAssetsHandle {
     const size = (w: number, h: number) => `${localDigits(w, this.s.arabic())}×${localDigits(h, this.s.arabic())}`;
     const parts: string[] = [];
     for (const { kind, mb } of uploadLimits(a, this.only, this.demoLimits)) {
-      parts.push(kind === 'image' ? this.s.t(`صور حتى ${n(mb)} ميجا`, `pictures up to ${mb} MB`)
-        : kind === 'video' ? this.s.t(`فيديو حتى ${n(mb)} ميجا`, `videos up to ${mb} MB`)
-        : this.s.t(`حتى ${n(mb)} ميجا`, `up to ${mb} MB`));
+      parts.push(
+        kind === 'image'
+          ? this.s.t(`صور حتى ${n(mb)} ميجا`, `pictures up to ${mb} MB`)
+          : kind === 'video'
+            ? this.s.t(`فيديو حتى ${n(mb)} ميجا`, `videos up to ${mb} MB`)
+            : this.s.t(`حتى ${n(mb)} ميجا`, `up to ${mb} MB`),
+      );
     }
-    if (a.minWidth && a.minHeight) parts.push(this.s.t(`على الأقل ${size(a.minWidth, a.minHeight)}`, `at least ${a.minWidth}×${a.minHeight}`));
+    if (a.minWidth && a.minHeight)
+      parts.push(this.s.t(`على الأقل ${size(a.minWidth, a.minHeight)}`, `at least ${a.minWidth}×${a.minHeight}`));
     if (a.maxWidth && a.maxHeight) parts.push(this.s.t(`حتى ${size(a.maxWidth, a.maxHeight)}`, `up to ${a.maxWidth}×${a.maxHeight}`));
     if (this.list && a.maxItems) parts.push(this.s.t(`${n(a.maxItems)} ملفات كحد أقصى`, `at most ${a.maxItems} files`));
     if (a.kind !== 'image' && this.only !== 'image') parts.push('H.264 (avc1)');
@@ -138,7 +155,12 @@ export class KfAssetsComponent implements KfAssetsHandle {
     const files = Array.from(input.files ?? []);
     input.value = '';
     if (!files.length) return;
-    const { take, errors } = checkUpload(files, this.prop.asset, { list: this.list, count: this.ids().length, only: this.only, demo: this.demoLimits });
+    const { take, errors } = checkUpload(files, this.prop.asset, {
+      list: this.list,
+      count: this.ids().length,
+      only: this.only,
+      demo: this.demoLimits,
+    });
     // Every refusal shows, once each, so "too many files" is never hidden by a later one.
     this.errors = uniqueWords(errors).map((w) => this.s.t(w.ar, w.en));
     this.busy = true;

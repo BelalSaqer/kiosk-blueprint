@@ -9,7 +9,9 @@ import { KgChipsComponent } from './kg-chips.component';
 const RINGS = LED_COLOURS;
 /** How the light shines, as the guided chips name it. */
 const PATTERN_CHIPS: readonly { value: string; label: KfWords }[] = [
-  { value: 'solid', label: { ar: 'ثابت', en: 'Solid' } }, { value: 'blink', label: { ar: 'يومض', en: 'Blink' } }, { value: 'pulse', label: { ar: 'نبض', en: 'Pulse' } },
+  { value: 'solid', label: { ar: 'ثابت', en: 'Solid' } },
+  { value: 'blink', label: { ar: 'يومض', en: 'Blink' } },
+  { value: 'pulse', label: { ar: 'نبض', en: 'Pulse' } },
 ];
 
 /** A status-light state as a row: four colour rings, a free colour, and how it shines. */
@@ -35,5 +37,8 @@ export class KgLedRowComponent {
   readonly rings = RINGS;
   readonly patterns = PATTERN_CHIPS;
   /** The ring the light's colour is, if it is one of them. */
-  ring() { const c = String(this.field().led().color ?? '').toUpperCase(); return RINGS.find((r) => r.c === c)?.c ?? null; }
+  ring() {
+    const c = String(this.field().led().color ?? '').toUpperCase();
+    return RINGS.find((r) => r.c === c)?.c ?? null;
+  }
 }

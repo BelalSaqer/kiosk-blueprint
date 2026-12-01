@@ -46,7 +46,10 @@ export function pretendState(st: SimState, id: SimStateId | null): string | null
     st.payment = id.slice(4) as PayResult;
     return st.payment === 'success' ? 'confirmation' : 'paymentFailed';
   }
-  if (isExtra(id)) { st.extra[id] = true; return null; }
+  if (isExtra(id)) {
+    st.extra[id] = true;
+    return null;
+  }
   st[id] = true;
   return id === 'processing' ? 'payment' : null;
 }
@@ -58,25 +61,37 @@ export const STAFF_SCREENS: readonly string[] = ['diagnostics', 'staffLogin', 'c
  * The states the preview offers, in groups; a status-light condition's name comes from the catalog.
  * staffOnly: the group changes only what the staff screens show (the light's condition).
  */
-export interface SimStateGroup { label: KfWords; staffOnly?: true; states: { id: SimStateId; label: KfWords | null }[]; }
+export interface SimStateGroup {
+  label: KfWords;
+  staffOnly?: true;
+  states: { id: SimStateId; label: KfWords | null }[];
+}
 export const STATE_GROUPS: readonly SimStateGroup[] = [
-  { label: { ar: 'الشبكة', en: 'Network' }, states: [
-    { id: 'offline', label: { ar: 'بلا إنترنت', en: 'Offline' } },
-  ] },
-  { label: { ar: 'الدفع', en: 'Payment' }, states: [
-    { id: 'processing', label: { ar: 'الدفع جارٍ', en: 'Payment processing' } },
-    { id: 'pay:success', label: { ar: 'نجح الدفع', en: 'Payment approved' } },
-    { id: 'pay:declined', label: { ar: 'رُفض الدفع', en: 'Payment declined' } },
-    { id: 'pay:timeout', label: { ar: 'انتهت مهلة الدفع (اطلب الموظف)', en: 'Payment timed out (ask staff)' } },
-  ] },
-  { label: { ar: 'الطابعة', en: 'Printer' }, states: [
-    { id: 'paperOut', label: { ar: 'نفد ورق الطابعة', en: 'Printer out of paper' } },
-    { id: 'printerError', label: { ar: 'خطأ في الطابعة', en: 'Printer error' } },
-  ] },
-  { label: { ar: 'ضوء الحالة', en: 'Status light' }, staffOnly: true, states: [
-    { id: 'busy', label: { ar: 'مشغول (زبون يطلب)', en: 'Busy (a customer is ordering)' } },
-    ...EXTRA_CONDITIONS.map((id) => ({ id, label: null })),
-  ] },
+  { label: { ar: 'الشبكة', en: 'Network' }, states: [{ id: 'offline', label: { ar: 'بلا إنترنت', en: 'Offline' } }] },
+  {
+    label: { ar: 'الدفع', en: 'Payment' },
+    states: [
+      { id: 'processing', label: { ar: 'الدفع جارٍ', en: 'Payment processing' } },
+      { id: 'pay:success', label: { ar: 'نجح الدفع', en: 'Payment approved' } },
+      { id: 'pay:declined', label: { ar: 'رُفض الدفع', en: 'Payment declined' } },
+      { id: 'pay:timeout', label: { ar: 'انتهت مهلة الدفع (اطلب الموظف)', en: 'Payment timed out (ask staff)' } },
+    ],
+  },
+  {
+    label: { ar: 'الطابعة', en: 'Printer' },
+    states: [
+      { id: 'paperOut', label: { ar: 'نفد ورق الطابعة', en: 'Printer out of paper' } },
+      { id: 'printerError', label: { ar: 'خطأ في الطابعة', en: 'Printer error' } },
+    ],
+  },
+  {
+    label: { ar: 'ضوء الحالة', en: 'Status light' },
+    staffOnly: true,
+    states: [
+      { id: 'busy', label: { ar: 'مشغول (زبون يطلب)', en: 'Busy (a customer is ordering)' } },
+      ...EXTRA_CONDITIONS.map((id) => ({ id, label: null })),
+    ],
+  },
 ];
 
 /** The groups offered on a screen: a state is offered only where it shows (the light's on the staff screens). */

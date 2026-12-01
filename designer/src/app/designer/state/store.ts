@@ -12,8 +12,14 @@ export abstract class DesignStore {
   /** The catalog, read once per visit (a static file, the same in both builds). */
   catalog(): Promise<KfCatalog> {
     this.catalogP ??= fetch('catalog.json')
-      .then((r) => { if (!r.ok) throw new Error(`catalog.json: ${r.status}`); return r.json() as Promise<KfCatalog>; })
-      .catch((e) => { this.catalogP = null; throw e; });
+      .then((r) => {
+        if (!r.ok) throw new Error(`catalog.json: ${r.status}`);
+        return r.json() as Promise<KfCatalog>;
+      })
+      .catch((e) => {
+        this.catalogP = null;
+        throw e;
+      });
     return this.catalogP;
   }
 

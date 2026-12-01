@@ -50,9 +50,15 @@ export class KfGuidedStepsComponent {
     });
   }
 
-  number(n: number) { return localNumber(n, this.s.arabic()); }
-  dotOf(st: KfStep) { return stepDot(st.id, this.session.statuses()?.[st.id] ?? 'todo', st.id === this.current().id); }
-  aria(st: KfStep) { return stepAria(st.label, this.session.statuses()?.[st.id] ?? 'todo', this.s.arabic()); }
+  number(n: number) {
+    return localNumber(n, this.s.arabic());
+  }
+  dotOf(st: KfStep) {
+    return stepDot(st.id, this.session.statuses()?.[st.id] ?? 'todo', st.id === this.current().id);
+  }
+  aria(st: KfStep) {
+    return stepAria(st.label, this.session.statuses()?.[st.id] ?? 'todo', this.s.arabic());
+  }
 
   /** Keeps the open step in sight, when the bar has to scroll at all. */
   private reveal(open: KfStep) {
