@@ -87,7 +87,7 @@ void main() {
   testWidgets('the flow decides the same: languages, seconds, devices, the order and the receipt', (tester) async {
     Future<List<Object?>> run(Catalog c, String preset) async {
       final flow = await startFlow(catalog: c, preset: preset);
-      final first = [flow.languages, flow.en, flow.idleSeconds, flow.idleWarningSeconds, flow.provider, flow.cardEnabled, flow.printerOn, flow.printMode];
+      final first = [flow.languages, flow.isEnglish, flow.idleSeconds, flow.idleWarningSeconds, flow.provider, flow.cardEnabled, flow.printerOn, flow.printMode];
       flow.start(OrderType.takeAway);
       if (preset == Preset.cafe) {
         flow.openDrink(cafeDrinks[0]);
@@ -102,7 +102,7 @@ void main() {
       flow.skipAddOns();
       flow.checkout();
       flow.payAtCashier();
-      final r = ReceiptPaper(kx: Kx(design: flow.design, catalog: c, en: true), order: flow.paid!);
+      final r = ReceiptPaper(kx: Kx(design: flow.design, catalog: c, isEnglish: true), order: flow.paid!);
       return [...first, addOns, flow.paid!.total, flow.confirmLeft, flow.receiptOpen, r.wantsTax, r.taxInvoice];
     }
 

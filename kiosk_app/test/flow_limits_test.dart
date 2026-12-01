@@ -64,7 +64,7 @@ void main() {
       for (final MapEntry(key: value, value: want) in cases(45, 15, 300).entries) {
         final flow = await startFlow(edits: {'kioskBehavior.languageResetSeconds': value});
         flow.setLanguage(false);
-        expect(await secondsUntil(tester, () => flow.en), want, reason: '$value');
+        expect(await secondsUntil(tester, () => flow.isEnglish), want, reason: '$value');
       }
     });
 
@@ -134,7 +134,7 @@ void main() {
       for (final MapEntry(key: value, value: want) in {null: 6, 2: 3, 31: 30}.entries) {
         final flow = await showKiosk(tester, Preset.cafe, {'userScreens.welcome.mediaMode': 'posters', 'userScreens.welcome.slideSeconds': value});
         final start = flow.clock.value;
-        final first = cafeDrinks[0].name.pick(flow.en), second = cafeDrinks[1].name.pick(flow.en);
+        final first = cafeDrinks[0].name.pick(flow.isEnglish), second = cafeDrinks[1].name.pick(flow.isEnglish);
         final at = await firstChange(tester, find.text(first), find.text(second));
         expect(at, want - start % want, reason: '$value (the clock stood at $start)');
       }

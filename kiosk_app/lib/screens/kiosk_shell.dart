@@ -23,7 +23,7 @@ class KioskShell extends StatelessWidget {
     return ListenableBuilder(
       listenable: flow,
       builder: (context, _) {
-        final kx = Kx(design: flow.design, catalog: flow.catalog, en: flow.en);
+        final kx = Kx(design: flow.design, catalog: flow.catalog, isEnglish: flow.isEnglish);
         Tap.sound = flow.tapSound;
         final appName = kx.t('branding.appName');
         final media = MediaQuery.of(context);

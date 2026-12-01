@@ -38,7 +38,7 @@ class RMenu extends StatelessWidget {
                   _Category(
                     key: ValueKey('cat-$i'),
                     art: restaurantCategories[i].art,
-                    label: restaurantCategories[i].name.pick(kx.en),
+                    label: restaurantCategories[i].name.pick(kx.isEnglish),
                     on: i == flow.category,
                     onTap: () => flow.pickCategory(i),
                   ),
@@ -58,7 +58,7 @@ class RMenu extends StatelessWidget {
               ),
               padding: EdgeInsets.fromLTRB(1.05.em, 2.25.em, 1.05.em, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(cat.name.pick(kx.en), style: kx.f(KType.title.em, w: FontWeight.w700)),
+                Text(cat.name.pick(kx.isEnglish), style: kx.f(KType.title.em, w: FontWeight.w700)),
                 SizedBox(height: 1.15 * .45.em),
                 Expanded(
                   child: GridView.builder(
@@ -338,7 +338,7 @@ class RTile extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(
                   padding: EdgeInsets.fromLTRB(.7 * nameFs, .55 * nameFs, .7 * nameFs, 0),
-                  child: Text(product.name.pick(kx.en),
+                  child: Text(product.name.pick(kx.isEnglish),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: kx.f(nameFs, w: FontWeight.w600, height: 1.3)),

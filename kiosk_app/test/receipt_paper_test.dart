@@ -28,7 +28,7 @@ const _full = {'ar': 'مطعم', 'en': 'Restaurant'};
 ReceiptPaper paper(Map<String, Object?> receipts) {
   final design = KioskDesign.builtIn(_catalog, Preset.restaurant);
   receipts.forEach((k, v) => setPath(design.config, 'receipts.$k', v));
-  return ReceiptPaper(kx: Kx(design: design, catalog: _catalog, en: true), order: _order);
+  return ReceiptPaper(kx: Kx(design: design, catalog: _catalog, isEnglish: true), order: _order);
 }
 
 void main() {
@@ -56,7 +56,7 @@ void main() {
 
   test('the built-in designs have no seller yet: an order receipt', () {
     for (final preset in [Preset.restaurant, Preset.cafe]) {
-      final r = ReceiptPaper(kx: Kx(design: KioskDesign.builtIn(_catalog, preset), catalog: _catalog, en: true), order: _order);
+      final r = ReceiptPaper(kx: Kx(design: KioskDesign.builtIn(_catalog, preset), catalog: _catalog, isEnglish: true), order: _order);
       expect((r.wantsTax, r.taxInvoice), (true, false), reason: preset);
     }
   });

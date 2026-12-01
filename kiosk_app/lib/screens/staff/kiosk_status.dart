@@ -31,13 +31,13 @@ class KioskStatus extends StatelessWidget {
     final d = flow.design;
     String adapter(String path) {
       final id = kx.s(path);
-      return kx.catalog.adapters[id]?.pick(kx.en) ?? id;
+      return kx.catalog.adapters[id]?.pick(kx.isEnglish) ?? id;
     }
 
     String onOff(String enabledPath, String adapterPath) => kx.b(enabledPath)
         ? '${kx.L('مفعّل في التصميم', 'On in the design')} · ${adapter(adapterPath)}'
         : kx.L('معطّل', 'Disabled');
-    String condition(String c) => kx.catalog.prop('ledStates.signals.$c')?.label.pick(kx.en) ?? c;
+    String condition(String c) => kx.catalog.prop('ledStates.signals.$c')?.label.pick(kx.isEnglish) ?? c;
     Color signal(String c) {
       final v = kx.v('ledStates.signals.$c');
       final hex = v is Map && v['color'] is String ? v['color'] as String : '#00FF00';
@@ -124,7 +124,7 @@ class KioskStatus extends StatelessWidget {
         OpsStrip('✓ ${kx.L('الكشك جاهز', 'The kiosk is ready')}'),
         OpsCard(title: kx.L('التصميم', 'Design'), children: [
           OpsLine('${d.name} · $origin'),
-          OpsLine('${kx.L('البداية', 'Started from')}: ${KioskDesign.builtInName(d.basePreset).pick(kx.en)} · '
+          OpsLine('${kx.L('البداية', 'Started from')}: ${KioskDesign.builtInName(d.basePreset).pick(kx.isEnglish)} · '
               '${kx.L('التخطيط', 'Layout')}: ${d.isCafe ? kx.L('كافيه', 'café') : kx.L('مطعم', 'restaurant')} · '
               '${kx.L('اللغات', 'Languages')}: ${flow.languages.join(', ')}'),
           OpsLine('${kx.L('عُرض منذ', 'Shown since')} ${two(t.hour)}:${two(t.minute)} · ${d.media.length} ${kx.L('ملف وسائط', 'media files')}'),

@@ -13,7 +13,7 @@ import '../../design/kiosk_look.dart';
 List<DesignMedia> welcomeMediaFor(Kx kx) {
   final mode = kx.s('userScreens.welcome.mediaMode', kx.isCafe ? 'none' : 'posters');
   if (mode != 'images' && mode != 'video' && mode != 'mixed') return const [];
-  final english = kx.en ? kx.design.mediaList(kx.v('userScreens.welcome.mediaEn')) : const <DesignMedia>[];
+  final english = kx.isEnglish ? kx.design.mediaList(kx.v('userScreens.welcome.mediaEn')) : const <DesignMedia>[];
   final all = english.isNotEmpty ? english : kx.design.mediaList(kx.v('userScreens.welcome.media'));
   final picked = switch (mode) {
     'images' => all.where((m) => m.isImage).toList(),

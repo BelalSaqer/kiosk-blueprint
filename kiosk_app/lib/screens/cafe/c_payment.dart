@@ -41,7 +41,7 @@ class CPaymentPage extends StatelessWidget {
       PositionedDirectional(
         top: 1 * roundFs,
         end: 1.1 * roundFs,
-        child: CRound(key: const ValueKey('pay-back'), label: kx.en ? '‹' : '›', onTap: flow.leavePayment),
+        child: CRound(key: const ValueKey('pay-back'), label: kx.isEnglish ? '‹' : '›', onTap: flow.leavePayment),
       ),
       Positioned(
         top: 3.75.em,

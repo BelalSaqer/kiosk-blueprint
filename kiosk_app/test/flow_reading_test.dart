@@ -29,7 +29,7 @@ void main() {
     });
 
     testWidgets('the default: the only language, else the design\'s default (English only when it says "en")', (tester) async {
-      for (final (langs, def, en) in [
+      for (final (langs, def, isEnglish) in [
         (['en'], 'ar', true),
         (['ar'], 'en', false),
         (['ar', 'en'], 'en', true),
@@ -38,19 +38,19 @@ void main() {
         (['ar', 'en'], null, false),
       ]) {
         final flow = await startFlow(edits: {'localization.languages': langs, 'localization.defaultLanguage': def});
-        expect((flow.defaultEn, flow.en), (en, en), reason: '$langs $def');
+        expect((flow.defaultEn, flow.isEnglish), (isEnglish, isEnglish), reason: '$langs $def');
       }
     });
 
     testWidgets('the built-in designs: the restaurant starts in English, the café in Arabic', (tester) async {
-      expect((await startFlow()).en, isTrue);
-      expect((await startFlow(preset: Preset.cafe)).en, isFalse);
+      expect((await startFlow()).isEnglish, isTrue);
+      expect((await startFlow(preset: Preset.cafe)).isEnglish, isFalse);
     });
 
     testWidgets('a language the design does not offer cannot be picked', (tester) async {
       final flow = await startFlow(edits: {'localization.languages': ['ar']});
       flow.setLanguage(true);
-      expect(flow.en, isFalse);
+      expect(flow.isEnglish, isFalse);
     });
   });
 
@@ -130,7 +130,7 @@ void main() {
     final flow = await startFlow();
     flow.start(OrderType.dineIn);
     flow.applyDesign(KioskDesign.builtIn(flow.catalog, Preset.cafe));
-    expect((flow.screen, flow.isCafe, flow.en), (KScreen.welcome, true, false));
+    expect((flow.screen, flow.isCafe, flow.isEnglish), (KScreen.welcome, true, false));
     expect(logText(flow).first, startsWith('Design "'));
     expect(logText(flow).first, endsWith('" shown (builtIn)'));
   });

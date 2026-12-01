@@ -91,7 +91,7 @@ void main() {
         at: DateTime(2026, 11, 30, 12),
       );
       order.lines.first.qty = 2;
-      final kx = Kx(design: design, catalog: catalog, en: false);
+      final kx = Kx(design: design, catalog: catalog, isEnglish: false);
       await tester.pumpWidget(Directionality(
         textDirection: TextDirection.rtl,
         child: KxScope(kx: kx, child: SingleChildScrollView(child: SizedBox(width: 1000, child: ReceiptPaper(kx: kx, order: order)))),
@@ -159,11 +159,11 @@ void main() {
     // The restaurant's cart bar used to overflow by 5px from 12 fries (108.00): the total and
     // "review order" both kept their full width. The total now takes the room between them and
     // shrinks when it must; a total that fits keeps its size.
-    for (final en in [true, false]) {
+    for (final isEnglish in [true, false]) {
       for (final n in [11, 12, 100, 1111]) {
-        testWidgets('the restaurant\'s cart bar never overflows: $n fries, ${en ? 'English' : 'Arabic'}', (tester) async {
+        testWidgets('the restaurant\'s cart bar never overflows: $n fries, ${isEnglish ? 'English' : 'Arabic'}', (tester) async {
           final flow = await showKiosk(tester, Preset.restaurant);
-          flow.setLanguage(en);
+          flow.setLanguage(isEnglish);
           flow.start(OrderType.takeAway);
           for (var i = 0; i < n; i++) {
             flow.addProduct(productById('fries'));
@@ -176,7 +176,7 @@ void main() {
           final review = tester.getRect(find.byKey(const ValueKey('review-order')));
           if (n == 11) expect(drawn.width, closeTo(laid.width, .5), reason: 'a total that fits keeps its size');
           if (n == 1111) expect(drawn.width, lessThan(laid.width), reason: '9999.00 shrinks');
-          expect(en ? drawn.right <= review.left + .5 : drawn.left >= review.right - .5, isTrue, reason: 'the total stays clear of "review order"');
+          expect(isEnglish ? drawn.right <= review.left + .5 : drawn.left >= review.right - .5, isTrue, reason: 'the total stays clear of "review order"');
           flow.openCart();
           await tester.pump(const Duration(milliseconds: 50));
           expect(tester.takeException(), isNull, reason: 'on the way to the cart');
@@ -188,7 +188,7 @@ void main() {
 
     testWidgets('the café: the menu\'s chip and the payment page', (tester) async {
       final flow = await showKiosk(tester, Preset.cafe);
-      expect(flow.en, isFalse);
+      expect(flow.isEnglish, isFalse);
       flow.start(OrderType.takeAway);
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('${arabicDigits('${drinksIn(0).length}')} مشروبات'), findsOneWidget);

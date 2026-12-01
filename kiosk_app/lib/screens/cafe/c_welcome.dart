@@ -31,7 +31,7 @@ class CWelcome extends StatelessWidget {
         PositionedDirectional(
           top: 1.4 * roundFs,
           end: 1.9 * roundFs,
-          child: CRound(key: const ValueKey('staff-button'), label: kx.en ? '→' : '←', onTap: flow.openStaffPin),
+          child: CRound(key: const ValueKey('staff-button'), label: kx.isEnglish ? '→' : '←', onTap: flow.openStaffPin),
         ),
       PositionedDirectional(
         top: 5.2.em,
@@ -126,7 +126,7 @@ class CWelcome extends StatelessWidget {
                       child: Container(
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: kx.en == english ? _white : null,
+                          color: kx.isEnglish == english ? _white : null,
                           borderRadius: BorderRadius.circular(1.5 * .5.em),
                         ),
                         child: Text(
@@ -134,8 +134,8 @@ class CWelcome extends StatelessWidget {
                           style: KioskFonts.style(english ? [kx.latinFace] : [kx.arabicFace], TextStyle(
                             fontSize: .5.em,
                             height: 1.2,
-                            fontWeight: kx.en == english ? FontWeight.w800 : FontWeight.w400,
-                            color: kx.en == english ? p.secondary : _white,
+                            fontWeight: kx.isEnglish == english ? FontWeight.w800 : FontWeight.w400,
+                            color: kx.isEnglish == english ? p.secondary : _white,
                           )),
                         ),
                       ),
@@ -223,7 +223,7 @@ class _Media extends StatelessWidget {
                   SizedBox(height: .35.em),
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: 14 * .9.em),
-                    child: Text(d.name.pick(kx.en), textAlign: TextAlign.center, style: kx.f(KType.subtitle.em, c: _white)),
+                    child: Text(d.name.pick(kx.isEnglish), textAlign: TextAlign.center, style: kx.f(KType.subtitle.em, c: _white)),
                   ),
                   SizedBox(height: .35.em),
                   Money(d.price, style: kx.f(KType.subtitle.em, c: _white, font: KFont.display)),

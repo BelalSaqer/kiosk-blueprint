@@ -142,12 +142,12 @@ Map<String, Object?> normalize(Catalog catalog, Map<String, Object?> draft, Stri
 }
 
 /// {ar, en}: the shown language, else the other one. A plain string is itself.
-String pickWords(Object? v, bool en) {
+String pickWords(Object? v, bool isEnglish) {
   if (v is String) return v;
   if (v is! Map) return '';
   final a = '${v['ar'] ?? ''}'.trim();
   final e = '${v['en'] ?? ''}'.trim();
-  return en ? (e.isNotEmpty ? e : a) : (a.isNotEmpty ? a : e);
+  return isEnglish ? (e.isNotEmpty ? e : a) : (a.isNotEmpty ? a : e);
 }
 
 /// The font family for one of the kiosk's faces (the catalog names Cairo "cairo").

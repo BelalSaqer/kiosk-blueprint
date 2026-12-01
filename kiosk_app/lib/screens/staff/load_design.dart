@@ -146,7 +146,7 @@ class _DesignRowCard extends StatelessWidget {
               Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Ops.t(kx, KType.body.em, w: FontWeight.w700)),
               if ((row.description ?? '').isNotEmpty)
                 Text(row.description!, maxLines: 2, overflow: TextOverflow.ellipsis, style: Ops.t(kx, KType.small.em, c: Ops.body)),
-              Text('${KioskDesign.builtInName(row.basePreset).pick(kx.en)}$when', style: Ops.t(kx, KType.small.em, c: Ops.muted)),
+              Text('${KioskDesign.builtInName(row.basePreset).pick(kx.isEnglish)}$when', style: Ops.t(kx, KType.small.em, c: Ops.muted)),
             ]),
           ),
           Text('⬇', style: Ops.t(kx, KType.bodyLarge.em)),
@@ -223,7 +223,7 @@ class BuiltInDesigns extends StatelessWidget {
                   Swatches(colors: [p.primary, p.secondary, p.accent, p.background]),
                   SizedBox(width: KGap.l.em),
                   Expanded(
-                    child: Text(KioskDesign.builtInName(preset).pick(kx.en), style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700)),
+                    child: Text(KioskDesign.builtInName(preset).pick(kx.isEnglish), style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700)),
                   ),
                   if (on) Text(kx.L('معروض الآن', 'Showing now'), style: Ops.t(kx, KType.small.em, c: Ops.muted)),
                 ]),

@@ -62,9 +62,9 @@ class PaymentFlow {
   }
 
   /// The card option's line, as the chosen payment device asks.
-  String cardHint(bool en) => provider == 'built-in-reader'
-      ? (en ? 'Hold your card to the kiosk' : 'قرّب البطاقة من الجهاز')
-      : (en ? 'Hold your card to the payment device' : 'قرّب البطاقة من جهاز الدفع');
+  String cardHint(bool isEnglish) => provider == 'built-in-reader'
+      ? (isEnglish ? 'Hold your card to the kiosk' : 'قرّب البطاقة من الجهاز')
+      : (isEnglish ? 'Hold your card to the payment device' : 'قرّب البطاقة من جهاز الدفع');
 
   /// The kiosk asks for a card: the wait starts.
   void ask() {

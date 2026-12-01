@@ -35,7 +35,7 @@ class CMenu extends StatelessWidget {
           for (var i = 0; i < cafeCategories.length; i++) ...[
             _Cat(
               key: ValueKey('cat-$i'),
-              label: cafeCategories[i].name.pick(kx.en),
+              label: cafeCategories[i].name.pick(kx.isEnglish),
               on: i == flow.category,
               onTap: () => flow.pickCategory(i),
             ),
@@ -59,8 +59,8 @@ class CMenu extends StatelessWidget {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(cat.name.pick(kx.en), style: kx.f(KType.title.em, w: FontWeight.w800, height: 1.1)),
-                  Text(cat.name.pick(!kx.en), style: kx.f(KType.body.em, c: p.textMuted, other: true)),
+                  Text(cat.name.pick(kx.isEnglish), style: kx.f(KType.title.em, w: FontWeight.w800, height: 1.1)),
+                  Text(cat.name.pick(!kx.isEnglish), style: kx.f(KType.body.em, c: p.textMuted, other: true)),
                 ]),
               ),
               Padding(
@@ -147,10 +147,10 @@ class _Head extends StatelessWidget {
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              tool(kx.en ? 'English' : 'العربية', on: true),
+              tool(kx.isEnglish ? 'English' : 'العربية', on: true),
               if (canSwitch) ...[
                 SizedBox(width: .3.em),
-                tool(kx.en ? 'ع' : 'EN', key: const ValueKey('menu-lang'), onTap: () => flow.setLanguage(!kx.en)),
+                tool(kx.isEnglish ? 'ع' : 'EN', key: const ValueKey('menu-lang'), onTap: () => flow.setLanguage(!kx.isEnglish)),
               ],
               SizedBox(width: .3.em),
               tool(kx.b('kioskBehavior.tapSound') && flow.soundOn ? '🔊' : '🔇',
@@ -226,13 +226,13 @@ class _Tile extends StatelessWidget {
                 SizedBox(height: .4.em),
                 const Cup(),
                 SizedBox(height: .5.em),
-                Text(drink.name.pick(kx.en),
+                Text(drink.name.pick(kx.isEnglish),
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: kx.f(KType.small.em, w: FontWeight.w700, height: 1.25)),
                 SizedBox(height: .32 * .3.em),
-                Text(drink.name.pick(!kx.en),
+                Text(drink.name.pick(!kx.isEnglish),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -330,7 +330,7 @@ class CCartBar extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Text(kx.t('userScreens.menu.reviewOrder'), style: kx.f(KType.bodyLarge.em, w: FontWeight.w800, c: p.secondary)),
                 SizedBox(width: .8.em),
-                Text(kx.en ? '›' : '‹', style: kx.f(KType.subtitle.em, c: p.secondary, height: 1)),
+                Text(kx.isEnglish ? '›' : '‹', style: kx.f(KType.subtitle.em, c: p.secondary, height: 1)),
               ]),
             ),
           ),

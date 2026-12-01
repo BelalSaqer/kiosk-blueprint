@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -46,13 +47,15 @@ const staffScreens = {
 /// What the kiosk is doing: the screen, the language, the order and every
 /// countdown. One tick a second drives the timers; a touch resets "idle".
 ///
-/// The screens see this one object. Its parts: the "no touch" watch
+/// The screens see this one object and read its state through getters; the
+/// state changes only through its methods, which tell the screens (notifyListeners).
+/// Its parts: the "no touch" watch
 /// ([IdleTimers]), the card payment ([PaymentFlow]) and choosing a café drink
 /// ([CustomiseFlow]); the flow ties them to the screens, the order and the log.
 class KioskFlow extends ChangeNotifier {
-  KioskFlow({required this.design, required this.catalog, required this.settings, required this.library}) {
+  KioskFlow({required this._design, required this.catalog, required this.settings, required this.library}) {
     _payment = PaymentFlow(_setting);
-    en = defaultEn;
+    _isEnglish = defaultEn;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
 
@@ -60,7 +63,8 @@ class KioskFlow extends ChangeNotifier {
   final KioskSettings settings;
   final DesignLibrary library;
   /// The design shown.
-  KioskDesign design;
+  KioskDesign get design => _design;
+  KioskDesign _design;
 
   /// Seconds since start: carousels and the menu band follow it.
   final ValueNotifier<int> clock = ValueNotifier(0);
@@ -70,18 +74,35 @@ class KioskFlow extends ChangeNotifier {
   late final PaymentFlow _payment;
   final CustomiseFlow _customise = CustomiseFlow();
 
-  KScreen screen = KScreen.welcome;
-  bool en = false;
-  OrderType orderType = OrderType.dineIn;
+  KScreen get screen => _screen;
+  KScreen _screen = KScreen.welcome;
+
+  /// The language shown: English, else Arabic.
+  bool get isEnglish => _isEnglish;
+  bool _isEnglish = false;
+
+  OrderType get orderType => _orderType;
+  OrderType _orderType = OrderType.dineIn;
+
   final Cart cart = Cart();
-  bool soundOn = true;
-  final List<String> log = [];
+
+  bool get soundOn => _soundOn;
+  bool _soundOn = true;
+
+  /// What happened, newest first (read only; see _note).
+  List<String> get log => UnmodifiableListView(_log);
+  final List<String> _log = [];
 
   // Menu
-  int category = 0;
-  bool addOnsOpen = false;
-  int addOnsLeft = 0;
-  final Set<String> addOnsPicked = {};
+  int get category => _category;
+  int _category = 0;
+  bool get addOnsOpen => _addOnsOpen;
+  bool _addOnsOpen = false;
+  int get addOnsLeft => _addOnsLeft;
+  int _addOnsLeft = 0;
+  /// The add-ons ticked in the pop-up (read only; see toggleAddOn).
+  Set<String> get addOnsPicked => UnmodifiableSetView(_addOnsPicked);
+  final Set<String> _addOnsPicked = {};
 
   // Café
   CustomiseState? get customise => _customise.state;
@@ -102,22 +123,29 @@ class KioskFlow extends ChangeNotifier {
   int get idleLeft => _idle.left;
 
   // Confirmation
-  PaidOrder? paid;
-  bool receiptOpen = false;
-  int confirmLeft = 0;
-  int confirmAge = 0;
+  PaidOrder? get paid => _paid;
+  PaidOrder? _paid;
+  bool get receiptOpen => _receiptOpen;
+  bool _receiptOpen = false;
+  int get confirmLeft => _confirmLeft;
+  int _confirmLeft = 0;
+  int get confirmAge => _confirmAge;
+  int _confirmAge = 0;
 
   // Staff
-  String pinEntry = '';
-  bool pinWrong = false;
-  bool statusViaGesture = false;
+  String get pinEntry => _pinEntry;
+  String _pinEntry = '';
+  bool get pinWrong => _pinWrong;
+  bool _pinWrong = false;
+  bool get statusViaGesture => _statusViaGesture;
+  bool _statusViaGesture = false;
 
   // ── Reading the design ──
   /// A setting of the design shown, as stored (null when missing).
-  Object? _setting(String path) => getPath(design.config, path);
+  Object? _setting(String path) => getPath(_design.config, path);
 
   /// A number of seconds from the design, within the catalog's limits (see catalogSeconds).
-  int _seconds(String path) => catalogSeconds(catalog, design.config, path);
+  int _seconds(String path) => catalogSeconds(catalog, _design.config, path);
 
   /// Whether the design turns a setting on (only `true` counts).
   bool _isOn(String path) => _setting(path) == true;
@@ -135,15 +163,15 @@ class KioskFlow extends ChangeNotifier {
   }
 
   bool get canSwitchLanguage => languages.length > 1;
-  bool get isCafe => design.isCafe;
+  bool get isCafe => _design.isCafe;
   int get idleSeconds => _seconds('kioskBehavior.idleSeconds');
   int get idleWarningSeconds => _seconds('kioskBehavior.idleWarningSeconds');
 
   void _note(String what) {
     final t = DateTime.now();
     String two(int x) => x.toString().padLeft(2, '0');
-    log.insert(0, '${two(t.hour)}:${two(t.minute)}:${two(t.second)}  $what');
-    if (log.length > logLines) log.removeLast();
+    _log.insert(0, '${two(t.hour)}:${two(t.minute)}:${two(t.second)}  $what');
+    if (_log.length > logLines) _log.removeLast();
   }
 
   // ── Time ──
@@ -162,7 +190,7 @@ class KioskFlow extends ChangeNotifier {
       return;
     }
 
-    final watched = switch (screen) {
+    final watched = switch (_screen) {
       KScreen.menu || KScreen.customise || KScreen.cart => true,
       KScreen.payment => pay == PayStage.page || pay == PayStage.failed,
       _ => false,
@@ -172,19 +200,19 @@ class KioskFlow extends ChangeNotifier {
       changed = true;
     }
 
-    if (screen == KScreen.welcome && canSwitchLanguage && en != defaultEn &&
+    if (_screen == KScreen.welcome && canSwitchLanguage && _isEnglish != defaultEn &&
         _idle.idleFor >= _seconds('kioskBehavior.languageResetSeconds')) {
-      en = defaultEn;
+      _isEnglish = defaultEn;
       changed = true;
     }
 
-    if (addOnsOpen) {
-      addOnsLeft--;
-      if (addOnsLeft <= 0) addOnsOpen = false;
+    if (_addOnsOpen) {
+      _addOnsLeft--;
+      if (_addOnsLeft <= 0) _addOnsOpen = false;
       changed = true;
     }
 
-    if (screen == KScreen.payment && pay == PayStage.presenting) {
+    if (_screen == KScreen.payment && pay == PayStage.presenting) {
       if (_payment.tick()) {
         _idle.touch();
         _note('Demo payment not completed (time ran out)');
@@ -192,18 +220,18 @@ class KioskFlow extends ChangeNotifier {
       changed = true;
     }
 
-    if (screen == KScreen.confirmation) {
-      confirmAge++;
-      if (receiptOpen) {
-        if (confirmAge >= _seconds('kioskBehavior.confirmationLingerSeconds')) _toWelcome();
+    if (_screen == KScreen.confirmation) {
+      _confirmAge++;
+      if (_receiptOpen) {
+        if (_confirmAge >= _seconds('kioskBehavior.confirmationLingerSeconds')) _toWelcome();
       } else {
-        confirmLeft--;
-        if (confirmLeft <= 0) _toWelcome();
+        _confirmLeft--;
+        if (_confirmLeft <= 0) _toWelcome();
       }
       changed = true;
     }
 
-    if (staffScreens.contains(screen) && _idle.idleFor >= staffTimeoutSeconds) {
+    if (staffScreens.contains(_screen) && _idle.idleFor >= staffTimeoutSeconds) {
       _toWelcome();
       changed = true;
     }
@@ -216,43 +244,43 @@ class KioskFlow extends ChangeNotifier {
 
   /// A tap on a control: its sound, when the design has one.
   void tapSound() {
-    if (!soundOn || !_isOn('kioskBehavior.tapSound')) return;
+    if (!_soundOn || !_isOn('kioskBehavior.tapSound')) return;
     unawaited(SystemSound.play(SystemSoundType.click).catchError((Object _) {}));
   }
 
   void _go(KScreen s) {
-    screen = s;
+    _screen = s;
     _idle.touch();
     notifyListeners();
   }
 
   void _toWelcome() {
     cart.clear();
-    addOnsOpen = false;
-    addOnsPicked.clear();
+    _addOnsOpen = false;
+    _addOnsPicked.clear();
     _customise.close();
     _payment.stage = PayStage.page;
     _payment.cancel();
-    receiptOpen = false;
-    category = 0;
-    pinEntry = '';
-    pinWrong = false;
-    screen = KScreen.welcome;
+    _receiptOpen = false;
+    _category = 0;
+    _pinEntry = '';
+    _pinWrong = false;
+    _screen = KScreen.welcome;
     _idle.clear();
-    soundOn = true;
+    _soundOn = true;
   }
 
   // ── Welcome ──
   void setLanguage(bool english) {
     if (!languages.contains(english ? 'en' : 'ar')) return;
-    en = english;
+    _isEnglish = english;
     _idle.touch();
     notifyListeners();
   }
 
   void start(OrderType type) {
-    orderType = type;
-    category = 0;
+    _orderType = type;
+    _category = 0;
     _go(KScreen.menu);
   }
 
@@ -263,12 +291,12 @@ class KioskFlow extends ChangeNotifier {
 
   // ── Menu ──
   void pickCategory(int i) {
-    category = i;
+    _category = i;
     notifyListeners();
   }
 
   void toggleSound() {
-    soundOn = !soundOn;
+    _soundOn = !_soundOn;
     notifyListeners();
   }
 
@@ -276,9 +304,9 @@ class KioskFlow extends ChangeNotifier {
   void addProduct(Product p) {
     cart.add(_productLine(p));
     if (!restaurantAddOnIds.contains(p.id)) {
-      addOnsOpen = true;
-      addOnsPicked.clear();
-      addOnsLeft = _seconds('userScreens.menu.addOnsSeconds');
+      _addOnsOpen = true;
+      _addOnsPicked.clear();
+      _addOnsLeft = _seconds('userScreens.menu.addOnsSeconds');
     }
     notifyListeners();
   }
@@ -293,23 +321,23 @@ class KioskFlow extends ChangeNotifier {
       );
 
   void toggleAddOn(String id) {
-    addOnsPicked.contains(id) ? addOnsPicked.remove(id) : addOnsPicked.add(id);
-    addOnsLeft = _seconds('userScreens.menu.addOnsSeconds');
+    _addOnsPicked.contains(id) ? _addOnsPicked.remove(id) : _addOnsPicked.add(id);
+    _addOnsLeft = _seconds('userScreens.menu.addOnsSeconds');
     notifyListeners();
   }
 
   void confirmAddOns() {
     for (final id in restaurantAddOnIds) {
-      if (addOnsPicked.contains(id)) cart.add(_productLine(productById(id)));
+      if (_addOnsPicked.contains(id)) cart.add(_productLine(productById(id)));
     }
-    addOnsOpen = false;
-    addOnsPicked.clear();
+    _addOnsOpen = false;
+    _addOnsPicked.clear();
     notifyListeners();
   }
 
   void skipAddOns() {
-    addOnsOpen = false;
-    addOnsPicked.clear();
+    _addOnsOpen = false;
+    _addOnsPicked.clear();
     notifyListeners();
   }
 
@@ -356,7 +384,7 @@ class KioskFlow extends ChangeNotifier {
   // ── Cart ──
   void openCart() {
     if (cart.isEmpty) return;
-    addOnsOpen = false;
+    _addOnsOpen = false;
     _go(KScreen.cart);
   }
 
@@ -365,13 +393,13 @@ class KioskFlow extends ChangeNotifier {
   void changeQty(int index, int delta) {
     if (index < 0 || index >= cart.lines.length) return;
     cart.setQty(index, cart.lines[index].qty + delta);
-    if (cart.isEmpty) screen = KScreen.menu;
+    if (cart.isEmpty) _screen = KScreen.menu;
     notifyListeners();
   }
 
   void removeLine(int index) {
     cart.remove(index);
-    if (cart.isEmpty) screen = KScreen.menu;
+    if (cart.isEmpty) _screen = KScreen.menu;
     notifyListeners();
   }
 
@@ -401,7 +429,7 @@ class KioskFlow extends ChangeNotifier {
   bool get cardOn => paymentDevice != null;
 
   /// The card option's line, as the chosen payment device asks.
-  String get cardHint => _payment.cardHint(en);
+  String get cardHint => _payment.cardHint(_isEnglish);
 
   /// The customer presents the card: the reader answers.
   void presentCard() {
@@ -410,7 +438,7 @@ class KioskFlow extends ChangeNotifier {
     if (reading == null) return;
     notifyListeners();
     unawaited(reading.then((result) {
-      if (result == null || screen != KScreen.payment) return;
+      if (result == null || _screen != KScreen.payment) return;
       if (result == PaymentResult.approved) {
         _confirm(atCashier: false);
       } else {
@@ -430,13 +458,13 @@ class KioskFlow extends ChangeNotifier {
 
   void _confirm({required bool atCashier}) {
     final number = settings.nextOrderNumber();
-    paid = PaidOrder(number: number, lines: cart.snapshot(), total: cart.total, type: orderType, at: DateTime.now(), atCashier: atCashier);
+    _paid = PaidOrder(number: number, lines: cart.snapshot(), total: cart.total, type: _orderType, at: DateTime.now(), atCashier: atCashier);
     _note(atCashier ? 'Order $number sent: pay at the cashier (${logAmount(cart.total)})' : 'Order $number paid (demo, ${logAmount(cart.total)})');
     cart.clear();
     _payment.stage = PayStage.page;
-    confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds');
-    confirmAge = 0;
-    receiptOpen = printerOn && printMode == 'always';
+    _confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds');
+    _confirmAge = 0;
+    _receiptOpen = printerOn && printMode == 'always';
     _go(KScreen.confirmation);
   }
 
@@ -459,12 +487,12 @@ class KioskFlow extends ChangeNotifier {
   String get printMode => _setting('hardware.printer.autoPrint') == 'onRequest' ? 'onRequest' : 'always';
 
   void showReceipt() {
-    receiptOpen = true;
+    _receiptOpen = true;
     notifyListeners();
   }
 
   void closeReceipt() {
-    receiptOpen = false;
+    _receiptOpen = false;
     notifyListeners();
   }
 
@@ -481,39 +509,39 @@ class KioskFlow extends ChangeNotifier {
 
   // ── Staff ──
   void openStaffPin() {
-    pinEntry = '';
-    pinWrong = false;
+    _pinEntry = '';
+    _pinWrong = false;
     _go(KScreen.staffPin);
   }
 
   void openStatusByGesture() {
-    statusViaGesture = true;
+    _statusViaGesture = true;
     _note('Kiosk status opened from the logo');
     _go(KScreen.status);
   }
 
   void pinKey(String k) {
-    pinWrong = false;
+    _pinWrong = false;
     if (k == '⌫') {
-      if (pinEntry.isNotEmpty) pinEntry = pinEntry.substring(0, pinEntry.length - 1);
+      if (_pinEntry.isNotEmpty) _pinEntry = _pinEntry.substring(0, _pinEntry.length - 1);
     } else if (k == '✓') {
-      if (pinEntry == settings.pin) {
-        pinEntry = '';
-        statusViaGesture = false;
+      if (_pinEntry == settings.pin) {
+        _pinEntry = '';
+        _statusViaGesture = false;
         _note('Staff signed in');
         _go(KScreen.staffMenu);
         return;
       }
-      pinWrong = true;
-      pinEntry = '';
-    } else if (pinEntry.length < 8) {
-      pinEntry += k;
+      _pinWrong = true;
+      _pinEntry = '';
+    } else if (_pinEntry.length < 8) {
+      _pinEntry += k;
     }
     notifyListeners();
   }
 
   void openStaff(KScreen s) {
-    statusViaGesture = false;
+    _statusViaGesture = false;
     _go(s);
   }
 
@@ -530,10 +558,10 @@ class KioskFlow extends ChangeNotifier {
 
   /// Shows another design: back to the welcome screen in its default language.
   void applyDesign(KioskDesign d) {
-    design = d;
+    _design = d;
     _note('Design "${d.name}" shown (${d.origin.name})');
     _toWelcome();
-    en = defaultEn;
+    _isEnglish = defaultEn;
     notifyListeners();
   }
 

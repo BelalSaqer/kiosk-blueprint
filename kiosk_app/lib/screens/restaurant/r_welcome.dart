@@ -227,7 +227,7 @@ class _LangSwitch extends StatelessWidget {
     final p = kx.p;
     final fs = .55.em;
     Widget item(String label, bool english) {
-      final on = kx.en == english;
+      final on = kx.isEnglish == english;
       return Tap(
         key: ValueKey(english ? 'lang-en' : 'lang-ar'),
         onTap: () => flow.setLanguage(english),
@@ -322,7 +322,7 @@ class _Poster extends StatelessWidget {
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Emoji(product.art, 6.em),
         SizedBox(height: .3.em),
-        Text(product.name.pick(kx.en),
+        Text(product.name.pick(kx.isEnglish),
             textAlign: TextAlign.center,
             style: kx.f(KType.display.em, w: FontWeight.w900, c: const Color(0xFFFFFFFF), height: 1.05)),
         SizedBox(height: .3.em),

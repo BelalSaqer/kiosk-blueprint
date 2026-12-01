@@ -102,5 +102,5 @@ class Scrim extends StatelessWidget {
 }
 
 /// The arrow that points forward in the customer's language.
-String forward(Kx kx) => kx.en ? '→' : '←';
-String backward(Kx kx) => kx.en ? '←' : '→';
+String forward(Kx kx) => kx.isEnglish ? '→' : '←';
+String backward(Kx kx) => kx.isEnglish ? '←' : '→';

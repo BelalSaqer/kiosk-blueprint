@@ -131,12 +131,12 @@ void main() {
   group('the language', () {
     testWidgets('on the welcome screen, the other language goes back to the default after 45 seconds', (tester) async {
       final flow = await startFlow(); // the restaurant's default is English
-      expect(flow.en, isTrue);
+      expect(flow.isEnglish, isTrue);
       flow.setLanguage(false);
       await seconds(tester, 44);
-      expect(flow.en, isFalse);
+      expect(flow.isEnglish, isFalse);
       await seconds(tester, 1);
-      expect(flow.en, isTrue);
+      expect(flow.isEnglish, isTrue);
     });
 
     testWidgets('not while ordering, and not with one language', (tester) async {
@@ -144,12 +144,12 @@ void main() {
       ordering.setLanguage(false);
       ordering.start(OrderType.takeAway);
       await seconds(tester, 50);
-      expect(ordering.en, isFalse);
+      expect(ordering.isEnglish, isFalse);
 
       final one = await startFlow(edits: {'localization.languages': ['ar']});
-      expect((one.en, one.canSwitchLanguage), (false, false));
+      expect((one.isEnglish, one.canSwitchLanguage), (false, false));
       await seconds(tester, 60);
-      expect(one.en, isFalse);
+      expect(one.isEnglish, isFalse);
     });
   });
 

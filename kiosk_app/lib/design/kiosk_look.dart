@@ -60,16 +60,16 @@ class KioskFonts {
 /// Everything a kiosk screen reads from the design: values, texts in the
 /// customer's language, colours and fonts (the simulator's `t`, `L`, `vars`).
 class Kx {
-  Kx({required this.design, required this.catalog, required this.en});
+  Kx({required this.design, required this.catalog, required this.isEnglish});
 
   final KioskDesign design;
   final Catalog catalog;
-  final bool en;
+  final bool isEnglish;
 
   KioskPalette get p => design.palette;
   Map<String, Object?> get config => design.config;
   bool get isCafe => design.isCafe;
-  TextDirection get dir => en ? TextDirection.ltr : TextDirection.rtl;
+  TextDirection get dir => isEnglish ? TextDirection.ltr : TextDirection.rtl;
 
   // ── Values ──
   Object? v(String path) => getPath(config, path);
@@ -89,22 +89,22 @@ class Kx {
 
   /// A text setting as the kiosk shows it: the shown language, else the other one, else the catalog's default.
   String t(String path) {
-    final w = pickWords(v(path), en);
-    return w.isNotEmpty ? w : pickWords(catalog.prop(path)?.defaultValue, en);
+    final w = pickWords(v(path), isEnglish);
+    return w.isNotEmpty ? w : pickWords(catalog.prop(path)?.defaultValue, isEnglish);
   }
 
   /// The kiosk's built-in words.
   // ignore: non_constant_identifier_names
-  String L(String ar, String english) => en ? english : ar;
+  String L(String ar, String english) => isEnglish ? english : ar;
 
   /// A number as the customer reads it: Arabic-Indic digits in an Arabic screen.
-  String number(int n) => en ? '$n' : arabicDigits('$n');
+  String number(int n) => isEnglish ? '$n' : arabicDigits('$n');
 
   /// A text in the other language (the café prints it smaller under the first).
   String other(String path) {
     final x = v(path);
     if (x is! Map) return '';
-    return '${(en ? x['ar'] : x['en']) ?? ''}'.trim();
+    return '${(isEnglish ? x['ar'] : x['en']) ?? ''}'.trim();
   }
 
   /// A text in one language only.
@@ -128,7 +128,7 @@ class Kx {
   String get arabicFace => fontFamily(v('branding.fonts.arabic'), 'Almarai');
 
   List<String> families(KFont f) => switch (f) {
-        KFont.main => en ? [latinFace, arabicFace] : [arabicFace, latinFace],
+        KFont.main => isEnglish ? [latinFace, arabicFace] : [arabicFace, latinFace],
         KFont.latin => [latinFace, arabicFace],
         KFont.display => ['Bodoni Moda', latinFace, arabicFace],
         KFont.plain => ['Almarai', 'Rubik'],
@@ -138,7 +138,7 @@ class Kx {
   /// others when the text is in English (the shown language, or the other one
   /// for an [other] line). [latin] says it outright for a text in a fixed language.
   bool latinText(KFont font, {bool other = false, bool? latin}) =>
-      latin ?? (font == KFont.latin || font == KFont.display || (other ? !en : en));
+      latin ?? (font == KFont.latin || font == KFont.display || (other ? !isEnglish : isEnglish));
 
   /// Whether [text] holds Arabic letters (for a face set by content, such as the brand name).
   static bool hasArabic(String text) => RegExp(r'[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]').hasMatch(text);
@@ -185,5 +185,5 @@ class KxScope extends InheritedWidget {
   static Kx of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<KxScope>()!.kx;
 
   @override
-  bool updateShouldNotify(KxScope old) => old.kx.design != kx.design || old.kx.en != kx.en;
+  bool updateShouldNotify(KxScope old) => old.kx.design != kx.design || old.kx.isEnglish != kx.isEnglish;
 }

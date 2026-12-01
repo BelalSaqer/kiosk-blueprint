@@ -40,13 +40,13 @@ class CCustomise extends StatelessWidget {
       _ => (const <Choice>[], const <int>{}, false),
     };
     final gaugeValue = switch (step) {
-      'size' => c.size == null ? '—' : cafeSizes[c.size!].name.pick(kx.en),
-      'sugar' => cafeSugar[c.sugar].name.pick(kx.en),
-      'ice' => cafeIce[c.ice].name.pick(kx.en),
+      'size' => c.size == null ? '—' : cafeSizes[c.size!].name.pick(kx.isEnglish),
+      'sugar' => cafeSugar[c.sugar].name.pick(kx.isEnglish),
+      'ice' => cafeIce[c.ice].name.pick(kx.isEnglish),
       'extras' => c.extras.isEmpty ? '—' : '+${kx.number(c.extras.length)}',
       _ => '✓',
     };
-    final summary = c.options.map((o) => o.pick(kx.en)).join(' · ');
+    final summary = c.options.map((o) => o.pick(kx.isEnglish)).join(' · ');
     return Stack(children: [
       const Positioned.fill(child: ColoredBox(color: _white)),
       PositionedDirectional(
@@ -67,12 +67,12 @@ class CCustomise extends StatelessWidget {
               CRound(key: const ValueKey('customise-close'), label: '✕', light: true, onTap: flow.customiseClose),
               Expanded(
                 child: Column(children: [
-                  Text(fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, steps.length, arabic: !kx.en),
+                  Text(fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, steps.length, arabic: !kx.isEnglish),
                       style: kx.f(KType.caption.em, c: p.textMuted)),
                   Text(_title(kx, step), textAlign: TextAlign.center, style: kx.f(KType.subtitle.em, w: FontWeight.w800)),
                 ]),
               ),
-              CRound(key: const ValueKey('customise-back'), label: kx.en ? '←' : '→', light: true, onTap: flow.customiseBack),
+              CRound(key: const ValueKey('customise-back'), label: kx.isEnglish ? '←' : '→', light: true, onTap: flow.customiseBack),
             ]),
             Padding(
               padding: EdgeInsets.only(top: .5.em, bottom: 1.6.em),
@@ -85,7 +85,7 @@ class CCustomise extends StatelessWidget {
             ),
             Cup(width: 3.6.em, height: 4.6.em, ringed: true),
             SizedBox(height: .6 * .6.em),
-            Text(c.drink.name.pick(kx.en), textAlign: TextAlign.center, style: kx.f(KType.body.em, w: FontWeight.w700)),
+            Text(c.drink.name.pick(kx.isEnglish), textAlign: TextAlign.center, style: kx.f(KType.body.em, w: FontWeight.w700)),
             Padding(
               padding: EdgeInsets.only(top: .4 * .3.em, bottom: .4 * .6.em),
               child: Text(summary, textAlign: TextAlign.center, style: kx.f(KType.caption.em, c: p.textMuted)),
@@ -131,7 +131,7 @@ class CCustomise extends StatelessWidget {
               )
             else
               Wrap(alignment: WrapAlignment.center, spacing: .3.em, runSpacing: .3.em, children: [
-                for (final o in c.options) CChip(o.pick(kx.en)),
+                for (final o in c.options) CChip(o.pick(kx.isEnglish)),
               ]),
             const Spacer(),
             if (!flow.canContinue)
@@ -179,7 +179,7 @@ class _Option extends StatelessWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: .2.em),
-                child: Text(choice.name.pick(kx.en),
+                child: Text(choice.name.pick(kx.isEnglish),
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     style: kx.f(KType.bodyLarge.em, c: on ? p.primary : p.text, w: on ? FontWeight.w700 : FontWeight.w400, height: 1.15)),

@@ -265,9 +265,9 @@ class _Line extends StatelessWidget {
         SizedBox(width: .45.em),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.name.pick(kx.en), maxLines: 1, overflow: TextOverflow.ellipsis, style: kx.f(KType.bodyLarge.em, w: FontWeight.w700)),
+            Text(l.name.pick(kx.isEnglish), maxLines: 1, overflow: TextOverflow.ellipsis, style: kx.f(KType.bodyLarge.em, w: FontWeight.w700)),
             if (l.options.isNotEmpty)
-              Text(l.options.map((o) => o.pick(kx.en)).join(kx.en ? ', ' : '، '),
+              Text(l.options.map((o) => o.pick(kx.isEnglish)).join(kx.isEnglish ? ', ' : '، '),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: kx.f(KType.small.em, c: p.textMuted)),
             SizedBox(height: .1.em),
             Tap(
