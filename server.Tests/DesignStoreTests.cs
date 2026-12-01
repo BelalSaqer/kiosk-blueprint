@@ -300,4 +300,88 @@ public sealed class DesignStoreTests : IDisposable
         }
         Assert.Null(await store.MediaInfoAsync(m));                // gone (at once elsewhere, at the next delete on Windows)
     }
+
+    // ── A save, rename or duplicate reads and writes under one hold of the gate ──
+
+    [Fact(Timeout = 15_000)]
+    public async Task A_rename_cannot_put_back_the_draft_a_save_replaced_meanwhile()
+    {
+        var id = await store.CreateAsync("Old name", null, "neutral", new JsonObject { ["v"] = 1 });
+        Task? save = null;
+        var savedInside = false;
+        store.AfterChangeRead = async () =>
+        {
+            store.AfterChangeRead = null;
+            // The rename has read the design (draft v1). A save of draft v2 comes now.
+            save = store.SaveAsync(id, new JsonObject { ["v"] = 2 });
+            savedInside = await Task.WhenAny(save, Task.Delay(500, Ct)) == save;
+        };
+
+        await store.RenameAsync(id, "New name", null).WaitAsync(Wait, Ct);
+        await save!.WaitAsync(Wait, Ct);
+
+        var d = await store.GetAsync(id);
+        Assert.Equal("New name", d.Name);
+        Assert.Equal(2, d.Draft["v"]!.GetValue<int>());                // had the save landed inside, the rename wrote v1 back
+        Assert.False(savedInside, "a save finished between the rename's read and its write");
+    }
+
+    [Fact(Timeout = 15_000)]
+    public async Task A_save_cannot_bring_back_a_design_deleted_meanwhile()
+    {
+        var id = await store.CreateAsync("A", null, "neutral", new JsonObject());
+        Task? delete = null;
+        var deletedInside = false;
+        store.AfterChangeRead = async () =>
+        {
+            store.AfterChangeRead = null;
+            delete = store.DeleteAsync(id);                              // the save has read the design
+            deletedInside = await Task.WhenAny(delete, Task.Delay(500, Ct)) == delete;
+        };
+
+        await store.SaveAsync(id, new JsonObject { ["v"] = 2 }).WaitAsync(Wait, Ct);
+        await delete!.WaitAsync(Wait, Ct);
+
+        Assert.False(File.Exists(DesignFile(id)), "the save wrote back a design deleted meanwhile");
+        Assert.Equal(404, (await Assert.ThrowsAsync<StoreException>(() => store.GetAsync(id))).Status);
+        Assert.False(deletedInside, "a delete finished between the save's read and its write");
+    }
+
+    [Fact(Timeout = 15_000)]
+    public async Task A_delete_cannot_remove_the_media_of_a_copy_being_made()
+    {
+        var m = await Upload();
+        Age(m, TimeSpan.FromDays(2));
+        var source = await store.CreateAsync("Source", null, "neutral", DraftUsing(m));
+        Task? delete = null;
+        var deletedInside = false;
+        store.AfterChangeRead = async () =>
+        {
+            store.AfterChangeRead = null;
+            // The duplicate has read the source. Deleting it now would leave m used by nobody yet.
+            delete = store.DeleteAsync(source);
+            deletedInside = await Task.WhenAny(delete, Task.Delay(500, Ct)) == delete;
+        };
+
+        var copy = await store.DuplicateAsync(source, "Copy").WaitAsync(Wait, Ct);
+        await delete!.WaitAsync(Wait, Ct);
+
+        Assert.False(File.Exists(DesignFile(source)));
+        Assert.NotNull(await store.MediaInfoAsync(m));                  // the copy uses it, so the delete kept it
+        Assert.True(File.Exists(store.MediaPath(m)));
+        Assert.NotNull((await store.FileAsync(copy))["media"]![m.ToString()]);
+        Assert.False(deletedInside, "a delete finished between the duplicate's read and its write");
+    }
+
+    [Fact]
+    public async Task A_save_rename_or_duplicate_of_a_deleted_design_is_a_404_and_writes_nothing()
+    {
+        var id = await store.CreateAsync("A", null, "neutral", new JsonObject());
+        await store.DeleteAsync(id);
+
+        Assert.Equal(404, (await Assert.ThrowsAsync<StoreException>(() => store.SaveAsync(id, new JsonObject()))).Status);
+        Assert.Equal(404, (await Assert.ThrowsAsync<StoreException>(() => store.RenameAsync(id, "B", null))).Status);
+        Assert.Equal(404, (await Assert.ThrowsAsync<StoreException>(() => store.DuplicateAsync(id, "C"))).Status);
+        Assert.Empty(Directory.EnumerateFiles(Path.Combine(dir.Path, "designs")));
+    }
 }

@@ -74,6 +74,9 @@ public class DesignStore
 
     /// <summary>Tests only: runs in FileAsync after the media files are opened and the gate is released, before they are read.</summary>
     internal Func<Task>? BeforeFileRead { get; set; }
+
+    /// <summary>Tests only: runs in a save, rename or duplicate, under the gate, after the design is read and before the write.</summary>
+    internal Func<Task>? AfterChangeRead { get; set; }
     private readonly ILogger logger;
 
     /// <param name="root">The folder that holds designs/ and media/.</param>
@@ -106,8 +109,9 @@ public class DesignStore
         return rows.OrderByDescending(r => r.UpdatedAtUtc).ToList();
     }
 
-    public async Task<Design> GetAsync(Guid id) =>
-        await ReadAsync(DesignPath(id)) ?? throw new StoreException("This design does not exist.", 404);
+    public async Task<Design> GetAsync(Guid id) => await ReadAsync(DesignPath(id)) ?? throw NoSuchDesign();
+
+    private static StoreException NoSuchDesign() => new("This design does not exist.", 404);
 
     public async Task<Guid> CreateAsync(string? name, string? description, string? preset, JsonObject? draft)
     {
@@ -119,25 +123,41 @@ public class DesignStore
 
     public async Task<DateTime> SaveAsync(Guid id, JsonObject? draft)
     {
-        var d = await GetAsync(id);
-        var next = d with { Draft = draft ?? throw new StoreException("The design's settings are missing."), UpdatedAtUtc = DateTime.UtcNow };
-        await WriteAsync(next);
+        var next = await ChangeAsync(id, d =>
+            d with { Draft = draft ?? throw new StoreException("The design's settings are missing."), UpdatedAtUtc = DateTime.UtcNow });
         return next.UpdatedAtUtc;
     }
 
-    public async Task RenameAsync(Guid id, string? name, string? description)
-    {
-        var d = await GetAsync(id);
-        await WriteAsync(d with { Name = CleanName(name), Description = CleanDescription(description), UpdatedAtUtc = DateTime.UtcNow });
-    }
+    public async Task RenameAsync(Guid id, string? name, string? description) =>
+        await ChangeAsync(id, d => d with { Name = CleanName(name), Description = CleanDescription(description), UpdatedAtUtc = DateTime.UtcNow });
 
     public async Task<Guid> DuplicateAsync(Guid id, string? name)
     {
-        var d = await GetAsync(id);
-        var copy = d with { Id = Guid.NewGuid(), Name = CleanName(name), CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow,
-            Draft = (JsonObject)d.Draft.DeepClone() };
-        await WriteAsync(copy);
+        var copy = await ChangeAsync(id, d => d with { Id = Guid.NewGuid(), Name = CleanName(name), CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow, Draft = (JsonObject)d.Draft.DeepClone() });
         return copy.Id;
+    }
+
+    /// <summary>
+    /// Reads a design, makes the next version with <paramref name="change"/> and writes it (over the
+    /// design, or as a new file for a copy) under one hold of the gate, so no save, rename or delete
+    /// lands between the read and the write: a rename cannot put back the draft a save just replaced,
+    /// a save cannot bring back a design deleted meanwhile, and a delete cannot remove the media of a
+    /// copy being made. A design already deleted is the usual 404. Inside, only the unlocked reader
+    /// and writer are called (the gate is not re-entrant).
+    /// </summary>
+    private async Task<Design> ChangeAsync(Guid id, Func<Design, Design> change)
+    {
+        await gate.WaitAsync();
+        try
+        {
+            var d = await ReadUnlockedAsync(DesignPath(id)) ?? throw NoSuchDesign();
+            if (AfterChangeRead is { } afterRead) await afterRead();
+            var next = change(d);
+            await WriteUnlockedAsync(next);
+            return next;
+        }
+        finally { gate.Release(); }
     }
 
     /// <summary>Deletes a design, and the media no other design uses (once older than the grace period).</summary>
@@ -347,9 +367,12 @@ public class DesignStore
     private async Task WriteAsync(Design d)
     {
         await gate.WaitAsync();
-        try { await WriteAtomicAsync(DesignPath(d.Id), JsonSerializer.SerializeToUtf8Bytes(d, Json)); }
+        try { await WriteUnlockedAsync(d); }
         finally { gate.Release(); }
     }
+
+    /// <summary>One design file, written without taking the gate; call it inside the gate.</summary>
+    private Task WriteUnlockedAsync(Design d) => WriteAtomicAsync(DesignPath(d.Id), JsonSerializer.SerializeToUtf8Bytes(d, Json));
 
     private static async Task WriteAtomicAsync(string path, byte[] bytes)
     {
