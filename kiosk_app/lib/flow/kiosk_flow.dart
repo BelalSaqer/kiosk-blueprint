@@ -109,6 +109,10 @@ class KioskFlow extends ChangeNotifier {
   Set<String> get addOnsPicked => UnmodifiableSetView(_addOnsPicked);
   final Set<String> _addOnsPicked = {};
 
+  /// The product the add-ons pop-up is offering them with (the phone names it).
+  Product? get addOnsFor => _addOnsFor;
+  Product? _addOnsFor;
+
   // Café
   CustomiseState? get customise => _customise.state;
 
@@ -386,6 +390,7 @@ class KioskFlow extends ChangeNotifier {
     cart.add(_productLine(p));
     if (!restaurantAddOnIds.contains(p.id)) {
       _addOnsOpen = true;
+      _addOnsFor = p;
       _addOnsPicked.clear();
       _addOnsLeft = _seconds('userScreens.menu.addOnsSeconds');
     }

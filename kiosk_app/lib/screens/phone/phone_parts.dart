@@ -37,6 +37,7 @@ class PhoneButton extends StatelessWidget {
     this.kind = PhoneButtonKind.primary,
     this.trailing,
     this.expand = true,
+    this.minHeight,
   });
   final String label;
   final VoidCallback? onTap;
@@ -45,6 +46,9 @@ class PhoneButton extends StatelessWidget {
 
   /// Full width (else as wide as its label).
   final bool expand;
+
+  /// The least height (default max(1.9 em, tap); never under tap).
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -59,17 +63,17 @@ class PhoneButton extends StatelessWidget {
       label,
       maxLines: 2,
       textAlign: TextAlign.center,
-      style: pf(kx, .55.em, w: FontWeight.w800, c: ink, height: 1.15),
+      style: pf(kx, .55.em, w: kind == PhoneButtonKind.outline ? FontWeight.w700 : FontWeight.w800, c: ink, height: 1.15),
     );
     return Tap(
       onTap: onTap,
       child: Container(
-        constraints: BoxConstraints(minHeight: math.max(1.9.em, kTap(context))),
+        constraints: BoxConstraints(minHeight: math.max(minHeight ?? 1.9.em, kTap(context))),
         padding: EdgeInsets.symmetric(horizontal: .9.em, vertical: .2.em),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(999),
-          border: kind == PhoneButtonKind.outline ? Border.all(width: .06.em, color: p.border) : null,
+          border: kind == PhoneButtonKind.outline ? Border.all(width: .06.em, color: p.secondary) : null,
         ),
         child: Row(
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -403,4 +407,12 @@ class PhoneLangSwitch extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [item(false), item(true)]),
     );
   }
+}
+
+/// "3 items", in Arabic with its number forms (صنف واحد، صنفان، ٣ أصناف، ١١ صنفًا).
+String phoneItems(Kx kx, int n) {
+  if (kx.isEnglish) return n == 1 ? '1 item' : '$n items';
+  if (n == 1) return 'صنف واحد';
+  if (n == 2) return 'صنفان';
+  return '${kx.number(n)} ${n <= 10 ? 'أصناف' : 'صنفًا'}';
 }

@@ -279,4 +279,95 @@ void main() {
       expect(flow.cart.count, 1);
     });
   });
+
+  group('the add-ons sheet', () {
+    testWidgets('names what it goes with; a tap ticks, "Add to order" adds the ticked', (tester) async {
+      final flow = await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      await tapKey(tester, 'add-classic');
+      expect(flow.addOnsOpen, isTrue);
+      expect(find.text('Popular with the Classic burger'), findsOneWidget);
+      await tapKey(tester, 'addon-fries');
+      await tapKey(tester, 'addon-sundae');
+      await tapKey(tester, 'addon-sundae');
+      expect(flow.addOnsPicked, {'fries'});
+      for (final k in ['addon-fries', 'addons-add', 'addons-skip']) {
+        final r = tester.getRect(find.byKey(ValueKey(k)));
+        expect(r.height, greaterThanOrEqualTo(48), reason: k);
+      }
+      await tapKey(tester, 'addons-add');
+      expect(flow.addOnsOpen, isFalse);
+      expect(flow.cart.lines.map((l) => l.key), ['classic', 'fries']);
+    });
+
+    testWidgets('"No, thanks" adds nothing more', (tester) async {
+      final flow = await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      await tapKey(tester, 'add-classic');
+      await tapKey(tester, 'addon-drink');
+      await tapKey(tester, 'addons-skip');
+      expect(flow.addOnsOpen, isFalse);
+      expect(flow.cart.count, 1);
+    });
+  });
+
+  group('the cart', () {
+    Future<KioskFlow> cartWithTwo(WidgetTester tester) async {
+      final flow = await phoneKiosk(tester);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('classic'));
+      flow.skipAddOns();
+      flow.addProduct(productById('fries'));
+      await tester.pump();
+      await tapKey(tester, 'review-order');
+      expect(flow.screen, KScreen.cart);
+      return flow;
+    }
+
+    testWidgets('− and + change the quantity; Remove takes the line out', (tester) async {
+      final flow = await cartWithTwo(tester);
+      expect(find.text('2 items'), findsOneWidget);
+      await tapKey(tester, 'plus-0');
+      expect(flow.cart.lines[0].qty, 2);
+      expect(find.text('3 items'), findsOneWidget);
+      await tapKey(tester, 'minus-0');
+      expect(flow.cart.lines[0].qty, 1);
+      await tapKey(tester, 'remove-1');
+      expect(flow.cart.lines.map((l) => l.key), ['classic']);
+      for (final k in ['plus-0', 'minus-0', 'remove-0', 'checkout', 'back-to-menu', 'cart-close']) {
+        final r = tester.getRect(find.byKey(ValueKey(k)));
+        expect(r.height, greaterThanOrEqualTo(48), reason: k);
+        expect(r.width, greaterThanOrEqualTo(48), reason: k);
+      }
+    });
+
+    testWidgets('the chevron and "Back to menu" close it; "Continue to payment" goes on', (tester) async {
+      final flow = await cartWithTwo(tester);
+      await tapKey(tester, 'cart-close');
+      expect(flow.screen, KScreen.menu);
+      await tapKey(tester, 'review-order');
+      await tapKey(tester, 'back-to-menu');
+      expect(flow.screen, KScreen.menu);
+      await tapKey(tester, 'review-order');
+      await tapKey(tester, 'checkout');
+      expect(flow.screen, KScreen.payment);
+      expect(flow.cart.count, 2);
+    });
+
+    for (final english in const [true, false]) {
+      testWidgets('360, ${english ? 'EN' : 'AR'}: "Continue to payment" fits on one line', (tester) async {
+        final flow = await showKiosk(tester, Preset.restaurant);
+        tester.view.physicalSize = const Size(360, 780);
+        flow.setLanguage(english);
+        flow.start(OrderType.dineIn);
+        flow.addProduct(productById('fries'));
+        flow.openCart();
+        await tester.pump();
+        final label = find.descendant(of: find.byKey(const ValueKey('checkout')), matching: find.byType(Text)).first;
+        final style = tester.widget<Text>(label).style!;
+        expect(tester.getRect(label).height, lessThan(style.fontSize! * 0.65 * 2), reason: 'one line');
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }
