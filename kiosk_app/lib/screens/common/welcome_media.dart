@@ -1,12 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../design/kiosk_design.dart';
 import '../../design/kiosk_look.dart';
+import '../../platform/host.dart';
 
 /// The welcome screen's uploaded pictures and videos for the shown language,
 /// as the design's media mode picks them (empty for posters or none).
@@ -21,21 +20,6 @@ List<DesignMedia> welcomeMediaFor(Kx kx) {
     _ => all,
   };
   return picked.isEmpty ? all : picked;
-}
-
-/// Videos are played from files: each is written once to the temp folder.
-class VideoFiles {
-  static final Map<String, Future<File>> _files = {};
-
-  static Future<File> of(DesignMedia m) => _files[m.id] ??= _write(m);
-
-  static Future<File> _write(DesignMedia m) async {
-    final dir = Directory('${(await getTemporaryDirectory()).path}${Platform.pathSeparator}kiosk-media');
-    if (!await dir.exists()) await dir.create(recursive: true);
-    final f = File('${dir.path}${Platform.pathSeparator}${m.id}.${m.extension}');
-    if (!await f.exists() || await f.length() != m.bytes.length) await f.writeAsBytes(m.bytes, flush: true);
-    return f;
-  }
 }
 
 /// When a playing video gives way to the next file: at its end, on a player
@@ -82,7 +66,8 @@ class WelcomeMedia extends StatefulWidget {
 class _WelcomeMediaState extends State<WelcomeMedia> {
   int _index = 0;
   Timer? _timer;
-  VideoPlayerController? _video;
+  HostVideo? _held;
+  VideoPlayerController? get _video => _held?.controller;
   int _run = 0;
 
   @override
@@ -103,11 +88,11 @@ class _WelcomeMediaState extends State<WelcomeMedia> {
   void _stop() {
     _timer?.cancel();
     _timer = null;
-    final v = _video;
-    _video = null;
-    if (v != null) {
-      v.removeListener(_onVideo);
-      unawaited(v.dispose());
+    final held = _held;
+    _held = null;
+    if (held != null) {
+      held.controller.removeListener(_onVideo);
+      unawaited(held.dispose());
     }
   }
 
@@ -134,17 +119,25 @@ class _WelcomeMediaState extends State<WelcomeMedia> {
   Future<void> _play(DesignMedia m, int run) async {
     final alone = widget.items.length == 1;
     try {
-      final file = await VideoFiles.of(m);
-      if (run != _run || !mounted) return;
-      final c = VideoPlayerController.file(file, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
-      await c.initialize();
+      final held = await host.video(m);
       if (run != _run || !mounted) {
-        unawaited(c.dispose());
+        unawaited(held.dispose());
+        return;
+      }
+      final c = held.controller;
+      try {
+        await c.initialize();
+      } catch (_) {
+        unawaited(held.dispose());
+        rethrow;
+      }
+      if (run != _run || !mounted) {
+        unawaited(held.dispose());
         return;
       }
       await c.setVolume(0);
       await c.setLooping(alone);
-      _video = c;
+      _held = held;
       c.addListener(_onVideo);
       await c.play();
       if (!alone) {

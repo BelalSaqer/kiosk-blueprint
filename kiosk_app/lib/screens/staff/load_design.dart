@@ -8,6 +8,7 @@ import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import '../../platform/host.dart';
 import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -87,6 +88,28 @@ class _LoadDesignState extends State<LoadDesign> {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final rows = _rows;
+    // In a browser there is no design server to reach: say so, and offer the built-in designs.
+    if (!host.serverDesigns) {
+      return OpsPage(
+        title: kx.L('تحميل تصميم', 'Load a design'),
+        subtitle: kx.L('من خادم مصمم الكشك', 'From the kiosk designer server'),
+        actions: [OpsButton(label: kx.L('رجوع', 'Back'), main: true, onTap: () => widget.flow.openStaff(KScreen.staffMenu))],
+        children: [
+          OpsStrip(
+            kx.L(
+              'تحميل تصميم من الخادم غير متاح في العرض التجريبي على الويب. استخدم تصميم بداية مدمجاً بدلاً منه.',
+              "Loading a design from a server isn't available in the web demo. Use a built-in starting design instead.",
+            ),
+            kind: 'note',
+          ),
+          OpsButton(
+            key: const ValueKey('load-builtins'),
+            label: kx.L('تصميم بداية مدمج', 'Use a built-in starting design'),
+            onTap: () => widget.flow.openStaff(KScreen.builtIns),
+          ),
+        ],
+      );
+    }
     return OpsPage(
       title: kx.L('تحميل تصميم', 'Load a design'),
       subtitle: kx.L('من خادم مصمم الكشك', 'From the kiosk designer server'),

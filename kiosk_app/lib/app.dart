@@ -7,6 +7,7 @@ import 'design/catalog.dart';
 import 'design/design_source.dart';
 import 'design/kiosk_look.dart';
 import 'flow/kiosk_flow.dart';
+import 'platform/host.dart';
 import 'screens/kiosk_shell.dart';
 
 /// The kiosk app: reads the catalog and its own settings, picks the design
@@ -14,7 +15,7 @@ import 'screens/kiosk_shell.dart';
 class KioskApp extends StatefulWidget {
   const KioskApp({super.key, this.store, this.catalogJson, this.onlineFonts = true});
 
-  /// Where settings and the cached design are kept (the app support folder by default).
+  /// Where settings and the cached design are kept (the platform's store by default).
   final LocalStore? store;
 
   /// The catalog's JSON (assets/catalog.json by default).
@@ -41,7 +42,7 @@ class _KioskAppState extends State<KioskApp> {
   Future<KioskFlow> _start() async {
     final raw = widget.catalogJson ?? await rootBundle.loadString('assets/catalog.json');
     final catalog = Catalog.fromJson(jsonDecode(raw) as Map<String, Object?>);
-    final store = widget.store ?? FileStore();
+    final store = widget.store ?? host.createStore();
     final settings = KioskSettings(store);
     await settings.load();
     final library = DesignLibrary(catalog: catalog, store: store, settings: settings);

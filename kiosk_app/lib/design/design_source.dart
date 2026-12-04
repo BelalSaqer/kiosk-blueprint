@@ -1,49 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
 
 import 'catalog.dart';
 import 'kiosk_design.dart';
 
 // ── Local files ──────────────────────────────────────────────────────────
 
-/// Small named text files kept by the kiosk (settings, the cached design).
+/// Small named text files kept by the kiosk (settings, the cached design):
+/// files on a device (file_store.dart), localStorage in a browser
+/// (browser_store.dart); the platform's [KioskHost.createStore] picks.
 abstract class LocalStore {
   Future<String?> read(String name);
   Future<void> write(String name, String content);
-}
-
-/// Files in the app support folder.
-class FileStore implements LocalStore {
-  Directory? _dir;
-
-  Future<Directory> _folder() async {
-    final d = _dir ??= await getApplicationSupportDirectory();
-    if (!await d.exists()) await d.create(recursive: true);
-    return d;
-  }
-
-  @override
-  Future<String?> read(String name) async {
-    try {
-      final f = File('${(await _folder()).path}${Platform.pathSeparator}$name');
-      return await f.exists() ? await f.readAsString() : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  @override
-  Future<void> write(String name, String content) async {
-    final f = File('${(await _folder()).path}${Platform.pathSeparator}$name');
-    final tmp = File('${f.path}.tmp');
-    await tmp.writeAsString(content, flush: true);
-    if (await f.exists()) await f.delete();
-    await tmp.rename(f.path);
-  }
 }
 
 /// Files in memory only (tests).

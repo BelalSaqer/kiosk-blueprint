@@ -1,0 +1,71 @@
+// The platform host: on a device (the VM here) it keeps files and reaches the
+// design server; a host without the server (the web demo's) makes the staff's
+// "Load a design" page say so and offer the built-in designs, and a host that
+// can't close the app leaves "Close the app" out of the staff menu.
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_app/design/catalog.dart';
+import 'package:kiosk_app/design/design_source.dart';
+import 'package:kiosk_app/design/file_store.dart';
+import 'package:kiosk_app/design/kiosk_design.dart';
+import 'package:kiosk_app/flow/kiosk_flow.dart';
+import 'package:kiosk_app/platform/host.dart';
+import 'package:kiosk_app/platform/host_io.dart';
+
+import 'support/flow_harness.dart';
+
+/// A browser-like host: no design server, no app to close.
+class _NoServerHost implements KioskHost {
+  final _io = IoHost();
+  @override
+  bool get isAndroid => false;
+  @override
+  bool get canCloseApp => false;
+  @override
+  void closeApp() {}
+  @override
+  bool get serverDesigns => false;
+  @override
+  LocalStore createStore() => MemoryStore();
+  @override
+  Future<HostVideo> video(DesignMedia m) => _io.video(m);
+}
+
+void useHost(KioskHost h) {
+  final saved = host;
+  addTearDown(() => host = saved);
+  host = h;
+}
+
+void main() {
+  test('a device keeps its files in the app folder and can reach the design server', () {
+    expect(host, isA<IoHost>());
+    expect(host.serverDesigns, isTrue);
+    expect(host.isAndroid, isFalse);
+    expect(host.createStore(), isA<FileStore>());
+  });
+
+  testWidgets('no design server: "Load a design" says so and leads to the built-in designs', (tester) async {
+    useHost(_NoServerHost());
+    final flow = await showKiosk(tester, Preset.restaurant);
+    flow.setLanguage(true);
+    flow.openStaff(KScreen.loadDesign);
+    await tester.pump();
+    expect(find.textContaining("isn't available in the web demo"), findsOneWidget);
+    expect(find.byKey(const ValueKey('server-url')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('load-builtins')));
+    await tester.pump();
+    expect(flow.screen, KScreen.builtIns);
+  });
+
+  testWidgets('no app to close: the staff menu leaves "Close the app" out', (tester) async {
+    useHost(_NoServerHost());
+    final flow = await showKiosk(tester, Preset.restaurant);
+    flow.openStaff(KScreen.staffMenu);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('menu-close')), findsNothing);
+    expect(find.byKey(const ValueKey('menu-load')), findsOneWidget);
+  });
+}

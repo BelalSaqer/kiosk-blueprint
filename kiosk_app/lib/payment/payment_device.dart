@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:io';
+
+import '../platform/host.dart';
 
 /// How a card payment ended.
 enum PaymentResult { approved, declined, timeout }
@@ -56,4 +57,4 @@ PaymentDevice? paymentDeviceFor(String provider, {required bool android}) => swi
 /// What the kiosk uses to choose its reader, and whether it runs on Android.
 /// Tests replace them; the app keeps these defaults.
 PaymentDevice? Function(String provider, {required bool android}) choosePaymentDevice = paymentDeviceFor;
-bool Function() runsOnAndroid = () => Platform.isAndroid;
+bool Function() runsOnAndroid = () => host.isAndroid;

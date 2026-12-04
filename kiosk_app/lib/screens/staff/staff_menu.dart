@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_design.dart';
@@ -7,6 +5,7 @@ import '../../design/kiosk_look.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import '../../platform/host.dart';
 import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -14,8 +13,6 @@ import '../../design/kiosk_type.dart';
 class StaffMenu extends StatelessWidget {
   const StaffMenu({super.key, required this.flow});
   final KioskFlow flow;
-
-  static bool get desktop => Platform.isWindows || Platform.isLinux || Platform.isMacOS;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +28,7 @@ class StaffMenu extends StatelessWidget {
       ('menu-load', '⬇', kx.L('تحميل تصميم من الخادم', 'Load a design from the server'), () => flow.openStaff(KScreen.loadDesign)),
       ('menu-builtin', '🎨', kx.L('تصميم بداية مدمج', 'Use a built-in starting design'), () => flow.openStaff(KScreen.builtIns)),
       ('menu-pin', '🔑', kx.L('تغيير الرقم السري', 'Change PIN'), () => flow.openStaff(KScreen.changePin)),
-      if (desktop) ('menu-close', '⏻', kx.L('إغلاق التطبيق', 'Close the app'), () => exit(0)),
+      if (host.canCloseApp) ('menu-close', '⏻', kx.L('إغلاق التطبيق', 'Close the app'), host.closeApp),
       ('menu-back', '↩', kx.L('العودة إلى الكشك', 'Back to the kiosk'), flow.closeStaff),
     ];
     final f = KFrameScope.of(context);
