@@ -226,7 +226,8 @@ class KioskFlow extends ChangeNotifier {
       changed = true;
     }
 
-    if (_addOnsOpen) {
+    // On a phone the suggestion waits for the guest (see [tableOrdering]).
+    if (_addOnsOpen && !tableOrdering) {
       _addOnsLeft--;
       if (_addOnsLeft <= 0) _addOnsOpen = false;
       changed = true;

@@ -1,7 +1,8 @@
 // The phone's add-ons sheet (the mockup's KCustomise): from 6 % of the height,
-// the handle, 🔥 and the countdown ring, "Complete your order?", what it goes
-// with, a row per add-on (art strip, name, calories, price, + / ✓) and the two
-// buttons stacked at the bottom.
+// the handle, 🔥, "Complete your order?", that the item is already in the order,
+// a row per add-on (art strip, name, calories, price, + / ✓) and the two
+// buttons stacked at the bottom. No countdown: nothing runs out on a phone
+// (KioskFlow.tableOrdering), so the sheet waits for the guest.
 
 import 'package:flutter/widgets.dart';
 
@@ -23,7 +24,6 @@ class PhoneAddOns extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final f = KFrameScope.of(context);
-    final ring = 1.2.em;
     final withWhat = flow.addOnsFor?.name.pick(kx.isEnglish);
     return Positioned(
       top: f.canvas.height * .06,
@@ -48,26 +48,7 @@ class PhoneAddOns extends StatelessWidget {
               ),
             ),
             SizedBox(height: .5.em),
-            Row(
-              children: [
-                SizedBox(width: ring),
-                Expanded(child: Center(child: Emoji('🔥', .9.em))),
-                Container(
-                  key: const ValueKey('addons-timer'),
-                  width: ring,
-                  height: ring,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(width: .08.em, color: p.accent),
-                  ),
-                  child: Text(
-                    kx.number(flow.addOnsLeft),
-                    style: pf(kx, .45.em, w: FontWeight.w800, c: p.text, font: KFont.latin, height: 1),
-                  ),
-                ),
-              ],
-            ),
+            Center(child: Emoji('🔥', .9.em)),
             SizedBox(height: .5.em),
             Text(
               kx.t('userScreens.addOns.title'),
@@ -78,7 +59,8 @@ class PhoneAddOns extends StatelessWidget {
             if (withWhat != null) ...[
               SizedBox(height: .5.em),
               Text(
-                kx.L('الأكثر طلبًا مع $withWhat', 'Popular with the $withWhat'),
+                // The item is in the order already: "No, thanks" keeps it.
+                kx.L('$withWhat في طلبك. تضيف معه شيئًا؟', '$withWhat is in your order. Add something with it?'),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 style: pf(kx, .45.em, c: p.textMuted),

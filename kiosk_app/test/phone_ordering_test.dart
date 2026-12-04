@@ -299,7 +299,8 @@ void main() {
       await tapKey(tester, 'type-dineIn');
       await tapKey(tester, 'add-classic');
       expect(flow.addOnsOpen, isTrue);
-      expect(find.text('Popular with the Classic burger'), findsOneWidget);
+      expect(find.text('Classic burger is in your order. Add something with it?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('addons-timer')), findsNothing, reason: 'no countdown on a phone');
       await tapKey(tester, 'addon-fries');
       await tapKey(tester, 'addon-sundae');
       await tapKey(tester, 'addon-sundae');
@@ -311,6 +312,17 @@ void main() {
       await tapKey(tester, 'addons-add');
       expect(flow.addOnsOpen, isFalse);
       expect(flow.cart.lines.map((l) => l.key), ['classic', 'fries']);
+    });
+
+    testWidgets('the sheet waits for the guest: no countdown, it never closes on its own', (tester) async {
+      final flow = await phoneKiosk(tester);
+      flow.setLanguage(false);
+      await tapKey(tester, 'type-dineIn');
+      await tapKey(tester, 'add-classic');
+      expect(find.text('برجر كلاسيك في طلبك. تضيف معه شيئًا؟'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 120));
+      expect(flow.addOnsOpen, isTrue);
+      expect(flow.cart.count, 1);
     });
 
     testWidgets('"No, thanks" adds nothing more', (tester) async {
