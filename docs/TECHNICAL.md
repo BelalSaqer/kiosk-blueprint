@@ -646,12 +646,13 @@ kiosk_app/
 │   ├── payment/payment_device.dart   the payment plug-in point (demo reader)
 │   ├── screens/
 │   │   ├── kiosk_shell.dart       the scaled canvas
+│   │   ├── kiosk_layout.dart      KLayout, KFrame, kFrameFor: the canvas for the window
 │   │   ├── restaurant/   welcome, menu, add-ons and cart overlays, payment, confirmation
 │   │   ├── cafe/         welcome, menu, customise, cart, payment, confirmation
 │   │   ├── common/       the on-screen receipt, the welcome media player
 │   │   └── staff/        PIN, staff menu, status, load a design, built-ins, change PIN
 │   └── widgets/kiosk_widgets.dart
-└── test/   13 files (section 6), with support/flow_harness.dart
+└── test/   14 files and goldens/ (section 6), with support/flow_harness.dart
 ```
 
 ### 5.2 How it gets a design
@@ -849,12 +850,13 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | Designer (Vitest) | 563 in 21 files | `cd designer && npm test` |
 | Designer layers | 73 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 135 in 13 files | `cd kiosk_app && flutter test` |
+| Kiosk app (flutter_test) | 144 in 14 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 11 screens in 8 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` |
 | Server (format) | formatted, no analyzer warnings | `dotnet format server/KioskDesigner.Server.csproj --verify-no-changes` (and the tests' project) |
 
-CI runs all of these on every push and pull request to `main` (section 7).
+CI runs all of these but the goldens on every push and pull request to `main` (section 7).
 
 **Designer** (`designer/src/app/designer/**/*.spec.ts`):
 
@@ -883,7 +885,9 @@ CI runs all of these on every push and pull request to `main` (section 7).
 | `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 12 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design |
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
+| `kiosk_layout_test.dart` | 9 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; the shell hands its frame to the screens |
 | `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00 |
+| `goldens/kiosk_goldens_test.dart` (tag `golden`, local only) | 8 | The portrait kiosk at 1080×1920 pixel for pixel: restaurant welcome and menu (English and Arabic), add-ons, cart, payment, confirmation; café menu and size step; staff status. Real faces from `goldens/fonts/` (OFL); the clock is held still |
 
 **Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file; a save, rename or duplicate reads and writes under one hold; corrupt media details), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file or unreadable details), `WriteRuleTests.cs` (the three write checks).
 
@@ -947,7 +951,7 @@ The three commits that only reformatted the code are listed in `.git-blame-ignor
 | Job | Steps | Pinned to |
 | --- | --- | --- |
 | designer | `npm ci`, `format:check`, `lint`, `npm test`, `check:layers`, `tsc` for the app and the specs | Node 24.14.1; npm cache |
-| kiosk | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test` | Flutter 3.50.0 (stable); SDK and pub cache |
+| kiosk | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test --exclude-tags golden` | Flutter 3.50.0 (stable); SDK and pub cache |
 | server | `dotnet format --verify-no-changes` for both projects, `dotnet test` | .NET SDK 10.0.403; NuGet cache on `server.Tests/packages.lock.json` |
 
 The actions are pinned to exact versions (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `actions/setup-dotnet` v6.1.0, `subosito/flutter-action` v2.23.0). Without an SDK version in `global.json`, `dotnet` uses the newest SDK on the runner, preinstalled ones included, as `setup-dotnet`'s README warns under its usage example ([README, v6.1.0](https://github.com/actions/setup-dotnet/blob/v6.1.0/README.md)); so the server job writes the pinned version into its copy of `global.json`, keeping the test runner setting there.

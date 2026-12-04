@@ -113,11 +113,12 @@ npx http-server dist/demo -p 8080    # or any static file server
 | Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 135 in 13 files | `cd kiosk_app && flutter test` |
+| Kiosk app (flutter_test) | 144 in 14 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 11 screens in 8 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
 
-The kiosk's flow tests run on a fake clock, so every countdown is checked to the second. CI ([`ci.yml`](.github/workflows/ci.yml)) runs every row of this table, and the kiosk's and the server's format checks, on each push and pull request to `main`. More in [Testing](docs/TECHNICAL.md#6-testing).
+The kiosk's flow tests run on a fake clock, so every countdown is checked to the second. CI ([`ci.yml`](.github/workflows/ci.yml)) runs every row of this table but the goldens, and the kiosk's and the server's format checks, on each push and pull request to `main`. More in [Testing](docs/TECHNICAL.md#6-testing).
 
 ## Contributing
 
@@ -128,6 +129,16 @@ Format and check before a commit; CI runs the same checks on every push. Lines a
 | Designer | `npm run format` | `npm run format:check`, `npm run lint` |
 | Kiosk app | `dart format lib test` | `dart format --set-exit-if-changed lib test`, `flutter analyze` |
 | Server | `dotnet format server` and `dotnet format server.Tests` | `dotnet format <project> --verify-no-changes` |
+
+**Kiosk golden images.** `kiosk_app/test/goldens/` holds the portrait kiosk at 1080×1920, screen by screen, tagged `golden`. CI skips them (`--exclude-tags golden`) because the pixels differ between platforms, so run them locally before a commit that touches the kiosk's screens:
+
+```
+cd kiosk_app
+flutter test --tags golden                   # compare with the images
+flutter test --tags golden --update-goldens  # redraw them after a deliberate change
+```
+
+Update the images only when a screen is meant to look different, look at every changed PNG before committing it, and say in the commit why they changed. They are drawn with the kiosk's real faces, static TTFs of Rubik, Almarai, Outfit and Bodoni Moda under the SIL Open Font License, kept in `test/goldens/fonts/`. Emoji have no face there and draw as boxes. They were made on Windows; on another platform, redraw them before comparing.
 
 The commits that only reformatted the code are listed in `.git-blame-ignore-revs`; to have `git blame` skip them, run once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 

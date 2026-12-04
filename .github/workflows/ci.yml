@@ -58,7 +58,8 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
-      - run: flutter test
+      # The golden images are run locally: pixels differ between platforms (README, Contributing).
+      - run: flutter test --exclude-tags golden
 
   server:
     name: Server (ASP.NET Core)
