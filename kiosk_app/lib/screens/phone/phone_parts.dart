@@ -311,7 +311,7 @@ class PhoneCartBar extends StatelessWidget {
           SizedBox(width: .4.em),
           PhoneButton(
             key: const ValueKey('review-order'),
-            label: kx.t('userScreens.menu.reviewOrder'),
+            label: kx.L('مراجعة الطلب', 'Review order'),
             expand: false,
             onTap: flow.openCart,
             trailing: PhoneIcon(PhoneIcons.forward, size: .55.em, color: p.onPrimary),
@@ -322,7 +322,7 @@ class PhoneCartBar extends StatelessWidget {
   }
 }
 
-/// The language switch: a pill per language ([short]: "EN" and "ع", for a header).
+/// The language switch: a pill per language; [short], one small pill naming the other language (a header).
 class PhoneLangSwitch extends StatelessWidget {
   const PhoneLangSwitch({super.key, required this.flow, this.short = false, this.onDark = false});
   final KioskFlow flow;
@@ -336,23 +336,53 @@ class PhoneLangSwitch extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final tap = kTap(context);
-    final fs = short ? .5.em : .46.em;
+    if (short) {
+      // One small pill naming the other language ("ع" in English, "EN" in Arabic).
+      final english = !kx.isEnglish;
+      return Tap(
+        key: const ValueKey('menu-lang'),
+        onTap: () => flow.setLanguage(english),
+        child: tapBox(
+          tap,
+          Container(
+            constraints: BoxConstraints(minWidth: 1.5.em, minHeight: 1.2.em),
+            padding: EdgeInsets.symmetric(horizontal: .3.em),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(width: .04.em, color: onDark ? const Color(0x66FFFFFF) : p.border),
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                english ? 'EN' : 'ع',
+                style: KioskFonts.style(
+                  english ? [kx.latinFace] : [kx.arabicFace],
+                  TextStyle(fontSize: .5.em, fontWeight: FontWeight.w700, color: onDark ? const Color(0xFFFFFFFF) : p.text, height: 1.2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final fs = .46.em;
     Widget item(bool english) {
       final on = kx.isEnglish == english;
       final ink = on ? (onDark ? p.secondary : p.onPrimary) : (onDark ? const Color(0xFFFFFFFF) : p.text);
       return Tap(
-        key: ValueKey(short ? (english ? 'menu-lang-en' : 'menu-lang-ar') : (english ? 'lang-en' : 'lang-ar')),
+        key: ValueKey(english ? 'lang-en' : 'lang-ar'),
         onTap: on ? null : () => flow.setLanguage(english),
         child: Container(
-          constraints: BoxConstraints(minHeight: tap, minWidth: short ? tap : 2.6.em),
+          constraints: BoxConstraints(minHeight: tap, minWidth: 2.6.em),
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(horizontal: short ? .2.em : .8 * fs),
+          padding: EdgeInsets.symmetric(horizontal: .8 * fs),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             color: on ? (onDark ? const Color(0xFFFFFFFF) : p.primary) : null,
           ),
           child: Text(
-            short ? (english ? 'EN' : 'ع') : (english ? 'English' : 'العربية'),
+            english ? 'English' : 'العربية',
             style: KioskFonts.style(
               english ? [kx.latinFace] : [kx.arabicFace],
               TextStyle(fontSize: fs, fontWeight: FontWeight.w700, color: ink, height: 1.2),
@@ -363,7 +393,6 @@ class PhoneLangSwitch extends StatelessWidget {
     }
 
     return Container(
-      key: short ? const ValueKey('menu-lang') : null,
       padding: EdgeInsets.all(.1.em),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),

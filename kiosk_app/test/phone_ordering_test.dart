@@ -49,6 +49,28 @@ int activeCategory(WidgetTester tester) {
 void main() {
   setUpAll(loadGoldenFonts);
 
+  group('the welcome', () {
+    for (final window in const [Size(390, 844), Size(360, 780)]) {
+      for (final english in const [true, false]) {
+        testWidgets('${window.width.toInt()}, ${english ? 'EN' : 'AR'}: the language switch is centred, "Staff (demo)" beside it', (
+          tester,
+        ) async {
+          final flow = await showKiosk(tester, Preset.restaurant);
+          tester.view.physicalSize = window;
+          flow.setLanguage(english);
+          await tester.pump();
+          final ar = tester.getRect(find.byKey(const ValueKey('lang-ar')));
+          final en = tester.getRect(find.byKey(const ValueKey('lang-en')));
+          final centre = (ar.expandToInclude(en)).center.dx;
+          expect((centre - window.width / 2).abs(), lessThan(1.5), reason: 'switch centre $centre');
+          final staff = tester.getRect(find.byKey(const ValueKey('staff-button')));
+          expect(staff.overlaps(ar.expandToInclude(en)), isFalse);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+
   group('timers', () {
     testWidgets('on a phone nothing runs out: no "Still there?", the confirmation stays', (tester) async {
       final flow = await phoneKiosk(tester);
@@ -191,6 +213,30 @@ void main() {
       expect(rowBottom, lessThan(bar), reason: 'the header collapsed');
     });
 
+    testWidgets('the last category can come up under the category row', (tester) async {
+      final flow = await phoneKiosk(tester);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      await tester.pump();
+      final last = restaurantCategories.length - 1;
+      await tapKey(tester, 'cat-$last');
+      await tester.pump(const Duration(milliseconds: 400));
+      final title = tester.getRect(find.byKey(ValueKey('section-$last')));
+      final rowBottom = tester.getRect(find.byKey(ValueKey('cat-$last'))).bottom;
+      expect(title.top, greaterThanOrEqualTo(rowBottom - 1));
+      expect(title.top, lessThan(rowBottom + 40));
+      expect(activeCategory(tester), last);
+    });
+
+    testWidgets("a card is the mockup's height (240 px at 390, within 10 px)", (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      final h = tester.getRect(find.byKey(const ValueKey('tile-classic'))).height;
+      // ignore: avoid_print
+      print('card height at 390: ${h.toStringAsFixed(1)} px');
+      expect((h - 240).abs(), lessThan(10));
+    });
+
     testWidgets('scrolling moves the active category and redraws the row only', (tester) async {
       await phoneKiosk(tester);
       await tapKey(tester, 'type-dineIn');
@@ -224,8 +270,11 @@ void main() {
       flow.start(OrderType.dineIn);
       flow.addProduct(productById('fries'));
       await tester.pump();
-      await tapKey(tester, 'menu-lang-ar');
+      expect(find.descendant(of: find.byKey(const ValueKey('menu-lang')), matching: find.text('ع')), findsOneWidget);
+      await tapKey(tester, 'menu-lang');
       expect(flow.isEnglish, isFalse);
+      expect(find.descendant(of: find.byKey(const ValueKey('menu-lang')), matching: find.text('EN')), findsOneWidget);
+      expect(tester.getRect(find.byKey(const ValueKey('menu-lang'))).width, greaterThanOrEqualTo(48));
       expect(flow.screen, KScreen.menu);
       expect(flow.cart.count, 1);
     });

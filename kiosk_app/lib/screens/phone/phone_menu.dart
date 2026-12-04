@@ -103,83 +103,90 @@ class _PhoneMenuState extends State<PhoneMenu> {
     final headMax = barH + 2.9.em;
     final catsH = math.max(2.em, tap) + .6.em;
     _pinned = barH + catsH;
-    final cardH = _cardHeight(kx, tap);
     final titleH = 1.15.em * 1.3;
     final gap = .45.em;
     double topPad(int c) => c == 0 ? .2.em : .6.em;
+    final canvasW = KFrameScope.of(context).canvas.width;
+    final textW = (canvasW - 1.2.em - gap) / 2 - .8.em - .08.em;
+    final lines = [for (var c = 0; c < restaurantCategories.length; c++) _nameLines(kx, productsIn(c), textW)];
+    final cardH = [for (final l in lines) _cardHeight(kx, tap, l)];
     final starts = <double>[];
     var at = headMax + catsH;
     for (var c = 0; c < restaurantCategories.length; c++) {
       starts.add(at);
       final rows = (productsIn(c).length / 2).ceil();
-      at += topPad(c) + titleH + gap + rows * cardH + math.max(0, rows - 1) * gap;
+      at += topPad(c) + titleH + gap + rows * cardH[c] + math.max(0, rows - 1) * gap;
     }
     _starts = starts;
+    final lastExtent = at - starts.last;
     return ColoredBox(
       color: p.background,
       child: Column(
         children: [
           Expanded(
-            child: CustomScrollView(
-              key: const ValueKey('phone-menu-list'),
-              controller: _scroll,
-              slivers: [
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _HeaderDelegate(flow: flow, kx: kx, min: barH, max: headMax),
-                ),
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _CatsDelegate(kx: kx, height: catsH, active: _active, onPick: _jump, tap: tap),
-                ),
-                for (var c = 0; c < restaurantCategories.length; c++)
-                  SliverMainAxisGroup(
-                    slivers: [
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(.6.em, topPad(c), .6.em, gap),
-                        sliver: SliverToBoxAdapter(
-                          child: SizedBox(
-                            height: titleH,
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  restaurantCategories[c].name.pick(kx.isEnglish),
-                                  key: ValueKey('section-$c'),
-                                  maxLines: 1,
-                                  style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
+            child: LayoutBuilder(
+              builder: (context, box) => CustomScrollView(
+                key: const ValueKey('phone-menu-list'),
+                controller: _scroll,
+                slivers: [
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _HeaderDelegate(flow: flow, kx: kx, min: barH, max: headMax),
+                  ),
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _CatsDelegate(kx: kx, height: catsH, active: _active, onPick: _jump, tap: tap),
+                  ),
+                  for (var c = 0; c < restaurantCategories.length; c++)
+                    SliverMainAxisGroup(
+                      slivers: [
+                        SliverPadding(
+                          padding: EdgeInsets.fromLTRB(.6.em, topPad(c), .6.em, gap),
+                          sliver: SliverToBoxAdapter(
+                            child: SizedBox(
+                              height: titleH,
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    restaurantCategories[c].name.pick(kx.isEnglish),
+                                    key: ValueKey('section-$c'),
+                                    maxLines: 1,
+                                    style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      SliverPadding(
-                        padding: EdgeInsets.symmetric(horizontal: .6.em),
-                        sliver: SliverGrid(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: gap,
-                            mainAxisSpacing: gap,
-                            mainAxisExtent: cardH,
+                        SliverPadding(
+                          padding: EdgeInsets.symmetric(horizontal: .6.em),
+                          sliver: SliverGrid(
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: gap,
+                              mainAxisSpacing: gap,
+                              mainAxisExtent: cardH[c],
+                            ),
+                            delegate: SliverChildListDelegate([
+                              for (final item in productsIn(c))
+                                _Card(
+                                  key: ValueKey('tile-${item.id}'),
+                                  product: item,
+                                  count: flow.cart.qtyOf(item.id),
+                                  onAdd: () => flow.addProduct(item),
+                                  lines: lines[c],
+                                ),
+                            ]),
                           ),
-                          delegate: SliverChildListDelegate([
-                            for (final item in productsIn(c))
-                              _Card(
-                                key: ValueKey('tile-${item.id}'),
-                                product: item,
-                                count: flow.cart.qtyOf(item.id),
-                                onAdd: () => flow.addProduct(item),
-                              ),
-                          ]),
                         ),
-                      ),
-                    ],
-                  ),
-                // The end of the list clears the screen's bottom edge.
-                SliverToBoxAdapter(child: SizedBox(height: 1.2.em)),
-              ],
+                      ],
+                    ),
+                  // The end of the list: room for the last section to come up under the category row.
+                  SliverToBoxAdapter(child: SizedBox(height: math.max(1.2.em, box.maxHeight - _pinned - lastExtent))),
+                ],
+              ),
             ),
           ),
           if (!flow.cart.isEmpty) PhoneCartBar(flow: flow),
@@ -192,11 +199,33 @@ class _PhoneMenuState extends State<PhoneMenu> {
 /// A card's art box.
 final _artH = 3.2 * 1.6.em;
 
-/// A card's height: the art, two lines of name, the calories, the price row.
-double _cardHeight(Kx kx, double tap) {
-  final kcal = kx.b('userScreens.menu.showCalories') ? .66.em + .15.em : 0.0;
-  // A little spare room (borders, the chip's line) goes above the price row.
-  return _artH + .35.em + 2 * .5.em * 1.25 + .15.em + kcal + math.max(tap, 1.2.em) + .4.em + .3.em;
+/// A name line, and the calories chip (its text at the phone's 12 px floor).
+final _nameLine = .5.em * 1.25;
+final _chipH = .46.em * 1.25 + .08.em;
+
+/// A card's height with [lines] of name: the art, the name, the calories, the
+/// price row (the mockup's spacing), and the border.
+double _cardHeight(Kx kx, double tap, int lines) {
+  final kcal = kx.b('userScreens.menu.showCalories') ? .15.em + _chipH : 0.0;
+  return _artH + .35.em + lines * _nameLine + kcal + .3.em + math.max(tap, 1.2.em) + .4.em + .1.em;
+}
+
+/// Lines the names of [items] need on a card [width] wide: 1, or 2 if any wraps.
+int _nameLines(Kx kx, List<Product> items, double width) {
+  for (final item in items) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: item.name.pick(kx.isEnglish),
+        style: pf(kx, .5.em, w: FontWeight.w700, height: 1.25),
+      ),
+      textDirection: kx.dir,
+      maxLines: 1,
+    )..layout(maxWidth: width);
+    final wraps = tp.didExceedMaxLines;
+    tp.dispose();
+    if (wraps) return 2;
+  }
+  return 1;
 }
 
 /// The header: expanded, the mockup's (brand, slogan, featured meal); scrolled,
@@ -398,10 +427,13 @@ class _CatsDelegate extends SliverPersistentHeaderDelegate {
 
 /// A product card: the art, the name, the calories, the price and +.
 class _Card extends StatelessWidget {
-  const _Card({super.key, required this.product, required this.count, required this.onAdd});
+  const _Card({super.key, required this.product, required this.count, required this.onAdd, required this.lines});
   final Product product;
   final int count;
   final VoidCallback onAdd;
+
+  /// Lines given to the name: 1, or 2 when a name in the section needs them.
+  final int lines;
 
   @override
   Widget build(BuildContext context) {
@@ -446,24 +478,29 @@ class _Card extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(.4.em, .35.em, .4.em, .4.em),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 2 * .5.em * 1.25,
-                      child: Text(
-                        name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: pf(kx, .5.em, w: FontWeight.w700, c: p.text, height: 1.25),
-                      ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(.4.em, .35.em, .4.em, .4.em),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: lines * _nameLine,
+                    child: Text(
+                      name,
+                      maxLines: lines,
+                      overflow: TextOverflow.ellipsis,
+                      style: pf(kx, .5.em, w: FontWeight.w700, c: p.text, height: 1.25),
                     ),
-                    if (kx.b('userScreens.menu.showCalories')) ...[SizedBox(height: .15.em), KcalChip(product.kcal)],
-                    const Spacer(),
-                    Row(
+                  ),
+                  if (kx.b('userScreens.menu.showCalories')) ...[
+                    SizedBox(height: .15.em),
+                    SizedBox(height: _chipH, child: KcalChip(product.kcal)),
+                  ],
+                  // The mockup: .15 em gap and .15 em margin above the price row.
+                  SizedBox(height: .3.em),
+                  SizedBox(
+                    height: math.max(tap, 1.2.em),
+                    child: Row(
                       children: [
                         Expanded(
                           child: Align(
@@ -484,8 +521,8 @@ class _Card extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

@@ -184,12 +184,18 @@ class PhoneWelcome extends StatelessWidget {
           left: .6.em,
           right: .6.em,
           bottom: .5.em,
-          // The language switch in the middle, "Staff (demo)" at the start.
-          child: Stack(
-            alignment: Alignment.center,
+          // The language switch exactly in the middle (two equal sides);
+          // "Staff (demo)" alone in the start side, shrinking rather than crowding it.
+          child: Row(
             children: [
-              if (staff != null) Align(alignment: AlignmentDirectional.centerStart, child: staff),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: staff == null ? null : FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: staff),
+                ),
+              ),
               ?langSwitch,
+              const Expanded(child: SizedBox()),
             ],
           ),
         ),
