@@ -5,6 +5,7 @@ import '../../design/kiosk_look.dart';
 import '../../order/cart.dart';
 import '../../order/receipt_kind.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_layout.dart';
 import '../../flow/kiosk_flow.dart';
 
 /// The printed receipt, shown on the screen instead (nothing is printed):
@@ -18,6 +19,8 @@ class ReceiptPreview extends StatelessWidget {
     final kx = KxScope.of(context);
     final order = flow.paid;
     if (order == null) return const SizedBox();
+    final f = KFrameScope.of(context);
+    if (f.layout != KLayout.kiosk) return _flex(context, kx, order, f);
     final bar = kx.f(26, font: KFont.plain, c: const Color(0xFF374151));
     return Stack(
       children: [
@@ -80,17 +83,102 @@ class ReceiptPreview extends StatelessWidget {
     );
   }
 
+  /// Outside the portrait kiosk: full width on a phone, with the paper laid out
+  /// at the panel's width; the kiosk's insets on a tablet in portrait, and in
+  /// wide centred and at most 14 em wide, the paper scaled down to fit.
+  Widget _flex(BuildContext context, Kx kx, PaidOrder order, KFrame f) {
+    final tap = kTap(context);
+    final bar = kx.f(26, font: KFont.plain, c: const Color(0xFF374151));
+    final note = Text(
+      kx.L(
+        'تُطبع الفاتورة دائماً باللغتين وبخط المراعي. هذه معاينة على الشاشة.',
+        'The receipt is always in both languages, in Almarai. This is an on-screen preview.',
+      ),
+      textAlign: TextAlign.center,
+      style: kx.f(24, font: KFont.plain, c: const Color(0xFF4B5563)),
+    );
+    final panel = Container(
+      decoration: BoxDecoration(color: const Color(0xFFD9DBE0), borderRadius: BorderRadius.circular(.9.em)),
+      padding: EdgeInsets.fromLTRB(.6.em, .5.em, .6.em, .6.em),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('🧾  ${kx.L('معاينة الفاتورة — لا يُطبع شيء', 'Receipt preview — nothing is printed')}', style: bar)),
+              Tap(
+                key: const ValueKey('receipt-close'),
+                onTap: flow.closeReceipt,
+                child: tapBox(
+                  tap,
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: .6.em, vertical: .25.em),
+                    decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(.5.em)),
+                    child: Text('✕  ${kx.L('إغلاق', 'Close')}', style: bar.copyWith(fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: .4.em),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: Column(
+                  children: [
+                    // A phone: the paper at the panel's width, so its text keeps the compact floor;
+                    // elsewhere the kiosk's paper, scaled down if the panel is narrower.
+                    if (f.compact)
+                      ReceiptPaper(kx: kx, order: order, width: box.maxWidth)
+                    else
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ReceiptPaper(kx: kx, order: order),
+                      ),
+                    SizedBox(height: .4.em),
+                    note,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final w = f.canvas.width;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            onTap: flow.closeReceipt,
+            child: ColoredBox(color: cmixShadow(kx)),
+          ),
+        ),
+        switch (f.layout) {
+          KLayout.compact => PositionedDirectional(top: 1.2.em, bottom: 1.2.em, start: .4.em, end: .4.em, child: panel),
+          KLayout.wide => Positioned(top: 3.em, bottom: 3.em, left: (w - 14.em) / 2, width: 14.em, child: panel),
+          _ => PositionedDirectional(top: 3.em, bottom: 3.em, start: 1.6.em, end: 1.6.em, child: panel),
+        },
+      ],
+    );
+  }
+
   static Color cmixShadow(Kx kx) => kx.p.shadow.withValues(alpha: .62);
 }
 
 /// The paper slip itself.
 class ReceiptPaper extends StatelessWidget {
-  const ReceiptPaper({super.key, required this.kx, required this.order});
+  const ReceiptPaper({super.key, required this.kx, required this.order, this.width});
   final Kx kx;
   final PaidOrder order;
 
-  /// The simulator's receipt is drawn in pixels of a 300-pixel kiosk; here 3.4 times that.
-  static const double s = 3.4;
+  /// The paper's width in design pixels, when it is laid out to fit one (a
+  /// phone); without it the paper is the kiosk's, 236 dots (176 on 58 mm paper) times 3.4.
+  final double? width;
+
+  /// The simulator's receipt is drawn in pixels of a 300-pixel kiosk; here 3.4
+  /// times that, or as many times as fill [width]. Its text still goes through
+  /// [Kx.f], so on a phone none is under the compact floor.
+  double get s => width == null ? 3.4 : width! / (narrow ? 176 : 236);
 
   Words both(String path) {
     final v = kx.v(path);

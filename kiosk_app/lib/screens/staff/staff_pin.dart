@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../design/kiosk_look.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../kiosk_layout.dart';
 import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -14,13 +15,16 @@ class StaffPin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
+    final f = KFrameScope.of(context);
+    // The kiosk's card is 20 em; a phone's fills the width; elsewhere at most 14 em, the PIN pad centred in it.
+    final kiosk = f.layout == KLayout.kiosk;
     return Positioned.fill(
       child: Container(
         color: const Color(0xBF111827),
         alignment: Alignment.center,
         child: Container(
-          width: 20.em,
-          padding: EdgeInsets.all(1.4.em),
+          width: kiosk ? 20.em : (f.compact ? f.canvas.width - 1.2.em : 14.em),
+          padding: EdgeInsets.all(kiosk ? 1.4.em : (f.compact ? .8.em : 1.em)),
           decoration: BoxDecoration(color: Ops.white, borderRadius: BorderRadius.circular(1.2.em)),
           child: Column(
             mainAxisSize: MainAxisSize.min,

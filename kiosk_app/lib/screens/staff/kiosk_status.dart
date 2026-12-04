@@ -5,6 +5,7 @@ import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../kiosk_layout.dart';
 import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -133,6 +134,24 @@ class KioskStatus extends StatelessWidget {
       ),
     };
 
+    final cards = [
+      OpsCard(
+        title: kx.L('التصميم', 'Design'),
+        children: [
+          OpsLine('${d.name} · $origin'),
+          OpsLine(
+            '${kx.L('البداية', 'Started from')}: ${KioskDesign.builtInName(d.basePreset).pick(kx.isEnglish)} · '
+            '${kx.L('التخطيط', 'Layout')}: ${d.isCafe ? kx.L('كافيه', 'café') : kx.L('مطعم', 'restaurant')} · '
+            '${kx.L('اللغات', 'Languages')}: ${flow.languages.join(', ')}',
+          ),
+          OpsLine(
+            '${kx.L('عُرض منذ', 'Shown since')} ${two(t.hour)}:${two(t.minute)} · ${d.media.length} ${kx.L('ملف وسائط', 'media files')}',
+          ),
+        ],
+      ),
+      for (final (key, ar, en) in sections)
+        if (kx.b('supervisorScreens.sections.$key')) OpsCard(title: kx.L(ar, en), children: [section(key)]),
+    ];
     return OpsPage(
       title: kx.L('حالة الكشك', 'Kiosk status'),
       subtitle: kx.b('supervisorScreens.diagnosticsGesture')
@@ -158,22 +177,8 @@ class KioskStatus extends StatelessWidget {
             ],
       children: [
         OpsStrip('✓ ${kx.L('الكشك جاهز', 'The kiosk is ready')}'),
-        OpsCard(
-          title: kx.L('التصميم', 'Design'),
-          children: [
-            OpsLine('${d.name} · $origin'),
-            OpsLine(
-              '${kx.L('البداية', 'Started from')}: ${KioskDesign.builtInName(d.basePreset).pick(kx.isEnglish)} · '
-              '${kx.L('التخطيط', 'Layout')}: ${d.isCafe ? kx.L('كافيه', 'café') : kx.L('مطعم', 'restaurant')} · '
-              '${kx.L('اللغات', 'Languages')}: ${flow.languages.join(', ')}',
-            ),
-            OpsLine(
-              '${kx.L('عُرض منذ', 'Shown since')} ${two(t.hour)}:${two(t.minute)} · ${d.media.length} ${kx.L('ملف وسائط', 'media files')}',
-            ),
-          ],
-        ),
-        for (final (key, ar, en) in sections)
-          if (kx.b('supervisorScreens.sections.$key')) OpsCard(title: kx.L(ar, en), children: [section(key)]),
+        // Outside the kiosk the cards go in a grid (one column on a phone).
+        if (KFrameScope.of(context).layout == KLayout.kiosk) ...cards else OpsGrid(children: cards),
       ],
     );
   }

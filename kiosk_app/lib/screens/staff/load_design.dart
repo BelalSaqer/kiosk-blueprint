@@ -7,6 +7,7 @@ import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../kiosk_layout.dart';
 import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -118,8 +119,12 @@ class _LoadDesignState extends State<LoadDesign> {
         if (_busy != null) OpsStrip('⏳ $_busy', kind: 'note'),
         if (_error != null) OpsStrip('⚠ $_error', kind: 'bad'),
         if (rows != null && rows.isEmpty) OpsStrip(kx.L('لا توجد تصاميم على الخادم', 'The server has no designs'), kind: 'note'),
-        if (rows != null)
-          for (final r in rows) _DesignRowCard(row: r, onTap: _busy == null ? () => _download(r) : null),
+        if (rows != null && KFrameScope.of(context).layout == KLayout.kiosk)
+          for (final r in rows) _DesignRowCard(row: r, onTap: _busy == null ? () => _download(r) : null)
+        else if (rows != null && rows.isNotEmpty)
+          OpsGrid(
+            children: [for (final r in rows) _DesignRowCard(row: r, onTap: _busy == null ? () => _download(r) : null)],
+          ),
       ],
     );
   }
@@ -224,48 +229,51 @@ class BuiltInDesigns extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final current = flow.design;
+    final kiosk = KFrameScope.of(context).layout == KLayout.kiosk;
+    final presets = [
+      for (final preset in const [Preset.restaurant, Preset.cafe, Preset.neutral])
+        Builder(
+          builder: (context) {
+            final d = KioskDesign.builtIn(flow.catalog, preset);
+            final p = d.palette;
+            final on = current.origin == DesignOrigin.builtIn && current.basePreset == preset;
+            return Tap(
+              key: ValueKey('builtin-$preset'),
+              onTap: () async {
+                final next = await flow.library.useBuiltIn(preset);
+                flow.applyDesign(next);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .7.em),
+                decoration: BoxDecoration(
+                  color: Ops.white,
+                  borderRadius: BorderRadius.circular(.7.em),
+                  border: on ? Border.all(width: 3, color: Ops.ink) : null,
+                ),
+                child: Row(
+                  children: [
+                    Swatches(colors: [p.primary, p.secondary, p.accent, p.background]),
+                    SizedBox(width: KGap.l.em),
+                    Expanded(
+                      child: Text(
+                        KioskDesign.builtInName(preset).pick(kx.isEnglish),
+                        style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700),
+                      ),
+                    ),
+                    if (on) Text(kx.L('معروض الآن', 'Showing now'), style: Ops.t(kx, KType.small.em, c: Ops.muted)),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+    ];
     return OpsPage(
       title: kx.L('تصميم بداية مدمج', 'Built-in starting design'),
       subtitle: kx.L('محسوب من قيم الكتالوج، بلا شعار ولا وسائط.', 'Worked out from the catalog\'s values, with no logo or media.'),
       actions: [OpsButton(label: kx.L('رجوع', 'Back'), main: true, onTap: () => flow.openStaff(KScreen.staffMenu))],
-      children: [
-        for (final preset in const [Preset.restaurant, Preset.cafe, Preset.neutral])
-          Builder(
-            builder: (context) {
-              final d = KioskDesign.builtIn(flow.catalog, preset);
-              final p = d.palette;
-              final on = current.origin == DesignOrigin.builtIn && current.basePreset == preset;
-              return Tap(
-                key: ValueKey('builtin-$preset'),
-                onTap: () async {
-                  final next = await flow.library.useBuiltIn(preset);
-                  flow.applyDesign(next);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .7.em),
-                  decoration: BoxDecoration(
-                    color: Ops.white,
-                    borderRadius: BorderRadius.circular(.7.em),
-                    border: on ? Border.all(width: 3, color: Ops.ink) : null,
-                  ),
-                  child: Row(
-                    children: [
-                      Swatches(colors: [p.primary, p.secondary, p.accent, p.background]),
-                      SizedBox(width: KGap.l.em),
-                      Expanded(
-                        child: Text(
-                          KioskDesign.builtInName(preset).pick(kx.isEnglish),
-                          style: Ops.t(kx, KType.bodyLarge.em, w: FontWeight.w700),
-                        ),
-                      ),
-                      if (on) Text(kx.L('معروض الآن', 'Showing now'), style: Ops.t(kx, KType.small.em, c: Ops.muted)),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-      ],
+      // Outside the kiosk the designs go in a grid (one column on a phone).
+      children: kiosk ? presets : [OpsGrid(children: presets)],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
+import '../kiosk_layout.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../design/kiosk_type.dart';
 
@@ -35,6 +36,7 @@ class OpsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
+    final f = KFrameScope.of(context);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -43,7 +45,7 @@ class OpsPage extends StatelessWidget {
     );
     return Container(
       color: Ops.ground,
-      padding: EdgeInsets.all(1.2.em),
+      padding: EdgeInsets.all(f.compact ? .8.em : 1.2.em),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -62,14 +64,55 @@ class OpsPage extends StatelessWidget {
           Expanded(child: scroll ? SingleChildScrollView(child: content) : content),
           if (actions.isNotEmpty) ...[
             SizedBox(height: KGap.xl.em),
-            Row(
-              children: [
-                for (var i = 0; i < actions.length; i++) ...[if (i > 0) SizedBox(width: KGap.l.em), Expanded(child: actions[i])],
-              ],
-            ),
+            // A phone: one button per row.
+            if (f.compact)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < actions.length; i++) ...[if (i > 0) SizedBox(height: KGap.l.em), actions[i]],
+                ],
+              )
+            else
+              Row(
+                children: [
+                  for (var i = 0; i < actions.length; i++) ...[if (i > 0) SizedBox(width: KGap.l.em), Expanded(child: actions[i])],
+                ],
+              ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// How many columns a staff grid [widthEm] wide has: 1 on a phone; on a tablet
+/// in portrait 2 from 24 em, else 1; 2 on the kiosk; in wide 2, or 3 from 40 em.
+int opsColumns(KFrame f, double widthEm) => switch (f.layout) {
+  KLayout.compact => 1,
+  KLayout.medium => widthEm >= 24 ? 2 : 1,
+  KLayout.kiosk => 2,
+  KLayout.wide => widthEm >= 40 ? 3 : 2,
+};
+
+/// Staff cards in [opsColumns] columns, in rows from the start.
+class OpsGrid extends StatelessWidget {
+  const OpsGrid({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = KFrameScope.of(context);
+    final gap = KGap.xl.em;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final n = opsColumns(f, box.maxWidth / kEm);
+        final w = (box.maxWidth - (n - 1) * gap) / n;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [for (final c in children) SizedBox(width: w, child: c)],
+        );
+      },
     );
   }
 }
