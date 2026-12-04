@@ -202,11 +202,11 @@ designer/
     └── designer/
         ├── core/        pure TypeScript: catalog, steps, palettes, validator, media rules, numbers, tips
         ├── state/       injectable services: the editing session, the server store, the language
-        ├── shared/      icons, the row menu, the keyboard-safe directive
+        ├── shared/      icons, the row menu, sheets and popovers, the keyboard-safe directive
         ├── fields/      one setting on screen (kf-field), the guided field looks, the link to the preview
         ├── simulator/   the kiosk preview: customer, café, receipt and staff screens; play mode
         ├── pages/       designs list, guided editor and its panels, All settings
-        └── styles/      base.styles.scss (.ui-*), designer.styles.scss (.kf-*, .kg-*, .kx-*)
+        └── styles/      base.styles.scss (.ui-*), designer.styles.scss (.kf-*, .kg-*, .kx-*), breakpoints (3.11)
 ```
 
 ### 3.2 The layers
@@ -496,6 +496,34 @@ The live preview uses the kiosk's scale instead (section 5.8). `.kx-canvas` defi
 ```
 
 Letter spacing in the preview is written as `calc(<value> * var(--kt-latin))`, so it disappears when the preview shows Arabic.
+
+### 3.11 Responsive layout
+
+The designer works from a 360 px phone to a desktop, and on the kiosk screen itself. Every media query comes from one partial, `styles/designer/_breakpoints.scss`, as mixins (`@use 'breakpoints' as *; @include phone { … }`), because CSS variables cannot go in a media query.
+
+| Mixin | When | Layout |
+| --- | --- | --- |
+| `phone` | width 0–599 | Edit · Preview tabs, compact stepper, bottom sheets |
+| `stacked` | 600–1023, or any portrait ≥ 600 | One column: steps, a preview strip that opens full screen, the fields |
+| `two-pane` | 1024–1279, landscape | Two panes, preview 40 %, short step names, no zoom |
+| `desktop` | 1280+, landscape | Two panes, 41 / 59 |
+| `kiosk-size` | portrait, ≥ 1600 tall | The kiosk screen itself: bigger targets and type |
+
+Helpers built from the same numbers: `one-column` (phone or stacked), `touch` (everything below desktop: 48 px targets), `not-phone` (popovers instead of sheets) and `stacked-narrow` (600–699, one-column field grids). Phone-only rules live in `_phone.scss`, loaded last so they win.
+
+**On a phone** the guided editor shows one pane at a time:
+
+- **Edit · Preview tabs** under the stepper. `KfGuidedPage.phoneTab` holds the open one, and `phoneTabOnStep` (`core/phone-tab.ts`) sends it back to Edit when the step changes. A tap on a kiosk part also opens Edit, at its field.
+- **The stepper** is one line: "Step n of 7", the step's name, a Steps button and a seven-part bar. Steps (or ⋯ in the app bar) opens a bottom sheet with every step, its dot and its status line (`stepSheetRows` and `stepSheetText` in `core/steps.ts`). The mode switch and the tips lamp sit at the bottom of that sheet.
+- **After a change** on the Edit tab, a toast says "Change made · See it in Preview" for 4 s; its button opens the Preview tab.
+- **The preview** keeps the portrait kiosk, scaled to the height left. Its header has Screen ▾ (a sheet), EN / ع and "Preview a state" as an icon (a sheet).
+- **Previous / Next** stay at the bottom, 48 px tall; Next is the wider one.
+
+All settings on a phone replaces its side list with the mode switch and a "Page: … ▾" button that lists the pages in a sheet. On the designs list the cards turn horizontal, and New design is a full-width button fixed at the bottom. Dialogs rise from the bottom at full width.
+
+`kf-sheet` (`shared/kf-sheet.component.ts`) draws every sheet: a dimmed backdrop, focus on the first choice, and Escape, the backdrop or ✕ to close it. With `[anchored]="true"` it is a popover from 600 px up, under its button. "Preview a state" uses it on every width.
+
+Rules kept on every width: no sideways scroll (step chips and the preview header wrap instead), every control at least 44 × 44 px on phones and 48 px on the touch layouts, logical properties only, and the simulated kiosk always drawn as the portrait kiosk, only scaled.
 
 ---
 
@@ -818,8 +846,8 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
-| Designer layers | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
+| Designer (Vitest) | 563 in 21 files | `cd designer && npm test` |
+| Designer layers | 73 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
 | Kiosk app (flutter_test) | 135 in 13 files | `cd kiosk_app && flutter test` |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
@@ -832,7 +860,7 @@ CI runs all of these on every push and pull request to `main` (section 7).
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `core/steps.spec.ts` | 74 | What each step shows, step status from issues, visited steps |
+| `core/steps.spec.ts` | 80 | What each step shows, step status from issues, visited steps, the phone's steps sheet |
 | `core/numbers.spec.ts`, `core/media.spec.ts` | 52 + 52 | Arabic-Indic digits, bounds in words, seconds, steppers, dates; media rules per welcome mode, upload checks |
 | `core/all-settings.spec.ts` | 50 | The All settings pages and their order, against the real catalog |
 | `core/validator.spec.ts` | 49 | Every validator rule (explicit expectations; snapshots only for catalog-wide sweeps), and no Latin digit in an Arabic message |
@@ -842,6 +870,7 @@ CI runs all of these on every push and pull request to `main` (section 7).
 | `core/check.spec.ts`, `state/session.spec.ts` | 22 + 19 | The check panel's lists; save states and the leave dialog |
 | `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 13 + 13 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds` |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
+| `core/phone-tab.spec.ts` | 3 | The phone's Edit · Preview tab going back to Edit on a new step |
 
 **Kiosk app** (`kiosk_app/test/`). The flow tests build a `KioskFlow` without the screens inside `testWidgets`, so its one-second timer runs on the test's fake clock and `tester.pump(Duration(seconds: n))` moves it on exactly. `support/flow_harness.dart` disposes every flow with `addTearDown`, so no periodic timer outlives its test.
 

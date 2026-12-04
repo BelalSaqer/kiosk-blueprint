@@ -23,6 +23,8 @@ import {
   stepAria,
   stepDot,
   stepOfPath,
+  stepSheetRows,
+  stepSheetText,
   stepStatus,
   stepStatuses,
 } from './steps';
@@ -440,5 +442,57 @@ describe('isTaxInvoice', () => {
     expect(isTaxInvoice({ receipts: { documentType: 'simplified-tax-invoice' } })).toBe(true);
     expect(isTaxInvoice({ receipts: { documentType: 'order-receipt' } })).toBe(false);
     expect(isTaxInvoice({})).toBe(false);
+  });
+});
+
+describe("the phone's steps sheet", () => {
+  const statuses: Record<KfStepId, 'error' | 'warning' | 'done' | 'todo'> = {
+    brand: 'done',
+    colors: 'done',
+    welcome: 'todo',
+    menu: 'warning',
+    payment: 'error',
+    device: 'done',
+    review: 'done',
+  };
+  const rows = stepSheetRows(statuses, 'colors');
+  const row = (id: KfStepId) => rows.find((r) => r.step.id === id)!;
+
+  it('lists the seven steps in order, numbered from 1', () => {
+    expect(rows.map((r) => r.step.id)).toEqual(STEPS.map((s) => s.id));
+    expect(rows.map((r) => r.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it('says "You are here" on the open step, and only there', () => {
+    expect(rows.filter((r) => r.state === 'here').map((r) => r.step.id)).toEqual(['colors']);
+    expect(stepSheetText(row('colors'), false)).toBe('You are here');
+    expect(stepSheetText(row('colors'), true)).toBe('أنت هنا');
+  });
+
+  it('gives every other step its status line', () => {
+    expect([row('brand').state, stepSheetText(row('brand'), false)]).toEqual(['done', 'Done']);
+    expect([row('welcome').state, stepSheetText(row('welcome'), false)]).toEqual(['todo', 'Not done yet']);
+    expect([row('menu').state, row('menu').problem, stepSheetText(row('menu'), false)]).toEqual(['warning', 'warning', 'Check this step']);
+    expect([row('payment').state, row('payment').problem, stepSheetText(row('payment'), false)]).toEqual([
+      'error',
+      'error',
+      'Has an error',
+    ]);
+  });
+
+  it('keeps a problem on the open step in its line', () => {
+    const open = stepSheetRows(statuses, 'payment').find((r) => r.step.id === 'payment')!;
+    expect(open.state).toBe('here');
+    expect(stepSheetText(open, false)).toBe('You are here · Has an error');
+  });
+
+  it('marks the dots as the steps bar does (Review always its number)', () => {
+    expect(rows.map((r) => r.dot)).toEqual(['done', 'number', 'number', 'warning', 'error', 'done', 'number']);
+    for (const r of rows) expect(r.dot).toBe(stepDot(r.step.id, statuses[r.step.id], r.step.id === 'colors'));
+  });
+
+  it('treats a step with no status yet as not done (before the first check)', () => {
+    expect(stepSheetRows(null, 'brand').map((r) => r.state)).toEqual(['here', 'todo', 'todo', 'todo', 'todo', 'todo', 'todo']);
+    expect(stepSheetRows(null, 'brand').every((r) => r.problem === null)).toBe(true);
   });
 });
