@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../design/kiosk_look.dart';
@@ -23,12 +25,13 @@ class KioskShell extends StatelessWidget {
     return ListenableBuilder(
       listenable: flow,
       builder: (context, _) {
-        final kx = Kx(design: flow.design, catalog: flow.catalog, isEnglish: flow.isEnglish);
         Tap.sound = flow.tapSound;
-        final appName = kx.t('branding.appName');
         final media = MediaQuery.of(context);
         final frame = kFrameFor(media.size);
         final canvas = frame.canvas;
+        final scale = math.min(media.size.width / canvas.width, media.size.height / canvas.height);
+        final kx = Kx(design: flow.design, catalog: flow.catalog, isEnglish: flow.isEnglish, compact: frame.compact);
+        final appName = kx.t('branding.appName');
         return Title(
           title: appName.isEmpty ? 'Kiosk' : appName,
           color: kx.p.primary,
@@ -41,6 +44,7 @@ class KioskShell extends StatelessWidget {
                   size: canvas,
                   child: KFrameScope(
                     frame: frame,
+                    scale: scale,
                     child: KxScope(
                       kx: kx,
                       child: Directionality(

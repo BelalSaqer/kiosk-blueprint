@@ -60,11 +60,14 @@ class KioskFonts {
 /// Everything a kiosk screen reads from the design: values, texts in the
 /// customer's language, colours and fonts (the simulator's `t`, `L`, `vars`).
 class Kx {
-  Kx({required this.design, required this.catalog, required this.isEnglish});
+  Kx({required this.design, required this.catalog, required this.isEnglish, this.compact = false});
 
   final KioskDesign design;
   final Catalog catalog;
   final bool isEnglish;
+
+  /// A phone's layout: [f] keeps small text readable and titles a step down (see [KType.fit]).
+  final bool compact;
 
   KioskPalette get p => design.palette;
   Map<String, Object?> get config => design.config;
@@ -164,6 +167,7 @@ class Kx {
     bool other = false,
     bool? latinScript,
   }) {
+    size = KType.fit(size, compact: compact);
     final latin = latinText(font, other: other, latin: latinScript);
     final heading = size >= KType.title.em;
     final line = height ?? (heading ? (latin ? KLine.headingLatin : KLine.headingArabic) : (latin ? KLine.bodyLatin : KLine.bodyArabic));

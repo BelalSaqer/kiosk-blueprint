@@ -34,6 +34,18 @@ abstract final class KType {
 
   /// 128 px: hero figures (the café's amount and order number).
   static const hero = 3.2;
+
+  /// [px] (design pixels) as drawn: unchanged, except on a phone ([compact]),
+  /// where nothing is smaller than 0.46 em (about 12 real px on a 390 px phone)
+  /// and screen titles are one step down (heading → title, display → heading).
+  static double fit(double px, {required bool compact}) {
+    if (!compact) return px;
+    const em = 40.0; // kEm, kept here so this file stays free of widgets
+    if (px < .46 * em) return .46 * em;
+    if (px == heading * em) return title * em;
+    if (px == display * em) return heading * em;
+    return px;
+  }
 }
 
 /// Line heights. Arabic gets more room than Latin; numbers and one-line labels sit tight.

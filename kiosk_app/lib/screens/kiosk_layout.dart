@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
+
+import '../widgets/kiosk_widgets.dart' show kEm, EmUnits;
 
 /// The kiosk's layouts, picked from the window's size and shape.
 ///
@@ -46,13 +50,61 @@ KFrame kFrameFor(Size s) {
   return KFrame(layout, Size(cw, cw * s.height / s.width));
 }
 
-/// Hands the shell's [KFrame] to the screens below it.
-class KFrameScope extends InheritedWidget {
-  const KFrameScope({super.key, required this.frame, required super.child});
-  final KFrame frame;
+/// The portrait kiosk's frame: what a screen gets when no shell is above it (a test drawing one widget).
+const kKioskFrame = KFrame(KLayout.kiosk, Size(1080, 1920));
 
-  static KFrame of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<KFrameScope>()!.frame;
+/// Hands the shell's [KFrame] to the screens below it, with [scale]: real
+/// pixels per design pixel (the shell's FittedBox scale).
+class KFrameScope extends InheritedWidget {
+  const KFrameScope({super.key, required this.frame, this.scale = 1, required super.child});
+  final KFrame frame;
+  final double scale;
+
+  /// The frame, or the portrait kiosk's without a shell.
+  static KFrame of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<KFrameScope>()?.frame ?? kKioskFrame;
+
+  /// Real pixels per design pixel (1 without a shell).
+  static double scaleOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<KFrameScope>()?.scale ?? 1;
 
   @override
-  bool updateShouldNotify(KFrameScope oldWidget) => frame != oldWidget.frame;
+  bool updateShouldNotify(KFrameScope oldWidget) => frame != oldWidget.frame || scale != oldWidget.scale;
+}
+
+/// The side of a tappable, in design pixels, so it is at least 48 real pixels
+/// on the screen: 1.2 em on the kiosk, about 1.85 em on a 390 px phone.
+double kTap(BuildContext context) => tapSize(KFrameScope.scaleOf(context));
+
+/// [kTap] at [scale] real pixels per design pixel.
+double tapSize(double scale) => math.max(1.2.em, 48 / scale);
+
+/// The wide menu's rail and cart panel (em), and the stage's side padding.
+const kWideRail = 5.0;
+const kWidePanel = 11.0;
+const kWidePad = .8;
+
+/// The width of the menu's product grid in em: in wide, the canvas less the rail,
+/// the cart panel and the stage's padding.
+double menuGridEm(KFrame f) => f.canvas.width / kEm - kWideRail - kWidePanel - 2 * kWidePad;
+
+/// How many columns the menu's product grid has: 2 on a phone or a tablet in
+/// portrait, 3 on the kiosk, and in wide one per 6 em of grid, 3 to 5.
+int menuColumns(KFrame f, double gridWidthEm) => switch (f.layout) {
+  KLayout.compact || KLayout.medium => 2,
+  KLayout.kiosk => 3,
+  KLayout.wide => (gridWidthEm / 6).floor().clamp(3, 5),
+};
+
+/// A pop-up in a [Stack]: a sheet along the bottom in portrait ([height] tall,
+/// or as tall as [child]), a dialog in the middle in wide, at most [maxWidth]
+/// wide and 92 % of the canvas tall.
+Widget kOverlay({required KFrame f, required Widget child, double? height, double maxWidth = 26 * kEm}) {
+  if (!f.wide) return Positioned(left: 0, right: 0, bottom: 0, height: height, child: child);
+  return Positioned.fill(
+    child: Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: f.canvas.height * .92),
+        child: child,
+      ),
+    ),
+  );
 }
