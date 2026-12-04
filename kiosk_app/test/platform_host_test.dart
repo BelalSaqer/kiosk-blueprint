@@ -92,4 +92,31 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('pin-demo-hint')), findsNothing, reason: 'a changed PIN is never shown');
   });
+
+  testWidgets('the web demo staff menu switches between the café and the restaurant; a device has no such button', (tester) async {
+    var flow = await showKiosk(tester, Preset.restaurant);
+    flow.openStaff(KScreen.staffMenu);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('menu-switch-design')), findsNothing, reason: 'a device');
+
+    useHost(_NoServerHost());
+    flow = await showKiosk(tester, Preset.restaurant);
+    flow.setLanguage(true);
+    flow.openStaff(KScreen.staffMenu);
+    await tester.pump();
+    expect(find.text('Switch to café'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('menu-switch-design')));
+    await tester.pump();
+    await tester.pump();
+    expect(flow.design.isCafe, isTrue);
+    expect(flow.screen, KScreen.welcome);
+    flow.openStaff(KScreen.staffMenu);
+    flow.setLanguage(true);
+    await tester.pump();
+    expect(find.text('Switch to restaurant'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('menu-switch-design')));
+    await tester.pump();
+    await tester.pump();
+    expect(flow.design.isCafe, isFalse);
+  });
 }

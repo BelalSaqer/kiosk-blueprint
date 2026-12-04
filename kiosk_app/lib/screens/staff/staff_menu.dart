@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../design/catalog.dart';
 import '../../design/kiosk_design.dart';
 import '../../design/kiosk_look.dart';
 import '../../widgets/kiosk_widgets.dart';
@@ -71,6 +72,23 @@ class StaffMenu extends StatelessWidget {
       title: kx.L('قائمة الموظف', 'Staff menu'),
       subtitle: '${kx.L('التصميم المعروض', 'Showing')}: ${d.name} · $origin',
       children: [
+        // The web demo (no design server): the other built-in design one tap away, so a visitor finds the café.
+        // A device's staff menu has no such button.
+        if (!host.serverDesigns) ...[
+          SizedBox(
+            width: double.infinity,
+            child: OpsButton(
+              key: const ValueKey('menu-switch-design'),
+              main: true,
+              label: kx.isCafe ? kx.L('التبديل إلى المطعم', 'Switch to restaurant') : kx.L('التبديل إلى المقهى', 'Switch to café'),
+              onTap: () async {
+                final next = await flow.library.useBuiltIn(kx.isCafe ? Preset.restaurant : Preset.cafe);
+                flow.applyDesign(next);
+              },
+            ),
+          ),
+          SizedBox(height: KGap.xl.em),
+        ],
         if (f.layout == KLayout.kiosk)
           grid(null)
         else
