@@ -6,6 +6,7 @@ import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import 'r_overlays.dart' show RCartPanel;
 import 'r_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -270,7 +271,6 @@ class _RMenuWide extends StatelessWidget {
     final items = productsIn(flow.category);
     final tap = kTap(context);
     final bandH = 6.em;
-    final barH = 5.75.em;
     return Stack(
       children: [
         Positioned.fill(child: ColoredBox(color: p.menuGround)),
@@ -285,7 +285,7 @@ class _RMenuWide extends StatelessWidget {
               SizedBox(
                 width: kWideRail.em,
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.only(top: 1.6.em, bottom: barH),
+                  padding: EdgeInsets.only(top: 1.6.em, bottom: .6.em),
                   child: Column(
                     children: [
                       for (var i = 0; i < restaurantCategories.length; i++) ...[
@@ -326,7 +326,7 @@ class _RMenuWide extends StatelessWidget {
                       SizedBox(height: .45.em),
                       Expanded(
                         child: GridView.builder(
-                          padding: EdgeInsets.only(bottom: barH + .6.em),
+                          padding: EdgeInsets.only(bottom: .6.em),
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: menuColumns(f, menuGridEm(f)),
                             crossAxisSpacing: .45.em,
@@ -346,7 +346,10 @@ class _RMenuWide extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: kWidePanel.em),
+              SizedBox(
+                width: kWidePanel.em,
+                child: RCartPanel(flow: flow),
+              ),
             ],
           ),
         ),
@@ -356,13 +359,6 @@ class _RMenuWide extends StatelessWidget {
           right: 0,
           height: bandH,
           child: _WideBand(flow: flow),
-        ),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: barH,
-          child: RCartBar(flow: flow),
         ),
       ],
     );

@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../kiosk_layout.dart';
 import 'c_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -112,9 +115,15 @@ class CCartSheet extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.flow, required this.index});
+  const _Line({required this.flow, required this.index, this.tap, this.wrap = false});
   final KioskFlow flow;
   final int index;
+
+  /// Outside the kiosk: the least side of the steppers and the edit / remove links.
+  final double? tap;
+
+  /// The price on the steppers' row, under the name (a narrow column).
+  final bool wrap;
 
   @override
   Widget build(BuildContext context) {
@@ -122,12 +131,13 @@ class _Line extends StatelessWidget {
     final p = kx.p;
     final l = flow.cart.lines[index];
     final qtyFs = .55.em;
+    final qtySide = tap ?? 1.4 * qtyFs;
     Widget qty(String sign, int delta, String key) => Tap(
       key: ValueKey(key),
       onTap: () => flow.changeQty(index, delta),
       child: Container(
-        width: 1.4 * qtyFs,
-        height: 1.4 * qtyFs,
+        width: qtySide,
+        height: qtySide,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -138,6 +148,7 @@ class _Line extends StatelessWidget {
       ),
     );
     final link = kx.f(KType.caption.em, c: p.textMuted);
+    if (tap != null || wrap) return _flexible(context, qty, link);
     return Container(
       margin: EdgeInsets.only(bottom: .55.em),
       padding: EdgeInsets.symmetric(horizontal: .7.em, vertical: .6.em),
@@ -198,6 +209,163 @@ class _Line extends StatelessWidget {
             ),
           ),
           CPrice(l.total),
+        ],
+      ),
+    );
+  }
+
+  /// The line outside the kiosk: targets at least [tap], and with [wrap] the
+  /// price beside the steppers instead of at the end.
+  Widget _flexible(BuildContext context, Widget Function(String, int, String) qty, TextStyle link) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final l = flow.cart.lines[index];
+    final side = tap ?? 1.2.em;
+    final steppers = Row(
+      children: [
+        qty('−', -1, 'minus-$index'),
+        SizedBox(width: .45.em),
+        Text(kx.number(l.qty), style: kx.f(KType.body.em, font: KFont.display)),
+        SizedBox(width: .45.em),
+        qty('+', 1, 'plus-$index'),
+        if (wrap) ...[
+          SizedBox(width: .4.em),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FittedBox(fit: BoxFit.scaleDown, child: CPrice(l.total)),
+            ),
+          ),
+        ],
+      ],
+    );
+    return Container(
+      margin: EdgeInsets.only(bottom: .45.em),
+      padding: EdgeInsets.symmetric(horizontal: wrap ? .45.em : .7.em, vertical: .45.em),
+      decoration: BoxDecoration(
+        color: _white,
+        borderRadius: BorderRadius.circular(.6.em),
+        border: Border.all(width: 1.5, color: p.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Cup(width: wrap ? 1.4.em : 2.em, height: wrap ? 1.6.em : 2.3.em),
+          SizedBox(width: wrap ? .35.em : .6.em),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.name.pick(kx.isEnglish),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: kx.f(KType.body.em, w: FontWeight.w700),
+                ),
+                SizedBox(height: .15.em),
+                Text(
+                  l.options.map((o) => o.pick(kx.isEnglish)).join(' · '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: kx.f(KType.caption.em, c: p.textMuted),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: .2.em),
+                  child: steppers,
+                ),
+                Wrap(
+                  spacing: .4.em,
+                  children: [
+                    Tap(
+                      key: ValueKey('edit-$index'),
+                      onTap: () => flow.editLine(index),
+                      child: tapBox(side, Text('⚙ ${kx.L('تعديل', 'Edit')}', style: link), alignment: AlignmentDirectional.centerStart),
+                    ),
+                    Tap(
+                      key: ValueKey('remove-$index'),
+                      onTap: () => flow.removeLine(index),
+                      child: tapBox(
+                        side,
+                        Text('🗑 ${kx.L('إزالة', 'Remove')}', style: link.copyWith(color: p.primary)),
+                        alignment: AlignmentDirectional.centerStart,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (!wrap) ...[SizedBox(width: .3.em), CPrice(l.total)],
+        ],
+      ),
+    );
+  }
+}
+
+/// The café cart beside the menu in wide: the lines, the sum and "review
+/// order" (which opens the cart as a dialog). It shows the same cart as the sheet.
+class CCartPanel extends StatelessWidget {
+  const CCartPanel({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final cart = flow.cart;
+    final tap = kTap(context);
+    final empty = cart.isEmpty;
+    return Container(
+      margin: EdgeInsetsDirectional.fromSTEB(.45.em, .1.em, .6.em, .6.em),
+      padding: EdgeInsets.fromLTRB(.55.em, .7.em, .55.em, .6.em),
+      decoration: BoxDecoration(gradient: down(cmix(_white, .7, p.background), p.surface), borderRadius: BorderRadius.circular(1.em)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('${kx.t('userScreens.cart.title')} (${kx.number(cart.count)})', style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
+          SizedBox(height: .4.em),
+          Expanded(
+            child: empty
+                ? Center(
+                    child: Text(
+                      kx.L('السلة فارغة', 'Your cart is empty'),
+                      textAlign: TextAlign.center,
+                      style: kx.f(KType.small.em, c: p.textMuted),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: cart.lines.length,
+                    itemBuilder: (context, i) => _Line(flow: flow, index: i, tap: tap, wrap: true),
+                  ),
+          ),
+          SizedBox(height: .3.em),
+          Row(
+            children: [
+              Text(kx.L('إجمالي الطلب', 'Order total'), style: kx.f(KType.small.em, c: p.textMuted)),
+              SizedBox(width: .3.em),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CPrice(cart.total, size: .75.em * 1.3),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: .4.em),
+          Opacity(
+            opacity: empty ? .5 : 1,
+            child: CBtn(
+              key: const ValueKey('review-order'),
+              label: kx.t('userScreens.menu.reviewOrder'),
+              height: math.max(2.6 * .6.em, tap),
+              font: .6.em,
+              onTap: empty ? null : flow.openCart,
+            ),
+          ),
         ],
       ),
     );

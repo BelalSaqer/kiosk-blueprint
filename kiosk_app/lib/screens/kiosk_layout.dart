@@ -77,6 +77,13 @@ double kTap(BuildContext context) => tapSize(KFrameScope.scaleOf(context));
 /// [kTap] at [scale] real pixels per design pixel.
 double tapSize(double scale) => math.max(1.2.em, 48 / scale);
 
+/// [child] in a box at least [side] by [side], placed by [alignment]: a small
+/// tappable (a text link, a round button) made big enough to touch.
+Widget tapBox(double side, Widget child, {AlignmentGeometry alignment = Alignment.center}) => ConstrainedBox(
+  constraints: BoxConstraints(minWidth: side, minHeight: side),
+  child: Align(alignment: alignment, widthFactor: 1, heightFactor: 1, child: child),
+);
+
 /// The wide menu's rail and cart panel (em), and the stage's side padding.
 const kWideRail = 5.0;
 const kWidePanel = 11.0;

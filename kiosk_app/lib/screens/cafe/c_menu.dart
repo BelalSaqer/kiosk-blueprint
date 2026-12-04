@@ -8,6 +8,7 @@ import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import 'c_overlays.dart' show CCartPanel;
 import 'c_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -286,7 +287,6 @@ class _CMenuWide extends StatelessWidget {
     final cat = cafeCategories[flow.category];
     final drinks = drinksIn(flow.category);
     final headH = 4.95.em;
-    final barH = 5.4.em;
     return Stack(
       children: [
         const Positioned.fill(child: CField(frame: false)),
@@ -308,7 +308,7 @@ class _CMenuWide extends StatelessWidget {
               SizedBox(
                 width: kWideRail.em,
                 child: SingleChildScrollView(
-                  padding: EdgeInsetsDirectional.fromSTEB(.25.em, .1.em, .2.em, barH),
+                  padding: EdgeInsetsDirectional.fromSTEB(.25.em, .1.em, .2.em, .6.em),
                   child: Column(
                     children: [
                       for (var i = 0; i < cafeCategories.length; i++) ...[
@@ -335,29 +335,18 @@ class _CMenuWide extends StatelessWidget {
                       _stageHeading(kx, cat, drinks.length),
                       SizedBox(height: .6.em),
                       Expanded(
-                        child: _cupGrid(
-                          flow,
-                          drinks,
-                          columns: menuColumns(f, menuGridEm(f)),
-                          gap: .6.em,
-                          tileH: 9.2.em,
-                          bottom: barH + .5.em,
-                        ),
+                        child: _cupGrid(flow, drinks, columns: menuColumns(f, menuGridEm(f)), gap: .6.em, tileH: 9.2.em, bottom: .6.em),
                       ),
                     ],
                   ),
                 ),
               ),
-              SizedBox(width: kWidePanel.em),
+              SizedBox(
+                width: kWidePanel.em,
+                child: CCartPanel(flow: flow),
+              ),
             ],
           ),
-        ),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: barH,
-          child: CCartBar(flow: flow),
         ),
       ],
     );
