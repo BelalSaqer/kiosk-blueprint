@@ -28,6 +28,8 @@ import { KfGuidedPublishedComponent } from './kf-guided-published.component';
 import { KfGuidedReviewComponent } from './kf-guided-review.component';
 import { KfGuidedStepsComponent } from './kf-guided-steps.component';
 import { KfIconComponent } from '../../shared/kf-icon.component';
+import { PHONE_QUERY, mediaSignal } from '../../shared/kf-media';
+import { KfPhoneTab, phoneTabOnStep } from '../../core/phone-tab';
 
 /**
  * The guided editor: one design, seven steps, the live preview beside them.
@@ -61,7 +63,7 @@ import { KfIconComponent } from '../../shared/kf-icon.component';
       @if (published()) {
         <kf-guided-published [name]="d.name" (back)="toDesigns()" (again)="openAgain()" />
       } @else {
-      <div class="kg-shell" [class.kg-all]="isAll()">
+      <div class="kg-shell" [class.kg-all]="isAll()" [class.kg-on-preview]="!isAll() && phoneTab() === 'preview'">
         <header class="kg-head">
           <a class="ui-btn ui-btn-light kg-square" routerLink="/designs" [attr.aria-label]="s.t('كل التصاميم', 'All designs')">{{ s.arabic() ? '→' : '←' }}</a>
           <span class="kg-logo"><kf-ic name="userScreens" /></span>
@@ -79,9 +81,29 @@ import { KfIconComponent } from '../../shared/kf-icon.component';
           }
           <kf-guided-check (go)="goField($event)" (review)="goStep('review')" />
           <button class="ui-btn ui-btn-primary kg-tall kg-save" type="button" (click)="session.save()" [disabled]="!session.dirty() || session.busy()">{{ s.t('حفظ', 'Save') }}</button>
+          @if (!isAll()) {
+          <button class="ui-btn ui-btn-light kg-square kg-more" type="button" aria-haspopup="dialog" [attr.aria-expanded]="stepsSheet()" (click)="stepsSheet.set(true)"
+            [attr.aria-label]="s.t('المزيد', 'More')" [attr.title]="s.t('المزيد', 'More')"><kf-ic name="more" /></button>
+          }
         </header>
 
-        @if (!isAll()) { <kf-guided-steps [current]="current()" [designId]="id()" /> }
+        @if (!isAll()) {
+          <kf-guided-steps [current]="current()" [designId]="id()" [(sheet)]="stepsSheet">
+            <!-- Phone: the header's mode switch and tips lamp, at the bottom of the steps sheet. -->
+            <span class="kf-mode" role="group" [attr.aria-label]="s.t('طريقة التعديل', 'Editing mode')">
+              <button type="button" class="on" aria-pressed="true" (click)="stepsSheet.set(false)">{{ s.t('خطوة بخطوة', 'Step by step') }}</button>
+              <button type="button" (click)="stepsSheet.set(false); goAll()">{{ s.t('كل الإعدادات', 'All settings') }}</button>
+            </span>
+            <button class="ui-btn ui-btn-light kg-sheet-tips" type="button" [class.on]="tipsChoice.on()" [attr.aria-pressed]="tipsChoice.on()" (click)="tipsChoice.toggle()">
+              <kf-ic name="bulb" /> {{ s.t('النصائح', 'Tips') }}</button>
+          </kf-guided-steps>
+          <div class="kg-ptabs" role="tablist" [attr.aria-label]="s.t('التعديل أو المعاينة', 'Edit or preview')">
+            <button type="button" role="tab" id="kg-tab-edit" aria-controls="kg-pane-edit" [attr.aria-selected]="phoneTab() === 'edit'" [attr.tabindex]="phoneTab() === 'edit' ? 0 : -1"
+              (click)="showTab('edit')" (keydown.arrowleft)="showTab('preview', true)" (keydown.arrowright)="showTab('preview', true)">{{ s.t('تعديل', 'Edit') }}</button>
+            <button type="button" role="tab" id="kg-tab-preview" aria-controls="kg-pane-preview" [attr.aria-selected]="phoneTab() === 'preview'" [attr.tabindex]="phoneTab() === 'preview' ? 0 : -1"
+              (click)="showTab('preview')" (keydown.arrowleft)="showTab('edit', true)" (keydown.arrowright)="showTab('edit', true)">{{ s.t('معاينة', 'Preview') }}</button>
+          </div>
+        }
 
         @if (session.error(); as e) { <div class="ui-alert ui-alert-error kg-alert">{{ e }}@if (session.errorCode(); as c) { <small class="kg-errcode" dir="ltr">(HTTP {{ c }})</small> }</div> }
         @if (tapBar.bar(); as b) {
@@ -90,18 +112,22 @@ import { KfIconComponent } from '../../shared/kf-icon.component';
             <button type="button" class="kg-tapbar-x" (click)="tapBar.close()" [attr.aria-label]="s.t('إغلاق', 'Close')">✕</button></div>
         }
         @if (session.info(); as i) { <div class="kf-toast" role="status">✓ <span>{{ i }}</span><button type="button" (click)="session.info.set('')" [attr.aria-label]="s.t('إغلاق', 'Close')">✕</button></div> }
+        @if (seeHint()) {
+          <div class="kf-toast kg-see-hint" role="status"><span>{{ s.t('تم التغيير', 'Change made') }} ·</span>
+            <button type="button" class="kg-see-go" (click)="showTab('preview')">{{ s.t('شاهده في المعاينة', 'See it in Preview') }}</button></div>
+        }
 
         @if (isAll()) {
           <kf-all-settings [designId]="id() ?? ''" [page]="page()" [flash]="flash()" (toGuided)="toGuided()" />
         } @else {
         @if (current().id === 'device') {
-        <aside class="kg-preview kg-dev-col" kgDevicePreview [screen]="screen()" (screenChange)="screen.set($event)"></aside>
+        <aside class="kg-preview kg-dev-col" id="kg-pane-preview" kgDevicePreview [screen]="screen()" (screenChange)="screen.set($event)"></aside>
         } @else {
-        <aside class="kg-preview" kfGuidedPreview [screen]="screen()" [mode]="current().id === 'review' ? 'play' : 'pick'" [focus]="hover() ?? focus()" [en]="hover() ? hoverEn() : session.en()"
+        <aside class="kg-preview" id="kg-pane-preview" kfGuidedPreview [screen]="screen()" [mode]="current().id === 'review' ? 'play' : 'pick'" [focus]="hover() ?? focus()" [en]="hover() ? hoverEn() : session.en()"
           (pick)="pickPart($event)" (screenChange)="screen.set($event)" (chip)="pickChip($event)"></aside>
         }
 
-        <section class="kg-body kg-form" kgKeyboardSafe (focusin)="link.onField($event)" (click)="link.onField($event)" (mouseover)="link.onHover($event)" (mouseleave)="hover.set(null)">
+        <section class="kg-body kg-form" id="kg-pane-edit" kgKeyboardSafe (focusin)="link.onField($event)" (click)="link.onField($event)" (mouseover)="link.onHover($event)" (mouseleave)="hover.set(null)">
           <h2>{{ s.t(current().title.ar, current().title.en) }}</h2>
           @if (moved(); as m) {
             <p class="kg-moved-line" [class.kg-moved-warn]="m.warn" role="status"><span>{{ m.text }}</span>
@@ -248,6 +274,26 @@ export class KfGuidedPage {
   /** The open step's own error (Review reflects the others'). */
   readonly stepHasError = computed(() => this.current().id !== 'review' && this.session.statuses()?.[this.current().id] === 'error');
 
+  // ── The phone: Edit · Preview tabs, the steps sheet, the "see it" toast ──
+  readonly phone = mediaSignal(PHONE_QUERY);
+  /** The pane a phone shows; a new step opens on its fields. */
+  readonly phoneTab = signal<KfPhoneTab>('edit');
+  readonly stepsSheet = signal(false);
+  /** After a change on the Edit tab: a short toast with a way to the preview (one at a time, 4 s). */
+  readonly seeHint = signal(false);
+  private seeTimer: ReturnType<typeof setTimeout> | undefined;
+  private lastStepId: string | null = null;
+
+  showTab(tab: KfPhoneTab, focus = false) {
+    this.phoneTab.set(tab);
+    this.hideSeeHint();
+    if (focus) setTimeout(() => (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>(`#kg-tab-${tab}`)?.focus());
+  }
+  private hideSeeHint() {
+    clearTimeout(this.seeTimer);
+    this.seeHint.set(false);
+  }
+
   // The preview
   readonly screen = signal('welcome');
   readonly link = new KfPreviewLink({
@@ -283,6 +329,10 @@ export class KfGuidedPage {
       const st = this.current();
       if (this.isAll()) return;
       untracked(() => {
+        this.phoneTab.update((tab) => phoneTabOnStep(tab, this.lastStepId, st.id));
+        this.lastStepId = st.id;
+        this.stepsSheet.set(false);
+        this.hideSeeHint();
         this.session.markVisited(st.id);
         if (this.keepOnce) {
           this.keepOnce = false;
@@ -291,6 +341,25 @@ export class KfGuidedPage {
         this.chipPicked = false;
         this.screen.set(st.screen);
         this.focus.set(null);
+      });
+    });
+    // A change made on the phone's Edit tab: offer the preview, where it shows.
+    // (A load bumps the same tick: a new or reloaded design object is not a change.)
+    let lastTick: number | null = null;
+    let lastDesign: unknown = null;
+    effect(() => {
+      const tick = this.session.tick();
+      const design = untracked(() => this.session.design());
+      const loaded = design !== lastDesign;
+      const was = lastTick;
+      lastTick = tick;
+      lastDesign = design;
+      if (was === null || tick === was || loaded) return;
+      untracked(() => {
+        if (!this.phone() || this.isAll() || this.phoneTab() !== 'edit') return;
+        clearTimeout(this.seeTimer);
+        this.seeHint.set(true);
+        this.seeTimer = setTimeout(() => this.seeHint.set(false), 4000);
       });
     });
   }
@@ -382,6 +451,7 @@ export class KfGuidedPage {
     if (tap !== 'step' || !place || place === 'staff') return;
     this.hover.set(null);
     this.focus.set(p.path);
+    this.phoneTab.set('edit');
     if (place !== this.current().id) {
       this.keepOnce = true;
       this.goStep(place);

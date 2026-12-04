@@ -1,4 +1,5 @@
 // The page frame, the UI kit (help on demand, chips, menus, folds), switches, and one setting.
+@use 'breakpoints' as *;
 
 .ui-root {
   // ── Page frame ────────────────────────────────────────────────────────────
@@ -398,6 +399,92 @@
       width: 20px;
       color: var(--ui-muted);
       font-size: var(--ui-fs-caption);
+    }
+  }
+}
+
+// ── Sheets (kf-sheet): a bottom sheet on a phone; with [anchored], a popover from 600 px up ──
+.ui-root {
+  .kf-sheet-host {
+    display: contents;
+  }
+  .kf-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(16, 18, 24, 0.45);
+  }
+  .kf-sheet {
+    position: fixed;
+    z-index: 1001;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: min(85vh, 640px);
+    padding: var(--sp-2) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+    border-radius: 20px 20px 0 0;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: var(--ui-shadow-pop);
+    text-align: start;
+    &:focus {
+      outline: none;
+    }
+  }
+  .kf-sheet-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 48px;
+    > b {
+      flex: 1;
+      font-size: var(--ui-fs-lead);
+      font-weight: var(--ui-fw-bold);
+    }
+  }
+  .kf-sheet-x {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-muted);
+    font: inherit;
+    font-size: var(--ui-fs-lead);
+    cursor: pointer;
+    &:hover {
+      background: var(--ui-row);
+      color: var(--ui-text);
+    }
+  }
+  .kf-sheet-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  @include not-phone {
+    .kf-sheet-anchored {
+      .kf-sheet-backdrop {
+        display: none;
+      }
+      .kf-sheet {
+        position: absolute;
+        bottom: auto;
+        top: calc(100% + 6px);
+        inset-inline: auto 0;
+        width: 280px;
+        max-height: min(60vh, 480px);
+        padding: var(--sp-1) var(--sp-3) var(--sp-3);
+        border: 1px solid var(--ui-line);
+        border-radius: var(--ui-radius);
+      }
+      .kf-sheet-head {
+        min-height: 44px;
+        > b {
+          font-size: var(--ui-fs-body);
+        }
+      }
     }
   }
 }

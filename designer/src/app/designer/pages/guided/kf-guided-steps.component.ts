@@ -1,14 +1,18 @@
-import { Component, ElementRef, HostListener, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, effect, inject, input, model, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lang } from '../../state/lang';
 import { KfEditorSession } from '../../state/session';
 import { localNumber } from '../../core/numbers';
-import { KfStep, STEPS, hiddenErrorSides, stepAria, stepDot } from '../../core/steps';
+import { KfSheetRow, KfStep, STEPS, hiddenErrorSides, stepAria, stepDot, stepSheetRows, stepSheetText } from '../../core/steps';
+import { KfSheetComponent } from '../../shared/kf-sheet.component';
 
-/** The guided steps bar: each step with its mark; on a narrow window it scrolls, and says when an error is out of sight. */
+/**
+ * The guided steps bar: each step with its mark; on a narrow window it scrolls, and says when an error is out of sight.
+ * On a phone it is one line instead (step n of 7, its name, a progress bar) and a Steps button opens every step in a sheet.
+ */
 @Component({
   selector: 'kf-guided-steps',
-  imports: [RouterLink],
+  imports: [RouterLink, KfSheetComponent],
   host: { class: 'kg-stepbar' },
   template: `
     <p class="kg-steps-now">
@@ -26,6 +30,34 @@ import { KfStep, STEPS, hiddenErrorSides, stepAria, stepDot } from '../../core/s
     </nav>
     @if (hidden().left) { <i class="kg-edge kg-edge-left" [attr.title]="s.t('يوجد خطأ في خطوة أخرى', 'Another step has an error')"></i> }
     @if (hidden().right) { <i class="kg-edge kg-edge-right" [attr.title]="s.t('يوجد خطأ في خطوة أخرى', 'Another step has an error')"></i> }
+
+    <!-- Phone: the open step on one line, a bar of seven, and the sheet with all of them. -->
+    <div class="kg-steps-phone">
+      <span class="kg-steps-phone-text">
+        <small>{{ s.t('الخطوة ', 'Step ') + number(steps.indexOf(current()) + 1) + s.t(' من ', ' of ') + number(steps.length) }}</small>
+        <b>{{ s.t(current().label.ar, current().label.en) }}</b>
+      </span>
+      <button type="button" class="ui-btn ui-btn-light kg-steps-open" aria-haspopup="dialog" [attr.aria-expanded]="sheet()" (click)="sheet.set(true)">{{ s.t('الخطوات', 'Steps') }}</button>
+      <span class="kg-steps-bar" aria-hidden="true">
+        @for (r of rows(); track r.step.id) {
+          <i [class.on]="r.state === 'here'" [class.kg-done]="r.state === 'done'" [class.kg-warn]="r.problem === 'warning'" [class.kg-error]="r.problem === 'error'"></i>
+        }
+      </span>
+    </div>
+    @if (sheet()) {
+      <kf-sheet [label]="s.t('الخطوات', 'Steps')" [closeLabel]="s.t('إغلاق', 'Close')" (closed)="sheet.set(false)">
+        <ol class="kg-sheet-steps">
+          @for (r of rows(); track r.step.id) {
+            <li><a [routerLink]="['/designs', designId(), 'guided', r.step.id]" (click)="sheet.set(false)" [class.on]="r.state === 'here'"
+              [class.kg-error]="r.problem === 'error'" [class.kg-warn]="r.problem === 'warning'" [class.kg-done]="r.dot === 'done'"
+              [attr.aria-current]="r.state === 'here' ? 'step' : null" [attr.aria-label]="aria(r.step)">
+              <i>{{ r.dot === 'number' ? number(r.n) : r.dot === 'done' ? '✓' : '!' }}</i>
+              <span><b>{{ s.t(r.step.label.ar, r.step.label.en) }}</b><small>{{ sheetText(r) }}</small></span></a></li>
+          }
+        </ol>
+        <div class="kg-sheet-foot"><ng-content /></div>
+      </kf-sheet>
+    }
   `,
 })
 export class KfGuidedStepsComponent {
@@ -34,6 +66,9 @@ export class KfGuidedStepsComponent {
   readonly current = input.required<KfStep>();
   readonly designId = input<string>();
   readonly steps = STEPS;
+  /** The phone's steps sheet (the page's ⋯ opens it too). */
+  readonly sheet = model(false);
+  readonly rows = computed(() => stepSheetRows(this.session.statuses(), this.current().id));
 
   private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
   /** The sides of the bar with an error out of sight. */
@@ -55,6 +90,9 @@ export class KfGuidedStepsComponent {
   }
   dotOf(st: KfStep) {
     return stepDot(st.id, this.session.statuses()?.[st.id] ?? 'todo', st.id === this.current().id);
+  }
+  sheetText(r: KfSheetRow) {
+    return stepSheetText(r, this.s.arabic());
   }
   aria(st: KfStep) {
     return stepAria(st.label, this.session.statuses()?.[st.id] ?? 'todo', this.s.arabic());

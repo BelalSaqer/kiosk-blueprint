@@ -152,7 +152,8 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
   /** The fit is the stage's whole size, whatever the zoom and its scrollbars. */
   private fitStage(el: HTMLElement) {
     const stage = el.closest('.kg-stage')?.getBoundingClientRect();
-    if (!stage) return;
+    // A hidden stage (the phone's other tab) has no size: keep the last fit.
+    if (!stage || !stage.width || !stage.height) return;
     const margin = this.fill ? 0 : STAGE_MARGIN;
     const width = Math.round(stage.width) - margin,
       height = Math.round(stage.height) - margin;

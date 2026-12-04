@@ -65,6 +65,10 @@ export const KF_ICONS: Record<string, string> = {
   video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3',
   upload: 'M12 15V3M7 8l5-5 5 5M5 21h14',
   bulb: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z',
+  // Menus and sheets
+  chevronDown: 'M6 9l6 6 6-6',
+  more: 'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  steps: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
 };
 
 /** One line icon by name; nothing when the name is unknown. */

@@ -250,6 +250,40 @@ export function stepAria(label: KfWords, status: KfStepStatus, arabic: boolean):
   return arabic ? `${label.ar}: ${state.ar}` : `${label.en}: ${state.en}`;
 }
 
+/** A row of the phone's steps sheet: what it says under the step's name. */
+export type KfSheetState = 'here' | 'error' | 'warning' | 'done' | 'todo';
+
+export interface KfSheetRow {
+  step: KfStep;
+  /** 1-based, as the sheet numbers the steps. */
+  n: number;
+  /** The open step says "You are here"; the others their status. */
+  state: KfSheetState;
+  /** A problem in the step, also on the open one (its status line adds it). */
+  problem: 'error' | 'warning' | null;
+  /** The dot, as on the steps bar. */
+  dot: ReturnType<typeof stepDot>;
+}
+
+/** The phone's steps sheet: every step, its dot and its status line (the steps bar's marks, one per row). */
+export function stepSheetRows(statuses: Partial<Record<KfStepId, KfStepStatus>> | null | undefined, current: KfStepId): KfSheetRow[] {
+  return STEPS.map((step, i) => {
+    const status = statuses?.[step.id] ?? 'todo';
+    const open = step.id === current;
+    const problem = status === 'error' || status === 'warning' ? status : null;
+    return { step, n: i + 1, state: open ? 'here' : status, problem, dot: stepDot(step.id, status, open) };
+  });
+}
+
+/** The status line under a step in the phone's sheet. */
+export function stepSheetText(row: KfSheetRow, arabic: boolean): string {
+  const t = (ar: string, en: string) => (arabic ? ar : en);
+  const problem = row.problem === 'error' ? t('فيها خطأ', 'Has an error') : row.problem === 'warning' ? t('راجعها', 'Check this step') : '';
+  if (row.state === 'here') return problem ? `${t('أنت هنا', 'You are here')} · ${problem}` : t('أنت هنا', 'You are here');
+  if (problem) return problem;
+  return row.state === 'done' ? t('تمّت', 'Done') : t('لم تكتمل بعد', 'Not done yet');
+}
+
 /** The steps with nothing to report, for Review's ✓ rows. */
 export function okSteps(catalog: KfCatalog, issues: readonly KfIssue[]): KfStep[] {
   const places = new Set(issues.map((i) => stepOfPath(catalog, i.path)));

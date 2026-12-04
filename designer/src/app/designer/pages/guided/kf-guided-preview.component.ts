@@ -8,6 +8,8 @@ import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
 import { playHint } from '../../simulator/sim-demo';
 import { STATE_GROUPS, SimStateId, stateShownOn, statesFor } from '../../simulator/sim-states';
 import { KfWords } from '../../core/models';
+import { KfIconComponent } from '../../shared/kf-icon.component';
+import { KfSheetComponent } from '../../shared/kf-sheet.component';
 
 /** The kiosk screens the preview offers. */
 const CHIPS = [
@@ -25,11 +27,25 @@ const ZOOM_MIN = 0.5,
 /** The guided editor's preview column: the kiosk, its language and zoom, and the screens to look at. */
 @Component({
   selector: 'aside[kfGuidedPreview]',
-  imports: [KfSimulatorComponent],
+  imports: [KfSimulatorComponent, KfIconComponent, KfSheetComponent],
   host: { '[class.kg-preview-full]': 'full()' },
   template: `
     <div class="kg-tools">
       <button type="button" class="ui-btn ui-btn-light kg-back-edit" (click)="full.set(false)"><span aria-hidden="true">{{ s.arabic() ? '→' : '←' }}</span> {{ s.t('العودة للتعديل', 'Back to editing') }}</button>
+      <!-- Narrow layouts: the kiosk screen to look at, from a sheet (the chips under the device on a wide one). -->
+      <span class="kg-screen-pick">
+        <button type="button" class="ui-btn ui-btn-light" aria-haspopup="dialog" [attr.aria-expanded]="screens()" (click)="screens.set(!screens())"
+          [attr.aria-label]="s.t('شاشة الكشك: ', 'Kiosk screen: ') + screenName()">{{ screenName() }} <kf-ic name="chevronDown" /></button>
+        @if (screens()) {
+          <kf-sheet [anchored]="true" [label]="s.t('شاشة الكشك', 'Kiosk screen')" [closeLabel]="s.t('إغلاق', 'Close')" (closed)="screens.set(false)">
+            <div class="kg-pick-list">
+              @for (c of chips; track c.id) {
+                <button type="button" [class.on]="screen() === c.id" [attr.aria-pressed]="screen() === c.id" (click)="screens.set(false); chip.emit(c.id)">{{ s.t(c.ar, c.en) }}</button>
+              }
+            </div>
+          </kf-sheet>
+        }
+      </span>
       <span class="kg-seg" role="group" [attr.aria-label]="s.t('لغة المعاينة', 'Preview language')">
         <button type="button" [class.on]="!session.en()" [attr.aria-pressed]="!session.en()" (click)="session.en.set(false)">عربي</button>
         <button type="button" [class.on]="session.en()" [attr.aria-pressed]="session.en()" (click)="session.en.set(true)">English</button>
@@ -40,19 +56,27 @@ const ZOOM_MIN = 0.5,
         <button type="button" (click)="zoomBy(1)" [disabled]="zoom() >= zoomMax" [attr.aria-label]="s.t('تكبير', 'Zoom in')">+</button>
       </span>
       @if (mode() === 'pick') {
-        <!-- Pretend one state on the preview (a simulation, never a hardware test). -->
-        <label class="kg-state-pick" [class.on]="shownState() !== null">
-          <span class="kg-sr">{{ s.t('معاينة حالة', 'Preview a state') }}</span>
-          <select [value]="shownState() ?? ''" (change)="pickState($any($event.target).value)"
+        <!-- Pretend one state on the preview (a simulation, never a hardware test): a popover, a bottom sheet on a phone. -->
+        <span class="kg-state-pick" [class.on]="shownState() !== null">
+          <button type="button" class="kg-state-btn" aria-haspopup="dialog" [attr.aria-expanded]="states()" (click)="states.set(!states())"
+            [attr.aria-label]="s.t('معاينة حالة: ', 'Preview a state: ') + shownName()"
             [attr.title]="s.t('معاينة حالة — محاكاة، ليست اختبارًا للأجهزة', 'Preview a state — a simulation, not a hardware test')">
-            <option value="">{{ s.t('معاينة حالة: عادي', 'Preview a state: normal') }}</option>
-            @for (g of stateGroups(); track g.label.en) {
-              <optgroup [label]="s.t(g.label.ar, g.label.en)">
-                @for (st of g.states; track st.id) { <option [value]="st.id" [selected]="shownState() === st.id">{{ stateLabel(st) }}</option> }
-              </optgroup>
-            }
-          </select>
-        </label>
+            <kf-ic name="simulate" /><span class="kg-state-text">{{ s.t('معاينة حالة: ', 'Preview a state: ') + shownName() }}</span><kf-ic name="chevronDown" /></button>
+          @if (states()) {
+            <kf-sheet [anchored]="true" [label]="s.t('معاينة حالة', 'Preview a state')" [closeLabel]="s.t('إغلاق', 'Close')" (closed)="states.set(false)">
+              <p class="kg-pick-note">{{ s.t('محاكاة، ليست اختبارًا للأجهزة.', 'A simulation, not a hardware test.') }}</p>
+              <div class="kg-pick-list">
+                <button type="button" [class.on]="shownState() === null" [attr.aria-pressed]="shownState() === null" (click)="choose('')">{{ s.t('عادي', 'Normal') }}</button>
+                @for (g of stateGroups(); track g.label.en) {
+                  <b class="kg-pick-group">{{ s.t(g.label.ar, g.label.en) }}</b>
+                  @for (st of g.states; track st.id) {
+                    <button type="button" [class.on]="shownState() === st.id" [attr.aria-pressed]="shownState() === st.id" (click)="choose(st.id)">{{ stateLabel(st) }}</button>
+                  }
+                }
+              </div>
+            </kf-sheet>
+          }
+        </span>
       }
       <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="full.set(true)"><span aria-hidden="true">⛶</span> {{ s.t('تكبير المعاينة', 'Enlarge the preview') }}</button>
     </div>
@@ -93,6 +117,19 @@ export class KfGuidedPreviewComponent {
   /** The preview over the whole window (portrait only). */
   readonly full = signal(false);
   readonly zoom = signal(1);
+  /** The open menus: the kiosk screens, the states. */
+  readonly screens = signal(false);
+  readonly states = signal(false);
+  readonly screenName = computed(() => {
+    const c = CHIPS.find((x) => x.id === this.screen());
+    return c ? this.s.t(c.ar, c.en) : this.s.t('شاشة أخرى', 'Other screen');
+  });
+  /** The state's name on its button ("Normal" with none). */
+  readonly shownName = computed(() => {
+    const id = this.shownState();
+    const st = id ? STATE_GROUPS.flatMap((g) => g.states).find((x) => x.id === id) : null;
+    return st ? this.stateLabel(st) : this.s.t('عادي', 'normal');
+  });
   /** The state pretended on the preview (null: the kiosk as it normally is); not part of the design. */
   readonly pretend = signal<SimStateId | null>(null);
   /** The states offered on the screen shown: the light's only on the staff screens, the one place it shows. */
@@ -131,7 +168,13 @@ export class KfGuidedPreviewComponent {
   }
 
   @HostListener('document:keydown.escape') close() {
+    if (this.screens() || this.states()) return;
     this.full.set(false);
+  }
+
+  choose(value: string) {
+    this.pickState(value);
+    this.states.set(false);
   }
 
   /** A state chosen in the menu ("" is the normal kiosk). */

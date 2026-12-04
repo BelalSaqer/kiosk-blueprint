@@ -2,3 +2,349 @@
 // Loaded last, after the tablet rules, so its rules win over the shared one-column ones.
 
 @use 'breakpoints' as *;
+
+@include phone {
+  .ui-root {
+    // ── Guided editor: one pane at a time (Edit · Preview), the footer always in reach ──
+    .kg-shell:not(.kg-all) {
+      grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas: 'head' 'steps' 'tabs' 'alert' 'main' 'foot';
+      > .kg-preview,
+      > .kg-body {
+        grid-area: main;
+      }
+      &:not(.kg-on-preview) > .kg-preview,
+      &.kg-on-preview > .kg-body {
+        display: none;
+      }
+    }
+
+    // The app bar: back, the name and save state, Check, Save, ⋯ (the mode switch and tips move to the steps sheet).
+    .kg-head {
+      gap: var(--sp-2);
+      min-height: 56px;
+      padding: 6px 12px;
+    }
+    .kg-shell:not(.kg-all) .kg-head > .kf-mode,
+    .kg-head > .kg-lamp {
+      display: none;
+    }
+    .kg-shell .kg-head .kg-square {
+      width: 44px;
+      height: 44px;
+    }
+    .kg-head .kg-more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      > kf-ic {
+        width: 20px;
+        height: 20px;
+      }
+    }
+    .kg-title {
+      flex: 1;
+      > .kg-state {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+    .kg-head > .kf-grow {
+      display: none;
+    }
+    .kg-shell .kg-head .kg-save {
+      min-height: 44px;
+      padding: 0 14px;
+    }
+
+    // The stepper: "Step 2 of 7", the step's name, Steps; a bar of seven under it.
+    .kg-stepbar {
+      padding: 10px 16px;
+    }
+    .kg-steps-now,
+    .kg-steps,
+    .kg-edge {
+      display: none;
+    }
+    .kg-steps-phone {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'text open' 'bar bar';
+      align-items: center;
+      gap: var(--sp-2) var(--sp-3);
+    }
+    .kg-steps-phone-text {
+      grid-area: text;
+      display: grid;
+      min-width: 0;
+      > small {
+        color: var(--ui-muted);
+        font-size: var(--ui-fs-caption);
+      }
+      > b {
+        overflow: hidden;
+        font-size: var(--ui-fs-lead);
+        font-weight: var(--ui-fw-bold);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+    .kg-steps-open {
+      grid-area: open;
+      min-height: 44px;
+    }
+    .kg-steps-bar {
+      grid-area: bar;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--sp-1);
+      > i {
+        height: 4px;
+        border-radius: 99px;
+        background: var(--ui-line);
+      }
+      > i.kg-done {
+        background: var(--ui-ok);
+      }
+      > i.on {
+        background: var(--ui-primary);
+      }
+      > i.kg-warn {
+        background: var(--ui-tip);
+      }
+      > i.kg-error {
+        background: var(--ui-danger);
+      }
+    }
+
+    // The steps sheet: one row per step, its dot and its status; the mode switch and tips at the bottom.
+    .kg-sheet-steps {
+      display: grid;
+      gap: var(--sp-0);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      a {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        align-items: center;
+        gap: var(--sp-3);
+        min-height: 56px;
+        padding: 6px 10px;
+        border-radius: var(--ui-radius-field);
+        color: var(--ui-text);
+        text-decoration: none;
+      }
+      a.on {
+        background: var(--ui-neutral-soft);
+      }
+      i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--ui-line-soft);
+        color: var(--ui-muted);
+        font-size: var(--ui-fs-small);
+        font-style: normal;
+        font-weight: var(--ui-fw-semibold);
+      }
+      a.on i {
+        background: var(--ui-select);
+        color: var(--ui-surface);
+      }
+      a.kg-done i {
+        background: var(--ui-ok);
+        color: var(--ui-surface);
+      }
+      a.kg-warn i {
+        background: var(--ui-tip);
+        color: var(--ui-text);
+      }
+      a.kg-error i {
+        background: var(--ui-danger);
+        color: var(--ui-surface);
+      }
+      span {
+        display: grid;
+        min-width: 0;
+      }
+      b {
+        font-size: var(--ui-fs-body);
+        font-weight: var(--ui-fw-semibold);
+      }
+      small {
+        color: var(--ui-muted);
+        font-size: var(--ui-fs-caption);
+      }
+      a.kg-done small {
+        color: var(--ui-ok);
+      }
+      a.kg-warn small {
+        color: var(--ui-warn);
+      }
+      a.kg-error small {
+        color: var(--ui-danger);
+      }
+    }
+    .kg-sheet-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-2);
+      margin-top: var(--sp-3);
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--ui-line-soft);
+      > .kf-mode {
+        flex: 1 1 auto;
+        > button {
+          flex: 1;
+        }
+      }
+    }
+    .kg-sheet-tips {
+      gap: var(--sp-2);
+      min-height: 44px;
+      > kf-ic {
+        width: 20px;
+        height: 20px;
+      }
+      &.on {
+        border-color: var(--ui-tip);
+        background: var(--ui-tip-soft);
+      }
+    }
+
+    // Edit · Preview: a two-part switch under the stepper.
+    .kg-ptabs {
+      grid-area: tabs;
+      display: flex;
+      gap: var(--sp-1);
+      margin: var(--sp-2) var(--sp-4);
+      padding: 3px;
+      border-radius: var(--ui-radius-field);
+      background: var(--ui-neutral-soft);
+      > button {
+        flex: 1;
+        min-height: 44px;
+        border: 0;
+        border-radius: var(--ui-radius-field);
+        background: transparent;
+        color: var(--ui-muted);
+        font: inherit;
+        font-size: var(--ui-fs-small);
+        font-weight: var(--ui-fw-semibold);
+        cursor: pointer;
+      }
+      > button[aria-selected='true'] {
+        background: var(--ui-surface);
+        color: var(--ui-text);
+        box-shadow: var(--ui-shadow);
+      }
+    }
+
+    // The preview tab: the screen picker, the language and the state on one row; the kiosk fills the rest.
+    .kg-shell .kg-preview,
+    .kg-shell .kg-preview.kg-dev-col {
+      height: auto;
+      border-block-end: 0;
+    }
+    .kg-tools {
+      flex-wrap: nowrap;
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-4) 0;
+    }
+    .kg-screen-pick {
+      display: inline-flex;
+      min-width: 0;
+      > .ui-btn {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+    }
+    .kg-tools > .kg-seg {
+      margin-inline-start: auto;
+    }
+    .kg-state-pick > .kg-state-btn {
+      justify-content: center;
+      width: 44px;
+      padding: 0;
+      > kf-ic:first-child {
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+      }
+      > .kg-state-text,
+      > kf-ic:last-child {
+        display: none;
+      }
+    }
+    .kg-shell .kg-expand,
+    .kg-shell .kg-back-edit {
+      display: none;
+    }
+    .kg-stage {
+      padding: var(--sp-3);
+    }
+
+    // The step's own pane.
+    .kg-body {
+      padding: var(--sp-4);
+      > h2 {
+        font-size: 20px;
+      }
+    }
+
+    // Previous / Next: two buttons, Next the wider; a problem line above them when there is one.
+    .kg-foot {
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      min-height: 64px;
+      padding: 8px 16px;
+    }
+    .kg-foot .kg-go {
+      min-height: 48px;
+      padding: 0 12px;
+    }
+    .kg-foot > .ui-btn-light.kg-go {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .kg-foot > .ui-btn-primary.kg-go {
+      flex: 1.4 1 0;
+      min-width: 0;
+    }
+    .kg-foot > .kg-link {
+      order: -1;
+      flex: 0 0 100%;
+    }
+
+    // "Change made · See it in Preview": above the footer, the whole width.
+    .kf-toast {
+      bottom: 76px;
+      inset-inline: 16px;
+      max-width: none;
+    }
+    .kg-see-hint {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      padding-block: 4px;
+      > .kg-see-go {
+        min-height: 44px;
+        padding: 0 4px;
+        font-size: var(--ui-fs-small);
+        font-weight: var(--ui-fw-bold);
+        text-decoration: underline;
+        opacity: 1;
+      }
+    }
+    html.kg-typing & .kf-toast {
+      bottom: 16px;
+    }
+  }
+}

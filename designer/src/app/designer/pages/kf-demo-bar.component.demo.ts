@@ -12,14 +12,15 @@ import { KF_DEMO } from '../state/demo';
     @if (demo; as d) {
       <div class="kd-demo" role="note" [attr.dir]="s.arabic() ? 'rtl' : 'ltr'">
         <span class="kd-demo-text">
-          <b>{{ s.t('نسخة تجريبية:', 'Demo —') }}</b>
-          {{ s.t('التصاميم محفوظة في هذا المتصفح فقط.', 'designs are saved in this browser only.') }}
+          <span class="kd-demo-long"><b>{{ s.t('نسخة تجريبية:', 'Demo —') }}</b>
+          {{ s.t('التصاميم محفوظة في هذا المتصفح فقط.', 'designs are saved in this browser only.') }}</span>
+          <span class="kd-demo-short"><b>{{ s.t('تجريبي:', 'Demo:') }}</b> {{ s.t('التعديلات تبقى في هذا المتصفح', 'changes stay in this browser') }}</span>
           @if (!d.persistent) {
             <span class="kd-demo-warn">{{ s.t('التخزين غير متاح في هذا المتصفح، فستضيع التصاميم عند إعادة التحميل.', 'Storage is not available in this browser, so designs will be lost on reload.') }}</span>
           }
           @if (note()) { <span class="kd-demo-warn" role="status">{{ note() }}</span> }
         </span>
-        <button type="button" class="kd-demo-reset" (click)="reset()" [disabled]="busy()">{{ s.t('إعادة ضبط الديمو', 'Reset demo') }}</button>
+        <button type="button" class="kd-demo-reset" (click)="reset()" [disabled]="busy()"><span class="kd-demo-long">{{ s.t('إعادة ضبط الديمو', 'Reset demo') }}</span><span class="kd-demo-short">{{ s.t('إعادة ضبط', 'Reset') }}</span></button>
       </div>
     }
   `,
@@ -33,6 +34,16 @@ import { KF_DEMO } from '../state/demo';
     .kd-demo-reset:hover:not(:disabled) { background: #fdecc8; }
     .kd-demo-reset:disabled { opacity: .6; cursor: default; }
     @media (max-width: 960px) { .kd-demo { padding: 8px 12px; } }
+    .kd-demo-short { display: none; }
+    /* Phones (the phone breakpoint of _breakpoints.scss): one line, the short text, a 44 px Reset. */
+    @media (max-width: 599.98px) {
+      .kd-demo { flex-wrap: nowrap; gap: 8px; min-height: 44px; padding: 0; padding-inline: 12px 0; }
+      .kd-demo-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .kd-demo-text .kd-demo-warn { white-space: normal; }
+      .kd-demo-long { display: none; }
+      .kd-demo-short { display: inline; }
+      .kd-demo-reset { min-height: 44px; min-width: 44px; border-width: 0; border-inline-start-width: 1px; border-radius: 0; background: transparent; }
+    }
   `,
 })
 export class KfDemoBarComponent {

@@ -40,3 +40,10 @@
     @content;
   }
 }
+
+// Everything but a phone (600 px up): popovers instead of sheets.
+@mixin not-phone {
+  @media (min-width: 600px) {
+    @content;
+  }
+}
