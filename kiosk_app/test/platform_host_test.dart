@@ -68,4 +68,28 @@ void main() {
     expect(find.byKey(const ValueKey('menu-close')), findsNothing);
     expect(find.byKey(const ValueKey('menu-load')), findsOneWidget);
   });
+
+  testWidgets('the web demo says its PIN while it is the default; a device never does', (tester) async {
+    var flow = await showKiosk(tester, Preset.restaurant);
+    flow.setLanguage(true);
+    flow.openStaffPin();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('pin-demo-hint')), findsNothing, reason: 'a device');
+
+    useHost(_NoServerHost());
+    flow = await showKiosk(tester, Preset.restaurant);
+    flow.setLanguage(true);
+    flow.openStaffPin();
+    await tester.pump();
+    expect(find.text('Demo PIN: 1234'), findsOneWidget);
+    flow.setLanguage(false);
+    await tester.pump();
+    expect(find.text('للعرض التجريبي: ١٢٣٤'), findsOneWidget);
+
+    flow.settings.pin = '5678';
+    flow.closeStaff();
+    flow.openStaffPin();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('pin-demo-hint')), findsNothing, reason: 'a changed PIN is never shown');
+  });
 }

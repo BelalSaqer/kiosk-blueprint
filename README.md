@@ -109,7 +109,7 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 ## Kiosk web demo
 
-The kiosk app also runs in a browser, with no server: it starts on the built-in Restaurant design, and the staff screens switch to the Café (long-press the logo, or the corner button → PIN **1234** → **Use a built-in starting design**). The card payment, the printer (an on-screen receipt) and the sensors are simulated, as in the app's demo mode. Loading a design from a server isn't available on the web; the page says so. The settings (design, PIN, order number) are kept in the browser's localStorage.
+The kiosk app also runs in a browser, with no server: it starts on the built-in Restaurant design, and the staff screens switch to the Café (long-press the logo, the corner button, or **Staff (demo)** on a phone → PIN **1234**, which the web demo's sign-in shows while it is unchanged → **Use a built-in starting design**). The card payment, the printer (an on-screen receipt) and the sensors are simulated, as in the app's demo mode. Loading a design from a server isn't available on the web; the page says so. The settings (design, PIN, order number) are kept in the browser's localStorage.
 
 ```bash
 cd kiosk_app
@@ -127,7 +127,7 @@ python -m http.server 8080 --directory build/web   # or any static file server; 
 | Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 286 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 288 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 34 screens in 31 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
