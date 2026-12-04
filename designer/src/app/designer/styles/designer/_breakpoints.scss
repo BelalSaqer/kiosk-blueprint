@@ -47,3 +47,17 @@
     @content;
   }
 }
+
+// Touch layouts (phone, stacked, two-pane): everything below the desktop layout. Bigger targets.
+@mixin touch {
+  @media (max-width: 1279.98px), (orientation: portrait) {
+    @content;
+  }
+}
+
+// The narrow end of stacked (600–699): field grids go to one column there too.
+@mixin stacked-narrow {
+  @media (min-width: 600px) and (max-width: 699.98px) {
+    @content;
+  }
+}

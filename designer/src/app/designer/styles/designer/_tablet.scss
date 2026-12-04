@@ -1,8 +1,8 @@
-// Tablets (portrait): 48px touch targets.
+// Tablets: 48px touch targets; the stacked and two-pane layouts.
 @use 'breakpoints' as *;
 
-// ── Tablets (portrait): 48px touch targets in the guided editor, All settings, the designs page and the app bar ──
-@include one-column {
+// ── Touch layouts (phone, stacked, two-pane): 48px touch targets in the guided editor, All settings, the designs page and the app bar ──
+@include touch {
   .kd-brand {
     min-height: 48px;
   }
@@ -107,5 +107,98 @@
   }
   .ui-root .kg-tools > .kg-expand {
     margin-inline-start: auto;
+  }
+}
+
+// Stacked: the step chips wrap with their short names (nothing scrolls, so no edge dots);
+// the preview header gets the screen picker; field grids go to one column under 700 px.
+@include stacked {
+  .ui-root .kg-shell {
+    .kg-steps {
+      display: flex;
+      flex-wrap: wrap;
+      overflow: visible;
+      > a {
+        flex: 1 1 76px;
+      }
+    }
+    .kg-edge {
+      display: none;
+    }
+    .kf-mode > button {
+      white-space: nowrap;
+    }
+    .kg-screen-pick {
+      display: inline-flex;
+    }
+    .kg-sec > .kf-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+@include stacked-narrow {
+  .ui-root .kg-shell {
+    .kg-four,
+    .kg-pair-inputs,
+    .kg-body > .kf-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+// ── Two-pane (1024–1279 landscape): the desktop layout, tighter ──
+// Preview 40 %; short step names; "All"; Screen ▾, EN/ع and the state as an icon; no zoom, no Enlarge.
+@include two-pane {
+  .ui-root .kg-shell {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    .kg-wide {
+      display: none;
+    }
+    .kg-narrow {
+      display: inline;
+    }
+    .kg-steps {
+      padding-inline: 12px;
+      > a {
+        gap: var(--sp-1);
+        padding: 0 4px;
+      }
+    }
+    .kg-zoom,
+    .kg-expand,
+    .kg-preview .kg-chips {
+      display: none;
+    }
+    // The four colour rows, one under the other (two side by side would wrap every word in the 60 % pane).
+    .kg-four {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kg-screen-pick {
+      display: inline-flex;
+    }
+    .kg-tools {
+      justify-content: flex-start;
+      > .kg-seg {
+        margin-inline-start: auto;
+      }
+    }
+    .kg-state-pick > .kg-state-btn {
+      justify-content: center;
+      width: 44px;
+      padding: 0;
+      > kf-ic:first-child {
+        display: inline-flex;
+        width: 20px;
+        height: 20px;
+      }
+      > .kg-state-text,
+      > kf-ic:last-child {
+        display: none;
+      }
+    }
+  }
+  // All settings keeps its own three columns (side list, fields, preview).
+  .ui-root .kg-shell.kg-all {
+    grid-template-columns: 220px minmax(0, 1fr) minmax(0, 380px);
   }
 }

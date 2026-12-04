@@ -269,6 +269,12 @@
     .kg-tools > .kg-seg {
       margin-inline-start: auto;
     }
+    // Only the screen picker gives way (with an ellipsis); the icons keep their 44 px.
+    .kg-tools > .kg-seg,
+    .kg-tools > .kg-state-pick,
+    .kg-tools > .kg-expand {
+      flex: none;
+    }
     .kg-state-pick > .kg-state-btn {
       justify-content: center;
       width: 44px;

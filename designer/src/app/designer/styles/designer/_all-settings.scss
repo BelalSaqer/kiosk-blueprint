@@ -251,12 +251,6 @@
   .kg-allbar {
     display: none;
   }
-  // Two-pane landscape: a narrower side list.
-  @include two-pane {
-    .kg-shell.kg-all {
-      grid-template-columns: 220px minmax(0, 1fr) minmax(0, 380px);
-    }
-  }
   // Stacked: the side list beside the preview strip and the fields, never a sideways scroll.
   @include stacked {
     .kg-shell.kg-all {
