@@ -29,8 +29,11 @@ type Dialog =
     <div class="kf-page-head">
       <h1>{{ s.t('التصاميم', 'Designs') }}</h1>
       <span class="kf-grow"></span>
+      <!-- Phone: How it works comes back from here once hidden. -->
+      <button type="button" class="ui-btn ui-btn-light kd-how-open" [attr.aria-pressed]="showHow()" (click)="toggleHow()"
+        [attr.aria-label]="s.t('كيف يعمل', 'How it works')" [attr.title]="s.t('كيف يعمل', 'How it works')"><kf-ic name="help" /></button>
       <label class="ui-btn ui-btn-light ui-btn-sm kf-open-file" [attr.data-tip]="s.t('فتح ملف تصميم', 'Open a design file')">
-        <input type="file" accept=".json,application/json" (change)="openFile($event)" />⤒ {{ s.t('فتح ملف', 'Open file') }}</label>
+        <input type="file" accept=".json,application/json" (change)="openFile($event)" /><kf-ic name="upload" /><span class="kd-btn-text">⤒ {{ s.t('فتح ملف', 'Open file') }}</span></label>
     </div>
 
     @if (showHow()) {
@@ -60,6 +63,7 @@ type Dialog =
             <button type="button" class="kd-card-open" (click)="open(r)" [attr.aria-label]="s.t('فتح ', 'Open ') + r.name + '، ' + edited(r)">
               <span class="kd-card-art" [style.background]="art(r)"><i></i></span>
               <span class="kd-card-text"><b>{{ r.name }}</b><small>{{ edited(r) }}</small></span>
+              <span class="kd-card-go" aria-hidden="true">{{ s.t('فتح', 'Open') }}</span>
             </button>
             <details class="kf-more kd-card-more" kfMenu>
               <summary [attr.aria-label]="s.t('المزيد عن ', 'More about ') + r.name">⋯</summary>
@@ -135,6 +139,19 @@ export class KfDesignsPage implements OnInit {
       return localStorage.getItem(HOW_KEY) !== 'hidden';
     } catch {
       return true;
+    }
+  }
+
+  toggleHow() {
+    if (this.showHow()) {
+      this.hideHow();
+      return;
+    }
+    this.showHow.set(true);
+    try {
+      localStorage.removeItem(HOW_KEY);
+    } catch {
+      /* private mode */
     }
   }
 

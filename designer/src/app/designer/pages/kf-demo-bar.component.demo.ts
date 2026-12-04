@@ -35,6 +35,8 @@ import { KF_DEMO } from '../state/demo';
     .kd-demo-reset:disabled { opacity: .6; cursor: default; }
     @media (max-width: 960px) { .kd-demo { padding: 8px 12px; } }
     .kd-demo-short { display: none; }
+    /* Touch screens up to the desktop layout (phone, stacked, two-pane): a 44 px Reset. */
+    @media (max-width: 1279.98px), (orientation: portrait) { .kd-demo-reset { min-height: 44px; } }
     /* Phones (the phone breakpoint of _breakpoints.scss): one line, the short text, a 44 px Reset. */
     @media (max-width: 599.98px) {
       .kd-demo { flex-wrap: nowrap; gap: 8px; min-height: 44px; padding: 0; padding-inline: 12px 0; }

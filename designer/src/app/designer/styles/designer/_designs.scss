@@ -60,6 +60,15 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: var(--sp-4);
+    @include stacked {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  // Phone-only parts (_phone.scss shows them): How it works in the header, the upload icon, the card's Open.
+  .kd-how-open,
+  .kf-open-file > kf-ic,
+  .kd-card-go {
+    display: none;
   }
   .kf-dcard {
     background: #fff;
