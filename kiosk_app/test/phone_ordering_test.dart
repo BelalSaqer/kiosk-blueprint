@@ -597,4 +597,29 @@ void main() {
       expect(flow.cart.isEmpty, isTrue);
     });
   });
+
+  group('the kiosk status', () {
+    for (final preset in const [Preset.restaurant, Preset.cafe]) {
+      for (final english in const [true, false]) {
+        testWidgets('360, $preset, ${english ? 'EN' : 'AR'}: fits, taps are 48, sign-in and back work', (tester) async {
+          final flow = await showKiosk(tester, preset);
+          tester.view.physicalSize = const Size(360, 780);
+          flow.setLanguage(english);
+          flow.openStatusByGesture();
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(const ValueKey('status-design')), findsOneWidget);
+          for (final k in ['status-sign-in', 'status-back']) {
+            expect(tester.getRect(find.byKey(ValueKey(k))).height, greaterThanOrEqualTo(48), reason: k);
+          }
+          await tapKey(tester, 'status-sign-in');
+          expect(flow.screen, KScreen.staffPin);
+          flow.openStatusByGesture();
+          await tester.pump();
+          await tapKey(tester, 'status-back');
+          expect(flow.screen, KScreen.welcome);
+        });
+      }
+    }
+  });
 }

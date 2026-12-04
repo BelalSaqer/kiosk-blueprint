@@ -6,6 +6,7 @@ import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import '../phone/phone_status.dart';
 import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -28,6 +29,8 @@ class KioskStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On a phone: the mockup's status rows (the same facts).
+    if (KFrameScope.of(context).compact) return PhoneStatus(flow: flow);
     final kx = KxScope.of(context);
     final d = flow.design;
     String adapter(String path) {
