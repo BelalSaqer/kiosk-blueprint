@@ -657,12 +657,13 @@ class KioskFlow extends ChangeNotifier {
     _note('Staff PIN changed');
   }
 
-  /// Shows another design: back to the welcome screen in its default language.
+  /// Shows another design: back to the welcome screen in its default language. On a phone
+  /// ([tableOrdering]) the guest keeps the language they chose, when the new design offers both.
   void applyDesign(KioskDesign d) {
     _design = d;
     _note('Design "${d.name}" shown (${d.origin.name})');
     _toWelcome();
-    _isEnglish = defaultEn;
+    if (!tableOrdering || !canSwitchLanguage) _isEnglish = defaultEn;
     notifyListeners();
   }
 

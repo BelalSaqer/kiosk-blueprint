@@ -121,6 +121,24 @@ void main() {
     });
   });
 
+  group('switching design', () {
+    testWidgets('on a phone the guest keeps their language; the kiosk goes back to the design default', (tester) async {
+      var flow = await phoneKiosk(tester);
+      expect(flow.isEnglish, isTrue);
+      final cafe = await flow.library.useBuiltIn(Preset.cafe);
+      flow.applyDesign(cafe);
+      await tester.pump();
+      expect(flow.defaultEn, isFalse, reason: 'the café starts in Arabic');
+      expect((flow.isCafe, flow.isEnglish), (true, true), reason: 'a phone keeps English');
+
+      flow = await showKiosk(tester, Preset.restaurant);
+      flow.setLanguage(true);
+      flow.applyDesign(cafe);
+      await tester.pump();
+      expect((flow.isCafe, flow.isEnglish), (true, false), reason: 'the kiosk: the café default');
+    });
+  });
+
   group('the back button', () {
     testWidgets('from the welcome it stays', (tester) async {
       final flow = await phoneKiosk(tester);
