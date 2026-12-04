@@ -548,4 +548,53 @@ void main() {
       expect(find.text('Table order'), findsNothing);
     });
   });
+
+  group('the café drink steps', () {
+    testWidgets('every step by taps; back steps back; the drink goes in with its choices', (tester) async {
+      final flow = await phoneKiosk(tester, preset: Preset.cafe);
+      await tapKey(tester, 'type-dineIn');
+      await tapKey(tester, 'add-${cafeDrinks.first.id}');
+      expect(flow.screen, KScreen.customise);
+      expect(find.text('Step 1 of 4'), findsOneWidget);
+      expect(find.text('Choose an option to continue'), findsOneWidget);
+      await tapKey(tester, 'opt-1');
+      await tapKey(tester, 'customise-continue');
+      expect(find.text('Step 2 of 4'), findsOneWidget);
+      expect(find.text('Large'), findsOneWidget, reason: 'the size chosen shows under the drink');
+      await back(tester);
+      expect(find.text('Step 1 of 4'), findsOneWidget);
+      await tapKey(tester, 'customise-back');
+      expect(flow.screen, KScreen.menu);
+
+      await tapKey(tester, 'add-${cafeDrinks.first.id}');
+      await tapKey(tester, 'opt-1');
+      await tapKey(tester, 'customise-continue');
+      await tapKey(tester, 'opt-0');
+      await tapKey(tester, 'customise-continue');
+      await tapKey(tester, 'customise-continue');
+      await tapKey(tester, 'opt-0');
+      for (var i = 0; i < 5; i++) {
+        expect(tester.getRect(find.byKey(ValueKey('opt-$i'))).height, greaterThanOrEqualTo(48));
+      }
+      expect(find.text('Add to order'), findsOneWidget);
+      await tapKey(tester, 'customise-continue');
+      expect(flow.screen, KScreen.menu);
+      expect(flow.cart.count, 1);
+      final names = flow.cart.lines.single.options.map((o) => o.en).toList();
+      expect(names, containsAll(['Large', 'None', 'Pearls']));
+    });
+
+    testWidgets('close from any step leaves the cart as it was', (tester) async {
+      final flow = await phoneKiosk(tester, preset: Preset.cafe);
+      await tapKey(tester, 'type-dineIn');
+      await tapKey(tester, 'cat-4');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tapKey(tester, 'add-${cafeDrinks.last.id}');
+      await tapKey(tester, 'opt-0');
+      await tapKey(tester, 'customise-continue');
+      await tapKey(tester, 'customise-close');
+      expect(flow.screen, KScreen.menu);
+      expect(flow.cart.isEmpty, isTrue);
+    });
+  });
 }
