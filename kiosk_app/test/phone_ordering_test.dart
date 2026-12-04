@@ -8,6 +8,8 @@ import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
 import 'package:kiosk_app/payment/payment_device.dart';
+import 'package:kiosk_app/screens/kiosk_shell.dart';
+import 'package:kiosk_app/screens/phone/phone_cafe_menu.dart';
 import 'package:kiosk_app/screens/phone/phone_menu.dart';
 
 import 'goldens/golden_fonts.dart';
@@ -459,6 +461,91 @@ void main() {
       expect(flow.receiptOpen, isFalse);
       await tapKey(tester, 'finish');
       expect(flow.screen, KScreen.welcome);
+    });
+  });
+
+  group('the café', () {
+    void addDrink(KioskFlow flow, Drink d) {
+      flow.openDrink(d);
+      flow.pickChoice(1);
+      for (var i = 0; i < 6 && flow.screen == KScreen.customise; i++) {
+        flow.customiseNext();
+      }
+    }
+
+    testWidgets('a chip scrolls to its section and the list is never rebuilt by scrolling', (tester) async {
+      await phoneKiosk(tester, preset: Preset.cafe);
+      await tapKey(tester, 'type-dineIn');
+      final lists = PhoneCafeMenu.listBuilds;
+      await tapKey(tester, 'cat-3');
+      await tester.pump(const Duration(milliseconds: 400));
+      final title = tester.getRect(find.byKey(const ValueKey('section-3')));
+      final rowBottom = tester.getRect(find.byKey(const ValueKey('cafe-chips'))).bottom;
+      expect(title.top, greaterThanOrEqualTo(rowBottom - 1));
+      expect(title.top, lessThan(rowBottom + 40));
+      for (var i = 0; i < 20; i++) {
+        await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, 30));
+        await tester.pump();
+      }
+      expect(PhoneCafeMenu.listBuilds, lists);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('section-3')), findsOneWidget);
+    });
+
+    testWidgets('the bar shows with drinks; the cart edits and closes', (tester) async {
+      final flow = await phoneKiosk(tester, preset: Preset.cafe);
+      flow.start(OrderType.dineIn);
+      await tester.pump();
+      expect(find.byKey(const ValueKey('review-order')), findsNothing);
+      addDrink(flow, cafeDrinks.first);
+      await tester.pump();
+      expect(find.text('1 drink'), findsOneWidget);
+      await tapKey(tester, 'review-order');
+      expect(flow.screen, KScreen.cart);
+      expect(find.text('My order'), findsOneWidget);
+      await tapKey(tester, 'edit-0');
+      expect(flow.screen, KScreen.customise);
+      while (flow.screen == KScreen.customise) {
+        flow.customiseNext();
+      }
+      await tester.pump();
+      flow.openCart();
+      await tester.pump();
+      await tapKey(tester, 'cart-close');
+      expect(flow.screen, KScreen.menu);
+      expect(flow.cart.count, 1);
+    });
+
+    testWidgets('a café order by taps, paid, and its receipt says "Table order"', (tester) async {
+      final flow = await phoneKiosk(tester, preset: Preset.cafe);
+      flow.start(OrderType.dineIn);
+      addDrink(flow, cafeDrinks.first);
+      await tester.pump();
+      await tapKey(tester, 'review-order');
+      await tapKey(tester, 'checkout');
+      await tapKey(tester, 'pay-now');
+      await tapKey(tester, 'demo-card');
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(flow.screen, KScreen.confirmation);
+      await tapKey(tester, 'show-receipt');
+      expect(find.text('Table order'), findsOneWidget);
+      expect(find.text('Cashier: Self-order kiosk'), findsNothing);
+    });
+
+    testWidgets('the kiosk receipt still names the kiosk', (tester) async {
+      final flow = await showKiosk(tester, Preset.restaurant, {'kioskBehavior.idleSeconds': 600});
+      await tester.pump();
+      expect(tester.widget<KioskShell>(find.byType(KioskShell)).flow.tableOrdering, isFalse);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      flow.openCart();
+      flow.checkout();
+      flow.payAtCashier();
+      flow.showReceipt();
+      await tester.pump();
+      expect(find.text('Cashier: Self-order kiosk'), findsOneWidget);
+      expect(find.text('Table order'), findsNothing);
     });
   });
 }

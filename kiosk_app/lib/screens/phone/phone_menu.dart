@@ -254,15 +254,18 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
       onTap: flow.askCancel,
       child: Container(
         constraints: BoxConstraints(minHeight: kTap(context)),
-        alignment: Alignment.center,
         padding: EdgeInsets.symmetric(horizontal: .45.em),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
           border: Border.all(width: .04.em, color: const Color(0x66FFFFFF)),
         ),
-        child: Text(
-          kx.L('إلغاء الطلب', 'Cancel order'),
-          style: pf(kx, .42.em, w: FontWeight.w700, c: const Color(0xFFFFFFFF), height: 1.2),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            kx.L('إلغاء الطلب', 'Cancel order'),
+            style: pf(kx, .42.em, w: FontWeight.w700, c: const Color(0xFFFFFFFF), height: 1.2),
+          ),
         ),
       ),
     );
@@ -291,7 +294,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                 ),
                 if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true, onDark: true), SizedBox(width: .3.em)],
-                cancel,
+                Center(heightFactor: 1, child: cancel),
               ],
             ),
           ),

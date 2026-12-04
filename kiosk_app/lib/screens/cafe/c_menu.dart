@@ -8,6 +8,7 @@ import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import '../phone/phone_cafe_menu.dart';
 import 'c_overlays.dart' show CCartPanel;
 import 'c_parts.dart';
 import '../../design/kiosk_type.dart';
@@ -24,7 +25,7 @@ class CMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = KFrameScope.of(context);
-    if (f.compact) return _CMenuCompact(flow: flow);
+    if (f.compact) return PhoneCafeMenu(flow: flow);
     if (f.wide) return _CMenuWide(flow: flow);
     // The kiosk, and a tablet in portrait: the stage beside the rail, two columns there.
     final kx = KxScope.of(context);
@@ -192,88 +193,6 @@ BoxDecoration _stage(Kx kx) => BoxDecoration(
   borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em)),
 );
 
-/// The café menu on a phone: a two-row head, the categories as wrapping chips,
-/// two columns of cups, the cart bar. No rail.
-class _CMenuCompact extends StatelessWidget {
-  const _CMenuCompact({required this.flow});
-  final KioskFlow flow;
-
-  @override
-  Widget build(BuildContext context) {
-    final kx = KxScope.of(context);
-    final cat = cafeCategories[flow.category];
-    final drinks = drinksIn(flow.category);
-    final tap = kTap(context);
-    final headH = 5.em + tap;
-    final barH = 5.4.em;
-    return Stack(
-      children: [
-        const Positioned.fill(child: CField(frame: false)),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: headH,
-          child: _Head(flow: flow),
-        ),
-        Positioned(
-          top: headH,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(.6.em, 0, .6.em, .5.em),
-                child: Wrap(
-                  spacing: .25.em,
-                  runSpacing: .25.em,
-                  children: [
-                    for (var i = 0; i < cafeCategories.length; i++)
-                      _CatChip(
-                        key: ValueKey('cat-$i'),
-                        label: cafeCategories[i].name.pick(kx.isEnglish),
-                        on: i == flow.category,
-                        minHeight: tap,
-                        onTap: () => flow.pickCategory(i),
-                      ),
-                    if (kx.b('hardware.scanner.enabled'))
-                      _CatChip(label: '▦ ${kx.L('امسح', 'Scan')}', on: false, minHeight: tap, onTap: null),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.fromLTRB(.6.em, 1.em, .6.em, 0),
-                  decoration: _stage(kx),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _stageHeading(kx, cat, drinks.length),
-                      SizedBox(height: .5.em),
-                      Expanded(
-                        child: _cupGrid(flow, drinks, columns: 2, gap: .45.em, tileH: 9.8.em, bottom: barH + .5.em),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: barH,
-          child: CCartBar(flow: flow),
-        ),
-      ],
-    );
-  }
-}
-
 /// The café menu in wide: the head across, the rail at the start, 3 to 5
 /// columns of cups, and the cart panel at the end.
 class _CMenuWide extends StatelessWidget {
@@ -349,45 +268,6 @@ class _CMenuWide extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A category on a phone: a pill in a wrapping row, at least [minHeight] tall and wide.
-class _CatChip extends StatelessWidget {
-  const _CatChip({super.key, required this.label, required this.on, required this.minHeight, required this.onTap});
-  final String label;
-  final bool on;
-  final double minHeight;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final kx = KxScope.of(context);
-    final p = kx.p;
-    final fs = .5.em;
-    return Tap(
-      onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minWidth: minHeight, minHeight: minHeight),
-        padding: EdgeInsets.symmetric(horizontal: 1.1 * fs),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          color: on ? null : const Color(0x1FFFFFFF),
-          gradient: on ? down(_white, p.surface) : null,
-          border: on ? null : Border.all(width: 1.5, color: const Color(0x24FFFFFF)),
-          boxShadow: on ? [drop(.3 * fs, 0, cmix(p.secondary, .6, _black))] : null,
-        ),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Text(
-            label,
-            maxLines: 1,
-            style: kx.f(fs, w: on ? FontWeight.w800 : FontWeight.w400, c: on ? p.secondary : _white),
-          ),
-        ),
-      ),
     );
   }
 }

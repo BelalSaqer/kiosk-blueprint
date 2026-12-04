@@ -10,6 +10,7 @@ import '../../design/kiosk_look.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
+import 'phone_art.dart';
 import 'phone_icons.dart';
 import 'phone_parts.dart';
 
@@ -53,13 +54,13 @@ class PhoneCart extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      kx.t('userScreens.cart.title'),
+                      kx.L('طلبي', 'My order'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
                     ),
                     SizedBox(height: .2.em),
-                    Text(phoneItems(kx, cart.count), style: pf(kx, .45.em, c: p.textMuted)),
+                    Text((kx.isCafe ? phoneDrinks : phoneItems)(kx, cart.count), style: pf(kx, .45.em, c: p.textMuted)),
                     SizedBox(height: .2.em),
                     Expanded(
                       child: ListView.builder(
@@ -195,7 +196,7 @@ class _Line extends StatelessWidget {
             height: 1.9.em,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(.45.em)),
-            child: Emoji(l.art, 1.em),
+            child: Emoji(lineArt(l), 1.em),
           ),
           SizedBox(width: .45.em),
           Expanded(
@@ -215,17 +216,38 @@ class _Line extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: pf(kx, .4.em, c: p.textMuted),
                   ),
-                Tap(
-                  key: ValueKey('remove-$index'),
-                  onTap: () => flow.removeLine(index),
-                  child: tapBox(
-                    tap,
-                    Text(
-                      kx.L('حذف', 'Remove'),
-                      style: pf(kx, .42.em, w: FontWeight.w700, c: p.primary),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // A café drink can be changed (its steps again); any line removed.
+                    if (l.cafe != null) ...[
+                      Tap(
+                        key: ValueKey('edit-$index'),
+                        onTap: () => flow.editLine(index),
+                        child: tapBox(
+                          tap,
+                          Text(
+                            kx.L('تعديل', 'Edit'),
+                            style: pf(kx, .42.em, w: FontWeight.w700, c: p.primary),
+                          ),
+                          alignment: AlignmentDirectional.centerStart,
+                        ),
+                      ),
+                      SizedBox(width: .5.em),
+                    ],
+                    Tap(
+                      key: ValueKey('remove-$index'),
+                      onTap: () => flow.removeLine(index),
+                      child: tapBox(
+                        tap,
+                        Text(
+                          kx.L('حذف', 'Remove'),
+                          style: pf(kx, .42.em, w: FontWeight.w700, c: p.primary),
+                        ),
+                        alignment: AlignmentDirectional.centerStart,
+                      ),
                     ),
-                    alignment: AlignmentDirectional.centerStart,
-                  ),
+                  ],
                 ),
               ],
             ),

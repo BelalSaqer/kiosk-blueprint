@@ -61,7 +61,7 @@ class ReceiptPreview extends StatelessWidget {
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        ReceiptPaper(kx: kx, order: order),
+                        ReceiptPaper(kx: kx, order: order, tableOrder: flow.tableOrdering),
                         SizedBox(height: .4.em),
                         Text(
                           kx.L(
@@ -128,11 +128,11 @@ class ReceiptPreview extends StatelessWidget {
                     // A phone: the paper at the panel's width, so its text keeps the compact floor;
                     // elsewhere the kiosk's paper, scaled down if the panel is narrower.
                     if (f.compact)
-                      ReceiptPaper(kx: kx, order: order, width: box.maxWidth)
+                      ReceiptPaper(kx: kx, order: order, width: box.maxWidth, tableOrder: flow.tableOrdering)
                     else
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: ReceiptPaper(kx: kx, order: order),
+                        child: ReceiptPaper(kx: kx, order: order, tableOrder: flow.tableOrdering),
                       ),
                     SizedBox(height: .4.em),
                     note,
@@ -167,9 +167,12 @@ class ReceiptPreview extends StatelessWidget {
 
 /// The paper slip itself.
 class ReceiptPaper extends StatelessWidget {
-  const ReceiptPaper({super.key, required this.kx, required this.order, this.width});
+  const ReceiptPaper({super.key, required this.kx, required this.order, this.width, this.tableOrder = false});
   final Kx kx;
   final PaidOrder order;
+
+  /// Ordered at a table on a guest's phone (KioskFlow.tableOrdering), not at the kiosk.
+  final bool tableOrder;
 
   /// The paper's width in design pixels, when it is laid out to fit one (a
   /// phone); without it the paper is the kiosk's, 236 dots (176 on 58 mm paper) times 3.4.
@@ -307,7 +310,7 @@ class ReceiptPaper extends StatelessWidget {
           hr(),
           pair('رقم الفاتورة', 'Invoice No. $invoiceNo', eStyle: bold),
           pair('تاريخ ووقت الإصدار', issued),
-          pair('الكاشير: كشك الطلب الذاتي', 'Cashier: Self-order kiosk'),
+          tableOrder ? pair('طلب من الطاولة', 'Table order') : pair('الكاشير: كشك الطلب الذاتي', 'Cashier: Self-order kiosk'),
           pair(dineIn ? 'نوع الطلب: محلي' : 'نوع الطلب: سفري', dineIn ? 'Order type: Dine in' : 'Order type: Take away'),
           hr(),
           pair('رقم الطلب', 'ORDER NUMBER'),
