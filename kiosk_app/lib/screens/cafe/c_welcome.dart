@@ -321,17 +321,30 @@ class _CWelcomeFlex extends StatelessWidget {
             ),
           )
         : null;
+    // With nothing to show in the media box (no posters, pictures or videos), the
+    // box goes and the brand, larger, stands in the space it had.
+    final hasMedia = kx.s('userScreens.welcome.mediaMode', 'none') == 'posters' || welcomeMediaFor(kx).isNotEmpty;
+    final big = !hasMedia;
     final brand = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         GestureDetector(
           key: const ValueKey('logo'),
           onLongPress: kx.b('supervisorScreens.diagnosticsGesture') ? flow.openStatusByGesture : null,
-          child: cBrand(kx, size: f.compact ? 1.9.em : 2.3.em, maxLogoHeight: 2.8.em, maxLogoWidth: 12.em),
+          child: cBrand(
+            kx,
+            size: big ? (f.compact ? 2.8.em : 3.4.em) : (f.compact ? 1.9.em : 2.3.em),
+            maxLogoHeight: big ? 4.em : 2.8.em,
+            maxLogoWidth: big ? 14.em : 12.em,
+          ),
         ),
         if (tag.isNotEmpty) ...[
-          SizedBox(height: .5.em),
-          cTagline(kx, kx.word('branding.tagline', 'en').isNotEmpty ? kx.word('branding.tagline', 'en') : tag),
+          SizedBox(height: big ? .8.em : .5.em),
+          cTagline(
+            kx,
+            kx.word('branding.tagline', 'en').isNotEmpty ? kx.word('branding.tagline', 'en') : tag,
+            size: big ? 1.05.em : .85.em,
+          ),
           SizedBox(height: .15.em),
           Text(
             kx.word('branding.tagline', 'ar'),
@@ -465,11 +478,7 @@ class _CWelcomeFlex extends StatelessWidget {
             Expanded(
               flex: 56,
               child: Column(
-                children: [
-                  brand,
-                  SizedBox(height: .9.em),
-                  Expanded(child: media),
-                ],
+                children: hasMedia ? [brand, SizedBox(height: .9.em), Expanded(child: media)] : [const Spacer(), brand, const Spacer()],
               ),
             ),
             SizedBox(width: 1.4.em),
@@ -496,9 +505,7 @@ class _CWelcomeFlex extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(side, math.max(1.4.em, tap + .3.em), side, .8.em),
         child: Column(
           children: [
-            brand,
-            SizedBox(height: .7.em),
-            Expanded(child: media),
+            if (hasMedia) ...[brand, SizedBox(height: .7.em), Expanded(child: media)] else ...[const Spacer(), brand, const Spacer()],
             SizedBox(height: .8.em),
             types,
             SizedBox(height: .8.em),

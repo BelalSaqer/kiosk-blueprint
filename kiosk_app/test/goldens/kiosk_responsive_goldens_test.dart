@@ -120,6 +120,13 @@ void main() {
       await expectScreen('phone_restaurant_confirmation_en');
     });
 
+    testWidgets('café welcome, no media (the brand fills the space)', (tester) async {
+      final flow = await stillKiosk(tester, Preset.cafe, window: phone);
+      flow.setLanguage(true);
+      await settle(tester);
+      await expectScreen('phone_cafe_welcome_en');
+    });
+
     testWidgets('café drink size step', (tester) async {
       await cafeSizeStep(tester, phone);
       await expectScreen('phone_cafe_size_en');
