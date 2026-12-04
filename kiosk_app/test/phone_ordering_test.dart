@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
+import 'package:kiosk_app/payment/payment_device.dart';
 import 'package:kiosk_app/screens/phone/phone_menu.dart';
 
 import 'goldens/golden_fonts.dart';
@@ -44,6 +45,16 @@ int activeCategory(WidgetTester tester) {
     if (boxes.any((c) => c.decoration is BoxDecoration && (c.decoration as BoxDecoration).color != null)) return i;
   }
   return -1;
+}
+
+/// A reader that declines every card.
+class _Declining implements PaymentDevice {
+  @override
+  String get provider => 'terminal-a';
+  @override
+  Future<PaymentResult> pay(int amount) async => PaymentResult.declined;
+  @override
+  void cancel() {}
 }
 
 void main() {
@@ -352,6 +363,55 @@ void main() {
       await tapKey(tester, 'checkout');
       expect(flow.screen, KScreen.payment);
       expect(flow.cart.count, 2);
+    });
+
+    testWidgets('payment: back goes to the cart; the card sheet cancels to the page; declined offers both ways', (tester) async {
+      final choose = choosePaymentDevice;
+      addTearDown(() => choosePaymentDevice = choose);
+      choosePaymentDevice = (provider, {required android}) => _Declining();
+      final flow = await cartWithTwo(tester);
+      await tapKey(tester, 'checkout');
+      expect(find.text('Order summary'), findsOneWidget);
+      expect(find.byKey(const ValueKey('pay-note')), findsOneWidget);
+      await tapKey(tester, 'pay-back');
+      expect(flow.screen, KScreen.cart);
+      await tapKey(tester, 'checkout');
+      await tapKey(tester, 'pay-now');
+      expect(flow.pay, PayStage.presenting);
+      await tapKey(tester, 'pay-cancel');
+      expect(flow.pay, PayStage.page);
+      expect(flow.screen, KScreen.payment);
+      await tapKey(tester, 'pay-now');
+      await tapKey(tester, 'demo-card');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(flow.pay, PayStage.failed);
+      expect(find.text('Payment not completed'), findsOneWidget);
+      for (final k in ['pay-retry', 'pay-back-to-order']) {
+        expect(tester.getRect(find.byKey(ValueKey(k))).height, greaterThanOrEqualTo(48), reason: k);
+      }
+      await tapKey(tester, 'pay-retry');
+      expect(flow.pay, PayStage.presenting);
+      await back(tester);
+      expect(flow.pay, PayStage.page);
+      await tapKey(tester, 'pay-now');
+      await tapKey(tester, 'demo-card');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tapKey(tester, 'pay-back-to-order');
+      expect(flow.screen, KScreen.cart);
+      expect(flow.cart.count, 2);
+    });
+
+    testWidgets('payment with the device off: the cashier, and the order goes through', (tester) async {
+      final flow = await phoneKiosk(tester, edits: {'hardware.payment.enabled': false});
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      flow.openCart();
+      flow.checkout();
+      await tester.pump();
+      expect(find.text('Pay at the cashier'), findsWidgets);
+      await tapKey(tester, 'pay-now');
+      expect(flow.screen, KScreen.confirmation);
+      expect(flow.paid!.atCashier, isTrue);
     });
 
     for (final english in const [true, false]) {

@@ -10,6 +10,7 @@ import 'r_welcome.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_addons.dart';
 import '../phone/phone_cart.dart';
+import '../phone/phone_payment.dart';
 import '../phone/phone_parts.dart' show ConfirmCancelSheet;
 
 /// The restaurant layout: the screen being shown and the pop-ups over it.
@@ -23,7 +24,7 @@ class RestaurantScreens extends StatelessWidget {
     final phone = KFrameScope.of(context).compact;
     final (String id, Widget base) = switch (s) {
       KScreen.menu || KScreen.cart || KScreen.customise => ('menu', RMenu(flow: flow)),
-      KScreen.payment => ('payment', RPaymentPage(flow: flow)),
+      KScreen.payment => ('payment', phone ? PhonePayment(flow: flow) : RPaymentPage(flow: flow)),
       KScreen.confirmation => ('confirmation', RConfirmation(flow: flow)),
       _ => ('welcome', RWelcome(flow: flow)),
     };
@@ -39,7 +40,10 @@ class RestaurantScreens extends StatelessWidget {
         if (s == KScreen.menu && flow.addOnsOpen) ...[Scrim(onTap: flow.skipAddOns), phone ? PhoneAddOns(flow: flow) : RAddOns(flow: flow)],
         if (s == KScreen.payment && flow.pay != PayStage.page) ...[
           const Scrim(share: .45),
-          flow.pay == PayStage.failed ? RPayFailed(flow: flow) : RPayModal(flow: flow),
+          if (phone)
+            flow.pay == PayStage.failed ? PhonePayFailed(flow: flow) : PhonePayModal(flow: flow)
+          else
+            flow.pay == PayStage.failed ? RPayFailed(flow: flow) : RPayModal(flow: flow),
         ],
         if (flow.cancelAsked) ...[Scrim(onTap: flow.keepOrdering), ConfirmCancelSheet(flow: flow)],
         if (flow.idleWarning) ...[const Scrim(), RIdle(flow: flow)],
