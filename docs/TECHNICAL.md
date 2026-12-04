@@ -631,6 +631,8 @@ kiosk_app/
 │   │   ├── kiosk_look.dart        Kx: the design's colours, fonts, words, logo and text styles for the screens
 │   │   ├── kiosk_type.dart        KType, KLine, KGap: the type and spacing scale
 │   │   ├── design_source.dart     LocalStore, KioskSettings, DesignServer, DesignLibrary
+│   │   ├── file_store.dart        FileStore: the settings as files on a device
+│   │   ├── browser_store.dart     BrowserStore: the settings in localStorage (web)
 │   │   ├── digits.dart            arabicDigits()
 │   │   └── json_path.dart         dotted paths in a configuration
 │   ├── demo/menu_data.dart        the demo menus (restaurant and café)
@@ -644,6 +646,10 @@ kiosk_app/
 │   │   ├── money.dart             how amounts are written, per place (section 5.10)
 │   │   └── receipt_kind.dart      receiptKind(): tax invoice or order receipt
 │   ├── payment/payment_device.dart   the payment plug-in point (demo reader)
+│   ├── platform/
+│   │   ├── host.dart              KioskHost: what the kiosk needs from a device or a browser (section 5.11)
+│   │   ├── host_io.dart           a device: files, Android, closing the app, the design server
+│   │   └── host_web.dart          a browser: localStorage, Blob URLs for videos, no server
 │   ├── screens/
 │   │   ├── kiosk_shell.dart       the scaled canvas
 │   │   ├── kiosk_layout.dart      KLayout, KFrame, kFrameFor: the canvas for the window; kTap, menuColumns, kOverlay
@@ -652,7 +658,9 @@ kiosk_app/
 │   │   ├── common/       the on-screen receipt, the welcome media player
 │   │   └── staff/        PIN, staff menu, status, load a design, built-ins, change PIN
 │   └── widgets/kiosk_widgets.dart
-└── test/   16 files and goldens/ (section 6), with support/flow_harness.dart
+├── web/    index.html (title, loading screen), manifest.json, icons
+├── firebase.json, .firebaserc      Firebase Hosting for the web demo (target kiosk)
+└── test/   17 files and goldens/ (section 6), with support/flow_harness.dart
 ```
 
 ### 5.2 How it gets a design
@@ -842,6 +850,8 @@ One tick a second (`_tick`) drives every countdown in a fixed order. While "Stil
 
 **Why KioskFlow is still 587 lines.** It was 657 before the split; the three parts took 261 lines, leaving 547. Making its state private (a getter and a private field for each) and formatting at 140 columns brought it to 587. What remains is the state every screen reads from one object (the screen, the language, the cart, the menu and add-ons, the confirmation, the staff PIN), with the same 98 public members the screens and tests use; the parts' public members are passed through with the same names so the screens kept one object to listen to. By section: the state and its getters 140 lines, the tick 98, the payment device 79 (mostly documented one-line passes to `PaymentFlow`), staff and PIN 66, menu and add-ons 46, café 40, reading the design 39, the rest smaller; 49 lines are comments and 93 are blank. Splitting further (a `StaffFlow`, a `MenuFlow`) would mean more notifiers for the screens or more passes with no gain for the customer today; it is listed under next steps.
 
+On a phone, a tablet and landscape, a café welcome with nothing in its media box (no posters, pictures or videos: the Café preset's default) drops the box and shows the brand larger in its place. On the kiosk the box stays.
+
 ### 5.10 Amounts and digits
 
 One rule per place, in `lib/order/money.dart` (the designer's simulator follows the same rule in `sim-context.ts`):
@@ -857,6 +867,26 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 `Money` (`widgets/kiosk_widgets.dart`) draws the sign first in a left-to-right span, so it stays on the number's left in an Arabic screen too. Every other number a customer reads (counts, badges, quantities, the step, countdowns, kcal) goes through `kx.number()`, Arabic-Indic in Arabic. The reasons and references are in section 8.
 
 
+### 5.11 Web build
+
+The same app builds for the browser (`flutter build web --release --pwa-strategy=none`) as a demo with no server. What differs is decided in one place, `lib/platform/host.dart`: a `KioskHost` picked at compile time by a conditional import (`host_io.dart` on a device, `host_web.dart` when `dart.library.js_interop` is there). The screens and the flow ask the host and never check the platform.
+
+| | Device (Windows, Android) | Browser |
+| --- | --- | --- |
+| Settings (design, PIN, order number) | files in the app support folder (`FileStore`) | `localStorage`, keys `kiosk.*` (`BrowserStore`, through `dart:js_interop`), so a reload keeps them |
+| Loading a design from the server | yes | no: the page says so and leads to the built-in designs. A browser would need the server to allow the page's origin (CORS), an `http://` server is blocked from an `https://` page, and the server is meant for a trusted network only |
+| Welcome videos | written once to a temp file and played from it | played from Blob URLs (`URL.createObjectURL`), revoked when the player is disposed, never one huge data-URI string |
+| Built-in card reader | on Android | no (the built-in designs use card terminal A, which the demo reader approves) |
+| "Close the app" (staff menu) | on desktop | no |
+
+The payment, the printer (the on-screen receipt) and the sensors are the demo ones, as in the app's demo mode. The web build starts on the built-in Restaurant design like a new kiosk.
+
+**Loading.** `web/index.html` shows a plain loading screen (the word "Kiosk" on the restaurant demo's dark colour) until Flutter's `flutter-first-frame` event. CanvasKit and the fonts (Google Fonts, plus Noto for the emoji and fallbacks) come from Google's CDN on first load, so the first visit needs the internet.
+
+**No service worker, no long cache.** Flutter's default build registers a service worker (deprecated) that can keep serving an old build, so the build uses `--pwa-strategy=none`; the `flutter_service_worker.js` it still writes only unregisters an old worker. Flutter's web files keep the same names from build to build (`main.dart.js`, `flutter_bootstrap.js`), so `firebase.json` sends `Cache-Control: no-cache` for every file: the browser revalidates each one with its ETag and gets a 304 when it hasn't changed. The designer's year-long cache for hashed files has no equivalent here.
+
+CI builds the web target in the kiosk job so it can't break unnoticed.
+
 ---
 
 ## 6. Testing
@@ -866,8 +896,8 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | Designer (Vitest) | 563 in 21 files | `cd designer && npm test` |
 | Designer layers | 73 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 243 in 16 files | `cd kiosk_app && flutter test --exclude-tags golden` |
-| Kiosk app goldens | 28 screens in 25 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
+| Kiosk app (flutter_test) | 246 in 17 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 29 screens in 26 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` |
 | Server (format) | formatted, no analyzer warnings | `dotnet format server/KioskDesigner.Server.csproj --verify-no-changes` (and the tests' project) |
@@ -900,13 +930,14 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | `kiosk_flow_test.dart` | 14 | Both flows through the screens, payment cases, idle, printer modes, device settings, staff |
 | `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 12 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design |
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
+| `platform_host_test.dart` | 3 | On a device the host keeps files and reaches the design server; with a browser-like host, "Load a design" says there is no server and leads to the built-in designs, and the staff menu has no "Close the app" |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
 | `responsive_screens_test.dart` | 84 | Every screen of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: the menu, add-ons, the café's drink steps, cart and "Still there?"; the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs. No overflow, and outside the kiosk layout no tappable under 48 real pixels |
 | `responsive_flow_test.dart` | 6 | A whole order by taps on a 390×844 phone and at 1440×900, both designs, from the welcome to the confirmation and back; a tablet turned between 768×1024 and 1024×768 mid-order keeps the cart, the screen (the open cart, the café's drink step) and the language |
 | `kiosk_layout_test.dart` | 18 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; `menuColumns`, `opsColumns`, `tapSize` and `KType.fit`; the shell hands its frame to the screens |
 | `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00 |
 | `goldens/kiosk_goldens_test.dart` (tag `golden`, local only) | 8 | The portrait kiosk at 1080×1920 pixel for pixel: restaurant welcome and menu (English and Arabic), add-ons, cart, payment, confirmation; café menu and size step; staff status. Real faces from `goldens/fonts/` (OFL); the clock is held still |
-| `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 17 | On a 390×844 phone: the restaurant menu and welcome (English and Arabic), the café menu, the cart sheet, the restaurant payment and confirmation, the café's size step; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog, the restaurant welcome, payment and confirmation, the café's size step and the staff status |
+| `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 18 | On a 390×844 phone: the restaurant menu and welcome (English and Arabic), the café welcome without media, the café menu, the cart sheet, the restaurant payment and confirmation, the café's size step; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog, the restaurant welcome, payment and confirmation, the café's size step and the staff status |
 
 **Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file; a save, rename or duplicate reads and writes under one hold; corrupt media details), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file or unreadable details), `WriteRuleTests.cs` (the three write checks).
 

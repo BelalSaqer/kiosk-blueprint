@@ -4,7 +4,7 @@
 
 A guided web designer for a restaurant's self-order kiosk, a small server that keeps the designs, and a Flutter kiosk app that downloads a design and shows it.
 
-**Live demo:** [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (the designer alone, saving in your browser; see [Demo mode](#demo-mode))
+**Live demos:** the designer at [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (saving in your browser; see [Demo mode](#demo-mode)) · the kiosk at kiosk-blueprint-kiosk.web.app (coming soon; see [Kiosk web demo](#kiosk-web-demo))
 
 ![The guided designer: the Colours step with the live kiosk preview](docs/screenshots/02-designer-colours.png)
 
@@ -94,7 +94,7 @@ The live demo is the designer on its own, built to run without the server:
 - **No server.** Designs are kept in the browser (localStorage) and pictures and videos in IndexedDB. Nothing leaves the visitor's browser, and **Reset demo** in the top bar clears it.
 - **Smaller files.** Up to 5 MB per picture and 20 MB per video (the full version takes up to 100 MB).
 - **Same design files.** Download and **Open file** use the same `.kiosk-design.json` format, so a design moves between the demo and the full version.
-- **No kiosk.** A real kiosk loads its design from the server, so it needs the full version.
+- **No kiosk here.** A real kiosk loads its design from the server, so it needs the full version. The [kiosk web demo](#kiosk-web-demo) shows the built-in designs only.
 
 The build chooses the store, not a check at run time: `npm run build:demo` (`ng build --configuration demo`) swaps in the in-browser store and writes the demo to `designer/dist/demo`. `npm run build` is unchanged and still writes into `server/wwwroot`.
 
@@ -106,6 +106,19 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 `designer/firebase.json` hosts `dist/demo` on Firebase Hosting (`firebase deploy --only hosting`).
 
+## Kiosk web demo
+
+The kiosk app also runs in a browser, with no server: it starts on the built-in Restaurant design, and the staff screens switch to the Café (long-press the logo, or the corner button → PIN **1234** → **Use a built-in starting design**). The card payment, the printer (an on-screen receipt) and the sensors are simulated, as in the app's demo mode. Loading a design from a server isn't available on the web; the page says so. The settings (design, PIN, order number) are kept in the browser's localStorage.
+
+```bash
+cd kiosk_app
+flutter build web --release --pwa-strategy=none
+python -m http.server 8080 --directory build/web   # or any static file server; then http://localhost:8080
+# or, for development: flutter run -d chrome
+```
+
+`kiosk_app/firebase.json` hosts `build/web` as the Firebase Hosting target `kiosk` (site `kiosk-blueprint-kiosk`). What differs on the web: [Web build](docs/TECHNICAL.md#511-web-build).
+
 ## Tests
 
 | Suite | Tests | Run |
@@ -113,8 +126,8 @@ npx http-server dist/demo -p 8080    # or any static file server
 | Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 243 in 16 files | `cd kiosk_app && flutter test --exclude-tags golden` |
-| Kiosk app goldens | 28 screens in 25 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
+| Kiosk app (flutter_test) | 246 in 17 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 29 screens in 26 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
 
