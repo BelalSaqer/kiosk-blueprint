@@ -47,8 +47,8 @@ const ZOOM_MIN = 0.5,
         }
       </span>
       <span class="kg-seg" role="group" [attr.aria-label]="s.t('لغة المعاينة', 'Preview language')">
-        <button type="button" [class.on]="!session.en()" [attr.aria-pressed]="!session.en()" (click)="session.en.set(false)">عربي</button>
-        <button type="button" [class.on]="session.en()" [attr.aria-pressed]="session.en()" (click)="session.en.set(true)">English</button>
+        <button type="button" [class.on]="!session.en()" [attr.aria-pressed]="!session.en()" (click)="session.en.set(false)" aria-label="عربي"><span class="kg-wide">عربي</span><span class="kg-narrow">ع</span></button>
+        <button type="button" [class.on]="session.en()" [attr.aria-pressed]="session.en()" (click)="session.en.set(true)" aria-label="English"><span class="kg-wide">English</span><span class="kg-narrow">EN</span></button>
       </span>
       <span class="kg-zoom" role="group" [attr.aria-label]="s.t('تكبير المعاينة', 'Preview zoom')">
         <button type="button" (click)="zoomBy(-1)" [disabled]="zoom() <= zoomMin" [attr.aria-label]="s.t('تصغير', 'Zoom out')">−</button>
@@ -78,7 +78,8 @@ const ZOOM_MIN = 0.5,
           }
         </span>
       }
-      <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="full.set(true)"><span aria-hidden="true">⛶</span> {{ s.t('تكبير المعاينة', 'Enlarge the preview') }}</button>
+      <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="full.set(true)" [attr.aria-label]="s.t('تكبير المعاينة', 'Enlarge the preview')"
+        ><span aria-hidden="true">⛶</span> <span class="kg-expand-text">{{ s.t('تكبير المعاينة', 'Enlarge the preview') }}</span></button>
     </div>
     <div class="kg-stage">
       <kf-simulator [zoom]="zoom()" [pretend]="shownState()" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [focus]="focus()"

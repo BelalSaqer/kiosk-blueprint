@@ -247,8 +247,8 @@
     }
 
     // The preview tab: the screen picker, the language and the state on one row; the kiosk fills the rest.
-    .kg-shell .kg-preview,
-    .kg-shell .kg-preview.kg-dev-col {
+    .kg-shell:not(.kg-all) .kg-preview,
+    .kg-shell:not(.kg-all) .kg-preview.kg-dev-col {
       height: auto;
       border-block-end: 0;
     }
@@ -283,8 +283,8 @@
         display: none;
       }
     }
-    .kg-shell .kg-expand,
-    .kg-shell .kg-back-edit {
+    .kg-shell:not(.kg-all) .kg-expand,
+    .kg-shell:not(.kg-all) .kg-back-edit {
       display: none;
     }
     .kg-stage {
@@ -479,6 +479,76 @@
     }
     .kf-presets {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+// ── All settings: the mode switch and a Page ▾ button instead of the side list; a short preview strip ──
+@include phone {
+  .ui-root {
+    .kg-shell.kg-all {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto minmax(0, 1fr);
+      grid-template-areas: 'head' 'side' 'alert' 'preview' 'body';
+    }
+    .kg-allside {
+      display: none;
+    }
+    .kg-allbar {
+      grid-area: side;
+      display: grid;
+      gap: var(--sp-2);
+      padding: var(--sp-2) var(--sp-4);
+      border-block-end: 1px solid var(--ui-line-soft);
+      background: var(--ui-surface);
+      > .kf-mode > button {
+        flex: 1;
+      }
+    }
+    .kg-allbar-page {
+      justify-content: space-between;
+      gap: var(--sp-2);
+      min-height: 44px;
+      > span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      small {
+        color: var(--ui-muted);
+        font-size: var(--ui-fs-small);
+        font-weight: var(--ui-fw-regular);
+      }
+      > kf-ic {
+        flex: none;
+        width: 18px;
+        height: 18px;
+      }
+    }
+    .kg-allsheet {
+      display: grid;
+      gap: var(--sp-0);
+      > .kg-allside-group {
+        margin: var(--sp-3) var(--sp-2) var(--sp-1);
+      }
+    }
+    .kg-all .kg-expand {
+      width: 44px;
+      padding: 0;
+      > .kg-expand-text {
+        display: none;
+      }
+    }
+    .kg-all .kg-preview {
+      height: min(320px, 38vh);
+      border-inline-start: 0;
+      border-block-end: 1px solid var(--ui-line-soft);
+    }
+    .kg-all .kg-body {
+      padding: var(--sp-4);
+      > h2 {
+        font-size: 20px;
+      }
     }
   }
 }

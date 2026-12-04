@@ -247,52 +247,32 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  @include one-column {
+  // The phone's page bar (_phone.scss shows it instead of the side list).
+  .kg-allbar {
+    display: none;
+  }
+  // Two-pane landscape: a narrower side list.
+  @include two-pane {
     .kg-shell.kg-all {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto auto auto minmax(0, 1fr);
-      grid-template-areas: 'head' 'side' 'alert' 'preview' 'body';
+      grid-template-columns: 220px minmax(0, 1fr) minmax(0, 380px);
     }
-    .kg-all .kg-head > .kf-mode {
-      display: inline-flex;
+  }
+  // Stacked: the side list beside the preview strip and the fields, never a sideways scroll.
+  @include stacked {
+    .kg-shell.kg-all {
+      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      grid-template-areas: 'head head' 'side alert' 'side preview' 'side body';
     }
     .kg-all .kg-preview {
       height: min(496px, 46vh);
       border-inline-start: 0;
-    }
-    .kg-all .kg-preview .kg-chips {
-      display: flex;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      justify-content: flex-start;
-    }
-    .kg-allside {
-      flex-direction: row;
-      align-items: center;
-      gap: var(--sp-2);
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 10px 16px;
-      border-inline-end: 0;
       border-block-end: 1px solid var(--ui-line-soft);
-      white-space: nowrap;
     }
-    .kg-allside-mode {
-      display: none;
-    }
-    .kg-allside-group {
-      flex: none;
-      margin: 0 var(--sp-1);
-    }
-    .kg-allside-link {
-      flex: none;
-      border: 1px solid var(--ui-line);
-      border-radius: 99px;
-      &.on {
-        background: var(--ui-text);
-        border-color: var(--ui-text);
-        color: var(--ui-surface);
-      }
+  }
+  @include one-column {
+    .kg-all .kg-preview .kg-screen-pick {
+      display: inline-flex;
     }
   }
 

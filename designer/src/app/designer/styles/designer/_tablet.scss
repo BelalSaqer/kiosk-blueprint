@@ -98,3 +98,14 @@
     bottom: 128px;
   }
 }
+
+// Stacked: the preview's header row may wrap to two rows; it never scrolls or squeezes a label away.
+@include stacked {
+  .ui-root .kg-tools {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .ui-root .kg-tools > .kg-expand {
+    margin-inline-start: auto;
+  }
+}

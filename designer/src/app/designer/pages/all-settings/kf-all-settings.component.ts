@@ -12,6 +12,7 @@ import { KfGuidedFieldsComponent } from '../../fields/kf-guided-fields.component
 import { KfGuidedPreviewComponent } from '../guided/kf-guided-preview.component';
 import { KfIconComponent } from '../../shared/kf-icon.component';
 import { KgKeyboardSafeDirective } from '../../shared/kg-keyboard-safe.directive';
+import { KfSheetComponent } from '../../shared/kf-sheet.component';
 
 const GROUPS = [
   { id: 'customer', label: { ar: 'للعميل', en: 'For the customer' } },
@@ -32,10 +33,33 @@ const GROUPS = [
     KfGuidedFieldsComponent,
     KfGuidedPreviewComponent,
     KfIconComponent,
+    KfSheetComponent,
     KgKeyboardSafeDirective,
   ],
   host: { class: 'kg-allview' },
   template: `
+    <!-- Phone: the mode switch, then the open page as a button that lists the others in a sheet. -->
+    <div class="kg-allbar">
+      <span class="kf-mode" role="group" [attr.aria-label]="s.t('طريقة التعديل', 'Editing mode')">
+        <button type="button" (click)="toGuided.emit()">{{ s.t('خطوة بخطوة', 'Step by step') }}</button>
+        <button type="button" class="on" aria-pressed="true">{{ s.t('كل الإعدادات', 'All settings') }}</button>
+      </span>
+      <button type="button" class="ui-btn ui-btn-light kg-allbar-page" aria-haspopup="dialog" [attr.aria-expanded]="pagesOpen()" (click)="pagesOpen.set(true)">
+        <span><small>{{ s.t('الصفحة:', 'Page:') }}</small> {{ s.t(current().label.ar, current().label.en) }}</span><kf-ic name="chevronDown" /></button>
+    </div>
+    @if (pagesOpen()) {
+      <kf-sheet [label]="s.t('صفحات الإعدادات', 'Settings pages')" [closeLabel]="s.t('إغلاق', 'Close')" (closed)="pagesOpen.set(false)">
+        <nav class="kg-allsheet" [attr.aria-label]="s.t('صفحات الإعدادات', 'Settings pages')">
+          @for (g of groups; track g.id) {
+            <b class="kg-allside-group">{{ s.t(g.label.ar, g.label.en) }}</b>
+            @for (p of pagesOf(g.id); track p.id) {
+              <a class="kg-allside-link" [class.on]="p.id === current().id" [attr.aria-current]="p.id === current().id ? 'page' : null"
+                [routerLink]="['/designs', designId(), 'all', p.id]" (click)="pagesOpen.set(false)">{{ s.t(p.label.ar, p.label.en) }}</a>
+            }
+          }
+        </nav>
+      </kf-sheet>
+    }
     <nav class="kg-allside" [attr.aria-label]="s.t('صفحات الإعدادات', 'Settings pages')">
       <span class="kf-mode kg-allside-mode" role="group" [attr.aria-label]="s.t('طريقة التعديل', 'Editing mode')">
         <button type="button" (click)="toGuided.emit()">{{ s.t('خطوة بخطوة', 'Step by step') }}</button>
@@ -93,6 +117,8 @@ export class KfAllSettingsComponent {
   readonly toGuided = output<void>();
 
   readonly groups = GROUPS;
+  /** The phone's sheet of pages. */
+  readonly pagesOpen = signal(false);
   readonly current = computed(() => allPage(this.page()) ?? ALL_PAGES[0]);
   readonly sections = computed(() => {
     const c = this.session.catalog();
