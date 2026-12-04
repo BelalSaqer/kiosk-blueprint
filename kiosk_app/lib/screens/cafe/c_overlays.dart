@@ -441,7 +441,9 @@ class CCartPanel extends StatelessWidget {
   }
 }
 
-/// A café pop-up box (`.kc-modal`), centred over the screen.
+/// A café pop-up box (`.kc-modal`): centred over the screen on the kiosk and a
+/// tablet in portrait, a sheet along the bottom on a phone, a dialog at most
+/// 20 em wide in wide.
 class CModal extends StatelessWidget {
   const CModal({super.key, required this.children});
   final List<Widget> children;
@@ -449,6 +451,27 @@ class CModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
+    final f = KFrameScope.of(context);
+    if (f.compact || f.wide) {
+      return kOverlay(
+        f: f,
+        maxWidth: 20.em,
+        child: Container(
+          padding: f.compact ? EdgeInsets.fromLTRB(.8.em, 1.1.em, .8.em, 1.em) : EdgeInsets.symmetric(horizontal: 1.2.em, vertical: 1.4.em),
+          decoration: BoxDecoration(
+            gradient: down(_white, kx.p.background),
+            borderRadius: f.wide ? BorderRadius.circular(1.2.em) : BorderRadius.vertical(top: Radius.circular(1.2.em)),
+            boxShadow: [drop(.6.em, 1.6.em, const Color(0x40000000))],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: .45.em), children[i]],
+            ],
+          ),
+        ),
+      );
+    }
     return Positioned(
       left: 2.4.em,
       right: 2.4.em,
@@ -550,6 +573,7 @@ class CPayFailed extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final p = kx.p;
+    final btnH = KFrameScope.of(context).layout == KLayout.kiosk ? null : math.max(2.6 * .7.em, kTap(context));
     return CModal(
       children: [
         Container(
@@ -569,7 +593,7 @@ class CPayFailed extends StatelessWidget {
         ),
         SizedBox(
           width: double.infinity,
-          child: CBtn(key: const ValueKey('pay-retry'), label: kx.L('حاول مرة أخرى', 'Try again'), onTap: flow.retryPayment),
+          child: CBtn(key: const ValueKey('pay-retry'), label: kx.L('حاول مرة أخرى', 'Try again'), height: btnH, onTap: flow.retryPayment),
         ),
         SizedBox(
           width: double.infinity,
@@ -577,6 +601,7 @@ class CPayFailed extends StatelessWidget {
             key: const ValueKey('pay-back-to-order'),
             label: kx.L('الرجوع إلى طلبي', 'Back to my order'),
             kind: CBtnKind.cream,
+            height: btnH,
             onTap: flow.backToOrder,
           ),
         ),
@@ -640,23 +665,6 @@ class CIdle extends StatelessWidget {
           ],
         ),
     ];
-    if (!f.compact && !f.wide) return CModal(children: children);
-    return kOverlay(
-      f: f,
-      child: Container(
-        padding: f.compact ? EdgeInsets.fromLTRB(.8.em, 1.1.em, .8.em, 1.em) : EdgeInsets.symmetric(horizontal: 1.2.em, vertical: 1.4.em),
-        decoration: BoxDecoration(
-          gradient: down(_white, p.background),
-          borderRadius: f.wide ? BorderRadius.circular(1.2.em) : BorderRadius.vertical(top: Radius.circular(1.2.em)),
-          boxShadow: [drop(.6.em, 1.6.em, const Color(0x40000000))],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: .45.em), children[i]],
-          ],
-        ),
-      ),
-    );
+    return CModal(children: children);
   }
 }
