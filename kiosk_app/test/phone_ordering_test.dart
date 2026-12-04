@@ -584,6 +584,33 @@ void main() {
       expect(names, containsAll(['Large', 'None', 'Pearls']));
     });
 
+    testWidgets('"Continue" looks inactive until a size is picked, and the card button while the payment runs', (tester) async {
+      // An active button is drawn as is; an inactive one through an Opacity.
+      double opacityOf(String key) {
+        final o = find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(Opacity));
+        return o.evaluate().isEmpty ? 1 : tester.widget<Opacity>(o.first).opacity;
+      }
+
+      final flow = await phoneKiosk(tester, preset: Preset.cafe, edits: {'hardware.payment.enabled': true});
+      await tapKey(tester, 'type-dineIn');
+      await tapKey(tester, 'add-${cafeDrinks.first.id}');
+      expect(opacityOf('customise-continue'), lessThan(1));
+      await tapKey(tester, 'opt-0');
+      expect(opacityOf('customise-continue'), 1);
+      for (var i = 0; i < 6 && flow.screen == KScreen.customise; i++) {
+        await tapKey(tester, 'customise-continue');
+      }
+      await tapKey(tester, 'review-order');
+      await tapKey(tester, 'checkout');
+      await tapKey(tester, 'pay-now');
+      expect(opacityOf('demo-card'), 1);
+      await tester.tap(find.byKey(const ValueKey('demo-card')));
+      await tester.pump();
+      expect(flow.pay, PayStage.processing);
+      expect(opacityOf('demo-card'), lessThan(1));
+      await tester.pump(const Duration(seconds: 3));
+    });
+
     testWidgets('close from any step leaves the cart as it was', (tester) async {
       final flow = await phoneKiosk(tester, preset: Preset.cafe);
       await tapKey(tester, 'type-dineIn');

@@ -65,25 +65,27 @@ class PhoneButton extends StatelessWidget {
       textAlign: TextAlign.center,
       style: pf(kx, .55.em, w: kind == PhoneButtonKind.outline ? FontWeight.w700 : FontWeight.w800, c: ink, height: 1.15),
     );
+    final body = Container(
+      constraints: BoxConstraints(minHeight: math.max(minHeight ?? 1.9.em, kTap(context))),
+      padding: EdgeInsets.symmetric(horizontal: .9.em, vertical: .2.em),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: kind == PhoneButtonKind.outline ? Border.all(width: .06.em, color: p.secondary) : null,
+      ),
+      child: Row(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (expand) Flexible(child: text) else text,
+          if (trailing != null) ...[SizedBox(width: .4.em), trailing!],
+        ],
+      ),
+    );
+    // Nothing to do yet (a step with no choice, a payment under way): it looks it.
     return Tap(
       onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: math.max(minHeight ?? 1.9.em, kTap(context))),
-        padding: EdgeInsets.symmetric(horizontal: .9.em, vertical: .2.em),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(999),
-          border: kind == PhoneButtonKind.outline ? Border.all(width: .06.em, color: p.secondary) : null,
-        ),
-        child: Row(
-          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (expand) Flexible(child: text) else text,
-            if (trailing != null) ...[SizedBox(width: .4.em), trailing!],
-          ],
-        ),
-      ),
+      child: onTap == null ? Opacity(opacity: .45, child: body) : body,
     );
   }
 }
