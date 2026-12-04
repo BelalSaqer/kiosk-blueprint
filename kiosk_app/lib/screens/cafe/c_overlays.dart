@@ -22,8 +22,101 @@ class CCartSheet extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final cart = flow.cart;
+    final f = KFrameScope.of(context);
+    final tap = f.layout == KLayout.kiosk ? null : kTap(context);
+    final btnH = tap == null ? null : math.max(2.6 * .7.em, tap);
+    final pad = f.compact ? .6.em : 1.05.em;
+    final close = CRound(label: '✕', light: true, border: false, shadow: true, onTap: tap == null ? flow.backToMenu : null);
+    final closeButton = tap == null ? close : Tap(onTap: flow.backToMenu, child: tapBox(tap, close));
+    final checkout = CBtn(key: const ValueKey('checkout'), label: kx.t('userScreens.cart.checkout'), height: btnH, onTap: flow.checkout);
+    final back = CBtn(
+      key: const ValueKey('back-to-menu'),
+      label: kx.t('userScreens.cart.backToMenu'),
+      kind: CBtnKind.cream,
+      height: btnH,
+      onTap: flow.backToMenu,
+    );
+    final total = Row(
+      children: [
+        Text(kx.L('إجمالي الطلب', 'Order total'), style: kx.f(KType.body.em, c: p.textMuted)),
+        const Spacer(),
+        CPrice(cart.total, size: .75.em * 1.3),
+      ],
+    );
+    final note = Text(
+      kx.L('تُحتسب الضريبة والعروض عند الدفع.', 'Tax and offers are worked out at payment.'),
+      style: kx.f(KType.caption.em, c: p.textMuted),
+    );
+    final coupon = kx.b('hardware.scanner.enabled')
+        ? Text('▦ ${kx.t('userScreens.cart.couponPrompt')}', style: kx.f(KType.small.em, c: p.textMuted))
+        : null;
+    final title = Text('${kx.t('userScreens.cart.title')} (${kx.number(cart.count)})', style: kx.f(KType.bodyLarge.em, w: FontWeight.w800));
+    if (f.wide) {
+      return kOverlay(
+        f: f,
+        maxWidth: 34.em,
+        child: Container(
+          height: f.canvas.height * .8,
+          padding: EdgeInsets.all(1.em),
+          decoration: BoxDecoration(
+            gradient: down(cmix(_white, .7, p.background), p.surface),
+            borderRadius: BorderRadius.circular(1.2.em),
+            boxShadow: [drop(.6.em, 1.6.em, const Color(0x40000000))],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        closeButton,
+                        SizedBox(width: .5.em),
+                        Expanded(child: title),
+                      ],
+                    ),
+                    SizedBox(height: .5.em),
+                    Expanded(
+                      child: ListView.builder(
+                        padding: EdgeInsets.zero,
+                        itemCount: cart.lines.length,
+                        itemBuilder: (context, i) => _Line(flow: flow, index: i, tap: tap),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: .8.em),
+              Expanded(
+                flex: 4,
+                child: Container(
+                  padding: EdgeInsets.all(.8.em),
+                  decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(1.em)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      total,
+                      SizedBox(height: .35.em),
+                      note,
+                      if (coupon != null) ...[SizedBox(height: .35.em), coupon],
+                      const Spacer(),
+                      checkout,
+                      SizedBox(height: .4.em),
+                      back,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Positioned(
-      top: 2.9.em,
+      top: f.compact ? 2.4.em : 2.9.em,
       bottom: 0,
       left: 0,
       right: 0,
@@ -36,74 +129,50 @@ class CCartSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(1.05.em, .9.em, 1.05.em, .55.em),
+              padding: EdgeInsets.fromLTRB(pad, .9.em, pad, .55.em),
               child: SizedBox(
-                height: 1.9.em,
+                height: tap == null ? 1.9.em : math.max(1.9.em, tap),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Text(
-                      '${kx.t('userScreens.cart.title')} (${kx.number(cart.count)})',
-                      style: kx.f(KType.bodyLarge.em, w: FontWeight.w800),
-                    ),
-                    PositionedDirectional(
-                      start: 0,
-                      child: CRound(label: '✕', light: true, border: false, shadow: true, onTap: flow.backToMenu),
-                    ),
+                    title,
+                    PositionedDirectional(start: 0, child: closeButton),
                   ],
                 ),
               ),
             ),
             Expanded(
               child: ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: 1.05.em),
+                padding: EdgeInsets.symmetric(horizontal: pad),
                 itemCount: cart.lines.length,
-                itemBuilder: (context, i) => _Line(flow: flow, index: i),
+                itemBuilder: (context, i) => _Line(flow: flow, index: i, tap: tap, wrap: f.compact),
               ),
             ),
             Container(
-              padding: EdgeInsets.fromLTRB(1.05.em, .9.em, 1.05.em, 1.em),
+              padding: EdgeInsets.fromLTRB(pad, .9.em, pad, 1.em),
               decoration: BoxDecoration(
                 color: _white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em)),
               ),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      Text(kx.L('إجمالي الطلب', 'Order total'), style: kx.f(KType.body.em, c: p.textMuted)),
-                      const Spacer(),
-                      CPrice(cart.total, size: .75.em * 1.3),
-                    ],
-                  ),
+                  total,
                   SizedBox(height: .35.em),
-                  Text(
-                    kx.L('تُحتسب الضريبة والعروض عند الدفع.', 'Tax and offers are worked out at payment.'),
-                    style: kx.f(KType.caption.em, c: p.textMuted),
-                  ),
-                  if (kx.b('hardware.scanner.enabled')) ...[
+                  note,
+                  if (coupon != null) ...[SizedBox(height: .35.em), coupon],
+                  SizedBox(height: .35.em),
+                  if (f.compact) ...[
+                    checkout,
                     SizedBox(height: .35.em),
-                    Text('▦ ${kx.t('userScreens.cart.couponPrompt')}', style: kx.f(KType.small.em, c: p.textMuted)),
-                  ],
-                  SizedBox(height: .35.em),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: CBtn(key: const ValueKey('checkout'), label: kx.t('userScreens.cart.checkout'), onTap: flow.checkout),
-                      ),
-                      SizedBox(width: .5.em),
-                      Expanded(
-                        flex: 2,
-                        child: CBtn(
-                          key: const ValueKey('back-to-menu'),
-                          label: kx.t('userScreens.cart.backToMenu'),
-                          kind: CBtnKind.cream,
-                          onTap: flow.backToMenu,
-                        ),
-                      ),
-                    ],
-                  ),
+                    back,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(flex: 3, child: checkout),
+                        SizedBox(width: .5.em),
+                        Expanded(flex: 2, child: back),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -516,7 +585,7 @@ class CPayFailed extends StatelessWidget {
   }
 }
 
-/// "Still there?"
+/// "Still there?" (a sheet along the bottom on a phone, a dialog in wide).
 class CIdle extends StatelessWidget {
   const CIdle({super.key, required this.flow});
   final KioskFlow flow;
@@ -525,37 +594,69 @@ class CIdle extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final p = kx.p;
-    return CModal(
-      children: [
-        Text(
-          kx.t('userScreens.idle.title'),
-          textAlign: TextAlign.center,
-          style: kx.f(KType.subtitle.em, w: FontWeight.w800),
-        ),
-        Text(
-          '${kx.L('سيتم مسح طلبك خلال', 'Your order will be cleared in')} ${kx.number(flow.idleLeft)} ${kx.L('ثانية.', 'seconds.')}',
-          textAlign: TextAlign.center,
-          style: kx.f(KType.small.em, c: p.textMuted),
-        ),
+    final f = KFrameScope.of(context);
+    final tap = f.layout == KLayout.kiosk ? null : kTap(context);
+    final btnH = tap == null ? null : math.max(2.6 * .7.em, tap);
+    final continueButton = CBtn(
+      key: const ValueKey('idle-continue'),
+      label: kx.t('userScreens.idle.continueButton'),
+      height: btnH,
+      onTap: flow.stillHere,
+    );
+    final startOverButton = CBtn(
+      key: const ValueKey('idle-start-over'),
+      label: kx.t('userScreens.menu.startOver'),
+      kind: CBtnKind.cream,
+      height: btnH,
+      onTap: flow.startOver,
+    );
+    final children = [
+      Text(
+        kx.t('userScreens.idle.title'),
+        textAlign: TextAlign.center,
+        style: kx.f(KType.subtitle.em, w: FontWeight.w800),
+      ),
+      Text(
+        '${kx.L('سيتم مسح طلبك خلال', 'Your order will be cleared in')} ${kx.number(flow.idleLeft)} ${kx.L('ثانية.', 'seconds.')}',
+        textAlign: TextAlign.center,
+        style: kx.f(KType.small.em, c: p.textMuted),
+      ),
+      if (f.compact)
+        // A phone: one button per row, so neither label is cut.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            continueButton,
+            SizedBox(height: .35.em),
+            startOverButton,
+          ],
+        )
+      else
         Row(
           children: [
-            Expanded(
-              flex: 3,
-              child: CBtn(key: const ValueKey('idle-continue'), label: kx.t('userScreens.idle.continueButton'), onTap: flow.stillHere),
-            ),
+            Expanded(flex: 3, child: continueButton),
             SizedBox(width: .5.em),
-            Expanded(
-              flex: 2,
-              child: CBtn(
-                key: const ValueKey('idle-start-over'),
-                label: kx.t('userScreens.menu.startOver'),
-                kind: CBtnKind.cream,
-                onTap: flow.startOver,
-              ),
-            ),
+            Expanded(flex: 2, child: startOverButton),
           ],
         ),
-      ],
+    ];
+    if (!f.compact && !f.wide) return CModal(children: children);
+    return kOverlay(
+      f: f,
+      child: Container(
+        padding: f.compact ? EdgeInsets.fromLTRB(.8.em, 1.1.em, .8.em, 1.em) : EdgeInsets.symmetric(horizontal: 1.2.em, vertical: 1.4.em),
+        decoration: BoxDecoration(
+          gradient: down(_white, p.background),
+          borderRadius: f.wide ? BorderRadius.circular(1.2.em) : BorderRadius.vertical(top: Radius.circular(1.2.em)),
+          boxShadow: [drop(.6.em, 1.6.em, const Color(0x40000000))],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(height: .45.em), children[i]],
+          ],
+        ),
+      ),
     );
   }
 }
