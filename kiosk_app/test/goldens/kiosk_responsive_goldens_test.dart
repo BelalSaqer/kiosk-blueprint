@@ -1,4 +1,4 @@
-// The menu and its pop-ups on windows other than the 1080×1920 kiosk: a phone
+// The kiosk's screens on windows other than the 1080×1920 kiosk: a phone
 // (390×844, the compact layout) and landscape screens (the wide layout), compared
 // pixel for pixel with the images beside this file. Run and redraw them as
 // kiosk_goldens_test.dart says.
@@ -11,10 +11,12 @@ import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
 
+import '../support/flow_harness.dart';
 import 'golden_fonts.dart';
 import 'golden_support.dart';
 
 const phone = Size(390, 844);
+const landscape = Size(1440, 900);
 
 /// A burger (add-ons skipped) and fries in the cart.
 Future<void> twoItems(WidgetTester tester, KioskFlow flow) async {
@@ -22,6 +24,42 @@ Future<void> twoItems(WidgetTester tester, KioskFlow flow) async {
   flow.skipAddOns();
   flow.addProduct(productById('fries'));
   await settle(tester);
+}
+
+/// The restaurant's payment page with a card reader, two items in the cart.
+Future<KioskFlow> restaurantPayment(WidgetTester tester, Size window) async {
+  final flow = await stillKiosk(tester, Preset.restaurant, window: window);
+  setSetting(flow, 'hardware.payment.enabled', true);
+  flow.applyDesign(flow.design);
+  flow.start(OrderType.dineIn);
+  await twoItems(tester, flow);
+  flow.openCart();
+  flow.checkout();
+  await settle(tester);
+  return flow;
+}
+
+/// The restaurant's confirmation after an approved card, the receipt closed.
+Future<void> restaurantConfirmation(WidgetTester tester, Size window) async {
+  final flow = await restaurantPayment(tester, window);
+  flow.payNow();
+  flow.presentCard();
+  await tester.pump(const Duration(seconds: 2));
+  await settle(tester);
+  expect(flow.screen, KScreen.confirmation);
+  flow.closeReceipt();
+  await settle(tester);
+}
+
+/// The café's first drink at its size step, in English, the second size picked.
+Future<void> cafeSizeStep(WidgetTester tester, Size window) async {
+  final flow = await stillKiosk(tester, Preset.cafe, window: window);
+  flow.setLanguage(true);
+  flow.start(OrderType.dineIn);
+  flow.openDrink(cafeDrinks.first);
+  flow.pickChoice(1);
+  await settle(tester);
+  expect(flow.customise!.current, 'size');
 }
 
 void main() {
@@ -59,6 +97,33 @@ void main() {
       await settle(tester);
       await expectScreen('phone_restaurant_cart_en');
     });
+
+    testWidgets('restaurant welcome, English', (tester) async {
+      await stillKiosk(tester, Preset.restaurant, window: phone);
+      await expectScreen('phone_restaurant_welcome_en');
+    });
+
+    testWidgets('restaurant welcome, Arabic', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: phone);
+      flow.setLanguage(false);
+      await settle(tester);
+      await expectScreen('phone_restaurant_welcome_ar');
+    });
+
+    testWidgets('restaurant payment', (tester) async {
+      await restaurantPayment(tester, phone);
+      await expectScreen('phone_restaurant_payment_en');
+    });
+
+    testWidgets('restaurant confirmation', (tester) async {
+      await restaurantConfirmation(tester, phone);
+      await expectScreen('phone_restaurant_confirmation_en');
+    });
+
+    testWidgets('café drink size step', (tester) async {
+      await cafeSizeStep(tester, phone);
+      await expectScreen('phone_cafe_size_en');
+    });
   });
 
   group('landscape', () {
@@ -78,6 +143,33 @@ void main() {
       flow.addProduct(productById('classic'));
       await settle(tester);
       await expectScreen('wide_1440x900_restaurant_addons_en');
+    });
+
+    testWidgets('restaurant welcome, 1440×900', (tester) async {
+      await stillKiosk(tester, Preset.restaurant, window: landscape);
+      await expectScreen('wide_1440x900_restaurant_welcome_en');
+    });
+
+    testWidgets('restaurant payment, 1440×900', (tester) async {
+      await restaurantPayment(tester, landscape);
+      await expectScreen('wide_1440x900_restaurant_payment_en');
+    });
+
+    testWidgets('restaurant confirmation, 1440×900', (tester) async {
+      await restaurantConfirmation(tester, landscape);
+      await expectScreen('wide_1440x900_restaurant_confirmation_en');
+    });
+
+    testWidgets('café drink size step, 1440×900', (tester) async {
+      await cafeSizeStep(tester, landscape);
+      await expectScreen('wide_1440x900_cafe_size_en');
+    });
+
+    testWidgets('staff status, 1440×900', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: landscape);
+      flow.openStaff(KScreen.status);
+      await settle(tester);
+      await expectScreen('wide_1440x900_staff_status_en');
     });
   });
 }

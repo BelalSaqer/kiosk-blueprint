@@ -652,7 +652,7 @@ kiosk_app/
 │   │   ├── common/       the on-screen receipt, the welcome media player
 │   │   └── staff/        PIN, staff menu, status, load a design, built-ins, change PIN
 │   └── widgets/kiosk_widgets.dart
-└── test/   15 files and goldens/ (section 6), with support/flow_harness.dart
+└── test/   16 files and goldens/ (section 6), with support/flow_harness.dart
 ```
 
 ### 5.2 How it gets a design
@@ -703,7 +703,7 @@ The screens never read the configuration directly. They read `Kx` (`kiosk_look.d
 - the logo and media, and the Latin and Arabic font faces (Google Fonts, cached on the device);
 - text styles with `kx.f(KType.<size>.em, …)`, which chooses the line height and letter spacing by script (section 5.8).
 
-`kiosk_shell.dart` draws the frame's canvas scaled to the window. `kFrameFor` in `kiosk_layout.dart` picks the layout (compact, medium, kiosk or wide) and a canvas in design pixels, exactly 1080×1920 on the portrait kiosk, so that layout matches the designer's preview; `KFrameScope` hands the frame and the scale to the screens. The kiosk layout is the design as drawn, pinned by the goldens. The other layouts change the menu and its pop-ups so far:
+`kiosk_shell.dart` draws the frame's canvas scaled to the window. `kFrameFor` in `kiosk_layout.dart` picks the layout (compact, medium, kiosk or wide) and a canvas in design pixels, exactly 1080×1920 on the portrait kiosk, so that layout matches the designer's preview; `KFrameScope` hands the frame and the scale to the screens. The kiosk layout is the design as drawn, pinned by the goldens. Every screen has its own arrangement for the other layouts:
 
 | Layout | Menu | Add-ons, cart, "Still there?" |
 | --- | --- | --- |
@@ -711,7 +711,15 @@ The screens never read the configuration directly. They read `Kx` (`kiosk_look.d
 | medium (a portrait tablet) | The kiosk's rail, scrolling; 2 columns | The add-ons as a sheet; the cart and "Still there?" as on the kiosk |
 | wide (landscape) | A short band, the rail, 3 to 5 columns (`menuColumns`), and the cart in a side panel in place of the bar | Dialogs in the middle; the cart in two columns |
 
-Outside the kiosk layout every tappable is at least `kTap` (48 real pixels), and on compact no text is under 0.46 em (`KType.fit`, through `Kx`). Welcome, payment, confirmation, the café's steps and the staff screens are still the kiosk's, scaled.
+| Layout | Welcome | Payment | Confirmation | Café drink steps |
+| --- | --- | --- | --- | --- |
+| compact | The promotion on top, the order types as full-width rows on a sheet below, the tools bar | One scrolling column (receipt card, the method card, the terminal), Pay now pinned at the bottom; the card pop-up and "payment not completed" as sheets | A column: smaller medal, the ticket at the canvas width, the order number at 2.4 em | The drink in a row with its summary; the options one per row; Continue pinned at the bottom |
+| medium | The same column, the order types side by side as on the kiosk | The same column at the kiosk's sizes; the pop-ups centred | The kiosk's arrangement in a column fitted to the shorter canvas | The options as the kiosk's squares, 3 across |
+| wide | The promotion at the start (56 %), a panel at the end with the logo, the question, the order types and the tools | The receipt card at the start, the method and Pay now at the end; the pop-ups as dialogs | The medal and the title at the start, the ticket and the receipt at the end | The drink, its gauge and the progress at the start (40 %), the step at the end, up to 4 options across |
+
+The staff pages lay their cards out in `opsColumns` columns (1 on a phone or a portrait tablet, 2 on the kiosk and in landscape, 3 from 40 em across); the PIN card is the canvas width on a phone and 14 em elsewhere. The receipt preview fills a phone's width with the paper laid out at that width (no scaling, so its smallest text is 12.2 real pixels on a 390×844 phone); on a tablet and in landscape the 20 em paper is scaled down to fit (15.4 real pixels at 1440×900).
+
+Outside the kiosk layout every tappable is at least `kTap` (48 real pixels), and on compact no text is under 0.46 em (`KType.fit`, through `Kx`).
 
 ### 5.4 The customer flow
 
@@ -858,8 +866,8 @@ One rule per place, in `lib/order/money.dart` (the designer's simulator follows 
 | Designer (Vitest) | 563 in 21 files | `cd designer && npm test` |
 | Designer layers | 73 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 178 in 15 files | `cd kiosk_app && flutter test --exclude-tags golden` |
-| Kiosk app goldens | 18 screens in 15 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
+| Kiosk app (flutter_test) | 243 in 16 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 28 screens in 25 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` |
 | Server (format) | formatted, no analyzer warnings | `dotnet format server/KioskDesigner.Server.csproj --verify-no-changes` (and the tests' project) |
@@ -893,11 +901,12 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 12 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design |
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
-| `responsive_screens_test.dart` | 28 | The menu (empty and with items), add-ons, cart and "Still there?" of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: no overflow, and outside the kiosk layout no tappable under 48 real pixels |
-| `kiosk_layout_test.dart` | 15 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; `menuColumns`, `tapSize` and `KType.fit`; the shell hands its frame to the screens |
+| `responsive_screens_test.dart` | 84 | Every screen of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: the menu, add-ons, the café's drink steps, cart and "Still there?"; the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs. No overflow, and outside the kiosk layout no tappable under 48 real pixels |
+| `responsive_flow_test.dart` | 6 | A whole order by taps on a 390×844 phone and at 1440×900, both designs, from the welcome to the confirmation and back; a tablet turned between 768×1024 and 1024×768 mid-order keeps the cart, the screen (the open cart, the café's drink step) and the language |
+| `kiosk_layout_test.dart` | 18 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; `menuColumns`, `opsColumns`, `tapSize` and `KType.fit`; the shell hands its frame to the screens |
 | `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00 |
 | `goldens/kiosk_goldens_test.dart` (tag `golden`, local only) | 8 | The portrait kiosk at 1080×1920 pixel for pixel: restaurant welcome and menu (English and Arabic), add-ons, cart, payment, confirmation; café menu and size step; staff status. Real faces from `goldens/fonts/` (OFL); the clock is held still |
-| `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 7 | On a 390×844 phone: the restaurant menu (English and Arabic), the café menu, the cart sheet; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog |
+| `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 17 | On a 390×844 phone: the restaurant menu and welcome (English and Arabic), the café menu, the cart sheet, the restaurant payment and confirmation, the café's size step; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog, the restaurant welcome, payment and confirmation, the café's size step and the staff status |
 
 **Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file; a save, rename or duplicate reads and writes under one hold; corrupt media details), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file or unreadable details), `WriteRuleTests.cs` (the three write checks).
 
@@ -968,7 +977,7 @@ The actions are pinned to exact versions (`actions/checkout` v7.0.1, `actions/se
 
 **Demo build.** The live demo is the same designer built with another store: `npm run build:demo` (`ng build --configuration demo`) swaps in, through `fileReplacements`, a store that keeps designs in the browser (localStorage) and media in IndexedDB, with smaller limits (5 MB per picture, 20 MB per video). It writes `designer/dist/demo`, which `designer/firebase.json` hosts on Firebase Hosting (`firebase deploy --only hosting`). `npm run build` is unchanged and writes into `server/wwwroot`.
 
-The kiosk draws a 1080×1920 canvas scaled to the window. On Windows the window opens at 540×960; maximise it, or run the kiosk full screen, to see the real size.
+The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), scaled to the window. On Windows the window opens at 540×960; maximise it, or run the kiosk full screen, to see the real size.
 
 ---
 

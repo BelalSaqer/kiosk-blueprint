@@ -4,6 +4,7 @@ import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/design/kiosk_type.dart';
 import 'package:kiosk_app/screens/kiosk_layout.dart';
 import 'package:kiosk_app/screens/kiosk_shell.dart';
+import 'package:kiosk_app/screens/staff/staff_parts.dart';
 
 import 'support/flow_harness.dart';
 
@@ -79,6 +80,27 @@ void main() {
       expect(menuColumns(kFrameFor(const Size(390, 844)), 40), 2);
       expect(menuColumns(kFrameFor(const Size(768, 1024)), 40), 2);
       expect(menuColumns(kKioskFrame, 40), 3);
+    });
+  });
+
+  group('opsColumns', () {
+    test('one column on a phone, two on the kiosk', () {
+      expect(opsColumns(kFrameFor(const Size(390, 844)), 14), 1);
+      expect(opsColumns(kFrameFor(const Size(390, 844)), 40), 1);
+      expect(opsColumns(kKioskFrame, 24.6), 2);
+    });
+
+    test('a portrait tablet: two from 24 em across, else one', () {
+      final f = kFrameFor(const Size(768, 1024));
+      expect(opsColumns(f, 21.5), 1);
+      expect(opsColumns(f, 24), 2);
+    });
+
+    test('landscape: two, three from 40 em across', () {
+      final f = kFrameFor(const Size(1440, 900));
+      expect(opsColumns(f, 30), 2);
+      expect(opsColumns(f, 39.9), 2);
+      expect(opsColumns(f, 40), 3);
     });
   });
 

@@ -1,11 +1,14 @@
-// The menu and its pop-ups on phones, tablets and landscape screens, in English
-// and Arabic, for both built-in designs: each screen must draw without an
+// Every kiosk screen on phones, tablets and landscape screens, in English and
+// Arabic, for both built-in designs: each screen must draw without an
 // overflow (a FlutterError fails the test; the text is in the kiosk's real
 // faces, from test/goldens/fonts) and, outside the 1080×1920 kiosk
 // layout, every tappable must be at least 48 real pixels on each side.
 //
 // The kiosk layout's own tappables are pinned by the goldens and are not
 // checked; KIOSK_TOUCH_REPORT=1 prints the ones under 48 pixels.
+//
+// Three tests per window: the menu (with the café's drink steps), the way from
+// the welcome through payment to the confirmation, and the staff screens.
 
 import 'dart:io';
 
@@ -14,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
+import 'package:kiosk_app/payment/payment_device.dart';
 import 'package:kiosk_app/screens/kiosk_layout.dart';
 import 'package:kiosk_app/widgets/kiosk_widgets.dart' show Tap;
 
@@ -66,6 +70,20 @@ String _label(Element e) {
   return '$owner "${text ?? ''}"';
 }
 
+/// A reader that declines every card.
+class _Declining implements PaymentDevice {
+  @override
+  String get provider => 'terminal-a';
+  @override
+  Future<PaymentResult> pay(int amount) async => PaymentResult.declined;
+  @override
+  void cancel() {}
+}
+
+/// One screen checked: drawn without an exception, and its small tappables
+/// listed (outside the kiosk layout) or printed (on it, with KIOSK_TOUCH_REPORT).
+typedef Check = Future<void> Function(String screen);
+
 void main() {
   final report = Platform.environment['KIOSK_TOUCH_REPORT'] != null;
   // The real faces: the test font draws every letter a full em wide, so text would overflow that fits on a kiosk.
@@ -75,16 +93,19 @@ void main() {
     for (final english in const [true, false]) {
       for (final window in windows) {
         final name = '$preset, ${english ? 'English' : 'Arabic'}, ${window.width.toInt()}×${window.height.toInt()}';
-        testWidgets(name, (tester) async {
+        final layout = kFrameFor(window).layout;
+
+        /// The kiosk on [window] in the case's language, and the check for its screens.
+        Future<(KioskFlow, Check, List<String>)> open(WidgetTester tester, {int idle = 600, bool card = false}) async {
           final flow = await showKiosk(tester, preset, {
             'userScreens.welcome.slideSeconds': 30,
             'userScreens.menu.bandSeconds': 30,
-            'kioskBehavior.idleSeconds': 15,
+            'kioskBehavior.idleSeconds': idle,
+            'hardware.payment.enabled': card,
           });
           tester.view.physicalSize = window;
-          final layout = kFrameFor(window).layout;
+          flow.setLanguage(english);
           final problems = <String>[];
-
           Future<void> check(String screen) async {
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 500));
@@ -97,7 +118,26 @@ void main() {
             }
           }
 
-          flow.setLanguage(english);
+          return (flow, check, problems);
+        }
+
+        /// Something in the cart: a burger and fries, or the café's first drink through its steps.
+        void fill(KioskFlow flow) {
+          if (preset == Preset.restaurant) {
+            flow.addProduct(productById('classic'));
+            flow.skipAddOns();
+            flow.addProduct(productById('fries'));
+          } else {
+            flow.openDrink(cafeDrinks.first);
+            for (var i = 0; i < 6 && flow.screen == KScreen.customise; i++) {
+              flow.pickChoice(0);
+              flow.customiseNext();
+            }
+          }
+        }
+
+        testWidgets('$name: menu', (tester) async {
+          final (flow, check, problems) = await open(tester, idle: 15);
           flow.start(OrderType.dineIn);
           await check('menu');
           if (preset == Preset.restaurant) {
@@ -109,7 +149,10 @@ void main() {
           } else {
             flow.openDrink(cafeDrinks.first);
             for (var i = 0; i < 6 && flow.screen == KScreen.customise; i++) {
+              final step = flow.customise!.current;
+              await check('drink step $step');
               flow.pickChoice(0);
+              await check('drink step $step, picked');
               flow.customiseNext();
             }
           }
@@ -122,6 +165,77 @@ void main() {
           await seconds(tester, 15);
           expect(flow.idleWarning, isTrue);
           await check('idle');
+          expect(problems.toSet().toList(), isEmpty, reason: 'tappables under 48 real pixels');
+        });
+
+        testWidgets('$name: welcome to confirmation', (tester) async {
+          // Paid at the cashier (no reader): the payment page, the receipt, the confirmation.
+          var (flow, check, problems) = await open(tester);
+          await check('welcome');
+          flow.start(OrderType.dineIn);
+          fill(flow);
+          flow.openCart();
+          flow.checkout();
+          expect(flow.screen, KScreen.payment);
+          await check('payment, at the cashier');
+          flow.payAtCashier();
+          expect(flow.receiptOpen, isTrue);
+          await check('receipt preview');
+          flow.closeReceipt();
+          await check('confirmation, at the cashier');
+          final cashier = problems;
+
+          // By card: the page, the card pop-up, processing, approved, back to the welcome.
+          (flow, check, problems) = await open(tester, card: true);
+          flow.start(OrderType.takeAway);
+          fill(flow);
+          flow.openCart();
+          flow.checkout();
+          await check('payment, by card');
+          flow.payNow();
+          await check('card pop-up');
+          flow.presentCard();
+          await check('processing');
+          await tester.pump(const Duration(seconds: 2));
+          expect(flow.screen, KScreen.confirmation);
+          flow.closeReceipt();
+          await check('confirmation, by card');
+          flow.finish();
+          expect(flow.screen, KScreen.welcome);
+          await check('welcome again');
+          final card = problems;
+
+          // Declined: "payment not completed".
+          final choose = choosePaymentDevice;
+          addTearDown(() => choosePaymentDevice = choose);
+          choosePaymentDevice = (provider, {required android}) => _Declining();
+          (flow, check, problems) = await open(tester, card: true);
+          flow.start(OrderType.dineIn);
+          fill(flow);
+          flow.openCart();
+          flow.checkout();
+          flow.payNow();
+          flow.presentCard();
+          await tester.pump(const Duration(milliseconds: 400));
+          await check('payment not completed');
+          expect({...cashier, ...card, ...problems}.toList(), isEmpty, reason: 'tappables under 48 real pixels');
+        });
+
+        testWidgets('$name: staff', (tester) async {
+          final (flow, check, problems) = await open(tester);
+          flow.openStaffPin();
+          expect(flow.screen, KScreen.staffPin);
+          await check('PIN');
+          for (final k in ['9', '9', '9', '9', '✓']) {
+            flow.pinKey(k);
+          }
+          expect(flow.pinWrong, isTrue);
+          await check('PIN, wrong');
+          for (final s in [KScreen.staffMenu, KScreen.status, KScreen.changePin, KScreen.loadDesign, KScreen.builtIns]) {
+            flow.openStaff(s);
+            expect(flow.screen, s);
+            await check('staff ${s.name}');
+          }
           expect(problems.toSet().toList(), isEmpty, reason: 'tappables under 48 real pixels');
         });
       }

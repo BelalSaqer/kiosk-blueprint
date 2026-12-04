@@ -20,9 +20,11 @@ flutter build windows --release # build\windows\x64\runner\Release\kiosk_app.exe
 flutter build apk --debug
 ```
 
-The kiosk draws a fixed 1080×1920 canvas scaled to fit the window
-(letterboxed on a landscape screen). On Windows the window opens portrait at
-540×960; maximise it, or run the kiosk full screen, for the real size.
+The kiosk is drawn for its window: the 1080×1920 kiosk design on a portrait
+kiosk screen, and its own layouts for a phone, a portrait tablet and a
+landscape screen, each on a canvas scaled to fit (docs/TECHNICAL.md, section
+5.3). On Windows the window opens portrait at 540×960; maximise it, or run the
+kiosk full screen, for the real size.
 
 ## Where designs come from
 
