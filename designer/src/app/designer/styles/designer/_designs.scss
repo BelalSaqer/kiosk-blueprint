@@ -1,4 +1,5 @@
 // The designs page and its cards.
+@use 'breakpoints' as *;
 
 .ui-root {
   // ── Designs ──
@@ -7,7 +8,7 @@
     grid-template-columns: 1fr 1fr 1fr;
     gap: var(--sp-3);
     margin: var(--sp-2) 0 var(--sp-1);
-    @media (max-width: 560px) {
+    @include phone {
       grid-template-columns: 1fr;
     }
   }

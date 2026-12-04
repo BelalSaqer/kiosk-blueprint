@@ -1,0 +1,4 @@
+// Phones (0–599): the Edit · Preview tabs, the compact stepper, the bottom sheets.
+// Loaded last, after the tablet rules, so its rules win over the shared one-column ones.
+
+@use 'breakpoints' as *;

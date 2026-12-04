@@ -3,7 +3,7 @@
 // .kf-part / .kf-hl (simulator outline) and .ui-flash it uses.
 //
 // The rules live in designer/, one partial per area, in the order they cascade:
-// the editor parts (each scoped under .ui-root), then the simulated kiosk, then tablets.
+// the editor parts (each scoped under .ui-root), then the simulated kiosk, then tablets, then phones.
 // Keep the order: a later rule of the same weight wins.
 
 @use 'designer/kit';
@@ -20,3 +20,4 @@
 @use 'designer/kiosk-cafe';
 @use 'designer/kiosk-receipt';
 @use 'designer/tablet';
+@use 'designer/phone';

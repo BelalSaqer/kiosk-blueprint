@@ -1,7 +1,8 @@
 // Tablets (portrait): 48px touch targets.
+@use 'breakpoints' as *;
 
 // ── Tablets (portrait): 48px touch targets in the guided editor, All settings, the designs page and the app bar ──
-@media (max-width: 1099.98px), (orientation: portrait) {
+@include one-column {
   .kd-brand {
     min-height: 48px;
   }
@@ -81,7 +82,7 @@
 }
 
 // The kiosk-tap bar above the taller portrait footers.
-@media (max-width: 1099.98px), (orientation: portrait) {
+@include one-column {
   .ui-root .kg-tapbar {
     bottom: 108px;
   }
@@ -89,7 +90,7 @@
     bottom: 22px;
   }
 }
-@media (orientation: portrait) and (min-height: 1600px) {
+@include kiosk-size {
   .ui-root .kg-tapbar {
     bottom: 128px;
   }

@@ -1,0 +1,42 @@
+// The designer's breakpoints, one place for every partial (CSS variables can't go in media queries).
+//
+//   phone       0–599                      Edit · Preview tabs, compact stepper, bottom sheets
+//   stacked     600–1023, or portrait ≥600 one column: steps, preview strip, editor
+//   two-pane    1024–1279 landscape        two panes, preview 40 %
+//   desktop     1280+ landscape            two panes, 41 / 59
+//   kiosk-size  portrait ≥1600 tall        the kiosk screen itself
+//
+// Use: @use 'breakpoints' as *; … @include phone { … }
+
+@mixin phone {
+  @media (max-width: 599.98px) {
+    @content;
+  }
+}
+@mixin stacked {
+  @media (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (orientation: portrait) {
+    @content;
+  }
+}
+@mixin two-pane {
+  @media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+    @content;
+  }
+}
+@mixin desktop {
+  @media (min-width: 1280px) and (orientation: landscape) {
+    @content;
+  }
+}
+@mixin kiosk-size {
+  @media (orientation: portrait) and (min-height: 1600px) {
+    @content;
+  }
+}
+
+// phone + stacked: the one-column layout (rules both share; phone-only ones go in _phone.scss).
+@mixin one-column {
+  @media (max-width: 599.98px), (min-width: 600px) and (max-width: 1023.98px), (min-width: 600px) and (orientation: portrait) {
+    @content;
+  }
+}

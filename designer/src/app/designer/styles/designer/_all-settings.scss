@@ -1,4 +1,5 @@
 // «كل الإعدادات» and its staff pages.
+@use 'breakpoints' as *;
 
 .ui-root {
   // ── «كل الإعدادات»: sidebar on the right, the page, the preview on the left ──
@@ -241,12 +242,12 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (max-width: 559.98px) {
+  @include phone {
     .kg-sec > .kf-fields {
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (max-width: 1099.98px), (orientation: portrait) {
+  @include one-column {
     .kg-shell.kg-all {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto auto auto minmax(0, 1fr);
