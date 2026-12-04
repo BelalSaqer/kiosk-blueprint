@@ -156,6 +156,7 @@ class Kx {
   /// script and the size ([KLine]): Arabic gets more room than Latin. Letter
   /// spacing is kept for Latin text only: spacing Arabic breaks its joined letters.
   /// [other]: the text is in the other language (the café's second line).
+  /// [stepTitles] false keeps a phone's title at its size (see [KType.fit]).
   TextStyle f(
     double size, {
     FontWeight w = FontWeight.w400,
@@ -166,8 +167,9 @@ class Kx {
     bool italic = false,
     bool other = false,
     bool? latinScript,
+    bool stepTitles = true,
   }) {
-    size = KType.fit(size, compact: compact);
+    size = KType.fit(size, compact: compact, titles: stepTitles);
     final latin = latinText(font, other: other, latin: latinScript);
     final heading = size >= KType.title.em;
     final line = height ?? (heading ? (latin ? KLine.headingLatin : KLine.headingArabic) : (latin ? KLine.bodyLatin : KLine.bodyArabic));

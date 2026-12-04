@@ -163,8 +163,9 @@ void main() {
           await check('cart');
           flow.backToMenu();
           await seconds(tester, 15);
-          expect(flow.idleWarning, isTrue);
-          await check('idle');
+          // A phone is table ordering: nothing runs out on its own (see KioskFlow.tableOrdering).
+          expect(flow.idleWarning, layout != KLayout.compact);
+          await check(flow.idleWarning ? 'idle' : 'menu after 15 s');
           expect(problems.toSet().toList(), isEmpty, reason: 'tappables under 48 real pixels');
         });
 
@@ -179,7 +180,9 @@ void main() {
           expect(flow.screen, KScreen.payment);
           await check('payment, at the cashier');
           flow.payAtCashier();
-          expect(flow.receiptOpen, isTrue);
+          // On a phone the receipt opens only when asked.
+          expect(flow.receiptOpen, layout != KLayout.compact);
+          if (!flow.receiptOpen) flow.showReceipt();
           await check('receipt preview');
           flow.closeReceipt();
           await check('confirmation, at the cashier');

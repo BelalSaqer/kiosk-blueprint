@@ -1,0 +1,377 @@
+// Parts the phone's screens share (table ordering: see KioskFlow.tableOrdering).
+// Sizes are the mockups' em values: the phone canvas is 15 em wide, so 1 em of
+// a 390 px mockup is 1 em here. Colours come from the design's palette, text
+// from its faces; every tappable is at least kTap (48 real px).
+
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import '../../design/kiosk_look.dart';
+import '../../design/palette.dart';
+import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_layout.dart';
+import 'phone_icons.dart';
+
+/// A text style for the phone: [Kx.f] with titles kept at the mockup's size.
+TextStyle pf(Kx kx, double size, {FontWeight w = FontWeight.w400, Color? c, KFont font = KFont.main, double? height}) =>
+    kx.f(size, w: w, c: c, font: font, height: height, stepTitles: false);
+
+/// A price on the phone: the riyal sign on its left, Latin, heavy.
+Widget phonePrice(Kx kx, int amount, double size, {Color? c, FontWeight w = FontWeight.w800, String prefix = ''}) => Money(
+  amount,
+  prefix: prefix,
+  style: pf(kx, size, w: w, c: c ?? kx.p.primary, font: KFont.latin, height: 1.2),
+);
+
+enum PhoneButtonKind { primary, secondary, outline }
+
+/// The phone's main button: a full-width pill, min max(1.9 em, tap), .55 em
+/// heavy text, with an optional [trailing] (an arrow or a price chip).
+class PhoneButton extends StatelessWidget {
+  const PhoneButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.kind = PhoneButtonKind.primary,
+    this.trailing,
+    this.expand = true,
+  });
+  final String label;
+  final VoidCallback? onTap;
+  final PhoneButtonKind kind;
+  final Widget? trailing;
+
+  /// Full width (else as wide as its label).
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final (Color bg, Color ink) = switch (kind) {
+      PhoneButtonKind.primary => (p.primary, p.onPrimary),
+      PhoneButtonKind.secondary => (p.secondary, const Color(0xFFFFFFFF)),
+      PhoneButtonKind.outline => (p.background, p.text),
+    };
+    final text = Text(
+      label,
+      maxLines: 2,
+      textAlign: TextAlign.center,
+      style: pf(kx, .55.em, w: FontWeight.w800, c: ink, height: 1.15),
+    );
+    return Tap(
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minHeight: math.max(1.9.em, kTap(context))),
+        padding: EdgeInsets.symmetric(horizontal: .9.em, vertical: .2.em),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(999),
+          border: kind == PhoneButtonKind.outline ? Border.all(width: .06.em, color: p.border) : null,
+        ),
+        child: Row(
+          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (expand) Flexible(child: text) else text,
+            if (trailing != null) ...[SizedBox(width: .4.em), trailing!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A price chip inside a button (`Continue to payment  ⃁ 57.00`).
+Widget phonePriceChip(Kx kx, int amount, {required Color bg, required Color ink}) => Container(
+  padding: EdgeInsets.symmetric(horizontal: .4.em, vertical: .1.em),
+  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+  child: phonePrice(kx, amount, .5.em, c: ink),
+);
+
+/// A text link at least tap-sized.
+class PhoneLink extends StatelessWidget {
+  const PhoneLink({super.key, required this.label, required this.onTap, this.color, this.size, this.underline = false});
+  final String label;
+  final VoidCallback? onTap;
+  final Color? color;
+  final double? size;
+  final bool underline;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final c = color ?? kx.p.primary;
+    final style = pf(kx, size ?? .5.em, w: FontWeight.w700, c: c);
+    return Tap(
+      onTap: onTap,
+      child: tapBox(
+        kTap(context),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: .3.em),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: underline ? style.copyWith(decoration: TextDecoration.underline, decorationColor: c) : style,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round button with an icon (back, close), tap-sized, the circle [side] across.
+class PhoneCircleButton extends StatelessWidget {
+  const PhoneCircleButton({super.key, required this.icon, required this.onTap, required this.bg, required this.ink, this.side});
+  final PhoneIcons icon;
+  final VoidCallback? onTap;
+  final Color bg;
+  final Color ink;
+  final double? side;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = side ?? 1.9.em;
+    return Tap(
+      onTap: onTap,
+      child: tapBox(
+        kTap(context),
+        Container(
+          width: s,
+          height: s,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: bg),
+          child: PhoneIcon(icon, size: s * .45, color: ink),
+        ),
+      ),
+    );
+  }
+}
+
+/// The calories on a small chip (`660 kcal`).
+class KcalChip extends StatelessWidget {
+  const KcalChip(this.kcal, {super.key});
+  final int kcal;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: .25.em, vertical: .04.em),
+      decoration: BoxDecoration(color: kx.p.surface, borderRadius: BorderRadius.circular(.2.em)),
+      child: Text(
+        '${kx.number(kcal)} ${kx.L('سعرة', 'kcal')}',
+        maxLines: 1,
+        style: pf(kx, .32.em, w: FontWeight.w700, c: kx.p.textMuted, height: 1.25),
+      ),
+    );
+  }
+}
+
+/// A bottom sheet: the handle, a rounded top, its [children] stacked.
+class PhoneSheet extends StatelessWidget {
+  const PhoneSheet({super.key, required this.children, this.padding});
+  final List<Widget> children;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    return Container(
+      width: double.infinity,
+      padding: padding ?? EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, .9.em),
+      decoration: BoxDecoration(
+        color: kx.p.background,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
+        boxShadow: [drop(-.1.em, .6.em, cmix(kx.p.shadow, .18))],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 1.6.em,
+              height: .16.em,
+              margin: EdgeInsets.only(bottom: .5.em),
+              decoration: BoxDecoration(color: kx.p.border, borderRadius: BorderRadius.circular(999)),
+            ),
+          ),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+/// "Cancel this order?": the cart is emptied only after this asks.
+class ConfirmCancelSheet extends StatelessWidget {
+  const ConfirmCancelSheet({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: PhoneSheet(
+        children: [
+          Text(
+            kx.L('إلغاء هذا الطلب؟', 'Cancel this order?'),
+            textAlign: TextAlign.center,
+            style: pf(kx, 1.em, w: FontWeight.w900, c: p.text),
+          ),
+          SizedBox(height: .25.em),
+          Text(
+            kx.L('ستُفرَّغ سلتك.', 'Your cart will be emptied.'),
+            textAlign: TextAlign.center,
+            style: pf(kx, .5.em, c: p.textMuted),
+          ),
+          SizedBox(height: .7.em),
+          PhoneButton(key: const ValueKey('keep-ordering'), label: kx.L('متابعة الطلب', 'Keep ordering'), onTap: flow.keepOrdering),
+          SizedBox(height: .2.em),
+          Center(
+            child: PhoneLink(
+              key: const ValueKey('cancel-confirm'),
+              label: kx.L('إلغاء الطلب', 'Cancel order'),
+              color: p.textMuted,
+              onTap: flow.cancelOrder,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The cart bar (the mockup's footer): the bag with its count, the total and
+/// "Review order". Part of the layout, below the list, never over it.
+class PhoneCartBar extends StatelessWidget {
+  const PhoneCartBar({super.key, required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final count = flow.cart.count;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .5.em),
+      decoration: BoxDecoration(
+        color: p.background,
+        boxShadow: [BoxShadow(offset: Offset(0, -.05.em), blurRadius: .4.em, color: cmix(p.secondary, .10))],
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 1.9.em,
+            height: 1.9.em,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: p.primary),
+                  child: PhoneIcon(PhoneIcons.bag, size: .9.em, color: p.onPrimary),
+                ),
+                PositionedDirectional(
+                  top: -.25.em,
+                  end: -.25.em,
+                  child: Container(
+                    constraints: BoxConstraints(minWidth: .95.em),
+                    height: .95.em,
+                    padding: EdgeInsets.symmetric(horizontal: .15.em),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(999)),
+                    child: Text(
+                      kx.number(count),
+                      key: const ValueKey('cart-count'),
+                      style: pf(kx, .42.em, w: FontWeight.w800, c: p.secondary, font: KFont.latin, height: 1),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: .5.em),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: phonePrice(kx, flow.cart.total, 1.em, c: p.text, w: FontWeight.w900),
+              ),
+            ),
+          ),
+          SizedBox(width: .4.em),
+          PhoneButton(
+            key: const ValueKey('review-order'),
+            label: kx.L('مراجعة الطلب', 'Review order'),
+            expand: false,
+            onTap: flow.openCart,
+            trailing: PhoneIcon(PhoneIcons.forward, size: .55.em, color: p.onPrimary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The language switch: a pill per language ([short]: "EN" and "ع", for a header).
+class PhoneLangSwitch extends StatelessWidget {
+  const PhoneLangSwitch({super.key, required this.flow, this.short = false, this.onDark = false});
+  final KioskFlow flow;
+  final bool short;
+
+  /// On a dark header: a light outline and white text.
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final tap = kTap(context);
+    final fs = short ? .5.em : .46.em;
+    Widget item(bool english) {
+      final on = kx.isEnglish == english;
+      final ink = on ? (onDark ? p.secondary : p.onPrimary) : (onDark ? const Color(0xFFFFFFFF) : p.text);
+      return Tap(
+        key: ValueKey(short ? (english ? 'menu-lang-en' : 'menu-lang-ar') : (english ? 'lang-en' : 'lang-ar')),
+        onTap: on ? null : () => flow.setLanguage(english),
+        child: Container(
+          constraints: BoxConstraints(minHeight: tap, minWidth: short ? tap : 2.6.em),
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: short ? .2.em : .8 * fs),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            color: on ? (onDark ? const Color(0xFFFFFFFF) : p.primary) : null,
+          ),
+          child: Text(
+            short ? (english ? 'EN' : 'ع') : (english ? 'English' : 'العربية'),
+            style: KioskFonts.style(
+              english ? [kx.latinFace] : [kx.arabicFace],
+              TextStyle(fontSize: fs, fontWeight: FontWeight.w700, color: ink, height: 1.2),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: short ? const ValueKey('menu-lang') : null,
+      padding: EdgeInsets.all(.1.em),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        color: onDark ? null : p.background,
+        border: Border.all(width: .04.em, color: onDark ? const Color(0x66FFFFFF) : p.border),
+      ),
+      // The order stays Arabic then English in both directions.
+      child: Row(mainAxisSize: MainAxisSize.min, children: [item(false), item(true)]),
+    );
+  }
+}

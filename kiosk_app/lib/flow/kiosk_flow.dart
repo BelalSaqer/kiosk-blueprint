@@ -71,6 +71,16 @@ class KioskFlow extends ChangeNotifier {
   KScreen get screen => _screen;
   KScreen _screen = KScreen.welcome;
 
+  /// The guest orders from their own phone at the table (the phone layout; the
+  /// shell sets it from the frame). Then nothing runs out on its own: no "Still
+  /// there?", no language reset, no return from the confirmation, and the
+  /// receipt opens only when asked. The staff screens' timeout stays.
+  bool tableOrdering = false;
+
+  /// "Cancel this order?" is asked (the phone's cancel sheet).
+  bool get cancelAsked => _cancelAsked;
+  bool _cancelAsked = false;
+
   /// The language shown: English, else Arabic.
   bool get isEnglish => _isEnglish;
   bool _isEnglish = false;
@@ -198,12 +208,13 @@ class KioskFlow extends ChangeNotifier {
       KScreen.payment => pay == PayStage.page || pay == PayStage.failed,
       _ => false,
     };
-    if (watched && _idle.idleFor >= idleSeconds) {
+    if (watched && !tableOrdering && _idle.idleFor >= idleSeconds) {
       _idle.warn(idleWarningSeconds);
       changed = true;
     }
 
     if (_screen == KScreen.welcome &&
+        !tableOrdering &&
         canSwitchLanguage &&
         _isEnglish != defaultEn &&
         _idle.idleFor >= _seconds('kioskBehavior.languageResetSeconds')) {
@@ -225,7 +236,7 @@ class KioskFlow extends ChangeNotifier {
       changed = true;
     }
 
-    if (_screen == KScreen.confirmation) {
+    if (_screen == KScreen.confirmation && !tableOrdering) {
       _confirmAge++;
       if (_receiptOpen) {
         if (_confirmAge >= _seconds('kioskBehavior.confirmationLingerSeconds')) _toWelcome();
@@ -267,6 +278,7 @@ class KioskFlow extends ChangeNotifier {
     _payment.stage = PayStage.page;
     _payment.cancel();
     _receiptOpen = false;
+    _cancelAsked = false;
     _category = 0;
     _pinEntry = '';
     _pinWrong = false;
@@ -294,11 +306,75 @@ class KioskFlow extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The phone's "Cancel order": with items in the cart it asks first
+  /// ([cancelAsked]); with an empty cart it goes straight back to the welcome.
+  void askCancel() {
+    if (cart.isEmpty) return cancelOrder();
+    _cancelAsked = true;
+    _idle.touch();
+    notifyListeners();
+  }
+
+  /// "Keep ordering": the cancel sheet closes, the order stays.
+  void keepOrdering() {
+    _cancelAsked = false;
+    notifyListeners();
+  }
+
+  /// The order is cancelled: the cart is emptied and the welcome screen shows.
+  void cancelOrder() {
+    _note('Order cancelled by the guest');
+    _toWelcome();
+    notifyListeners();
+  }
+
+  /// The phone's back button (system or browser). It closes what is open, or
+  /// steps back; from the menu it is "Cancel order" (asking when the cart has
+  /// items). It never leaves the app and never empties the cart without
+  /// asking. False when there is nowhere to go back to (welcome, confirmation).
+  bool backPressed() {
+    if (_cancelAsked) {
+      keepOrdering();
+      return true;
+    }
+    if (staffScreens.contains(_screen)) {
+      switch (_screen) {
+        case KScreen.staffPin || KScreen.staffMenu:
+          closeStaff();
+        case KScreen.status:
+          _statusViaGesture ? closeStaff() : openStaff(KScreen.staffMenu);
+        default:
+          openStaff(KScreen.staffMenu);
+      }
+      return true;
+    }
+    switch (_screen) {
+      case KScreen.menu:
+        _addOnsOpen ? skipAddOns() : askCancel();
+      case KScreen.cart:
+        backToMenu();
+      case KScreen.customise:
+        customiseBack();
+      case KScreen.payment:
+        pay == PayStage.page ? leavePayment() : cancelCardWait();
+      case KScreen.confirmation:
+        if (!_receiptOpen) return false;
+        closeReceipt();
+      default:
+        return false;
+    }
+    return true;
+  }
+
   // ── Menu ──
   void pickCategory(int i) {
     _category = i;
     notifyListeners();
   }
+
+  /// The phone's menu shows every category at once and keeps the active one
+  /// itself; it records the last one tapped here without redrawing anything.
+  void noteCategory(int i) => _category = i;
 
   void toggleSound() {
     _soundOn = !_soundOn;
@@ -476,7 +552,7 @@ class KioskFlow extends ChangeNotifier {
     _payment.stage = PayStage.page;
     _confirmLeft = _seconds('kioskBehavior.confirmationReturnSeconds');
     _confirmAge = 0;
-    _receiptOpen = printerOn && printMode == 'always';
+    _receiptOpen = !tableOrdering && printerOn && printMode == 'always';
     _go(KScreen.confirmation);
   }
 
@@ -492,6 +568,13 @@ class KioskFlow extends ChangeNotifier {
     _payment.cancel();
     _payment.stage = PayStage.page;
     _go(KScreen.cart);
+  }
+
+  /// The card pop-up (or "declined") closes: back to the payment page, nothing charged.
+  void cancelCardWait() {
+    _payment.cancel();
+    _payment.stage = PayStage.page;
+    _go(KScreen.payment);
   }
 
   // ── Confirmation ──

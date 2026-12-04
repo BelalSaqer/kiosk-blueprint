@@ -68,6 +68,9 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
         await tester.pump(const Duration(milliseconds: 400));
         expect(flow.screen, KScreen.confirmation);
+        // On a phone the receipt opens only when asked.
+        expect(flow.receiptOpen, layout != KLayout.compact);
+        if (layout == KLayout.compact) await tapKey(tester, 'show-receipt');
         expect(flow.receiptOpen, isTrue);
         await tapKey(tester, 'receipt-close');
         await tapKey(tester, 'finish');
