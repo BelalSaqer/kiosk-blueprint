@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "kiosk-blueprint-demo"
+  },
+  "targets": {
+    "kiosk-blueprint-demo": {
+      "hosting": {
+        "kiosk": ["kiosk-blueprint-kiosk"]
+      }
+    }
+  },
+  "etags": {}
+}
