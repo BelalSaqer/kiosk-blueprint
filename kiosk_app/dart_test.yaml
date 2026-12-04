@@ -1,0 +1,4 @@
+tags:
+  # Pixel comparisons of whole screens (test/goldens). Run them locally:
+  # flutter test --tags golden (add --update-goldens after a deliberate change).
+  golden:
