@@ -311,7 +311,7 @@ class PhoneCartBar extends StatelessWidget {
           SizedBox(width: .4.em),
           PhoneButton(
             key: const ValueKey('review-order'),
-            label: kx.L('مراجعة الطلب', 'Review order'),
+            label: kx.t('userScreens.menu.reviewOrder'),
             expand: false,
             onTap: flow.openCart,
             trailing: PhoneIcon(PhoneIcons.forward, size: .55.em, color: p.onPrimary),

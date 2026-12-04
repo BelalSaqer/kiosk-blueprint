@@ -7,6 +7,7 @@ import 'r_overlays.dart';
 import 'r_parts.dart';
 import 'r_payment.dart';
 import 'r_welcome.dart';
+import '../phone/phone_parts.dart' show ConfirmCancelSheet;
 
 /// The restaurant layout: the screen being shown and the pop-ups over it.
 class RestaurantScreens extends StatelessWidget {
@@ -36,6 +37,7 @@ class RestaurantScreens extends StatelessWidget {
           const Scrim(share: .45),
           flow.pay == PayStage.failed ? RPayFailed(flow: flow) : RPayModal(flow: flow),
         ],
+        if (flow.cancelAsked) ...[Scrim(onTap: flow.keepOrdering), ConfirmCancelSheet(flow: flow)],
         if (flow.idleWarning) ...[const Scrim(), RIdle(flow: flow)],
       ],
     );

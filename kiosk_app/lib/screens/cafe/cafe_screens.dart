@@ -8,6 +8,7 @@ import 'c_menu.dart';
 import 'c_overlays.dart';
 import 'c_payment.dart';
 import 'c_welcome.dart';
+import '../phone/phone_parts.dart' show ConfirmCancelSheet;
 
 /// The café layout: the screen being shown and the pop-ups over it.
 class CafeScreens extends StatelessWidget {
@@ -37,6 +38,7 @@ class CafeScreens extends StatelessWidget {
           const Scrim(share: .45),
           flow.pay == PayStage.failed ? CPayFailed(flow: flow) : CPayModal(flow: flow),
         ],
+        if (flow.cancelAsked) ...[Scrim(onTap: flow.keepOrdering), ConfirmCancelSheet(flow: flow)],
         if (flow.idleWarning) ...[const Scrim(), CIdle(flow: flow)],
       ],
     );

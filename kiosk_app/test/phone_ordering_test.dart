@@ -1,0 +1,233 @@
+// The phone is table ordering (KioskFlow.tableOrdering): nothing runs out on
+// its own, the back button closes or steps back and never empties the cart
+// without asking, and the menu is one list with a pinned category row.
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kiosk_app/demo/menu_data.dart';
+import 'package:kiosk_app/design/catalog.dart';
+import 'package:kiosk_app/flow/kiosk_flow.dart';
+import 'package:kiosk_app/screens/phone/phone_menu.dart';
+
+import 'goldens/golden_fonts.dart';
+import 'support/flow_harness.dart';
+
+const phone = Size(390, 844);
+
+Future<KioskFlow> phoneKiosk(WidgetTester tester, {String preset = Preset.restaurant, Map<String, Object?> edits = const {}}) async {
+  final flow = await showKiosk(tester, preset, {'kioskBehavior.idleSeconds': 30, ...edits});
+  tester.view.physicalSize = phone;
+  flow.setLanguage(true);
+  await tester.pump();
+  return flow;
+}
+
+Future<void> tapKey(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
+  expect(f, findsOneWidget, reason: 'tap target $key');
+  await tester.tap(f);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  expect(tester.takeException(), isNull, reason: 'after tapping $key');
+}
+
+Future<void> back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+/// Which category the row shows as active (the filled one).
+int activeCategory(WidgetTester tester) {
+  for (var i = 0; i < restaurantCategories.length; i++) {
+    final boxes = tester.widgetList<Container>(find.descendant(of: find.byKey(ValueKey('cat-$i')), matching: find.byType(Container)));
+    if (boxes.any((c) => c.decoration is BoxDecoration && (c.decoration as BoxDecoration).color != null)) return i;
+  }
+  return -1;
+}
+
+void main() {
+  setUpAll(loadGoldenFonts);
+
+  group('timers', () {
+    testWidgets('on a phone nothing runs out: no "Still there?", the confirmation stays', (tester) async {
+      final flow = await phoneKiosk(tester);
+      expect(flow.tableOrdering, isTrue);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      await seconds(tester, 600);
+      expect(flow.idleWarning, isFalse);
+      expect(flow.screen, KScreen.menu);
+      expect(flow.cart.count, 1);
+
+      flow.openCart();
+      flow.checkout();
+      flow.payAtCashier();
+      expect(flow.screen, KScreen.confirmation);
+      expect(flow.receiptOpen, isFalse, reason: 'the receipt opens only when asked');
+      await seconds(tester, 600);
+      expect(flow.screen, KScreen.confirmation);
+    });
+
+    testWidgets('the kiosk keeps its timers', (tester) async {
+      final flow = await showKiosk(tester, Preset.restaurant, {'kioskBehavior.idleSeconds': 30});
+      await tester.pump();
+      expect(flow.tableOrdering, isFalse);
+      flow.start(OrderType.dineIn);
+      await seconds(tester, 31);
+      expect(flow.idleWarning, isTrue);
+    });
+
+    testWidgets('the staff screens still time out on a phone', (tester) async {
+      final flow = await phoneKiosk(tester);
+      flow.openStaffPin();
+      await seconds(tester, KioskFlow.staffTimeoutSeconds + 1);
+      expect(flow.screen, KScreen.welcome);
+    });
+  });
+
+  group('the back button', () {
+    testWidgets('from the welcome it stays', (tester) async {
+      final flow = await phoneKiosk(tester);
+      await back(tester);
+      expect(flow.screen, KScreen.welcome);
+    });
+
+    testWidgets('from the menu with an empty cart it goes back to the welcome', (tester) async {
+      final flow = await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      await back(tester);
+      expect(flow.screen, KScreen.welcome);
+    });
+
+    testWidgets('from the menu with items it asks; back again keeps the order', (tester) async {
+      final flow = await phoneKiosk(tester);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      await tester.pump();
+      await back(tester);
+      expect(flow.cancelAsked, isTrue);
+      expect(find.byKey(const ValueKey('keep-ordering')), findsOneWidget);
+      await back(tester);
+      expect(flow.cancelAsked, isFalse);
+      expect(flow.screen, KScreen.menu);
+      expect(flow.cart.count, 1);
+
+      await tapKey(tester, 'cancel-order');
+      expect(flow.cancelAsked, isTrue);
+      await tapKey(tester, 'cancel-confirm');
+      expect(flow.screen, KScreen.welcome);
+      expect(flow.cart.isEmpty, isTrue);
+    });
+
+    testWidgets('a sheet closes: add-ons, the cart, the card pop-up', (tester) async {
+      final flow = await phoneKiosk(tester, edits: {'hardware.payment.enabled': true});
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('classic'));
+      expect(flow.addOnsOpen, isTrue);
+      await back(tester);
+      expect(flow.addOnsOpen, isFalse);
+      expect(flow.cart.count, 1);
+
+      flow.openCart();
+      await back(tester);
+      expect(flow.screen, KScreen.menu);
+
+      flow.openCart();
+      flow.checkout();
+      flow.payNow();
+      expect(flow.pay, PayStage.presenting);
+      await back(tester);
+      expect(flow.screen, KScreen.payment);
+      expect(flow.pay, PayStage.page);
+      await back(tester);
+      expect(flow.screen, KScreen.cart);
+      expect(flow.cart.count, 1);
+    });
+
+    testWidgets('a café drink steps back, then closes', (tester) async {
+      final flow = await phoneKiosk(tester, preset: Preset.cafe);
+      flow.start(OrderType.dineIn);
+      flow.openDrink(cafeDrinks.first);
+      flow.pickChoice(0);
+      flow.customiseNext();
+      final step = flow.customise!.step;
+      await back(tester);
+      expect(flow.customise!.step, step - 1);
+      await back(tester);
+      expect(flow.screen, KScreen.menu);
+    });
+  });
+
+  group('the menu', () {
+    testWidgets('the cart bar shows once something is in the cart', (tester) async {
+      final flow = await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      expect(find.byKey(const ValueKey('review-order')), findsNothing);
+      await tapKey(tester, 'cat-1');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tapKey(tester, 'add-fries');
+      expect(flow.cart.count, 1);
+      expect(find.byKey(const ValueKey('review-order')), findsOneWidget);
+      await tapKey(tester, 'review-order');
+      expect(flow.screen, KScreen.cart);
+    });
+
+    testWidgets('a category tap scrolls to its section; the active one goes straight there', (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      final bar = tester.getRect(find.byKey(const ValueKey('cat-0'))).bottom;
+      await tester.tap(find.byKey(const ValueKey('cat-1')));
+      final seen = <int>[];
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        if (seen.isEmpty || seen.last != activeCategory(tester)) seen.add(activeCategory(tester));
+      }
+      expect(seen, [1], reason: 'no flicker through the sections in between');
+      final title = tester.getRect(find.byKey(const ValueKey('section-1')));
+      final rowBottom = tester.getRect(find.byKey(const ValueKey('cat-1'))).bottom;
+      expect(title.top, greaterThanOrEqualTo(rowBottom - 1));
+      expect(title.top, lessThan(rowBottom + 40), reason: 'the section starts right under the row');
+      expect(rowBottom, lessThan(bar), reason: 'the header collapsed');
+    });
+
+    testWidgets('scrolling moves the active category and redraws the row only', (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      expect(activeCategory(tester), 0);
+      final lists = PhoneMenu.listBuilds;
+      for (var i = 0; i < 40; i++) {
+        await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -30));
+        await tester.pump();
+      }
+      expect(PhoneMenu.listBuilds, lists, reason: 'scrolling never rebuilds the list');
+      expect(activeCategory(tester), greaterThan(0));
+      await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      expect(activeCategory(tester), restaurantCategories.length - 1);
+    });
+
+    testWidgets('the header shrinks to a bar as the list scrolls', (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      final open = tester.getRect(find.byKey(const ValueKey('cat-0'))).top;
+      await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -600));
+      await tester.pumpAndSettle();
+      final shut = tester.getRect(find.byKey(const ValueKey('cat-0'))).top;
+      expect(shut, lessThan(open));
+      expect(find.byKey(const ValueKey('cancel-order')).hitTestable(), findsOneWidget);
+      expect(find.byKey(const ValueKey('menu-lang')).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('the header language switch keeps the cart', (tester) async {
+      final flow = await phoneKiosk(tester);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      await tester.pump();
+      await tapKey(tester, 'menu-lang-ar');
+      expect(flow.isEnglish, isFalse);
+      expect(flow.screen, KScreen.menu);
+      expect(flow.cart.count, 1);
+    });
+  });
+}
