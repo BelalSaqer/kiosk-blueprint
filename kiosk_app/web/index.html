@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Replaced by `flutter build web --base-href` when the app is not served from the root. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="description" content="A self-order kiosk in the browser: a demo menu, a simulated card payment and an on-screen receipt.">
+  <meta name="theme-color" content="#17323A">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Kiosk">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>Kiosk</title>
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #17323A; }
+    #loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      font: 600 22px/1.2 system-ui, sans-serif; color: #FFFFFF; letter-spacing: .04em;
+      transition: opacity .3s;
+    }
+    #loading .ring {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, .2); border-top-color: #FFFFFF;
+      animation: spin 1s linear infinite;
+    }
+    #loading.done { opacity: 0; pointer-events: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #loading .ring { animation-duration: 3s; } }
+  </style>
+</head>
+<body>
+  <div id="loading" role="status" aria-label="Loading">
+    <div class="ring"></div>
+    <div>Kiosk</div>
+  </div>
+  <script>
+    // The loading screen goes once Flutter has drawn its first frame.
+    window.addEventListener('flutter-first-frame', function () {
+      window.kioskFirstFrame = performance.now();
+      var el = document.getElementById('loading');
+      el.classList.add('done');
+      setTimeout(function () { el.remove(); }, 400);
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

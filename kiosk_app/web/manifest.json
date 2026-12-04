@@ -1,0 +1,35 @@
+{
+    "name": "Kiosk",
+    "short_name": "Kiosk",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#17323A",
+    "theme_color": "#17323A",
+    "description": "A self-order kiosk in the browser: a demo menu, a simulated card payment and an on-screen receipt.",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
