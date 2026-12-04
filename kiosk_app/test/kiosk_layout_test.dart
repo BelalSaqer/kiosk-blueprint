@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/design/catalog.dart';
+import 'package:kiosk_app/design/kiosk_type.dart';
 import 'package:kiosk_app/screens/kiosk_layout.dart';
 import 'package:kiosk_app/screens/kiosk_shell.dart';
 
@@ -49,6 +50,60 @@ void main() {
 
     test('a square window counts as portrait', () {
       expect(kFrameFor(const Size(1000, 1000)), const KFrame(KLayout.kiosk, Size(1080, 1080)));
+    });
+  });
+
+  group('menuColumns', () {
+    const wide = KFrame(KLayout.wide, Size(1920, 1080));
+
+    test('wide: one column per 6 em of grid, 3 to 5', () {
+      expect(menuColumns(wide, 18.4), 3);
+      expect(menuColumns(wide, 25.6), 4);
+      expect(menuColumns(wide, 30.4), 5);
+      expect(menuColumns(wide, 10), 3);
+      expect(menuColumns(wide, 60), 5);
+    });
+
+    test('wide windows 1024, 1440 and 1920 across get 3, 4 and 5', () {
+      int cols(Size window) {
+        final f = kFrameFor(window);
+        return menuColumns(f, menuGridEm(f));
+      }
+
+      expect(cols(const Size(1024, 768)), 3);
+      expect(cols(const Size(1440, 900)), 4);
+      expect(cols(const Size(1920, 1080)), 5);
+    });
+
+    test('2 on a phone or a portrait tablet, 3 on the kiosk, whatever the width', () {
+      expect(menuColumns(kFrameFor(const Size(390, 844)), 40), 2);
+      expect(menuColumns(kFrameFor(const Size(768, 1024)), 40), 2);
+      expect(menuColumns(kKioskFrame, 40), 3);
+    });
+  });
+
+  test('tapSize: at least 48 real pixels, never under 1.2 em', () {
+    expect(tapSize(1), 48); // the kiosk: 1.2 em is 48
+    expect(tapSize(.65), closeTo(73.85, .01)); // a 390-wide phone on its 600 canvas
+    expect(tapSize(.5), 96);
+    expect(tapSize(2), 48); // a big screen: 1.2 em is already more than 48 real pixels
+  });
+
+  group('KType.fit', () {
+    const em = 40.0;
+
+    test('leaves every size alone outside compact', () {
+      for (final s in [.3, KType.micro, KType.heading, KType.display]) {
+        expect(KType.fit(s * em, compact: false), s * em);
+      }
+    });
+
+    test('compact: small text comes up to .46 em, titles one step down', () {
+      expect(KType.fit(KType.micro * em, compact: true), .46 * em);
+      expect(KType.fit(.42 * em, compact: true), .46 * em);
+      expect(KType.fit(KType.body * em, compact: true), KType.body * em);
+      expect(KType.fit(KType.heading * em, compact: true), KType.title * em);
+      expect(KType.fit(KType.display * em, compact: true), KType.heading * em);
     });
   });
 

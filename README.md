@@ -113,8 +113,8 @@ npx http-server dist/demo -p 8080    # or any static file server
 | Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 144 in 14 files | `cd kiosk_app && flutter test --exclude-tags golden` |
-| Kiosk app goldens | 11 screens in 8 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
+| Kiosk app (flutter_test) | 178 in 15 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 18 screens in 15 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
 
@@ -130,7 +130,7 @@ Format and check before a commit; CI runs the same checks on every push. Lines a
 | Kiosk app | `dart format lib test` | `dart format --set-exit-if-changed lib test`, `flutter analyze` |
 | Server | `dotnet format server` and `dotnet format server.Tests` | `dotnet format <project> --verify-no-changes` |
 
-**Kiosk golden images.** `kiosk_app/test/goldens/` holds the portrait kiosk at 1080×1920, screen by screen, tagged `golden`. CI skips them (`--exclude-tags golden`) because the pixels differ between platforms, so run them locally before a commit that touches the kiosk's screens:
+**Kiosk golden images.** `kiosk_app/test/goldens/` holds the portrait kiosk at 1080×1920, screen by screen, and the menu and its pop-ups on a phone (390×844) and on landscape screens, tagged `golden`. CI skips them (`--exclude-tags golden`) because the pixels differ between platforms, so run them locally before a commit that touches the kiosk's screens:
 
 ```
 cd kiosk_app

@@ -348,6 +348,7 @@ class RCartSheet extends StatelessWidget {
     final checkoutFs = .65.em;
     final f = KFrameScope.of(context);
     final tap = f.layout == KLayout.kiosk ? null : kTap(context);
+    final handleSide = tap == null ? 2.2 * handleFs : math.max(2.2 * handleFs, tap);
     // In wide the summary card shows the total just above, so the button leaves it out.
     Widget checkoutButton({bool total = true}) => Tap(
       key: const ValueKey('checkout'),
@@ -470,8 +471,8 @@ class RCartSheet extends StatelessWidget {
               child: Tap(
                 onTap: flow.backToMenu,
                 child: Container(
-                  width: 2.2 * handleFs,
-                  height: 2.2 * handleFs,
+                  width: handleSide,
+                  height: handleSide,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,

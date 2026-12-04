@@ -353,7 +353,7 @@ class _CMenuWide extends StatelessWidget {
   }
 }
 
-/// A category on a phone: a pill in a wrapping row, at least [minHeight] tall.
+/// A category on a phone: a pill in a wrapping row, at least [minHeight] tall and wide.
 class _CatChip extends StatelessWidget {
   const _CatChip({super.key, required this.label, required this.on, required this.minHeight, required this.onTap});
   final String label;
@@ -369,7 +369,7 @@ class _CatChip extends StatelessWidget {
     return Tap(
       onTap: onTap,
       child: Container(
-        constraints: BoxConstraints(minHeight: minHeight),
+        constraints: BoxConstraints(minWidth: minHeight, minHeight: minHeight),
         padding: EdgeInsets.symmetric(horizontal: 1.1 * fs),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
