@@ -656,11 +656,13 @@ kiosk_app/
 │   │   ├── restaurant/   welcome, menu, add-ons and cart overlays, payment, confirmation
 │   │   ├── cafe/         welcome, menu, customise, cart, payment, confirmation
 │   │   ├── common/       the on-screen receipt, the welcome media player
+│   │   ├── phone/        QR table ordering on a phone (section 5.3): welcome, menus, add-ons, cart, payment,
+│   │   │                 confirmation, café drink steps, kiosk status; shared parts, line icons, drink art
 │   │   └── staff/        PIN, staff menu, status, load a design, built-ins, change PIN
 │   └── widgets/kiosk_widgets.dart
 ├── web/    index.html (title, loading screen), manifest.json, icons
 ├── firebase.json, .firebaserc      Firebase Hosting for the web demo (target kiosk)
-└── test/   17 files and goldens/ (section 6), with support/flow_harness.dart
+└── test/   18 files and goldens/ (section 6), with support/flow_harness.dart
 ```
 
 ### 5.2 How it gets a design
@@ -715,19 +717,29 @@ The screens never read the configuration directly. They read `Kx` (`kiosk_look.d
 
 | Layout | Menu | Add-ons, cart, "Still there?" |
 | --- | --- | --- |
-| compact (a phone) | Categories as a button grid (restaurant) or chips (café) above a 2-column grid; the cart bar | Sheets along the bottom; the cart's lines wrap |
+| compact (a phone: table ordering) | One scrolling list of every category under a header that shrinks to a bar; the categories pinned (a 4-column grid, or one sideways row of chips in the café); tapping one scrolls to it; cards with name, calories, price and +; a plain cart bar under the list | The add-ons as a sheet from the top 6 %; the cart as a page under a band with a close chevron; "Cancel order" asks in a sheet; no "Still there?" |
 | medium (a portrait tablet) | The kiosk's rail, scrolling; 2 columns | The add-ons as a sheet; the cart and "Still there?" as on the kiosk |
 | wide (landscape) | A short band, the rail, 3 to 5 columns (`menuColumns`), and the cart in a side panel in place of the bar | Dialogs in the middle; the cart in two columns |
 
 | Layout | Welcome | Payment | Confirmation | Café drink steps |
 | --- | --- | --- | --- | --- |
-| compact | The promotion on top, the order types as full-width rows on a sheet below, the tools bar | One scrolling column (receipt card, the method card, the terminal), Pay now pinned at the bottom; the card pop-up and "payment not completed" as sheets | A column: smaller medal, the ticket at the canvas width, the order number at 2.4 em | The drink in a row with its summary; the options one per row; Continue pinned at the bottom |
+| compact | The campaign on top, a panel with the question and the two order types side by side, the language switch and a "Staff (demo)" link | A back circle, the order summary, the one way to pay, a note in place of the card reader, Pay now; the card pop-up and "payment not completed" as sheets | The top half with the check and the thanks, the order number, "View receipt" and "New order" | Back, "Step n of m" and close; a progress bar; the drink with what is chosen; one row per choice; the total with Continue |
 | medium | The same column, the order types side by side as on the kiosk | The same column at the kiosk's sizes; the pop-ups centred | The kiosk's arrangement in a column fitted to the shorter canvas | The options as the kiosk's squares, 3 across |
 | wide | The promotion at the start (56 %), a panel at the end with the logo, the question, the order types and the tools | The receipt card at the start, the method and Pay now at the end; the pop-ups as dialogs | The medal and the title at the start, the ticket and the receipt at the end | The drink, its gauge and the progress at the start (40 %), the step at the end, up to 4 options across |
 
 The staff pages lay their cards out in `opsColumns` columns (1 on a phone or a portrait tablet, 2 on the kiosk and in landscape, 3 from 40 em across); the PIN card is the canvas width on a phone and 14 em elsewhere. The receipt preview fills a phone's width with the paper laid out at that width (no scaling, so its smallest text is 12.2 real pixels on a 390×844 phone); on a tablet and in landscape the 20 em paper is scaled down to fit (15.4 real pixels at 1440×900).
 
 Outside the kiosk layout every tappable is at least `kTap` (48 real pixels), and on compact no text is under 0.46 em (`KType.fit`, through `Kx`).
+
+**Table ordering on a phone.** On a phone the app is not a kiosk but QR table ordering: a guest scans the table's code and orders from their own phone. `KioskShell` sets `KioskFlow.tableOrdering` from the frame (`frame.compact`; a phone on its side is still compact). It is a plain field read by the flow; with it false (the kiosk, a countertop tablet, a landscape screen) every path is the kiosk's.
+
+- **Nothing runs out on its own.** No "Still there?", no return to the welcome when idle, no language reset, and the confirmation stays until "New order". The add-ons countdown (it only skips the suggestion) and the card's wait still run, and so does the staff screens' timeout.
+- **The receipt only when asked.** The confirmation offers "View receipt" (`showReceipt()`) instead of opening it. The paper says "Table order" / "طلب من الطاولة" where the kiosk's says "Cashier: Self-order kiosk" (`ReceiptPaper.tableOrder`); the kiosk's receipt is unchanged.
+- **The back button.** On compact only, the shell wraps the screens in `PopScope(canPop: false)` and calls `flow.backPressed()`: a sheet closes (add-ons are skipped, the card wait is cancelled, the cancel question is answered "keep ordering"), the cart goes back to the menu, the payment page back to the cart, a drink step back one step, and the menu asks "Cancel this order?" when the cart has items. It never leaves the app and never empties the cart without asking. On the web the browser's back button arrives as the same pop.
+- **"Cancel order"** (`askCancel()`) replaces "Start over": with items it asks in a sheet ("Keep ordering" / "Cancel order"), with an empty cart it goes straight back.
+- **No kiosk tools.** No coupon scanner, presence sensor, accessibility or sound buttons on the phone, and no corner staff button: staff open the status with a long press on the logo, as on the kiosk, or the PIN from a quiet "Staff (demo)" link on the welcome.
+
+The phone's screens are in `lib/screens/phone/`; each compact branch of a kiosk screen returns one of them (`PhoneWelcome`, `PhoneMenu`, `PhoneCafeMenu`, `PhoneAddOns`, `PhoneCart`, `PhonePayment` with its sheets, `PhoneConfirmation`, `PhoneCafeCustomise`, `PhoneStatus`). Their sizes are the design mockups' em values (the phone canvas is 15 em wide, 26 px to the em at 390 px), their colours the design's palette roles, so any design recolours them. `phone_parts.dart` holds the shared buttons, links, sheets and cart bars; `phone_icons.dart` the line icons (bag, plus, minus, arrows, chevrons, close, check), drawn with a `CustomPainter` from the mockups' SVG paths, because the phone's interface uses no emoji as icons. Food art stays emoji. The café's drinks have no art in the demo menu or the design file, so `phone_art.dart` maps drink ids to emoji, with one per category for any other drink; the design format and the kiosk's drawn cups are unchanged. The menus' scroll-spy keeps the active category in a `ValueNotifier` that only the pinned row listens to, so scrolling never rebuilds the cards, and it is held still while a tapped category's scroll runs.
 
 ### 5.4 The customer flow
 
@@ -753,7 +765,7 @@ After the payment, the receipt is shown on the screen instead of being printed (
 
 ### 5.5 Staff screens and the PIN
 
-A long press on the logo opens **Kiosk status**: what the design shows and where it came from, plus the status light, printer, presence sensor, scanner, camera, card reader and a short log. The design decides which sections appear. A **Staff** button on the welcome screen, when the design shows one, or *Staff sign-in* from the status screen asks for the PIN.
+A long press on the logo opens **Kiosk status** (on a phone, in the phone's look: a row per section with a state pill): what the design shows and where it came from, plus the status light, printer, presence sensor, scanner, camera, card reader and a short log. The design decides which sections appear. A **Staff** button on the welcome screen, when the design shows one, or *Staff sign-in* from the status screen asks for the PIN.
 
 The staff menu offers:
 - **Kiosk status**;
@@ -896,8 +908,8 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 | Designer (Vitest) | 563 in 21 files | `cd designer && npm test` |
 | Designer layers | 73 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 246 in 17 files | `cd kiosk_app && flutter test --exclude-tags golden` |
-| Kiosk app goldens | 29 screens in 26 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
+| Kiosk app (flutter_test) | 286 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 34 screens in 31 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` |
 | Server (format) | formatted, no analyzer warnings | `dotnet format server/KioskDesigner.Server.csproj --verify-no-changes` (and the tests' project) |
@@ -932,12 +944,13 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
 | `platform_host_test.dart` | 3 | On a device the host keeps files and reaches the design server; with a browser-like host, "Load a design" says there is no server and leads to the built-in designs, and the staff menu has no "Close the app" |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
-| `responsive_screens_test.dart` | 84 | Every screen of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: the menu, add-ons, the café's drink steps, cart and "Still there?"; the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs. No overflow, and outside the kiosk layout no tappable under 48 real pixels |
-| `responsive_flow_test.dart` | 6 | A whole order by taps on a 390×844 phone and at 1440×900, both designs, from the welcome to the confirmation and back; a tablet turned between 768×1024 and 1024×768 mid-order keeps the cart, the screen (the open cart, the café's drink step) and the language |
+| `responsive_screens_test.dart` | 84 | Every screen of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: the menu, add-ons, the café's drink steps, cart and "Still there?" (on a phone: that it never shows, the menu scrolled, the cancel-order sheet, a café drink edited from the cart); the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs, and on a phone the status opened from the logo. No overflow, and outside the kiosk layout no tappable under 48 real pixels |
+| `phone_ordering_test.dart` | 38 | Table ordering on a phone: no timers (and the kiosk keeps them); the back button from every state; the welcome's switch centred and the staff link; the menu's category taps, scroll-spy (one change per tap, the cards not rebuilt), header, cart bar and language switch keeping the cart; the add-ons sheet; the cart, payment (card, cashier, declined) and confirmation by taps; the café's chips, bar, cart, edit, a whole order and "Table order" on its receipt (the kiosk's still says "Self-order kiosk"); the café's drink steps; the status at 360 in both languages |
+| `responsive_flow_test.dart` | 8 | A whole order by taps on a 390×844 phone, a 360×780 phone in Arabic (with the + buttons) and at 1440×900, both designs, from the welcome to the confirmation and back; a tablet turned between 768×1024 and 1024×768 mid-order keeps the cart, the screen (the open cart, the café's drink step) and the language |
 | `kiosk_layout_test.dart` | 18 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; `menuColumns`, `opsColumns`, `tapSize` and `KType.fit`; the shell hands its frame to the screens |
 | `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00 |
 | `goldens/kiosk_goldens_test.dart` (tag `golden`, local only) | 8 | The portrait kiosk at 1080×1920 pixel for pixel: restaurant welcome and menu (English and Arabic), add-ons, cart, payment, confirmation; café menu and size step; staff status. Real faces from `goldens/fonts/` (OFL); the clock is held still |
-| `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 18 | On a 390×844 phone: the restaurant menu and welcome (English and Arabic), the café welcome without media, the café menu, the cart sheet, the restaurant payment and confirmation, the café's size step; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog, the restaurant welcome, payment and confirmation, the café's size step and the staff status |
+| `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 23 | On a 390×844 phone: the restaurant menu and welcome (English and Arabic), the menu scrolled, the add-ons sheet, the cancel-order sheet, the café welcome without media, the café menu, the cart, the café cart, the restaurant payment and confirmation, the café's size step, the staff status; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog, the restaurant welcome, payment and confirmation, the café's size step and the staff status |
 
 **Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file; a save, rename or duplicate reads and writes under one hold; corrupt media details), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file or unreadable details), `WriteRuleTests.cs` (the three write checks).
 

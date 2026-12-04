@@ -26,6 +26,7 @@ A guided web designer for a restaurant's self-order kiosk, a small server that k
 - One self-contained design file (settings and media together) for kiosks and backups
 - Kiosk staff screens behind a PIN: status, load a design, built-in presets, change PIN
 - Two kiosk layouts (restaurant and café) with menu, add-ons or step-by-step customising, cart, demo payment, confirmation and an on-screen receipt
+- One app, four uses: on a phone it is QR table ordering (a guest orders from their own phone at the table: one scrolling menu, a cart bar, sheets, nothing that runs out on its own); on the kiosk, a countertop tablet and a landscape screen it is a self-order kiosk
 - Arabic screens read in Arabic-Indic digits; prices show the riyal sign to the left of the number; the receipt stays a simplified tax invoice when the seller details are complete
 - The catalog sets every limit: the designer, its preview and the kiosk read the same defaults and bounds
 
@@ -126,8 +127,8 @@ python -m http.server 8080 --directory build/web   # or any static file server; 
 | Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 246 in 17 files | `cd kiosk_app && flutter test --exclude-tags golden` |
-| Kiosk app goldens | 29 screens in 26 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
+| Kiosk app (flutter_test) | 286 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 34 screens in 31 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
 
