@@ -430,4 +430,35 @@ void main() {
       });
     }
   });
+
+  group('the confirmation', () {
+    testWidgets('the number, "View receipt" opens it, back closes it, "New order" starts again', (tester) async {
+      final flow = await phoneKiosk(tester);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      flow.openCart();
+      flow.checkout();
+      flow.payNow();
+      flow.presentCard();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(flow.screen, KScreen.confirmation);
+      expect(find.text(flow.paid!.number), findsOneWidget);
+      expect(find.textContaining('returns to the start'), findsNothing);
+      expect(flow.receiptOpen, isFalse);
+      for (final k in ['show-receipt', 'finish']) {
+        expect(tester.getRect(find.byKey(ValueKey(k))).height, greaterThanOrEqualTo(48), reason: k);
+      }
+      await tapKey(tester, 'show-receipt');
+      expect(flow.receiptOpen, isTrue);
+      await back(tester);
+      expect(flow.receiptOpen, isFalse);
+      expect(flow.screen, KScreen.confirmation);
+      await tapKey(tester, 'show-receipt');
+      await tapKey(tester, 'receipt-close');
+      expect(flow.receiptOpen, isFalse);
+      await tapKey(tester, 'finish');
+      expect(flow.screen, KScreen.welcome);
+    });
+  });
 }

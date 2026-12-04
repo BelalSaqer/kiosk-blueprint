@@ -10,6 +10,7 @@ import 'r_welcome.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_addons.dart';
 import '../phone/phone_cart.dart';
+import '../phone/phone_confirmation.dart';
 import '../phone/phone_payment.dart';
 import '../phone/phone_parts.dart' show ConfirmCancelSheet;
 
@@ -25,7 +26,7 @@ class RestaurantScreens extends StatelessWidget {
     final (String id, Widget base) = switch (s) {
       KScreen.menu || KScreen.cart || KScreen.customise => ('menu', RMenu(flow: flow)),
       KScreen.payment => ('payment', phone ? PhonePayment(flow: flow) : RPaymentPage(flow: flow)),
-      KScreen.confirmation => ('confirmation', RConfirmation(flow: flow)),
+      KScreen.confirmation => ('confirmation', phone ? PhoneConfirmation(flow: flow) : RConfirmation(flow: flow)),
       _ => ('welcome', RWelcome(flow: flow)),
     };
     return Stack(
