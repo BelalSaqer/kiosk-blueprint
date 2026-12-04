@@ -34,22 +34,30 @@ void main() {
   setUpAll(loadGoldenFonts);
 
   for (final preset in const [Preset.restaurant, Preset.cafe]) {
-    for (final (window, layout) in const [(Size(390, 844), KLayout.compact), (Size(1440, 900), KLayout.wide)]) {
-      testWidgets('$preset, ${window.width.toInt()}×${window.height.toInt()}: a whole order by taps', (tester) async {
+    for (final (window, layout, english) in const [
+      (Size(390, 844), KLayout.compact, true),
+      (Size(360, 780), KLayout.compact, false),
+      (Size(1440, 900), KLayout.wide, true),
+    ]) {
+      final lang = english ? 'English' : 'Arabic';
+      testWidgets('$preset, ${window.width.toInt()}×${window.height.toInt()}, $lang: a whole order by taps', (tester) async {
         final flow = await showKiosk(tester, preset, {'kioskBehavior.idleSeconds': 600, 'hardware.payment.enabled': true});
         tester.view.physicalSize = window;
+        flow.setLanguage(english);
         await tester.pump();
+        // On the small phone, the + buttons rather than the cards.
+        final pick = english ? 'tile' : 'add';
         expect(frameOf(tester).layout, layout);
         expect(flow.screen, KScreen.welcome);
 
         await tapKey(tester, 'type-dineIn');
         expect(flow.screen, KScreen.menu);
         if (preset == Preset.restaurant) {
-          await tapKey(tester, 'tile-classic');
+          await tapKey(tester, '$pick-classic');
           expect(flow.addOnsOpen, isTrue);
           await tapKey(tester, 'addons-skip');
         } else {
-          await tapKey(tester, 'tile-${cafeDrinks.first.id}');
+          await tapKey(tester, '$pick-${cafeDrinks.first.id}');
           expect(flow.screen, KScreen.customise);
           await tapKey(tester, 'opt-1');
           for (var i = 0; i < 6 && flow.screen == KScreen.customise; i++) {

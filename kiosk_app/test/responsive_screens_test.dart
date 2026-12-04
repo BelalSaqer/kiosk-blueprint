@@ -158,9 +158,26 @@ void main() {
           }
           expect(flow.cart.isEmpty, isFalse);
           await check('menu with items');
+          if (layout == KLayout.compact) {
+            // The phone's list scrolled (the header shrunk), and "Cancel order" asking first.
+            await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -900));
+            await check('menu scrolled');
+            flow.askCancel();
+            expect(flow.cancelAsked, isTrue);
+            await check('cancel-order sheet');
+            flow.keepOrdering();
+          }
           flow.openCart();
           expect(flow.screen, KScreen.cart);
           await check('cart');
+          if (layout == KLayout.compact && preset == Preset.cafe) {
+            // A drink changed from the cart: its steps again.
+            flow.editLine(0);
+            expect(flow.screen, KScreen.customise);
+            await check('drink edited from the cart');
+            flow.customiseClose();
+            flow.openCart();
+          }
           flow.backToMenu();
           await seconds(tester, 15);
           // A phone is table ordering: nothing runs out on its own (see KioskFlow.tableOrdering).
@@ -239,6 +256,10 @@ void main() {
             expect(flow.screen, s);
             await check('staff ${s.name}');
           }
+          // From the logo: the status with "Staff sign-in".
+          flow.closeStaff();
+          flow.openStatusByGesture();
+          await check('status from the logo');
           expect(problems.toSet().toList(), isEmpty, reason: 'tappables under 48 real pixels');
         });
       }
