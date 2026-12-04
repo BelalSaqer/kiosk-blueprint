@@ -177,6 +177,44 @@ class KcalChip extends StatelessWidget {
 }
 
 /// A bottom sheet: the handle, a rounded top, its [children] stacked.
+/// A sheet coming up from the bottom (220 ms). Until it is fully open it takes
+/// no taps, so a quick second tap on what opened it (a + on the menu) can't
+/// land on the sheet.
+class PhoneSheetEntrance extends StatefulWidget {
+  const PhoneSheetEntrance({super.key, required this.child});
+  final Widget child;
+
+  /// How long the sheet takes to come up.
+  static const duration = Duration(milliseconds: 220);
+
+  @override
+  State<PhoneSheetEntrance> createState() => _PhoneSheetEntranceState();
+}
+
+class _PhoneSheetEntranceState extends State<PhoneSheetEntrance> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: PhoneSheetEntrance.duration)
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) setState(() {});
+    })
+    ..forward();
+  late final Animation<Offset> _slide = Tween(
+    begin: const Offset(0, 1),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AbsorbPointer(
+    absorbing: !_c.isCompleted,
+    child: SlideTransition(position: _slide, child: widget.child),
+  );
+}
+
 class PhoneSheet extends StatelessWidget {
   const PhoneSheet({super.key, required this.children, this.padding});
   final List<Widget> children;
@@ -185,28 +223,30 @@ class PhoneSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
-    return Container(
-      width: double.infinity,
-      padding: padding ?? EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, .9.em),
-      decoration: BoxDecoration(
-        color: kx.p.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
-        boxShadow: [drop(-.1.em, .6.em, cmix(kx.p.shadow, .18))],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 1.6.em,
-              height: .16.em,
-              margin: EdgeInsets.only(bottom: .5.em),
-              decoration: BoxDecoration(color: kx.p.border, borderRadius: BorderRadius.circular(999)),
+    return PhoneSheetEntrance(
+      child: Container(
+        width: double.infinity,
+        padding: padding ?? EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, .9.em),
+        decoration: BoxDecoration(
+          color: kx.p.background,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
+          boxShadow: [drop(-.1.em, .6.em, cmix(kx.p.shadow, .18))],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 1.6.em,
+                height: .16.em,
+                margin: EdgeInsets.only(bottom: .5.em),
+                decoration: BoxDecoration(color: kx.p.border, borderRadius: BorderRadius.circular(999)),
+              ),
             ),
-          ),
-          ...children,
-        ],
+            ...children,
+          ],
+        ),
       ),
     );
   }

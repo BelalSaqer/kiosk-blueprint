@@ -325,6 +325,25 @@ void main() {
       expect(flow.cart.count, 1);
     });
 
+    testWidgets('a quick second tap on + does not land on the sheet that just opened', (tester) async {
+      final flow = await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      final plus = tester.getCenter(find.byKey(const ValueKey('add-classic')));
+      await tester.tapAt(plus);
+      await tester.pump();
+      expect(flow.addOnsOpen, isTrue);
+      // 100 ms later a tap right on an add-on: the sheet is still coming up and takes no taps.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(const ValueKey('addon-fries')), warnIfMissed: false);
+      await tester.pump();
+      expect(flow.addOnsPicked, isEmpty);
+      expect(flow.addOnsOpen, isTrue);
+      // Once it is open, its rows take taps.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tapKey(tester, 'addon-fries');
+      expect(flow.addOnsPicked, {'fries'});
+    });
+
     testWidgets('"No, thanks" adds nothing more', (tester) async {
       final flow = await phoneKiosk(tester);
       await tapKey(tester, 'type-dineIn');
