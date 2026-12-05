@@ -79,7 +79,7 @@ const cafeHotCategory = 4;
 
 const cafeDrinks = [
   Drink('brown-sugar', Words('شاي بالحليب والسكر البني مع اللؤلؤ', 'Brown Sugar Milk Tea with Pearls'), 2600, 0, kcal: 180),
-  Drink('black-milk', Words('شاي أسود بالحليب مع اللؤلؤ', 'Black Milk Tea with Pearls'), 2200, 0, kcal: 220),
+  Drink('black-milk', Words('شاي أسود بالحليب مع اللؤلؤ', 'Black Milk Tea with Pearls'), 2200, 0),
   Drink('creme-brulee', Words('كريم بروليه بالسكر البني واللؤلؤ', 'Creme Brulee Brown Sugar Milk Tea'), 2900, 0, kcal: 260),
   Drink('pistachio', Words('فستق بالحليب مع اللؤلؤ', 'Pistachio Milk Tea with Pearls'), 2800, 0, kcal: 300),
   Drink('taro', Words('تارو بالحليب مع رغوة الحليب', 'Taro Milk Tea with Milk Foam'), 2700, 0, kcal: 340),
@@ -116,7 +116,7 @@ const cafeSizes = [
 
 /// The sugar step as a café menu's modifiers give it.
 const cafeSugar = [
-  Choice(Words('بدون', 'None'), level: 0),
+  Choice(Words('بدون', 'None')),
   Choice(Words('ربع', 'Quarter'), level: 25),
   Choice(Words('متوسط', 'Half'), level: 50),
   Choice(Words('ثلاثة أرباع', 'Three quarters'), level: 75),
@@ -124,7 +124,7 @@ const cafeSugar = [
 ];
 
 const cafeIce = [
-  Choice(Words('بدون ثلج', 'No ice'), level: 0),
+  Choice(Words('بدون ثلج', 'No ice')),
   Choice(Words('ثلج قليل', 'Less ice'), level: 34),
   Choice(Words('ثلج عادي', 'Normal ice'), level: 67),
   Choice(Words('ثلج كامل', 'Full ice'), level: 100),

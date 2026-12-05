@@ -2,9 +2,10 @@ import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, inject, 
 
 /**
  * A bottom sheet on a phone: a dimmed backdrop, the panel rising from the bottom
- * edge, focus on its first control, closed by Escape, the backdrop or ✕.
- * With `anchored`, from 600 px up it is a popover instead, placed under its
- * nearest positioned ancestor (the button's row), with no dimming.
+ * edge, focus on its first control and kept inside it (Tab wraps around), closed
+ * by Escape, the backdrop or ✕. With `anchored`, away from a phone (upright or on
+ * its side) it is a popover instead, placed under its nearest positioned ancestor
+ * (the button's row), with no dimming.
  *
  *   @if (open()) { <kf-sheet [label]="…" [closeLabel]="…" (closed)="open.set(false)">…</kf-sheet> }
  */
@@ -27,7 +28,7 @@ export class KfSheetComponent implements AfterViewInit, OnDestroy {
   readonly label = input.required<string>();
   /** The ✕ button's name ("Close", in the page's language). */
   readonly closeLabel = input.required<string>();
-  /** A popover from 600 px up; a bottom sheet on a phone either way. */
+  /** A popover away from a phone; a bottom sheet on a phone either way up. */
   readonly anchored = input(false);
   readonly closed = output<void>();
 
@@ -48,9 +49,20 @@ export class KfSheetComponent implements AfterViewInit, OnDestroy {
     if (this.opener?.isConnected) this.opener.focus();
   }
 
-  @HostListener('document:keydown.escape', ['$event']) escape(e: Event) {
+  /** Escape inside the sheet closes it, and only it (the page's own Escape handlers on document don't see it). */
+  @HostListener('keydown.escape', ['$event']) escape(e: Event) {
     e.stopPropagation();
     this.closed.emit();
+  }
+
+  /** Tab and Shift+Tab go round the sheet's own controls instead of into the page behind it. */
+  @HostListener('keydown', ['$event']) tab(e: KeyboardEvent) {
+    if (e.key !== 'Tab') return;
+    const items = [...this.panel().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
+    const next = wrapFocus(items.length, items.indexOf(document.activeElement as HTMLElement), e.shiftKey);
+    if (next === null) return;
+    e.preventDefault();
+    if (next >= 0) items[next].focus();
   }
 
   /** A popover closes on a click anywhere outside it (a sheet has its backdrop for that). */
@@ -60,4 +72,20 @@ export class KfSheetComponent implements AfterViewInit, OnDestroy {
     const host = this.host.nativeElement as HTMLElement;
     if (t && !host.contains(t) && !host.parentElement?.contains(t)) this.closed.emit();
   }
+}
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Where Tab goes in a sheet of `count` controls when the focus is on `at` (-1: none of them):
+ * the index to focus when it must wrap or come back inside, -1 to keep the focus where it is
+ * (no control at all), or null to let the browser move it (within the sheet).
+ */
+export function wrapFocus(count: number, at: number, back: boolean): number | null {
+  if (count === 0) return -1;
+  if (at < 0) return back ? count - 1 : 0;
+  if (!back && at === count - 1) return 0;
+  if (back && at === 0) return count - 1;
+  return null;
 }

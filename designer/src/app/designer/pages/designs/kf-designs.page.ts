@@ -1,9 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Lang, errorText } from '../../state/lang';
 import { KfDesignRow, KfPreset } from '../../core/models';
-import { lastEdited, localNumber } from '../../core/numbers';
+import { lastEdited, localNumber, openDesignLabel } from '../../core/numbers';
 import { DesignStore } from '../../state/store';
 import { KfIconComponent } from '../../shared/kf-icon.component';
 import { KfMenuDirective } from '../../shared/kf-menu.directive';
@@ -60,7 +60,7 @@ type Dialog =
         <button type="button" class="kf-dcard-new" (click)="openCreate()"><i>＋</i><b>{{ s.t('تصميم جديد', 'New design') }}</b></button>
         @for (r of rows(); track r.id) {
           <article class="kf-dcard">
-            <button type="button" class="kd-card-open" (click)="open(r)" [attr.aria-label]="s.t('فتح ', 'Open ') + r.name + '، ' + edited(r)">
+            <button type="button" class="kd-card-open" (click)="open(r)" [attr.aria-label]="openLabel(r)">
               <span class="kd-card-art" [style.background]="art(r)"><i></i></span>
               <span class="kd-card-text"><b>{{ r.name }}</b><small>{{ edited(r) }}</small></span>
               <span class="kd-card-go" aria-hidden="true">{{ s.t('فتح', 'Open') }}</span>
@@ -164,11 +164,19 @@ export class KfDesignsPage implements OnInit {
     }
   }
 
+  /** Escape closes the open dialog, as ✕ and Cancel do (not while it is saving). */
+  @HostListener('document:keydown.escape') escape() {
+    if (this.dialog() && !this.busy()) this.dialog.set(null);
+  }
+
   number(n: number) {
     return localNumber(n, this.s.arabic());
   }
   edited(r: KfDesignRow) {
     return lastEdited(r.updatedAtUtc, new Date(), this.s.arabic());
+  }
+  openLabel(r: KfDesignRow) {
+    return openDesignLabel(r.name, this.edited(r), this.s.arabic());
   }
 
   ngOnInit() {

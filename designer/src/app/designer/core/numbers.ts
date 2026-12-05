@@ -63,6 +63,11 @@ export function stepFrom(n: number, dir: 1 | -1, step: number, min?: number): nu
 }
 
 /** When a design was last edited, as a person says it. Days are the local calendar's. */
+/** A design card's spoken name: "Open Lunch, Edited today" (an Arabic comma only in Arabic). */
+export function openDesignLabel(name: string, edited: string, arabic: boolean): string {
+  return arabic ? `فتح ${name}، ${edited}` : `Open ${name}, ${edited}`;
+}
+
 export function lastEdited(iso: string | null | undefined, now: Date, arabic: boolean): string {
   const when = new Date(iso ?? '');
   if (isNaN(when.getTime())) return '—';

@@ -30,6 +30,17 @@ public sealed class DesignStoreTests : IDisposable
     // ── Deleting a design and its media ──
 
     [Fact]
+    public async Task A_long_name_or_description_is_cut_without_splitting_an_emoji()
+    {
+        var name = new string('a', 119) + "😀";           // the emoji is units 120 and 121
+        var description = new string('b', 999) + "😀";    // units 1000 and 1001
+        var id = await store.CreateAsync(name, description, null, new JsonObject());
+        var d = await store.GetAsync(id);
+        Assert.Equal(new string('a', 119), d.Name);
+        Assert.Equal(new string('b', 999), d.Description);
+    }
+
+    [Fact]
     public async Task Deleting_a_design_keeps_the_media_another_design_uses_and_drops_old_orphans()
     {
         Guid shared = await Upload(), onlyMine = await Upload(), oldOrphan = await Upload(), freshOrphan = await Upload();

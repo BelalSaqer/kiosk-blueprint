@@ -30,6 +30,28 @@ public sealed class MediaTests : IDisposable
     }
 
     [Fact]
+    public async Task A_file_gone_since_its_details_were_kept_is_a_404_not_a_500()
+    {
+        var r = await client.SendAsync(Upload(Bytes.Png(), "image/png", "logo.png"), Ct);
+        var id = (await r.Content.ReadFromJsonAsync<JsonObject>(Ct))!["mediaId"]!.GetValue<Guid>();
+        File.Delete(Path.Combine(server.DataPath, "media", id.ToString("N"))); // the details file stays
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/media/{id}", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_picture_can_be_read_in_ranges()
+    {
+        var png = Bytes.Png(200);
+        var r = await client.SendAsync(Upload(png, "image/png", "logo.png"), Ct);
+        var id = (await r.Content.ReadFromJsonAsync<JsonObject>(Ct))!["mediaId"]!.GetValue<Guid>();
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/media/{id}");
+        req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 9);
+        var part = await client.SendAsync(req, Ct);
+        Assert.Equal(HttpStatusCode.PartialContent, part.StatusCode);
+        Assert.Equal(png[..10], await part.Content.ReadAsByteArrayAsync(Ct));
+    }
+
+    [Fact]
     public async Task A_video_is_known_as_a_video()
     {
         var r = await client.SendAsync(Upload(Bytes.Mp4(), "video/mp4", "welcome.mp4"), Ct);
@@ -137,6 +159,14 @@ public sealed class ImportTests : IDisposable
         Assert.Equal("logo.png", (await client.GetFromJsonAsync<JsonObject>($"/api/media/{LogoId}", Ct))!["fileName"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task A_downloaded_design_file_is_named_after_the_design_without_characters_a_file_name_cannot_hold()
+    {
+        var id = await CreateDesign(client, "Lunch: a/b \\ c*?<>|\"x\"");
+        var r = await client.GetAsync($"/api/designs/{id}/file", Ct);
+        Assert.Equal("Lunch  a b   c      x.kiosk-design.json", r.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+    }
+
     [Theory]
     [InlineData("""{"format":1,"config":{}}""", "This file is not a kiosk design.")]
     [InlineData("""{"format":["kiosk-design"],"config":{}}""", "This file is not a kiosk design.")]
@@ -176,6 +206,27 @@ public sealed class ImportTests : IDisposable
         var r = await Import(FileWithMedia(new JsonObject { ["data"] = 12, ["fileName"] = new JsonObject() }));
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{LogoId}", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_refused_file_leaves_none_of_its_media_behind()
+    {
+        var good = Guid.NewGuid();
+        var file = new JsonObject
+        {
+            ["format"] = "kiosk-design",
+            ["name"] = "N",
+            ["config"] = new JsonObject(),
+            ["media"] = new JsonObject
+            {
+                [good.ToString()] = new JsonObject { ["data"] = DataUrl("image/png", Bytes.Png()) },
+                [LogoId.ToString()] = new JsonObject { ["data"] = DataUrl("image/svg+xml", Encoding.UTF8.GetBytes("<svg/>")) },
+            },
+        }.ToJsonString();
+        var r = await Import(file);
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{good}", Ct)).StatusCode);
+        Assert.Empty(Directory.Exists(Path.Combine(server.DataPath, "media")) ? Directory.GetFiles(Path.Combine(server.DataPath, "media")) : []);
     }
 
     [Fact]

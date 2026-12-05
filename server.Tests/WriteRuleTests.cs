@@ -100,6 +100,38 @@ public sealed class WriteRuleTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task Every_response_forbids_framing_and_sniffing_refusals_and_pages_included()
+    {
+        var responses = new[]
+        {
+            await client.SendAsync(Request(HttpMethod.Get, "/api/designs"), Ct),
+            await client.SendAsync(Request(HttpMethod.Get, "/designs/anything"), Ct), // the page (index.html fallback)
+            await client.SendAsync(NewDesign(ip: "192.168.1.50"), Ct),                 // refused: another computer
+            await client.SendAsync(NewDesign(host: "evil.example"), Ct),               // refused: another host name
+        };
+        foreach (var r in responses)
+        {
+            Assert.Equal("DENY", r.Headers.GetValues("X-Frame-Options").Single());
+            Assert.Equal("frame-ancestors 'none'", r.Headers.GetValues("Content-Security-Policy").Single());
+            Assert.Equal("nosniff", r.Headers.GetValues("X-Content-Type-Options").Single());
+        }
+    }
+
+    [Fact]
+    public async Task A_settings_call_over_4_MB_is_refused_but_a_design_file_of_that_size_is_not()
+    {
+        var big = new string('a', 5 * 1024 * 1024);
+        var save = await client.SendAsync(Request(HttpMethod.Post, "/api/designs",
+            JsonContent.Create(new { name = "Big", basePreset = "neutral", draft = new { note = big } })), Ct);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, save.StatusCode);
+        Assert.Equal("The request was too large or not readable.", await Error(save));
+        // The same size as a design file (which carries media) reaches the store, which judges its content.
+        var import = await client.SendAsync(Request(HttpMethod.Post, "/api/designs/file",
+            JsonContent.Create(new { format = "kiosk-design", note = big })), Ct);
+        Assert.NotEqual(HttpStatusCode.RequestEntityTooLarge, import.StatusCode);
+    }
+
     private static HttpRequestMessage Retarget(HttpRequestMessage r, string host)
     {
         r.RequestUri = new Uri($"http://{host}{r.RequestUri!.PathAndQuery}");

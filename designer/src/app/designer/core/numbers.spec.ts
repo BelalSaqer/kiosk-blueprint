@@ -6,6 +6,7 @@ import {
   boundsText,
   clampNumber,
   lastEdited,
+  openDesignLabel,
   localDigits,
   localNumber,
   secondsText,
@@ -180,5 +181,12 @@ describe('stepper range', () => {
     expect(atNumberEdge(10, 1, 10, 20)).toBe(false);
     expect(atNumberEdge(20, 1, 10, 20)).toBe(true);
     expect(atNumberEdge(null, 1, 10, 20)).toBe(false);
+  });
+});
+
+describe('openDesignLabel', () => {
+  it('uses the comma of the language spoken', () => {
+    expect(openDesignLabel('Lunch', 'Edited today', false)).toBe('Open Lunch, Edited today');
+    expect(openDesignLabel('غداء', 'آخر تعديل اليوم', true)).toBe('فتح غداء، آخر تعديل اليوم');
   });
 });

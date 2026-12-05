@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
-import '../../design/kiosk_type.dart';
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);

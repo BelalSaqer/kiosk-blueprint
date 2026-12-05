@@ -3,14 +3,14 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../design/kiosk_look.dart';
+import '../design/kiosk_type.dart';
+import '../flow/kiosk_flow.dart';
 import '../widgets/kiosk_widgets.dart';
 import 'cafe/cafe_screens.dart';
 import 'common/receipt_preview.dart';
 import 'kiosk_layout.dart';
-import '../flow/kiosk_flow.dart';
 import 'restaurant/restaurant_screens.dart';
 import 'staff/staff_screens.dart';
-import '../design/kiosk_type.dart';
 
 /// The kiosk's canvas: the frame's design pixels (1080×1920 on a portrait
 /// kiosk, see [kFrameFor]) scaled to fit the window, in the customer's
@@ -41,7 +41,6 @@ class KioskShell extends StatelessWidget {
             color: const Color(0xFF000000),
             child: Center(
               child: FittedBox(
-                fit: BoxFit.contain,
                 child: SizedBox.fromSize(
                   size: canvas,
                   child: KFrameScope(
@@ -68,9 +67,15 @@ class KioskShell extends StatelessWidget {
                                         Positioned.fill(
                                           child: kx.isCafe ? CafeScreens(flow: flow) : RestaurantScreens(flow: flow),
                                         ),
-                                        if (staffScreens.contains(flow.screen)) Positioned.fill(child: StaffScreens(flow: flow)),
+                                        // The customer screen stays under these two: hidden from screen readers too (BlockSemantics).
+                                        if (staffScreens.contains(flow.screen))
+                                          Positioned.fill(
+                                            child: BlockSemantics(child: StaffScreens(flow: flow)),
+                                          ),
                                         if (flow.screen == KScreen.confirmation && flow.receiptOpen)
-                                          Positioned.fill(child: ReceiptPreview(flow: flow)),
+                                          Positioned.fill(
+                                            child: BlockSemantics(child: ReceiptPreview(flow: flow)),
+                                          ),
                                       ],
                                     ),
                                   ),

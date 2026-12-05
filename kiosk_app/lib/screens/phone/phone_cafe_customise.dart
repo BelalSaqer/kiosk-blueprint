@@ -63,172 +63,217 @@ class PhoneCafeCustomise extends StatelessWidget {
       ),
     );
 
-    return ColoredBox(
-      color: p.background,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final landscape = kPhoneLandscape(context);
+    final art = landscape ? 3.2.em : 3.2 * 1.8.em;
+    final drinkRow = Padding(
+      padding: EdgeInsets.all(landscape ? .2.em : .6.em),
+      child: Row(
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .6.em),
-            child: Row(
-              children: [
-                round('customise-back', PhoneIcons.back, flow.customiseBack),
-                Expanded(
-                  child: Text(
-                    fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, c.steps.length, arabic: !kx.isEnglish),
-                    key: const ValueKey('customise-step'),
-                    textAlign: TextAlign.center,
-                    style: pf(kx, .45.em, c: p.textMuted),
-                  ),
-                ),
-                round('customise-close', PhoneIcons.close, flow.customiseClose),
-              ],
-            ),
+          Container(
+            // The mockup's 3.2em on the art's 1.8em font (sideways, smaller).
+            width: art,
+            height: art,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: p.surface),
+            child: Emoji(drinkArt(c.drink), landscape ? 1.6.em : 1.8.em),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: .8.em),
-            child: Row(
-              children: [
-                for (var i = 0; i < c.steps.length; i++) ...[
-                  if (i > 0) SizedBox(width: .2.em),
-                  Expanded(
-                    child: Container(
-                      height: .14.em,
-                      decoration: BoxDecoration(color: i <= c.step ? p.primary : p.border, borderRadius: BorderRadius.circular(1.em)),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          SizedBox(width: .6.em),
           Expanded(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(.8.em, .7.em, .8.em, .7.em),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.all(.6.em),
-                    child: Row(
-                      children: [
-                        Container(
-                          // The mockup's 3.2em on the art's 1.8em font.
-                          width: 3.2 * 1.8.em,
-                          height: 3.2 * 1.8.em,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: p.surface),
-                          child: Emoji(drinkArt(c.drink), 1.8.em),
-                        ),
-                        SizedBox(width: .6.em),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                c.drink.name.pick(kx.isEnglish),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: pf(kx, .75.em, w: FontWeight.w800, c: p.text, height: 1.15),
-                              ),
-                              if (summary.isNotEmpty) ...[
-                                SizedBox(height: .15.em),
-                                Text(
-                                  summary,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: kx.f(.5.em, c: p.textMuted, font: KFont.display, italic: true, stepTitles: false),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: .8.em),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  c.drink.name.pick(kx.isEnglish),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: pf(kx, .75.em, w: FontWeight.w800, c: p.text, height: 1.15),
+                ),
+                if (summary.isNotEmpty) ...[
+                  SizedBox(height: .15.em),
                   Text(
-                    title,
+                    summary,
                     maxLines: 2,
-                    style: pf(kx, 1.15.em, w: FontWeight.w800, c: p.text, height: 1.2),
-                  ),
-                  SizedBox(height: .5.em),
-                  Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.zero,
-                      children: [
-                        if (choices.isEmpty)
-                          // The last step of a hot drink: what is chosen, to confirm.
-                          Container(
-                            padding: EdgeInsets.all(.6.em),
-                            decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(.7.em)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (final o in c.options)
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(vertical: .1.em),
-                                    child: Text(o.pick(kx.isEnglish), style: pf(kx, .55.em, c: p.text)),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        for (var i = 0; i < choices.length; i++) ...[
-                          if (i > 0) SizedBox(height: .45.em),
-                          _Row(
-                            key: ValueKey('opt-$i'),
-                            choice: choices[i],
-                            on: picked.contains(i),
-                            step: step,
-                            index: i,
-                            art: step == 'size' ? drinkArt(c.drink) : null,
-                            onTap: () => flow.pickChoice(i),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (!flow.canContinue)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: .3.em),
-                      child: Text(
-                        kx.t('userScreens.customise.pickOne'),
-                        textAlign: TextAlign.center,
-                        style: pf(kx, .45.em, c: p.textMuted),
-                      ),
-                    ),
-                  Container(
-                    padding: EdgeInsets.only(top: .5.em),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(width: .04.em, color: p.border),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(kx.L('الإجمالي', 'Total'), style: pf(kx, .4.em, c: p.textMuted)),
-                            phonePrice(kx, c.unitPrice, 1.em, c: p.text),
-                          ],
-                        ),
-                        SizedBox(width: .6.em),
-                        Expanded(
-                          child: PhoneButton(
-                            key: const ValueKey('customise-continue'),
-                            label: c.last ? kx.L('أضف إلى الطلب', 'Add to order') : kx.t('userScreens.customise.continue'),
-                            onTap: flow.canContinue ? flow.customiseNext : null,
-                          ),
-                        ),
-                      ],
-                    ),
+                    overflow: TextOverflow.ellipsis,
+                    style: kx.f(.5.em, c: p.textMuted, font: KFont.display, italic: true, stepTitles: false),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
         ],
+      ),
+    );
+    final heading = Text(
+      title,
+      maxLines: 2,
+      style: pf(kx, 1.15.em, w: FontWeight.w800, c: p.text, height: 1.2),
+    );
+    final list = ListView(
+      key: const ValueKey('customise-list'),
+      padding: EdgeInsets.zero,
+      children: [
+        if (choices.isEmpty)
+          // The last step of a hot drink: what is chosen, to confirm.
+          Container(
+            padding: EdgeInsets.all(.6.em),
+            decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(.7.em)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final o in c.options)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: .1.em),
+                    child: Text(o.pick(kx.isEnglish), style: pf(kx, .55.em, c: p.text)),
+                  ),
+              ],
+            ),
+          ),
+        for (var i = 0; i < choices.length; i++) ...[
+          if (i > 0) SizedBox(height: .45.em),
+          _Row(
+            key: ValueKey('opt-$i'),
+            choice: choices[i],
+            on: picked.contains(i),
+            step: step,
+            index: i,
+            art: step == 'size' ? drinkArt(c.drink) : null,
+            onTap: () => flow.pickChoice(i),
+          ),
+        ],
+      ],
+    );
+    final foot = [
+      if (!flow.canContinue)
+        Padding(
+          padding: EdgeInsets.only(bottom: .3.em),
+          child: Text(
+            kx.t('userScreens.customise.pickOne'),
+            textAlign: TextAlign.center,
+            style: pf(kx, .45.em, c: p.textMuted),
+          ),
+        ),
+      Container(
+        padding: EdgeInsets.only(top: .5.em),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(width: .04.em, color: p.border),
+          ),
+        ),
+        child: Row(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(kx.L('الإجمالي', 'Total'), style: pf(kx, .4.em, c: p.textMuted)),
+                phonePrice(kx, c.unitPrice, 1.em, c: p.text),
+              ],
+            ),
+            SizedBox(width: .6.em),
+            Expanded(
+              child: PhoneButton(
+                key: const ValueKey('customise-continue'),
+                label: c.last ? kx.L('أضف إلى الطلب', 'Add to order') : kx.t('userScreens.customise.continue'),
+                onTap: flow.canContinue ? flow.customiseNext : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+
+    // The steps come in over the menu (250 ms): until then they take no taps, so a
+    // quick second tap on the drink's + can't pick a choice.
+    return PhoneTapGuard(
+      duration: const Duration(milliseconds: 250),
+      child: ColoredBox(
+        color: p.background,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: landscape ? .25.em : .6.em),
+              child: Row(
+                children: [
+                  round('customise-back', PhoneIcons.back, flow.customiseBack),
+                  Expanded(
+                    child: Text(
+                      fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, c.steps.length, arabic: !kx.isEnglish),
+                      key: const ValueKey('customise-step'),
+                      textAlign: TextAlign.center,
+                      style: pf(kx, .45.em, c: p.textMuted),
+                    ),
+                  ),
+                  round('customise-close', PhoneIcons.close, flow.customiseClose),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: .8.em),
+              child: Row(
+                children: [
+                  for (var i = 0; i < c.steps.length; i++) ...[
+                    if (i > 0) SizedBox(width: .2.em),
+                    Expanded(
+                      child: Container(
+                        height: .14.em,
+                        decoration: BoxDecoration(color: i <= c.step ? p.primary : p.border, borderRadius: BorderRadius.circular(1.em)),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: landscape ? EdgeInsets.fromLTRB(.8.em, .4.em, .8.em, .4.em) : EdgeInsets.fromLTRB(.8.em, .7.em, .8.em, .7.em),
+                child: landscape
+                    // Sideways: the drink and the step's title on the start side; the
+                    // choices scroll on the end side above the total and "Continue".
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: 11.em,
+                            child: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  drinkRow,
+                                  SizedBox(height: .5.em),
+                                  heading,
+                                ],
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: .8.em),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: list),
+                                SizedBox(height: .3.em),
+                                ...foot,
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          drinkRow,
+                          SizedBox(height: .8.em),
+                          heading,
+                          SizedBox(height: .5.em),
+                          Expanded(child: list),
+                          ...foot,
+                        ],
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

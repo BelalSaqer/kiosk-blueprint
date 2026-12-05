@@ -85,7 +85,7 @@ void main() {
         number: 'A-001',
         lines: [
           for (final p in [productById('classic'), productById('classic')])
-            CartLine(key: p.id, name: p.name, art: p.art, unitPrice: p.price, options: const []),
+            CartLine(key: p.id, name: p.name, art: p.art, unitPrice: p.price),
         ],
         total: 4800,
         type: OrderType.dineIn,

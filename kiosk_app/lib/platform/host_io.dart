@@ -31,7 +31,7 @@ class IoHost implements KioskHost {
   /// Videos are played from files: each is written once to the temp folder.
   @override
   Future<HostVideo> video(DesignMedia m) async {
-    final file = await (_files[m.id] ??= _write(m));
+    final file = await onceEach(_files, m.id, () => _write(m));
     return HostVideo(VideoPlayerController.file(file, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true)));
   }
 
@@ -44,4 +44,17 @@ class IoHost implements KioskHost {
     if (!await f.exists() || await f.length() != m.bytes.length) await f.writeAsBytes(m.bytes, flush: true);
     return f;
   }
+}
+
+/// [make]'s future for [key], made once and kept in [cache]: a failed one is dropped, so the next call
+/// tries again (a full disk once must not keep a video from playing until the app restarts).
+Future<T> onceEach<T>(Map<String, Future<T>> cache, String key, Future<T> Function() make) {
+  final kept = cache[key];
+  if (kept != null) return kept;
+  late final Future<T> made;
+  made = make().catchError((Object e, StackTrace s) {
+    if (identical(cache[key], made)) cache.remove(key);
+    return Future<T>.error(e, s);
+  });
+  return cache[key] = made;
 }

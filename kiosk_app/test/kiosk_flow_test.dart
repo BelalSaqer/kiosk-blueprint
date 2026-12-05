@@ -202,6 +202,36 @@ void main() {
     await _stop(tester);
   });
 
+  testWidgets('staff: 5 wrong PINs lock the pad, with the time left shown', (tester) async {
+    await _start(tester, 'demo');
+    await _tap(tester, 'staff-button');
+    for (var i = 0; i < 5; i++) {
+      for (final k in ['9', '9', '9', '9', '✓']) {
+        await _tap(tester, 'pin-$k');
+      }
+    }
+    expect(find.text('Too many wrong PINs. Try again in 30 s'), findsOneWidget);
+    expect(find.text('Wrong PIN'), findsNothing);
+    for (final k in ['1', '2', '3', '4', '✓']) {
+      await _tap(tester, 'pin-$k');
+    }
+    expect(find.text('Staff sign-in'), findsOneWidget, reason: 'locked: the right PIN does nothing');
+    // The taps took part of the first second: the time left counts down from there, each second.
+    int left() => int.parse(RegExp(r'in (\d+) s').firstMatch(tester.widget<Text>(find.textContaining('Too many')).data!)!.group(1)!);
+    final before = left();
+    await tester.pump(const Duration(seconds: 1));
+    expect(left(), before - 1);
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.byKey(const ValueKey('pin-locked')), findsNothing);
+    for (final k in ['1', '2', '3', '4', '✓']) {
+      await _tap(tester, 'pin-$k');
+    }
+    expect(find.text('Staff menu'), findsOneWidget);
+    await _stop(tester);
+  });
+
   testWidgets('staff: PIN, kiosk status, a built-in design', (tester) async {
     final store = await _start(tester, 'demo');
     await _tap(tester, 'staff-button');

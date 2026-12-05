@@ -2,11 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import '../../design/catalog.dart' show Words;
 import '../../design/kiosk_look.dart';
+import '../../flow/kiosk_flow.dart';
 import '../../order/cart.dart';
 import '../../order/receipt_kind.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
-import '../../flow/kiosk_flow.dart';
 
 /// The printed receipt, shown on the screen instead (nothing is printed):
 /// every line in Arabic with the same line in English under it, centred.
@@ -154,6 +154,8 @@ class ReceiptPreview extends StatelessWidget {
           ),
         ),
         switch (f.layout) {
+          // A phone on its side: the upright phone's paper width, down the middle.
+          KLayout.compact when f.phoneLandscape => Positioned(top: .5.em, bottom: .5.em, left: (w - 15.em) / 2, width: 15.em, child: panel),
           KLayout.compact => PositionedDirectional(top: 1.2.em, bottom: 1.2.em, start: .4.em, end: .4.em, child: panel),
           KLayout.wide => Positioned(top: 3.em, bottom: 3.em, left: (w - 14.em) / 2, width: 14.em, child: panel),
           _ => PositionedDirectional(top: 3.em, bottom: 3.em, start: 1.6.em, end: 1.6.em, child: panel),

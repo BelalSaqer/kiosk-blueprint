@@ -154,7 +154,7 @@ export function mediaLeftOutNote(left: { kind: 'image' | 'video'; count: number 
 }
 
 /** The video files the designer takes, by type and by name. */
-export const VIDEO_FILES: readonly { type: string; ext: readonly string[] }[] = [
+const VIDEO_FILES: readonly { type: string; ext: readonly string[] }[] = [
   { type: 'video/mp4', ext: ['mp4'] },
   { type: 'video/quicktime', ext: ['mov'] },
   { type: 'video/x-m4v', ext: ['m4v'] },

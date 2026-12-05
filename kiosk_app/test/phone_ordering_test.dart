@@ -14,6 +14,7 @@ import 'package:kiosk_app/screens/phone/phone_menu.dart';
 
 import 'goldens/golden_fonts.dart';
 import 'support/flow_harness.dart';
+import 'support/visible.dart';
 
 const phone = Size(390, 844);
 
@@ -78,6 +79,9 @@ void main() {
           expect((centre - window.width / 2).abs(), lessThan(1.5), reason: 'switch centre $centre');
           final staff = tester.getRect(find.byKey(const ValueKey('staff-button')));
           expect(staff.overlaps(ar.expandToInclude(en)), isFalse);
+          // Its words may shrink to fit; its touch area never does (it was 46 px tall in Arabic at 360).
+          expect(staff.height, greaterThanOrEqualTo(48 - 1e-6), reason: 'staff link height ${staff.height}');
+          expect(staff.width, greaterThanOrEqualTo(48 - 1e-6));
           expect(tester.takeException(), isNull);
         });
       }
@@ -661,6 +665,25 @@ void main() {
   });
 
   group('the café drink steps', () {
+    testWidgets('a quick second tap on + picks nothing while the steps open', (tester) async {
+      final flow = await phoneKiosk(tester, preset: Preset.cafe);
+      await tapKey(tester, 'type-dineIn');
+      await tester.tapAt(tester.getCenter(find.byKey(ValueKey('add-${cafeDrinks.first.id}'))));
+      await tester.pump();
+      expect(flow.screen, KScreen.customise);
+      // 100 ms later a tap right on the first size: the steps are still coming in and take no taps.
+      await tester.pump(const Duration(milliseconds: 100));
+      final opt = find.byKey(const ValueKey('opt-0'));
+      expect(screenRect(tester).contains(tester.getCenter(opt)), isTrue, reason: 'the choice is on the screen');
+      await tester.tapAt(tester.getCenter(opt));
+      await tester.pump();
+      expect(flow.customise!.size, isNull, reason: 'no size picked');
+      // Once they are in, the choices take taps.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tapVisible(tester, opt);
+      expect(flow.customise!.size, 0);
+    });
+
     testWidgets('every step by taps; back steps back; the drink goes in with its choices', (tester) async {
       final flow = await phoneKiosk(tester, preset: Preset.cafe);
       await tapKey(tester, 'type-dineIn');

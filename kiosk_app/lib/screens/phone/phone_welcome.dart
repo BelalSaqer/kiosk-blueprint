@@ -112,9 +112,101 @@ class PhoneWelcome extends StatelessWidget {
             label: kx.L('للموظفين (تجريبي)', 'Staff (demo)'),
             color: p.textMuted,
             size: .42.em,
+            shrink: true,
             onTap: flow.openStaffPin,
           )
         : null;
+
+    final heading = [
+      Text(
+        kx.t('userScreens.welcome.title'),
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.15),
+      ),
+      if (subtitle.isNotEmpty) ...[
+        SizedBox(height: .5.em),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: pf(kx, .45.em, c: p.textMuted),
+        ),
+      ],
+    ];
+    final cards = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 22.em),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: card(OrderType.dineIn)),
+            SizedBox(width: .5.em),
+            Expanded(child: card(OrderType.takeAway)),
+          ],
+        ),
+      ),
+    );
+    // The language switch exactly in the middle (two equal sides);
+    // "Staff (demo)" alone in the start side, its words shrinking rather than crowding it (its touch area
+    // keeps the tap size: a FittedBox around the whole link would shrink that too).
+    final footer = Row(
+      children: [
+        Expanded(
+          child: Align(alignment: AlignmentDirectional.centerStart, child: staff),
+        ),
+        ?langSwitch,
+        const Expanded(child: SizedBox()),
+      ],
+    );
+
+    if (f.phoneLandscape) {
+      // Sideways: the campaign on the start side; beside it the badge, the question and
+      // the two order types, scrolling if they don't fit, over the footer, which stays put
+      // so the language switch and "Staff (demo)" are never cut off at the screen's edge.
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: f.canvas.width * .42,
+            child: _Hero(flow: flow),
+          ),
+          Expanded(
+            child: ColoredBox(
+              color: p.surface,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        key: const ValueKey('welcome-scroll'),
+                        padding: EdgeInsets.fromLTRB(.8.em, .4.em, .8.em, .3.em),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: box.maxHeight - .7.em),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              badge,
+                              SizedBox(height: .4.em),
+                              ...heading,
+                              SizedBox(height: .5.em),
+                              cards,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(padding: EdgeInsets.fromLTRB(.8.em, 0, .8.em, .2.em), child: footer),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Stack(
       children: [
@@ -139,37 +231,9 @@ class PhoneWelcome extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(1.em, 1.1.em + .5.em, 1.em, 0),
             child: Column(
               children: [
-                Text(
-                  kx.t('userScreens.welcome.title'),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.15),
-                ),
-                if (subtitle.isNotEmpty) ...[
-                  SizedBox(height: .5.em),
-                  Text(
-                    subtitle,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: pf(kx, .45.em, c: p.textMuted),
-                  ),
-                ],
+                ...heading,
                 SizedBox(height: .8.em),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 22.em),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: card(OrderType.dineIn)),
-                        SizedBox(width: .5.em),
-                        Expanded(child: card(OrderType.takeAway)),
-                      ],
-                    ),
-                  ),
-                ),
+                cards,
               ],
             ),
           ),
@@ -180,25 +244,7 @@ class PhoneWelcome extends StatelessWidget {
           right: 0,
           child: Center(child: badge),
         ),
-        Positioned(
-          left: .6.em,
-          right: .6.em,
-          bottom: .5.em,
-          // The language switch exactly in the middle (two equal sides);
-          // "Staff (demo)" alone in the start side, shrinking rather than crowding it.
-          child: Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: staff == null ? null : FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: staff),
-                ),
-              ),
-              ?langSwitch,
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-        ),
+        Positioned(left: .6.em, right: .6.em, bottom: .5.em, child: footer),
       ],
     );
   }

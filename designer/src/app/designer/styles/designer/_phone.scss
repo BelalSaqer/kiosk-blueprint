@@ -494,8 +494,15 @@
     .ui-modal-backdrop > .kg-leave {
       width: 100%;
       max-width: none;
-      max-height: 92vh;
+      // dvh, the visible height: vh is measured without the browser's bars, so the top would hide under them.
+      max-height: 92dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       border-radius: 20px 20px 0 0;
+    }
+    // A sheet likewise, inside the visible height, its list scrolling on its own.
+    .kf-sheet {
+      max-height: min(85dvh, 640px);
     }
     .kf-presets {
       grid-template-columns: minmax(0, 1fr);

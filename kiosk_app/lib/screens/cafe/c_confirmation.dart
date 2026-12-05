@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import 'c_parts.dart';
-import '../../design/kiosk_type.dart';
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
@@ -82,9 +82,12 @@ class CConfirmation extends StatelessWidget {
             child: Tap(
               key: const ValueKey('finish'),
               onTap: flow.finish,
-              child: Text(
-                '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${kx.number(flow.confirmLeft)} ${kx.L('ثانية', 's')}',
-                style: kx.f(KType.caption.em, c: const Color(0xB3FFFFFF)),
+              child: tapBox(
+                kTap(context),
+                Text(
+                  '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${kx.number(flow.confirmLeft)} ${kx.L('ثانية', 's')}',
+                  style: kx.f(KType.caption.em, c: const Color(0xB3FFFFFF)),
+                ),
               ),
             ),
           ),
@@ -178,9 +181,8 @@ Widget _ticket(Kx kx, KioskFlow flow, {required double width, required double nu
 
 /// The café's confirmation outside the portrait kiosk.
 ///
-/// - compact and medium: one column: the check (2.6 em on a phone), the title,
-///   the ticket (order number 2.4 em on a phone), the receipt; the tagline and
-///   the way back at the bottom.
+/// - medium (a phone has PhoneConfirmation): one column: the check, the
+///   title, the ticket, the receipt; the tagline and the way back at the bottom.
 /// - wide: the check and the title on the start half; the ticket and the
 ///   receipt on the end half.
 class _CConfirmationFlex extends StatelessWidget {
@@ -195,7 +197,7 @@ class _CConfirmationFlex extends StatelessWidget {
     final w = f.canvas.width;
     final tag = kx.t('branding.tagline');
     final titleOther = kx.other('userScreens.confirmation.title');
-    final outer = f.compact ? 2.6.em : 4.7.em;
+    final outer = 4.7.em;
     final heading = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -218,7 +220,7 @@ class _CConfirmationFlex extends StatelessWidget {
     );
     final half = f.wide ? (w - 4.em) / 2 : w;
     final cardW = math.min(22.2.em, half - 1.2.em);
-    final ticket = _ticket(kx, flow, width: cardW, number: f.compact ? 2.4.em : KType.hero.em);
+    final ticket = _ticket(kx, flow, width: cardW, number: KType.hero.em);
     final print = SizedBox(
       width: cardW,
       child: _Print(flow: flow),
@@ -232,7 +234,7 @@ class _CConfirmationFlex extends StatelessWidget {
             child: cTagline(
               kx,
               kx.word('branding.tagline', 'en').isNotEmpty ? kx.word('branding.tagline', 'en') : tag,
-              size: f.compact ? .6.em : .8.em,
+              size: .8.em,
               lines: false,
             ),
           ),
@@ -286,9 +288,7 @@ class _CConfirmationFlex extends StatelessWidget {
         const Positioned.fill(child: CField()),
         Positioned.fill(
           child: Padding(
-            padding: f.wide
-                ? EdgeInsets.fromLTRB(2.em, 1.4.em, 2.em, .6.em)
-                : EdgeInsets.fromLTRB(.6.em, f.compact ? 1.4.em : 2.6.em, .6.em, .2.em),
+            padding: f.wide ? EdgeInsets.fromLTRB(2.em, 1.4.em, 2.em, .6.em) : EdgeInsets.fromLTRB(.6.em, 2.6.em, .6.em, .2.em),
             child: body,
           ),
         ),
@@ -314,7 +314,7 @@ class _Fact extends StatelessWidget {
         SizedBox(height: .1.em),
         amount != null
             ? Money(amount!, style: kx.f(KType.bodyLarge.em, font: KFont.display))
-            : Text(value, style: kx.f(KType.bodyLarge.em, font: KFont.main)),
+            : Text(value, style: kx.f(KType.bodyLarge.em)),
       ],
     );
   }
@@ -356,6 +356,6 @@ class _Print extends StatelessWidget {
       textAlign: TextAlign.center,
       style: small,
     );
-    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tap == null ? printed : tapBox(tap, printed));
+    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tapBox(tap ?? kTap(context), printed));
   }
 }

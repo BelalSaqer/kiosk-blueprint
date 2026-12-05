@@ -1,60 +1,19 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-// The tests reach the two test-only hooks below (AfterPruneScan, BeforeFileRead).
-[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("KioskDesigner.Server.Tests")]
-
 namespace KioskDesigner.Server;
-
-/// <summary>A saved design: its name and its settings (the kiosk's configuration).</summary>
-public record Design(Guid Id, string Name, string? Description, string BasePreset, DateTime CreatedAtUtc, DateTime UpdatedAtUtc, JsonObject Draft);
-
-/// <summary>A design in the list: what its card shows.</summary>
-public record DesignRow(Guid Id, string Name, string? Description, string BasePreset, DateTime UpdatedAtUtc, string[] Colors);
-
-/// <summary>A picture or video a design uses, as it was uploaded.</summary>
-public record MediaInfo(Guid MediaId, string Url, string FileName, string ContentType, long Size, string Kind,
-    int? Width, int? Height, double? DurationSeconds);
-
-/// <summary>Thrown for a request the store refuses; its message is shown to the user.</summary>
-public class StoreException(string message, int status = 400) : Exception(message)
-{
-    public int Status { get; } = status;
-}
 
 /// <summary>
 /// The designs and their media as plain files under one folder:
 /// designs/{id}.json, media/{id} (the bytes) and media/{id}.json (what they are).
 /// Every write goes to a temporary file first and then replaces the old one.
 /// </summary>
+[SuppressMessage("Design", "CA1001", Justification = "One store lives as long as the app; its SemaphoreSlim never makes a wait handle, so there is nothing to dispose.")]
 public class DesignStore
 {
     public static readonly string[] Presets = ["neutral", "demo", "cafe"];
-
-    /// <summary>The kinds of file a design may use, and how each one starts.</summary>
-    private static readonly Dictionary<string, (string Kind, Func<byte[], bool> Looks)> MediaTypes = new()
-    {
-        ["image/png"] = ("image", b => b.Length > 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47),
-        ["image/jpeg"] = ("image", b => b.Length > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF),
-        ["image/gif"] = ("image", b => b.Length > 6 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8'),
-        ["image/webp"] = ("image", b => b.Length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P'),
-        ["video/mp4"] = ("video", IsIsoMedia),
-        ["video/quicktime"] = ("video", b => IsIsoMedia(b) || IsQuickTime(b)),
-        ["video/x-m4v"] = ("video", IsIsoMedia),
-        ["video/webm"] = ("video", IsEbml),
-        ["video/x-matroska"] = ("video", IsEbml),
-        ["video/x-msvideo"] = ("video", b => b.Length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'A' && b[9] == 'V' && b[10] == 'I' && b[11] == ' '),
-    };
-
-    /// <summary>MP4, M4V and most MOV files: an "ftyp" box first.</summary>
-    private static bool IsIsoMedia(byte[] b) => b.Length > 12 && b[4] == 'f' && b[5] == 't' && b[6] == 'y' && b[7] == 'p';
-    /// <summary>Older MOV files start with another QuickTime box.</summary>
-    private static bool IsQuickTime(byte[] b) => b.Length > 12 && (Box(b, "moov") || Box(b, "mdat") || Box(b, "wide") || Box(b, "free") || Box(b, "skip"));
-    private static bool Box(byte[] b, string name) => b[4] == name[0] && b[5] == name[1] && b[6] == name[2] && b[7] == name[3];
-    /// <summary>WebM and MKV: the EBML header.</summary>
-    private static bool IsEbml(byte[] b) => b.Length > 4 && b[0] == 0x1A && b[1] == 0x45 && b[2] == 0xDF && b[3] == 0xA3;
 
     public const long DefaultMaxMediaBytes = 100L * 1024 * 1024;
     /// <summary>
@@ -62,12 +21,15 @@ public class DesignStore
     /// the design is saved, so a file uploaded in an editing session still open is kept this long.
     /// </summary>
     public static readonly TimeSpan MediaGracePeriod = TimeSpan.FromHours(24);
+    /// <summary>The colors a design's card shows, from branding.colors.</summary>
+    private static readonly string[] CardColors = ["primary", "secondary", "accent", "background"];
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private readonly string designsDir;
     private readonly string mediaDir;
     private readonly long maxMediaBytes;
     private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly ILogger logger;
 
     /// <summary>Tests only: runs inside a delete, under the gate, after the media in use are listed and before any is deleted.</summary>
     internal Func<Task>? AfterPruneScan { get; set; }
@@ -77,7 +39,6 @@ public class DesignStore
 
     /// <summary>Tests only: runs in a save, rename or duplicate, under the gate, after the design is read and before the write.</summary>
     internal Func<Task>? AfterChangeRead { get; set; }
-    private readonly ILogger logger;
 
     /// <param name="root">The folder that holds designs/ and media/.</param>
     /// <param name="maxMediaBytes">The largest picture or video kept (100 MB; smaller in tests).</param>
@@ -101,7 +62,7 @@ public class DesignStore
         {
             var d = await ReadAsync(f);
             if (d is null) continue;
-            var colors = new[] { "primary", "secondary", "accent", "background" }
+            var colors = CardColors
                 .Select(k => Get(d.Draft, $"branding.colors.{k}") is JsonValue v && v.TryGetValue<string>(out var s) ? s : "")
                 .ToArray();
             rows.Add(new DesignRow(d.Id, d.Name, d.Description, d.BasePreset, d.UpdatedAtUtc, colors));
@@ -203,7 +164,7 @@ public class DesignStore
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    logger.LogWarning(e, "Media {MediaId} is in use; it will be deleted at the next delete.", m);
+                    Log.MediaInUse(logger, e, m);
                 }
             }
     }
@@ -282,6 +243,8 @@ public class DesignStore
     {
         if (file is null || Str(file["format"]) != "kiosk-design" || file["config"] is not JsonObject config)
             throw new StoreException("This file is not a kiosk design.");
+        // Every file is decoded and checked before any is written: a refused file leaves nothing behind.
+        var files = new List<(Guid Id, string Name, string Type, byte[] Bytes)>();
         if (file["media"] is JsonObject media)
             foreach (var (key, value) in media)
             {
@@ -290,9 +253,10 @@ public class DesignStore
                 if (!data.StartsWith("data:") || comma < 0 || !data[..comma].EndsWith(";base64")) continue;
                 byte[] bytes;
                 try { bytes = Convert.FromBase64String(data[(comma + 1)..]); } catch (FormatException) { continue; }
-                var type = data[5..data.IndexOf(';')];
-                await PutMediaAsync(mid, Str(m["fileName"]) ?? "file", type, bytes, null, null, null);
+                var type = CheckMedia(data[5..data.IndexOf(';')], bytes);
+                files.Add((mid, Str(m["fileName"]) ?? "file", type, bytes));
             }
+        foreach (var f in files) await PutMediaAsync(f.Id, f.Name, f.Type, f.Bytes, null, null, null);
         return await CreateAsync(Str(file["name"]), Str(file["description"]), Str(file["basePreset"]), (JsonObject)config.DeepClone());
     }
 
@@ -317,11 +281,9 @@ public class DesignStore
 
     private async Task<MediaInfo> PutMediaAsync(Guid id, string fileName, string contentType, byte[] bytes, int? width, int? height, double? duration)
     {
-        contentType = contentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!MediaTypes.TryGetValue(contentType, out var t)) throw new StoreException("Choose a PNG, JPEG, WebP or GIF picture, or an MP4, MOV, M4V, WebM, MKV or AVI video.");
-        if (!t.Looks(bytes)) throw new StoreException("The file is not what its type says.");
-        if (bytes.Length > maxMediaBytes) throw new StoreException($"The file is over {maxMediaBytes / 1024 / 1024} MB.");
-        var info = new MediaInfo(id, $"media/{id:N}", Path.GetFileName(fileName).Trim() is { Length: > 0 } n ? n[..Math.Min(n.Length, 200)] : "file",
+        contentType = CheckMedia(contentType, bytes);
+        MediaTypes.TryGet(contentType, out var t);
+        var info = new MediaInfo(id, $"media/{id:N}", Path.GetFileName(fileName).Trim() is { Length: > 0 } n ? Cut(n, 200) : "file",
             contentType, bytes.Length, t.Kind, Positive(width), Positive(height), duration is > 0 and < 86400 ? duration : null);
         await gate.WaitAsync();
         try
@@ -335,6 +297,16 @@ public class DesignStore
         }
         finally { gate.Release(); }
         return info;
+    }
+
+    /// <summary>The file's type, normalised, once its type is allowed, its bytes match it and it is not too large; else a refusal.</summary>
+    private string CheckMedia(string contentType, byte[] bytes)
+    {
+        contentType = contentType.Split(';')[0].Trim().ToLowerInvariant();
+        if (!MediaTypes.TryGet(contentType, out var t)) throw new StoreException("Choose a PNG, JPEG, WebP or GIF picture, or an MP4, MOV, M4V, WebM, MKV or AVI video.");
+        if (!t.Looks(bytes)) throw new StoreException("The file is not what its type says.");
+        if (bytes.Length > maxMediaBytes) throw new StoreException($"The file is over {maxMediaBytes / 1024 / 1024} MB.");
+        return contentType;
     }
 
     /// <summary>
@@ -428,10 +400,13 @@ public class DesignStore
     {
         var n = (name ?? "").Trim();
         if (n.Length == 0) throw new StoreException("The name is required.");
-        return n.Length > 120 ? n[..120] : n;
+        return Cut(n, 120);
     }
 
-    private static string? CleanDescription(string? d) => string.IsNullOrWhiteSpace(d) ? null : d.Trim() is var t && t.Length > 1000 ? t[..1000] : d.Trim();
+    private static string? CleanDescription(string? d) => string.IsNullOrWhiteSpace(d) ? null : Cut(d.Trim(), 1000);
+
+    /// <summary>At most <paramref name="max"/> UTF-16 units, never half of a pair (an emoji cut in two is not text).</summary>
+    private static string Cut(string s, int max) => s.Length <= max ? s : s[..(char.IsHighSurrogate(s[max - 1]) ? max - 1 : max)];
     private static string CleanPreset(string? p) => Presets.Contains(p) ? p! : "neutral";
     private static int? Positive(int? v) => v is > 0 and < 100_000 ? v : null;
 }

@@ -66,7 +66,6 @@ export function openMediaDb(
 ): Promise<IdbBlobStore | null> {
   return new Promise((resolve) => {
     let done = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const finish = (db: IDBDatabase | null) => {
       if (done) {
         db?.close();
@@ -76,7 +75,7 @@ export function openMediaDb(
       clearTimeout(timer);
       resolve(db ? new IdbBlobStore(db) : null);
     };
-    timer = setTimeout(() => finish(null), timeoutMs);
+    const timer = setTimeout(() => finish(null), timeoutMs);
     const createStore = (db: IDBDatabase) => {
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'info.id' });
     };
@@ -118,7 +117,6 @@ export function deleteMediaDb(
   open?.close();
   return new Promise((resolve) => {
     let done = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const finish = (r: 'deleted' | 'blocked' | 'failed') => {
       if (!done) {
         done = true;
@@ -126,7 +124,7 @@ export function deleteMediaDb(
         resolve(r);
       }
     };
-    timer = setTimeout(() => finish('blocked'), timeoutMs);
+    const timer = setTimeout(() => finish('blocked'), timeoutMs);
     try {
       if (!factory) return finish('failed');
       const req = factory.deleteDatabase(MEDIA_DB);

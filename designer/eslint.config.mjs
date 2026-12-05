@@ -2,8 +2,11 @@
 // ESLint for the designer: angular-eslint's recommended rules for the TypeScript and for the
 // templates (the inline ones too), and eslint-config-prettier last, so that no rule argues with
 // Prettier's layout. `npm run lint` runs it; `npm run format` is Prettier.
+// On top: strict equality, const where nothing reassigns, no var, and no unused variables
+// (typescript-eslint's rule, which knows types and decorators; tsc's noUnused* cover the same).
 import { defineConfig } from 'eslint/config';
 import angular from 'angular-eslint';
+import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default defineConfig(
@@ -12,6 +15,13 @@ export default defineConfig(
     files: ['**/*.ts'],
     extends: [angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: {
+      eqeqeq: ['error', 'always'],
+      'prefer-const': 'error',
+      'no-var': 'error',
+      '@typescript-eslint/no-unused-vars': 'error',
+    },
   },
   {
     files: ['**/*.html'],

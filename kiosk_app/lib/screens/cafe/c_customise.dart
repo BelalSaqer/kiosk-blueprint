@@ -1,16 +1,19 @@
+// The café drink steps outside the phone: the kiosk's, and the tablet / wide one. Long because both share
+// the gauge, the option squares and the summary defined here.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_cafe_customise.dart';
 import 'c_parts.dart';
-import '../../design/kiosk_type.dart';
 
 const _white = Color(0xFFFFFFFF);
 
@@ -204,8 +207,8 @@ class CCustomise extends StatelessWidget {
 
 /// The drink steps outside the portrait kiosk.
 ///
-/// - compact: the drink small in a row with its name; the options one per row.
-/// - medium: the same head; the options as the kiosk's squares, 3 in a row.
+/// - medium: the drink small in a row with its name; the options as the
+///   kiosk's squares, 3 in a row (a phone has PhoneCafeCustomise).
 /// - wide: the drink's summary on the start 40 %; the step, its options, and the
 ///   total with Continue under them on the end.
 class _CCustomiseFlex extends StatelessWidget {
@@ -301,23 +304,6 @@ class _CCustomiseFlex extends StatelessWidget {
     final Widget options;
     if (choices.isEmpty) {
       options = lastLook;
-    } else if (f.compact) {
-      options = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < choices.length; i++) ...[
-            if (i > 0) SizedBox(height: .35.em),
-            _Option(
-              key: ValueKey('opt-$i'),
-              choice: choices[i],
-              on: picked.contains(i),
-              level: level,
-              row: true,
-              onTap: () => flow.pickChoice(i),
-            ),
-          ],
-        ],
-      );
     } else {
       // Squares: 3 in a row on a tablet, up to 4 in wide.
       final across = f.wide ? 4 : 3;
@@ -422,14 +408,14 @@ class _CCustomiseFlex extends StatelessWidget {
         ],
       );
     }
-    final margin = f.compact ? .5.em : (f.wide ? 1.2.em : 1.em);
+    final margin = f.wide ? 1.2.em : 1.em;
     return Stack(
       children: [
         const Positioned.fill(child: ColoredBox(color: _white)),
         Positioned.fill(
           child: Container(
             margin: EdgeInsets.all(margin),
-            padding: f.compact ? EdgeInsets.all(.6.em) : EdgeInsets.symmetric(horizontal: .95.em, vertical: .9.em),
+            padding: EdgeInsets.symmetric(horizontal: .95.em, vertical: .9.em),
             decoration: card,
             child: body,
           ),
@@ -477,79 +463,16 @@ class _Gauge extends StatelessWidget {
 }
 
 class _Option extends StatelessWidget {
-  const _Option({super.key, required this.choice, required this.on, required this.level, required this.onTap, this.row = false});
+  const _Option({super.key, required this.choice, required this.on, required this.level, required this.onTap});
   final Choice choice;
   final bool on;
   final bool level;
   final VoidCallback onTap;
 
-  /// A phone's option: a full-width row, the name at the start and the level or price at the end.
-  final bool row;
-
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final p = kx.p;
-    if (row) {
-      final end = level
-          ? Container(
-              width: 3.em,
-              height: .1.em,
-              alignment: AlignmentDirectional.centerEnd,
-              decoration: BoxDecoration(color: p.border, borderRadius: BorderRadius.circular(.1.em)),
-              child: FractionallySizedBox(
-                widthFactor: choice.level / 100,
-                child: Container(color: on ? p.primary : p.textMuted),
-              ),
-            )
-          : choice.price > 0
-          ? Money(
-              choice.price,
-              prefix: '+',
-              style: kx.f(KType.small.em, c: on ? p.primary : p.textMuted, font: KFont.display),
-            )
-          : Text(
-              '—',
-              style: kx.f(KType.small.em, c: on ? p.primary : p.textMuted, font: KFont.display),
-            );
-      return Tap(
-        onTap: onTap,
-        child: Container(
-          constraints: BoxConstraints(minHeight: math.max(2.2.em, kTap(context))),
-          padding: EdgeInsetsDirectional.symmetric(horizontal: .6.em, vertical: .3.em),
-          decoration: BoxDecoration(
-            color: _white,
-            borderRadius: BorderRadius.circular(.6.em),
-            border: Border.all(width: on ? .08.em : 1.5, color: on ? p.primary : p.border),
-            boxShadow: on ? [drop(.2.em, 0, cmix(p.primary, .25, _white))] : null,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: .8.em,
-                height: .8.em,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: on ? p.primary : null,
-                  border: on ? null : Border.all(width: 1.5, color: p.border),
-                ),
-                child: on ? Text('✓', style: kx.f(KType.small.em, c: _white, height: 1)) : null,
-              ),
-              SizedBox(width: .5.em),
-              Expanded(
-                child: Text(
-                  choice.name.pick(kx.isEnglish),
-                  style: kx.f(KType.bodyLarge.em, c: on ? p.primary : p.text, w: on ? FontWeight.w700 : FontWeight.w400, height: 1.15),
-                ),
-              ),
-              SizedBox(width: .4.em),
-              end,
-            ],
-          ),
-        ),
-      );
-    }
     return Tap(
       onTap: onTap,
       child: Container(

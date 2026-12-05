@@ -4,15 +4,25 @@
 // the stepper's sheet, the Check panel, dialogs and All settings' Page ▾ come from the
 // phone (phone-sheets in _phone.scss); here they are made a row shorter.
 // Loaded last: these widths also match stacked and one-column, whose rules this overrides.
+//
+// Scrolling: the window is short (a phone's bars leave ~300 px; Android's keyboard, which
+// resizes the page, leaves ~150). The editor (.kg-body) keeps at least a usable height, and
+// when the bars, the stepper and that minimum don't fit, the whole shell scrolls instead of
+// squeezing the editor to a sliver. Every sheet, popover and dialog scrolls inside itself,
+// sized in dvh (vh is the window without the browser's bars, taller than what shows).
 
 @use 'breakpoints' as *;
 
 @include phone-landscape {
   .ui-root {
     // ── Guided editor: the preview beside the editor ──
+    .kg-shell {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     .kg-shell:not(.kg-all) {
       grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
-      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto auto minmax(120px, 1fr) auto;
       grid-template-areas: 'head head' 'preview steps' 'preview alert' 'preview body' 'preview foot';
     }
     .kg-shell:not(.kg-all) .kg-preview,
@@ -86,9 +96,15 @@
       }
     }
     // Screen ▾ opens towards the editor, inside the window.
-    .kg-screen-pick .kf-sheet-anchored .kf-sheet {
+    // Preview a state ▾ too: from the preview's start edge, never past the window's.
+    .kg-screen-pick .kf-sheet-anchored .kf-sheet,
+    .kg-state-pick .kf-sheet-anchored .kf-sheet {
       inset-inline: 0 auto;
       width: min(280px, calc(100vw - 24px));
+    }
+    .kf-sheet-anchored .kf-sheet {
+      max-height: min(60dvh, 480px);
+      overscroll-behavior: contain;
     }
 
     // Previous / Next: 44 px, the footer a row shorter.
@@ -105,6 +121,7 @@
       top: 56px;
       max-height: calc(100dvh - 72px);
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .kf-toast,
     .kg-tapbar {
@@ -117,7 +134,7 @@
     // ── All settings: the preview at the start, Page ▾ and the fields at the end ──
     .kg-shell.kg-all {
       grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
-      grid-template-rows: auto auto auto minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(120px, 1fr);
       grid-template-areas: 'head head' 'preview side' 'preview alert' 'preview body';
     }
     .kg-all .kg-preview {
