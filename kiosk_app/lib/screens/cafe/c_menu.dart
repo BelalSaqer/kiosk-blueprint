@@ -1,3 +1,6 @@
+// The café menu outside the phone. Long because the header, the chips, the grid and the cart bar share
+// one layout and its sizes for the kiosk, a tablet and wide.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -9,7 +12,7 @@ import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_cafe_menu.dart';
-import 'c_overlays.dart' show CCartPanel;
+import 'c_cart_sheet.dart' show CCartPanel;
 import 'c_parts.dart';
 import '../../design/kiosk_type.dart';
 

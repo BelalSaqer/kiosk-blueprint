@@ -1,3 +1,6 @@
+// The café welcome outside the phone: the kiosk's, and the tablet / wide one. Long because both share the
+// brand, the media box and the order-type cards defined here.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';

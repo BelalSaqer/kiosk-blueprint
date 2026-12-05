@@ -2,6 +2,7 @@
 // Sizes are the mockups' em values: the phone canvas is 15 em wide, so 1 em of
 // a 390 px mockup is 1 em here. Colours come from the design's palette, text
 // from its faces; every tappable is at least kTap (48 real px).
+// Long because it is the phone's shared kit: buttons, links, sheets, the cart bars and the header pills.
 
 import 'dart:math' as math;
 

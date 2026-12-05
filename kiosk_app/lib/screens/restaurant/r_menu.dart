@@ -1,3 +1,6 @@
+// The restaurant menu outside the phone. Long because the band, the category rail, the grid and the cart bar
+// share one layout and its sizes for the kiosk, a tablet and wide; split, each piece would need them all.
+
 import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
@@ -7,7 +10,7 @@ import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_menu.dart';
-import 'r_overlays.dart' show RCartPanel;
+import 'r_cart_sheet.dart' show RCartPanel;
 import 'r_parts.dart';
 import '../../design/kiosk_type.dart';
 

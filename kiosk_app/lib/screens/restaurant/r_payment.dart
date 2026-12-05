@@ -1,3 +1,6 @@
+// The restaurant payment outside the phone: the kiosk's page, the tablet / wide page and the card pop-ups.
+// Long because the page and the pop-ups share the receipt card, the method and the reader art.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';

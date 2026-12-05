@@ -3,6 +3,7 @@
 // chips that stays pinned and scrolls sideways (five chips would take two rows
 // at 360). Tapping a chip scrolls to its section; scrolling moves the active
 // chip (and brings it into view). The café bar sits below the list.
+// Long because the list's section offsets are computed here (the scroll-spy needs them exact).
 
 import 'dart:math' as math;
 

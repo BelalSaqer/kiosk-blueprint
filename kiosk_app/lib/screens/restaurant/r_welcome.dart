@@ -1,3 +1,6 @@
+// The restaurant welcome outside the phone: the kiosk's, and the tablet / wide one (_RWelcomeFlex).
+// Long because both share the campaign, the order-type cards and the language switch defined here.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';

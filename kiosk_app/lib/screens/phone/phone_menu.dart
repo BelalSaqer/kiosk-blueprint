@@ -2,6 +2,7 @@
 // of every category, under a header that shrinks to a bar and a category row
 // that stays pinned. Tapping a category scrolls to it; scrolling moves the
 // active one. The cart bar sits below the list, never over it.
+// Long because the list's section offsets are computed here (the scroll-spy needs them exact).
 
 import 'dart:math' as math;
 

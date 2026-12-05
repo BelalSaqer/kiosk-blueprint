@@ -1,3 +1,6 @@
+// The café drink steps outside the phone: the kiosk's, and the tablet / wide one. Long because both share
+// the gauge, the option squares and the summary defined here.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
