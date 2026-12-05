@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,6 +10,7 @@ namespace KioskDesigner.Server;
 /// designs/{id}.json, media/{id} (the bytes) and media/{id}.json (what they are).
 /// Every write goes to a temporary file first and then replaces the old one.
 /// </summary>
+[SuppressMessage("Design", "CA1001", Justification = "One store lives as long as the app; its SemaphoreSlim never makes a wait handle, so there is nothing to dispose.")]
 public class DesignStore
 {
     public static readonly string[] Presets = ["neutral", "demo", "cafe"];
@@ -19,6 +21,8 @@ public class DesignStore
     /// the design is saved, so a file uploaded in an editing session still open is kept this long.
     /// </summary>
     public static readonly TimeSpan MediaGracePeriod = TimeSpan.FromHours(24);
+    /// <summary>The colors a design's card shows, from branding.colors.</summary>
+    private static readonly string[] CardColors = ["primary", "secondary", "accent", "background"];
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     private readonly string designsDir;
@@ -58,7 +62,7 @@ public class DesignStore
         {
             var d = await ReadAsync(f);
             if (d is null) continue;
-            var colors = new[] { "primary", "secondary", "accent", "background" }
+            var colors = CardColors
                 .Select(k => Get(d.Draft, $"branding.colors.{k}") is JsonValue v && v.TryGetValue<string>(out var s) ? s : "")
                 .ToArray();
             rows.Add(new DesignRow(d.Id, d.Name, d.Description, d.BasePreset, d.UpdatedAtUtc, colors));
@@ -160,7 +164,7 @@ public class DesignStore
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    logger.LogWarning(e, "Media {MediaId} is in use; it will be deleted at the next delete.", m);
+                    Log.MediaInUse(logger, e, m);
                 }
             }
     }

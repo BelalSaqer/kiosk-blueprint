@@ -1,0 +1,4 @@
+# Analyzer settings for the tests (the server's own rules come from Directory.Build.props).
+[*.cs]
+# Test names are sentences with underscores (The_default_limit_is_100_MB): they read as the test report.
+dotnet_diagnostic.CA1707.severity = none

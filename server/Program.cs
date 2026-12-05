@@ -121,7 +121,7 @@ app.MapGet("/media/{id:guid}", async (Guid id) =>
 
 api.MapFallback(() => Results.NotFound(new { error = "Not found." }));
 app.MapFallbackToFile("index.html");
-app.Logger.LogInformation("Designs are kept in {Path}", dataPath);
+Log.DataPath(app.Logger, dataPath);
 app.Run();
 
 record CreateInput(string? Name, string? Description, string? BasePreset, JsonObject? Draft);
