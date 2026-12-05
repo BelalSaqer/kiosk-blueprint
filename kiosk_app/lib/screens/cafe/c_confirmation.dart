@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import 'c_parts.dart';
-import '../../design/kiosk_type.dart';
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
@@ -311,7 +311,7 @@ class _Fact extends StatelessWidget {
         SizedBox(height: .1.em),
         amount != null
             ? Money(amount!, style: kx.f(KType.bodyLarge.em, font: KFont.display))
-            : Text(value, style: kx.f(KType.bodyLarge.em, font: KFont.main)),
+            : Text(value, style: kx.f(KType.bodyLarge.em)),
       ],
     );
   }

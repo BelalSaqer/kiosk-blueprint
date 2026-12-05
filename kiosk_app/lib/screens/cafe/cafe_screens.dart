@@ -1,19 +1,19 @@
 import 'package:flutter/widgets.dart';
 
 import '../../flow/kiosk_flow.dart';
-import '../restaurant/r_parts.dart' show Scrim;
-import 'c_confirmation.dart';
-import 'c_customise.dart';
-import 'c_menu.dart';
-import 'c_cart_sheet.dart';
-import 'c_popups.dart';
-import 'c_payment.dart';
-import 'c_welcome.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_cart.dart';
 import '../phone/phone_confirmation.dart';
 import '../phone/phone_parts.dart' show ConfirmCancelSheet;
 import '../phone/phone_payment.dart';
+import '../restaurant/r_parts.dart' show Scrim;
+import 'c_cart_sheet.dart';
+import 'c_confirmation.dart';
+import 'c_customise.dart';
+import 'c_menu.dart';
+import 'c_payment.dart';
+import 'c_popups.dart';
+import 'c_welcome.dart';
 
 /// The café layout: the screen being shown and the pop-ups over it.
 class CafeScreens extends StatelessWidget {

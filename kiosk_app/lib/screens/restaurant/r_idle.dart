@@ -5,11 +5,11 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
-import '../../widgets/kiosk_widgets.dart';
+import '../../design/kiosk_type.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import 'r_parts.dart';
-import '../../design/kiosk_type.dart';
 
 /// "Still there?" (a sheet along the bottom on a phone, a dialog in wide).
 class RIdle extends StatelessWidget {

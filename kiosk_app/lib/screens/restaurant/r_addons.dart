@@ -6,12 +6,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
-import '../../widgets/kiosk_widgets.dart';
-import '../../flow/kiosk_flow.dart';
-import 'r_menu.dart';
-import '../kiosk_layout.dart';
-import 'r_parts.dart';
 import '../../design/kiosk_type.dart';
+import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_layout.dart';
+import 'r_menu.dart';
+import 'r_parts.dart';
 
 /// The suggested add-ons: a sheet from below that closes by itself.
 class RAddOns extends StatelessWidget {

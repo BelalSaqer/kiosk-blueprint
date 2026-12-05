@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
-import '../../widgets/kiosk_widgets.dart';
-import '../../flow/kiosk_flow.dart';
-import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
+import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
+import 'staff_parts.dart';
 
 /// A new staff PIN (4 to 8 digits), typed twice; kept on this device.
 class ChangePin extends StatefulWidget {

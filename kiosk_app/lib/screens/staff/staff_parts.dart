@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
-import '../kiosk_layout.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../design/kiosk_type.dart';
+import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_layout.dart';
 
 /// The staff screens' plain operator look (not the design's colours).
 class Ops {
@@ -162,7 +162,6 @@ class OpsLine extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: .08.em),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (lamp != null) ...[
             Container(

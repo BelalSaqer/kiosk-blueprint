@@ -5,14 +5,14 @@ import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_menu.dart';
 import 'r_cart_sheet.dart' show RCartPanel;
 import 'r_parts.dart';
-import '../../design/kiosk_type.dart';
 
 /// The menu: the band with its curve, the category column, the white stage
 /// of product tiles, and the cart bar.

@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../widgets/kiosk_widgets.dart' show EmUnits;
 import 'catalog.dart';
 import 'digits.dart';
 import 'json_path.dart';
-import '../widgets/kiosk_widgets.dart' show EmUnits;
 import 'kiosk_design.dart';
 import 'kiosk_type.dart';
 import 'palette.dart';

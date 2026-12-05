@@ -7,14 +7,14 @@ import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
+import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../common/welcome_media.dart';
-import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_welcome.dart';
 import 'c_parts.dart';
-import '../../design/kiosk_type.dart';
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);

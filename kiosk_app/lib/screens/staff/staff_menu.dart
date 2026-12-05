@@ -3,12 +3,12 @@ import 'package:flutter/widgets.dart';
 import '../../design/catalog.dart';
 import '../../design/kiosk_design.dart';
 import '../../design/kiosk_look.dart';
-import '../../widgets/kiosk_widgets.dart';
-import '../../flow/kiosk_flow.dart';
-import '../kiosk_layout.dart';
-import '../../platform/host.dart';
-import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
+import '../../flow/kiosk_flow.dart';
+import '../../platform/host.dart';
+import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_layout.dart';
+import 'staff_parts.dart';
 
 /// What a signed-in staff member can do.
 class StaffMenu extends StatelessWidget {
