@@ -412,8 +412,9 @@ class _CWelcomeFlex extends StatelessWidget {
 
     final Widget body;
     if (f.wide) {
+      // The field's frame line is 1.5 em in: the cards keep .9 em clear of it.
       body = Padding(
-        padding: EdgeInsets.fromLTRB(1.6.em, 1.4.em, 1.6.em, 1.4.em),
+        padding: EdgeInsets.fromLTRB(2.4.em, 1.4.em, 2.4.em, 1.4.em),
         child: Row(
           children: [
             Expanded(
