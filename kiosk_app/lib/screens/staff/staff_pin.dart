@@ -45,7 +45,17 @@ class StaffPin extends StatelessWidget {
       SizedBox(height: KGap.l.em),
       PinDots(filled: flow.pinEntry.length),
       SizedBox(height: KGap.l.em),
-      if (flow.pinWrong) ...[OpsStrip(kx.L('الرقم غير صحيح', 'Wrong PIN'), kind: 'bad'), SizedBox(height: KGap.l.em)],
+      if (flow.pinLockLeft > 0) ...[
+        OpsStrip(
+          key: const ValueKey('pin-locked'),
+          kx.L('محاولات خاطئة كثيرة. حاول بعد ${kx.number(flow.pinLockLeft)} ث', 'Too many wrong PINs. Try again in ${flow.pinLockLeft} s'),
+          kind: 'bad',
+        ),
+        SizedBox(height: KGap.l.em),
+      ] else if (flow.pinWrong) ...[
+        OpsStrip(kx.L('الرقم غير صحيح', 'Wrong PIN'), kind: 'bad'),
+        SizedBox(height: KGap.l.em),
+      ],
     ];
     final cancel = SizedBox(
       width: double.infinity,

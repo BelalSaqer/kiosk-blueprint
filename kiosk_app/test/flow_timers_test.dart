@@ -283,6 +283,53 @@ void main() {
     });
   });
 
+  group('the staff PIN', () {
+    void enter(KioskFlow flow, String pin) {
+      for (final k in [...pin.split(''), '✓']) {
+        flow.pinKey(k);
+      }
+    }
+
+    testWidgets('5 wrong PINs lock the pad for 30 seconds, even the right PIN; each later wrong one doubles it', (tester) async {
+      final flow = await startFlow();
+      flow.openStaffPin();
+      for (var i = 0; i < 4; i++) {
+        enter(flow, '0000');
+      }
+      expect((flow.pinWrong, flow.pinLockLeft), (true, 0));
+      enter(flow, '0000');
+      expect(flow.pinLockLeft, 30);
+
+      // Locked: no key counts, the right PIN included, and leaving the screen keeps the lock.
+      enter(flow, flow.settings.pin);
+      expect((flow.screen, flow.pinEntry), (KScreen.staffPin, ''));
+      flow.closeStaff();
+      flow.openStaffPin();
+      await seconds(tester, 29);
+      expect(flow.pinLockLeft, 1);
+      enter(flow, flow.settings.pin);
+      expect(flow.screen, KScreen.staffPin);
+      await seconds(tester, 1);
+      expect(flow.pinLockLeft, 0);
+
+      // One more wrong PIN: 60 seconds.
+      enter(flow, '0000');
+      expect(flow.pinLockLeft, 60);
+      await seconds(tester, 60);
+
+      // The right PIN signs in and clears the count: 4 wrong ones then lock nothing.
+      enter(flow, flow.settings.pin);
+      expect(flow.screen, KScreen.staffMenu);
+      flow.closeStaff();
+      flow.openStaffPin();
+      for (var i = 0; i < 4; i++) {
+        enter(flow, '0000');
+      }
+      expect(flow.pinLockLeft, 0);
+      expect(logText(flow), contains('Staff PIN locked for 60 s after 6 wrong PINs'));
+    });
+  });
+
   group('the log', () {
     testWidgets('newest first, each line with its time', (tester) async {
       final flow = await startFlow();

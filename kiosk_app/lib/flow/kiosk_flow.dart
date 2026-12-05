@@ -152,6 +152,15 @@ class KioskFlow extends ChangeNotifier {
   String _pinEntry = '';
   bool get pinWrong => _pinWrong;
   bool _pinWrong = false;
+
+  /// After [pinTries] wrong PINs in a row the pad takes no keys for [pinLockSeconds], twice as long
+  /// for each wrong PIN after that (at most 32 times), until the right one: a 4-digit PIN can't be
+  /// guessed at the kiosk. Counted on the flow's clock, and kept when the PIN screen is left.
+  static const pinTries = 5;
+  static const pinLockSeconds = 30;
+  int get pinLockLeft => _pinLockLeft;
+  int _pinLockLeft = 0;
+  int _pinFails = 0;
   bool get statusViaGesture => _statusViaGesture;
   bool _statusViaGesture = false;
 
@@ -199,6 +208,10 @@ class KioskFlow extends ChangeNotifier {
     clock.value++;
     _idle.count();
     var changed = false;
+    if (_pinLockLeft > 0) {
+      _pinLockLeft--;
+      changed = true;
+    }
 
     // While "Still there?" shows, the other countdowns wait.
     if (_idle.warning) {
@@ -625,12 +638,14 @@ class KioskFlow extends ChangeNotifier {
   }
 
   void pinKey(String k) {
+    if (_pinLockLeft > 0) return;
     _pinWrong = false;
     if (k == '⌫') {
       if (_pinEntry.isNotEmpty) _pinEntry = _pinEntry.substring(0, _pinEntry.length - 1);
     } else if (k == '✓') {
       if (_pinEntry == settings.pin) {
         _pinEntry = '';
+        _pinFails = 0;
         _statusViaGesture = false;
         _note('Staff signed in');
         _go(KScreen.staffMenu);
@@ -638,6 +653,11 @@ class KioskFlow extends ChangeNotifier {
       }
       _pinWrong = true;
       _pinEntry = '';
+      _pinFails++;
+      if (_pinFails >= pinTries) {
+        _pinLockLeft = pinLockSeconds << (_pinFails - pinTries).clamp(0, 5);
+        _note('Staff PIN locked for $_pinLockLeft s after $_pinFails wrong PINs');
+      }
     } else if (_pinEntry.length < 8) {
       _pinEntry += k;
     }
