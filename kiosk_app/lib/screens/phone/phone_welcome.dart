@@ -112,6 +112,7 @@ class PhoneWelcome extends StatelessWidget {
             label: kx.L('للموظفين (تجريبي)', 'Staff (demo)'),
             color: p.textMuted,
             size: .42.em,
+            shrink: true,
             onTap: flow.openStaffPin,
           )
         : null;
@@ -149,14 +150,12 @@ class PhoneWelcome extends StatelessWidget {
       ),
     );
     // The language switch exactly in the middle (two equal sides);
-    // "Staff (demo)" alone in the start side, shrinking rather than crowding it.
+    // "Staff (demo)" alone in the start side, its words shrinking rather than crowding it (its touch area
+    // keeps the tap size: a FittedBox around the whole link would shrink that too).
     final footer = Row(
       children: [
         Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: staff == null ? null : FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: staff),
-          ),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: staff),
         ),
         ?langSwitch,
         const Expanded(child: SizedBox()),

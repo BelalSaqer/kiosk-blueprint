@@ -79,6 +79,9 @@ void main() {
           expect((centre - window.width / 2).abs(), lessThan(1.5), reason: 'switch centre $centre');
           final staff = tester.getRect(find.byKey(const ValueKey('staff-button')));
           expect(staff.overlaps(ar.expandToInclude(en)), isFalse);
+          // Its words may shrink to fit; its touch area never does (it was 46 px tall in Arabic at 360).
+          expect(staff.height, greaterThanOrEqualTo(48 - 1e-6), reason: 'staff link height ${staff.height}');
+          expect(staff.width, greaterThanOrEqualTo(48 - 1e-6));
           expect(tester.takeException(), isNull);
         });
       }

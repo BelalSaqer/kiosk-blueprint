@@ -101,29 +101,41 @@ Widget phonePriceChip(Kx kx, int amount, {required Color bg, required Color ink}
 
 /// A text link at least tap-sized.
 class PhoneLink extends StatelessWidget {
-  const PhoneLink({super.key, required this.label, required this.onTap, this.color, this.size, this.underline = false});
+  const PhoneLink({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.color,
+    this.size,
+    this.underline = false,
+    this.shrink = false,
+  });
   final String label;
   final VoidCallback? onTap;
   final Color? color;
   final double? size;
   final bool underline;
 
+  /// Whether the words shrink to the width they are given; the touch area keeps its tap size.
+  final bool shrink;
+
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final c = color ?? kx.p.primary;
     final style = pf(kx, size ?? .5.em, w: FontWeight.w700, c: c);
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: underline ? style.copyWith(decoration: TextDecoration.underline, decorationColor: c) : style,
+    );
     return Tap(
       onTap: onTap,
       child: tapBox(
         kTap(context),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: .3.em),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: underline ? style.copyWith(decoration: TextDecoration.underline, decorationColor: c) : style,
-          ),
+          child: shrink ? FittedBox(fit: BoxFit.scaleDown, child: text) : text,
         ),
       ),
     );
