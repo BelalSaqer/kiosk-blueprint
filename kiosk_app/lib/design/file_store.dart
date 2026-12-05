@@ -6,8 +6,9 @@ import 'package:path_provider/path_provider.dart';
 
 import 'design_source.dart' show LocalStore;
 
-/// Files in the app support folder.
+/// Files in the app support folder ([folder] in tests).
 class FileStore implements LocalStore {
+  FileStore({Directory? folder}) : _dir = folder;
   Directory? _dir;
 
   Future<Directory> _folder() async {
@@ -31,7 +32,8 @@ class FileStore implements LocalStore {
     final f = File('${(await _folder()).path}${Platform.pathSeparator}$name');
     final tmp = File('${f.path}.tmp');
     await tmp.writeAsString(content, flush: true);
-    if (await f.exists()) await f.delete();
+    // Over the old file in one step (on Windows too: Dart replaces an existing file). Deleting it first
+    // would leave no file at all if the app stopped in between.
     await tmp.rename(f.path);
   }
 }
