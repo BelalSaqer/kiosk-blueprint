@@ -508,8 +508,9 @@ The designer works from a 360 px phone to a desktop, and on the kiosk screen its
 | `two-pane` | 1024–1279, landscape | Two panes, preview 40 %, short step names, no zoom |
 | `desktop` | 1280+, landscape | Two panes, 41 / 59 |
 | `kiosk-size` | portrait, ≥ 1600 tall | The kiosk screen itself: bigger targets and type |
+| `phone-landscape` | landscape, 600–1023 wide, under 500 tall (a phone on its side: 740×360, 844×390, 932×430) | The preview beside the editor at the full height, the phone's bars and sheets |
 
-Helpers built from the same numbers: `one-column` (phone or stacked), `touch` (everything below desktop: 48 px targets), `not-phone` (popovers instead of sheets) and `stacked-narrow` (600–699, one-column field grids). Phone-only rules live in `_phone.scss`, loaded last so they win.
+Helpers built from the same numbers: `one-column` (phone or stacked), `touch` (everything below desktop: 48 px targets), `not-phone` (popovers instead of sheets), `stacked-narrow` (600–699, one-column field grids) and `phone-sheets` (phone or phone-landscape: a phone either way up). Phone-only rules live in `_phone.scss`, loaded after the tablet rules so they win; the rules a phone has either way up are in its `phone-sheets` blocks. `_phone-landscape.scss` is loaded last of all, because a phone on its side also matches `stacked`. `shared/kf-media.spec.ts` checks that `PHONE_QUERY` is the `phone` mixin, that `phone-sheets` is exactly `phone` or `phone-landscape`, and that the landscape partial is loaded last.
 
 **On a phone** the guided editor shows one pane at a time:
 
@@ -518,6 +519,14 @@ Helpers built from the same numbers: `one-column` (phone or stacked), `touch` (e
 - **After a change** on the Edit tab, a toast says "Change made · See it in Preview" for 4 s; its button opens the Preview tab.
 - **The preview** keeps the portrait kiosk, scaled to the height left. Its header has Screen ▾ (a sheet), EN / ع and "Preview a state" as an icon (a sheet).
 - **Previous / Next** stay at the bottom, 48 px tall; Next is the wider one.
+
+**On a phone on its side** (`phone-landscape`) both panes stay on screen, so there are no Edit · Preview tabs and no "See it in Preview" toast:
+
+- **The preview** takes the start column (36 %) at the full height under the app bar, so the kiosk is drawn several times taller than in the stacked layout's strip (at 844×390 about 228 px tall, where the strip left about 65). Its tools row keeps Screen ▾ (shortened with an ellipsis, never under 44 px; its popover opens towards the editor), EN / ع and "Preview a state"; there is no Enlarge.
+- **The end column** holds the stepper on one row (the step's name, the seven-part bar, Steps), the step's fields in one column, and Previous / Next at 44 px in a 56 px footer that hides while typing.
+- **The app bar** is one 48 px row of 44 px buttons; the mode switch and the tips lamp are in the Steps sheet, as on a phone.
+- **Sheets and dialogs** rise from the bottom, no wider than 560 px; the Check panel opens under the app bar and scrolls.
+- **All settings** puts the preview at the start and, at the end, the mode switch with "Page: … ▾" over the fields.
 
 All settings on a phone replaces its side list with the mode switch and a "Page: … ▾" button that lists the pages in a sheet. On the designs list the cards turn horizontal, and New design is a full-width button fixed at the bottom. Dialogs rise from the bottom at full width.
 
@@ -905,7 +914,7 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer (Vitest) | 563 in 21 files | `cd designer && npm test` |
+| Designer (Vitest) | 567 in 22 files | `cd designer && npm test` |
 | Designer layers | 73 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
 | Kiosk app (flutter_test) | 301 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
