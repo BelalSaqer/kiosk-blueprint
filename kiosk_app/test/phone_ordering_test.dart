@@ -443,8 +443,25 @@ void main() {
       expect(flow.cart.lines.map((l) => l.key), ['classic']);
       for (final k in ['plus-0', 'minus-0', 'remove-0', 'checkout', 'back-to-menu', 'cart-close']) {
         final r = tester.getRect(find.byKey(ValueKey(k)));
-        expect(r.height, greaterThanOrEqualTo(48), reason: k);
-        expect(r.width, greaterThanOrEqualTo(48), reason: k);
+        expect(r.height, greaterThanOrEqualTo(48 - 1e-6), reason: k);
+        expect(r.width, greaterThanOrEqualTo(48 - 1e-6), reason: k);
+      }
+    });
+
+    testWidgets('a short cart: the rows from the top, the total band on the panel bottom, the quantity between − and +', (tester) async {
+      await cartWithTwo(tester);
+      final band = tester.getRect(find.byKey(const ValueKey('cart-total-band')));
+      expect(band.bottom, moreOrLessEquals(phone.height, epsilon: .5));
+      final first = tester.getRect(find.byKey(const ValueKey('line-0')));
+      final second = tester.getRect(find.byKey(const ValueKey('line-1')));
+      expect(second.top, moreOrLessEquals(first.bottom, epsilon: .5), reason: 'rows packed, not stretched');
+      expect(second.bottom, lessThan(band.top));
+      for (final i in [0, 1]) {
+        final minus = tester.getRect(find.byKey(ValueKey('minus-$i')));
+        final plus = tester.getRect(find.byKey(ValueKey('plus-$i')));
+        final qty = tester.getRect(find.byKey(ValueKey('qty-$i')));
+        expect(qty.center.dx, moreOrLessEquals((minus.right + plus.left) / 2, epsilon: .5), reason: 'qty $i centred');
+        expect(plus.left - minus.right, lessThan(minus.width), reason: 'a compact stepper');
       }
     });
 

@@ -1,8 +1,9 @@
 // The phone's cart (the mockup's KCart): a band in the secondary colour with a
 // round chevron to close it, and a white panel: "My order", how many items, a
-// row per line (art, name, category, Remove, − qty +, price), the total with
-// "VAT included", "Continue to payment" with the amount, and "Back to menu".
-// No coupon scan on a guest's phone.
+// row per line (art, name, category, Remove, − qty +, price), and on a band
+// attached to the panel's bottom the total with "VAT included", "Continue to
+// payment" with the amount, and "Back to menu". A short cart leaves its room
+// between the last row and that band. No coupon scan on a guest's phone.
 
 import 'package:flutter/widgets.dart';
 
@@ -45,7 +46,8 @@ class PhoneCart extends StatelessWidget {
             ),
             Expanded(
               child: Container(
-                padding: EdgeInsets.fromLTRB(.7.em, .8.em, .7.em, .8.em),
+                padding: EdgeInsets.only(top: .8.em),
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: p.background,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
@@ -53,66 +55,108 @@ class PhoneCart extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      kx.L('طلبي', 'My order'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
-                    ),
-                    SizedBox(height: .2.em),
-                    Text((kx.isCafe ? phoneDrinks : phoneItems)(kx, cart.count), style: pf(kx, .45.em, c: p.textMuted)),
-                    SizedBox(height: .2.em),
-                    Expanded(
-                      child: ListView.builder(
-                        key: const ValueKey('cart-lines'),
-                        padding: EdgeInsets.zero,
-                        itemCount: cart.lines.length,
-                        itemBuilder: (context, i) => _Line(flow: flow, index: i),
-                      ),
-                    ),
-                    SizedBox(height: .4.em),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              kx.L('الإجمالي', 'Total'),
-                              style: pf(kx, .55.em, w: FontWeight.w700, c: p.text),
-                            ),
-                            Text(kx.L('شامل الضريبة', 'VAT included'), style: pf(kx, .4.em, c: p.textMuted)),
-                          ],
-                        ),
-                        SizedBox(width: .5.em),
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: phonePrice(kx, cart.total, 1.4.em, c: p.text, w: FontWeight.w900),
-                            ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: .7.em),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            kx.L('طلبي', 'My order'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
                           ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: .6.em),
-                    _Checkout(flow: flow),
-                    Center(
-                      child: PhoneLink(
-                        key: const ValueKey('back-to-menu'),
-                        label: kx.t('userScreens.cart.backToMenu'),
-                        color: p.text,
-                        size: .42.em,
-                        onTap: flow.backToMenu,
+                          SizedBox(height: .2.em),
+                          Text((kx.isCafe ? phoneDrinks : phoneItems)(kx, cart.count), style: pf(kx, .45.em, c: p.textMuted)),
+                        ],
                       ),
                     ),
+                    SizedBox(height: .2.em),
+                    // As tall as its rows, from the top; a long cart scrolls here.
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ListView.builder(
+                          key: const ValueKey('cart-lines'),
+                          shrinkWrap: true,
+                          padding: EdgeInsets.symmetric(horizontal: .7.em),
+                          itemCount: cart.lines.length,
+                          itemBuilder: (context, i) => _Line(flow: flow, index: i),
+                        ),
+                      ),
+                    ),
+                    _TotalBand(flow: flow),
                   ],
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The panel's foot, on the surface colour: the total, the checkout and "Back to menu".
+class _TotalBand extends StatelessWidget {
+  const _TotalBand({required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final cart = flow.cart;
+    return Container(
+      key: const ValueKey('cart-total-band'),
+      padding: EdgeInsets.fromLTRB(.7.em, .55.em, .7.em, .5.em),
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(
+          top: BorderSide(width: .04.em, color: p.border),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    kx.L('الإجمالي', 'Total'),
+                    style: pf(kx, .55.em, w: FontWeight.w700, c: p.text),
+                  ),
+                  Text(kx.L('شامل الضريبة', 'VAT included'), style: pf(kx, .4.em, c: p.textMuted)),
+                ],
+              ),
+              SizedBox(width: .5.em),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: phonePrice(kx, cart.total, 1.4.em, c: p.text, w: FontWeight.w900),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: .5.em),
+          _Checkout(flow: flow),
+          Center(
+            child: PhoneLink(
+              key: const ValueKey('back-to-menu'),
+              label: kx.t('userScreens.cart.backToMenu'),
+              color: p.text,
+              size: .42.em,
+              onTap: flow.backToMenu,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -157,8 +201,9 @@ class _Checkout extends StatelessWidget {
   }
 }
 
-/// A line: the art, its name and category with "Remove", the stepper and,
-/// under it, the line's price.
+/// A line, read as one unit: the art, its name and category with "Remove",
+/// all from the top; at the end the compact stepper (the quantity centred
+/// between − and +) and, end-aligned under it, the line's price.
 class _Line extends StatelessWidget {
   const _Line({required this.flow, required this.index});
   final KioskFlow flow;
@@ -190,6 +235,7 @@ class _Line extends StatelessWidget {
         ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: 1.9.em,
@@ -260,22 +306,24 @@ class _Line extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   step(PhoneIcons.minus, false, () => flow.changeQty(index, -1), 'minus-$index'),
-                  SizedBox(width: .3.em),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(minWidth: 1.em * .55),
+                  SizedBox(
+                    width: 1.1.em,
                     child: Text(
                       kx.number(l.qty),
                       key: ValueKey('qty-$index'),
                       textAlign: TextAlign.center,
+                      maxLines: 1,
                       style: pf(kx, .55.em, w: FontWeight.w800, c: p.text, font: KFont.latin),
                     ),
                   ),
-                  SizedBox(width: .3.em),
                   step(PhoneIcons.plus, true, () => flow.changeQty(index, 1), 'plus-$index'),
                 ],
               ),
-              SizedBox(height: .15.em),
-              phonePrice(kx, l.total, .55.em, c: p.text),
+              SizedBox(height: .25.em),
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: .1.em),
+                child: phonePrice(kx, l.total, .55.em, c: p.text),
+              ),
             ],
           ),
         ],
