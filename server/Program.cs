@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json.Nodes;
 using KioskDesigner.Server;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
 
 // The kiosk designer's server: it saves designs and their media, serves the
 // designer (wwwroot) and gives each design to kiosks as one file. Nothing
@@ -11,7 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 if (string.IsNullOrEmpty(builder.Configuration["urls"]) && string.IsNullOrEmpty(builder.Configuration["ASPNETCORE_URLS"]))
     builder.WebHost.UseUrls("http://localhost:5100");
 
+// A media upload or a design file with its media may be large; a design's settings never are, so the
+// JSON calls that carry only settings get a small limit of their own (a 200 MB JSON body would be
+// parsed into memory whole).
 const long MaxUpload = 200L * 1024 * 1024;
+const long MaxSettingsJson = 4L * 1024 * 1024;
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = MaxUpload);
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = MaxUpload);
 
@@ -93,15 +98,21 @@ app.Use(async (ctx, next) =>
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseRouting();
+app.UseEndpointSizeLimits();
 
 var api = app.MapGroup("/api");
 
 api.MapGet("/designs", () => store.RowsAsync());
-api.MapPost("/designs", async (CreateInput i) => new { id = await store.CreateAsync(i.Name, i.Description, i.BasePreset, i.Draft) });
+api.MapPost("/designs", async (CreateInput i) => new { id = await store.CreateAsync(i.Name, i.Description, i.BasePreset, i.Draft) })
+    .WithMetadata(new RequestSizeLimitAttribute(MaxSettingsJson));
 api.MapGet("/designs/{id:guid}", (Guid id) => store.GetAsync(id));
-api.MapPut("/designs/{id:guid}", async (Guid id, SaveInput i) => new { updatedAtUtc = await store.SaveAsync(id, i.Draft) });
-api.MapPost("/designs/{id:guid}/rename", async (Guid id, RenameInput i) => { await store.RenameAsync(id, i.Name, i.Description); return Results.NoContent(); });
-api.MapPost("/designs/{id:guid}/duplicate", async (Guid id, RenameInput i) => new { id = await store.DuplicateAsync(id, i.Name) });
+api.MapPut("/designs/{id:guid}", async (Guid id, SaveInput i) => new { updatedAtUtc = await store.SaveAsync(id, i.Draft) })
+    .WithMetadata(new RequestSizeLimitAttribute(MaxSettingsJson));
+api.MapPost("/designs/{id:guid}/rename", async (Guid id, RenameInput i) => { await store.RenameAsync(id, i.Name, i.Description); return Results.NoContent(); })
+    .WithMetadata(new RequestSizeLimitAttribute(MaxSettingsJson));
+api.MapPost("/designs/{id:guid}/duplicate", async (Guid id, RenameInput i) => new { id = await store.DuplicateAsync(id, i.Name) })
+    .WithMetadata(new RequestSizeLimitAttribute(MaxSettingsJson));
 api.MapDelete("/designs/{id:guid}", async (Guid id) => { await store.DeleteAsync(id); return Results.NoContent(); });
 
 // One file per design, for kiosks and for keeping a copy.

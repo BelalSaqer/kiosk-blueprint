@@ -118,6 +118,20 @@ public sealed class WriteRuleTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task A_settings_call_over_4_MB_is_refused_but_a_design_file_of_that_size_is_not()
+    {
+        var big = new string('a', 5 * 1024 * 1024);
+        var save = await client.SendAsync(Request(HttpMethod.Post, "/api/designs",
+            JsonContent.Create(new { name = "Big", basePreset = "neutral", draft = new { note = big } })), Ct);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, save.StatusCode);
+        Assert.Equal("The request was too large or not readable.", await Error(save));
+        // The same size as a design file (which carries media) reaches the store, which judges its content.
+        var import = await client.SendAsync(Request(HttpMethod.Post, "/api/designs/file",
+            JsonContent.Create(new { format = "kiosk-design", note = big })), Ct);
+        Assert.NotEqual(HttpStatusCode.RequestEntityTooLarge, import.StatusCode);
+    }
+
     private static HttpRequestMessage Retarget(HttpRequestMessage r, string host)
     {
         r.RequestUri = new Uri($"http://{host}{r.RequestUri!.PathAndQuery}");
