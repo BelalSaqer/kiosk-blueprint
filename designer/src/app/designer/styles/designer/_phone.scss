@@ -1,4 +1,5 @@
-// Phones (0–599): the Edit · Preview tabs, the compact stepper, the bottom sheets.
+// Phones (0–599): the Edit · Preview tabs, the compact stepper, the bottom sheets. The bars, the
+// stepper, the sheets and dialogs are shared with a phone on its side (phone-sheets; _phone-landscape).
 // Loaded last, after the tablet rules, so its rules win over the shared one-column ones.
 
 @use 'breakpoints' as *;
@@ -19,6 +20,39 @@
       }
     }
 
+    // Edit · Preview: a two-part switch under the stepper.
+    .kg-ptabs {
+      grid-area: tabs;
+      display: flex;
+      gap: var(--sp-1);
+      margin: var(--sp-2) var(--sp-4);
+      padding: 3px;
+      border-radius: var(--ui-radius-field);
+      background: var(--ui-neutral-soft);
+      > button {
+        flex: 1;
+        min-height: 44px;
+        border: 0;
+        border-radius: var(--ui-radius-field);
+        background: transparent;
+        color: var(--ui-muted);
+        font: inherit;
+        font-size: var(--ui-fs-small);
+        font-weight: var(--ui-fw-semibold);
+        cursor: pointer;
+      }
+      > button[aria-selected='true'] {
+        background: var(--ui-surface);
+        color: var(--ui-text);
+        box-shadow: var(--ui-shadow);
+      }
+    }
+  }
+}
+
+// A phone either way up: the app bar, the stepper and its sheet, the preview's tools, the footer.
+@include phone-sheets {
+  .ui-root {
     // The app bar: back, the name and save state, Check, Save, ⋯ (the mode switch and tips move to the steps sheet).
     .kg-head {
       gap: var(--sp-2);
@@ -218,34 +252,6 @@
       }
     }
 
-    // Edit · Preview: a two-part switch under the stepper.
-    .kg-ptabs {
-      grid-area: tabs;
-      display: flex;
-      gap: var(--sp-1);
-      margin: var(--sp-2) var(--sp-4);
-      padding: 3px;
-      border-radius: var(--ui-radius-field);
-      background: var(--ui-neutral-soft);
-      > button {
-        flex: 1;
-        min-height: 44px;
-        border: 0;
-        border-radius: var(--ui-radius-field);
-        background: transparent;
-        color: var(--ui-muted);
-        font: inherit;
-        font-size: var(--ui-fs-small);
-        font-weight: var(--ui-fw-semibold);
-        cursor: pointer;
-      }
-      > button[aria-selected='true'] {
-        background: var(--ui-surface);
-        color: var(--ui-text);
-        box-shadow: var(--ui-shadow);
-      }
-    }
-
     // The preview tab: the screen picker, the language and the state on one row; the kiosk fills the rest.
     .kg-shell:not(.kg-all) .kg-preview,
     .kg-shell:not(.kg-all) .kg-preview.kg-dev-col {
@@ -328,7 +334,11 @@
       order: -1;
       flex: 0 0 100%;
     }
+  }
+}
 
+@include phone {
+  .ui-root {
     // "Change made · See it in Preview": above the footer, the whole width.
     .kf-toast {
       bottom: 76px;
@@ -470,8 +480,12 @@
       inset-block-start: 50%;
       transform: translateY(-50%);
     }
+  }
+}
 
-    // Dialogs (New design, Rename, Duplicate): a full-width sheet from the bottom.
+// Dialogs (New design, Rename, Duplicate): a full-width sheet from the bottom, on a phone either way up.
+@include phone-sheets {
+  .ui-root {
     .ui-modal-backdrop {
       align-items: flex-end;
       padding: 0;
@@ -497,6 +511,11 @@
       grid-template-rows: auto auto auto auto minmax(0, 1fr);
       grid-template-areas: 'head' 'side' 'alert' 'preview' 'body';
     }
+  }
+}
+// The Page ▾ bar and its sheet, on a phone either way up.
+@include phone-sheets {
+  .ui-root {
     .kg-allside {
       display: none;
     }
@@ -545,11 +564,19 @@
         display: none;
       }
     }
+  }
+}
+@include phone {
+  .ui-root {
     .kg-all .kg-preview {
       height: min(320px, 38vh);
       border-inline-start: 0;
       border-block-end: 1px solid var(--ui-line-soft);
     }
+  }
+}
+@include phone-sheets {
+  .ui-root {
     .kg-all .kg-body {
       padding: var(--sp-4);
       > h2 {

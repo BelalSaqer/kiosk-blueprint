@@ -101,7 +101,7 @@
     color: var(--ui-link);
     font-weight: var(--ui-fw-semibold);
   }
-  @include phone {
+  @include phone-sheets {
     .kg-check-panel {
       position: fixed;
       top: 72px;

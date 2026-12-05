@@ -17,6 +17,7 @@ A guided web designer for a restaurant's self-order kiosk, a small server that k
 ## Features
 
 - Seven-step guided editor, plus an "All settings" view for every setting in the catalog
+- The designer works on a phone (upright or on its side, the preview beside the editor), a tablet, a desktop and the kiosk screen itself
 - Live kiosk preview in Arabic (right to left) and English, with a play mode for placing a test order
 - Four-colour palette: brand, dark, background and accent; every other shade is worked out from them
 - Contrast checks (WCAG) with a one-tap fix, and a validator that lists what still needs attention
@@ -124,7 +125,7 @@ python -m http.server 8080 --directory build/web   # or any static file server; 
 
 | Suite | Tests | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
+| Designer (Vitest) | 567 in 22 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
 | Kiosk app (flutter_test) | 301 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
