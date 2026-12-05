@@ -14,4 +14,9 @@
     <None Remove="App_Data\**" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The tests reach DesignStore's test-only hooks (AfterPruneScan, BeforeFileRead, AfterChangeRead). -->
+    <InternalsVisibleTo Include="KioskDesigner.Server.Tests" />
+  </ItemGroup>
+
 </Project>
