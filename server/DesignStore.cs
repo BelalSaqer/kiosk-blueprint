@@ -283,7 +283,7 @@ public class DesignStore
     {
         contentType = CheckMedia(contentType, bytes);
         MediaTypes.TryGet(contentType, out var t);
-        var info = new MediaInfo(id, $"media/{id:N}", Path.GetFileName(fileName).Trim() is { Length: > 0 } n ? n[..Math.Min(n.Length, 200)] : "file",
+        var info = new MediaInfo(id, $"media/{id:N}", Path.GetFileName(fileName).Trim() is { Length: > 0 } n ? Cut(n, 200) : "file",
             contentType, bytes.Length, t.Kind, Positive(width), Positive(height), duration is > 0 and < 86400 ? duration : null);
         await gate.WaitAsync();
         try
@@ -400,10 +400,13 @@ public class DesignStore
     {
         var n = (name ?? "").Trim();
         if (n.Length == 0) throw new StoreException("The name is required.");
-        return n.Length > 120 ? n[..120] : n;
+        return Cut(n, 120);
     }
 
-    private static string? CleanDescription(string? d) => string.IsNullOrWhiteSpace(d) ? null : d.Trim() is var t && t.Length > 1000 ? t[..1000] : d.Trim();
+    private static string? CleanDescription(string? d) => string.IsNullOrWhiteSpace(d) ? null : Cut(d.Trim(), 1000);
+
+    /// <summary>At most <paramref name="max"/> UTF-16 units, never half of a pair (an emoji cut in two is not text).</summary>
+    private static string Cut(string s, int max) => s.Length <= max ? s : s[..(char.IsHighSurrogate(s[max - 1]) ? max - 1 : max)];
     private static string CleanPreset(string? p) => Presets.Contains(p) ? p! : "neutral";
     private static int? Positive(int? v) => v is > 0 and < 100_000 ? v : null;
 }
