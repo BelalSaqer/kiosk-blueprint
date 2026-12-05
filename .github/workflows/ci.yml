@@ -72,8 +72,9 @@ jobs:
       - run: flutter analyze
       # The golden images are run locally: pixels differ between platforms (README, Contributing).
       - run: flutter test --exclude-tags golden
-      # The web demo must keep building. No service worker: a browser would keep an old build.
-      - run: flutter build web --release --pwa-strategy=none --no-wasm-dry-run
+      # The web demo must keep building. No service worker (web/flutter_bootstrap.js loads the app
+      # without one): a browser would keep an old build. --pwa-strategy is gone from Flutter 3.50.
+      - run: flutter build web --release --no-wasm-dry-run
 
   server:
     name: Server (ASP.NET Core)
