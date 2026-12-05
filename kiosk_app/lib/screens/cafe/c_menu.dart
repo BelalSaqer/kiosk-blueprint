@@ -340,24 +340,6 @@ class _Head extends StatelessWidget {
         tool(kx.b('kioskBehavior.tapSound') && flow.soundOn ? '🔊' : '🔇', onTap: kx.b('kioskBehavior.tapSound') ? flow.toggleSound : null),
       ],
     );
-    if (f.compact) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(.6.em, .45.em, .6.em, 0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Flexible(child: startOver),
-                const Spacer(),
-                tools,
-              ],
-            ),
-            SizedBox(height: .45.em),
-            brand,
-          ],
-        ),
-      );
-    }
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 1.1.em),
       child: Row(
@@ -503,8 +485,6 @@ class CCartBar extends StatelessWidget {
     final bagFs = .9.em;
     final countFs = .45 * bagFs;
     final empty = flow.cart.isEmpty;
-    // On a phone the sum gives way (it shrinks) rather than overflow.
-    final compact = KFrameScope.of(context).compact;
     final sum = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -518,7 +498,7 @@ class CCartBar extends StatelessWidget {
       ],
     );
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: compact ? .6.em : 1.1.em),
+      padding: EdgeInsets.symmetric(horizontal: 1.1.em),
       decoration: BoxDecoration(
         gradient: cssLinear(160, [p.primary, p.secondary]),
         borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(1.4.em)),
@@ -554,17 +534,8 @@ class CCartBar extends StatelessWidget {
               ],
             ),
           ),
-          if (compact)
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FittedBox(fit: BoxFit.scaleDown, child: sum),
-              ),
-            )
-          else ...[
-            const Spacer(),
-            sum,
-          ],
+          const Spacer(),
+          sum,
           SizedBox(width: .6.em),
           Opacity(
             opacity: empty ? .5 : 1,
@@ -573,7 +544,7 @@ class CCartBar extends StatelessWidget {
               onTap: empty ? null : flow.openCart,
               child: Container(
                 height: 2.6.em,
-                padding: EdgeInsets.symmetric(horizontal: compact ? .7.em : 1.2.em),
+                padding: EdgeInsets.symmetric(horizontal: 1.2.em),
                 decoration: BoxDecoration(
                   gradient: down(_white, p.background),
                   borderRadius: BorderRadius.circular(1.3.em),
