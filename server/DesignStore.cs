@@ -243,6 +243,8 @@ public class DesignStore
     {
         if (file is null || Str(file["format"]) != "kiosk-design" || file["config"] is not JsonObject config)
             throw new StoreException("This file is not a kiosk design.");
+        // Every file is decoded and checked before any is written: a refused file leaves nothing behind.
+        var files = new List<(Guid Id, string Name, string Type, byte[] Bytes)>();
         if (file["media"] is JsonObject media)
             foreach (var (key, value) in media)
             {
@@ -251,9 +253,10 @@ public class DesignStore
                 if (!data.StartsWith("data:") || comma < 0 || !data[..comma].EndsWith(";base64")) continue;
                 byte[] bytes;
                 try { bytes = Convert.FromBase64String(data[(comma + 1)..]); } catch (FormatException) { continue; }
-                var type = data[5..data.IndexOf(';')];
-                await PutMediaAsync(mid, Str(m["fileName"]) ?? "file", type, bytes, null, null, null);
+                var type = CheckMedia(data[5..data.IndexOf(';')], bytes);
+                files.Add((mid, Str(m["fileName"]) ?? "file", type, bytes));
             }
+        foreach (var f in files) await PutMediaAsync(f.Id, f.Name, f.Type, f.Bytes, null, null, null);
         return await CreateAsync(Str(file["name"]), Str(file["description"]), Str(file["basePreset"]), (JsonObject)config.DeepClone());
     }
 
@@ -278,10 +281,8 @@ public class DesignStore
 
     private async Task<MediaInfo> PutMediaAsync(Guid id, string fileName, string contentType, byte[] bytes, int? width, int? height, double? duration)
     {
-        contentType = contentType.Split(';')[0].Trim().ToLowerInvariant();
-        if (!MediaTypes.TryGet(contentType, out var t)) throw new StoreException("Choose a PNG, JPEG, WebP or GIF picture, or an MP4, MOV, M4V, WebM, MKV or AVI video.");
-        if (!t.Looks(bytes)) throw new StoreException("The file is not what its type says.");
-        if (bytes.Length > maxMediaBytes) throw new StoreException($"The file is over {maxMediaBytes / 1024 / 1024} MB.");
+        contentType = CheckMedia(contentType, bytes);
+        MediaTypes.TryGet(contentType, out var t);
         var info = new MediaInfo(id, $"media/{id:N}", Path.GetFileName(fileName).Trim() is { Length: > 0 } n ? n[..Math.Min(n.Length, 200)] : "file",
             contentType, bytes.Length, t.Kind, Positive(width), Positive(height), duration is > 0 and < 86400 ? duration : null);
         await gate.WaitAsync();
@@ -296,6 +297,16 @@ public class DesignStore
         }
         finally { gate.Release(); }
         return info;
+    }
+
+    /// <summary>The file's type, normalised, once its type is allowed, its bytes match it and it is not too large; else a refusal.</summary>
+    private string CheckMedia(string contentType, byte[] bytes)
+    {
+        contentType = contentType.Split(';')[0].Trim().ToLowerInvariant();
+        if (!MediaTypes.TryGet(contentType, out var t)) throw new StoreException("Choose a PNG, JPEG, WebP or GIF picture, or an MP4, MOV, M4V, WebM, MKV or AVI video.");
+        if (!t.Looks(bytes)) throw new StoreException("The file is not what its type says.");
+        if (bytes.Length > maxMediaBytes) throw new StoreException($"The file is over {maxMediaBytes / 1024 / 1024} MB.");
+        return contentType;
     }
 
     /// <summary>

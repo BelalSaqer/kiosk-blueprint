@@ -179,6 +179,27 @@ public sealed class ImportTests : IDisposable
     }
 
     [Fact]
+    public async Task A_refused_file_leaves_none_of_its_media_behind()
+    {
+        var good = Guid.NewGuid();
+        var file = new JsonObject
+        {
+            ["format"] = "kiosk-design",
+            ["name"] = "N",
+            ["config"] = new JsonObject(),
+            ["media"] = new JsonObject
+            {
+                [good.ToString()] = new JsonObject { ["data"] = DataUrl("image/png", Bytes.Png()) },
+                [LogoId.ToString()] = new JsonObject { ["data"] = DataUrl("image/svg+xml", Encoding.UTF8.GetBytes("<svg/>")) },
+            },
+        }.ToJsonString();
+        var r = await Import(file);
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{good}", Ct)).StatusCode);
+        Assert.Empty(Directory.Exists(Path.Combine(server.DataPath, "media")) ? Directory.GetFiles(Path.Combine(server.DataPath, "media")) : []);
+    }
+
+    [Fact]
     public async Task A_picture_inside_the_file_that_is_not_what_its_type_says_refuses_the_file()
     {
         var r = await Import(FileWithMedia(new JsonObject { ["data"] = DataUrl("image/png", Bytes.Jpeg()) }));
