@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Lang, errorText } from '../../state/lang';
@@ -162,6 +162,11 @@ export class KfDesignsPage implements OnInit {
     } catch {
       /* private mode */
     }
+  }
+
+  /** Escape closes the open dialog, as ✕ and Cancel do (not while it is saving). */
+  @HostListener('document:keydown.escape') escape() {
+    if (this.dialog() && !this.busy()) this.dialog.set(null);
   }
 
   number(n: number) {
