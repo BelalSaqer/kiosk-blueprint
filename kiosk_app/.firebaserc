@@ -5,7 +5,9 @@
   "targets": {
     "kiosk-blueprint-demo": {
       "hosting": {
-        "kiosk": ["kiosk-blueprint-kiosk"]
+        "kiosk": [
+          "kiosk-blueprint-kiosk"
+        ]
       }
     }
   },
