@@ -182,7 +182,7 @@ Widget _payNow(Kx kx, KioskFlow flow, {double? height}) {
 
 /// The café payment page outside the portrait kiosk.
 ///
-/// - compact and medium: the amount, the method and the demo note in one column
+/// - medium (a phone has PhonePayment): the amount, the method and the demo note in one column
 ///   that scrolls, and Pay now pinned at the bottom.
 /// - wide: the amount card at the start; the method, the note and Pay now at the end.
 class _CPaymentFlex extends StatelessWidget {
@@ -321,9 +321,7 @@ class _CPaymentFlex extends StatelessWidget {
           left: 0,
           right: 0,
           child: Container(
-            padding: f.wide
-                ? EdgeInsets.fromLTRB(1.6.em, 1.2.em, 1.6.em, 1.em)
-                : EdgeInsets.fromLTRB(f.compact ? .7.em : 1.1.em, 1.em, f.compact ? .7.em : 1.1.em, .8.em),
+            padding: f.wide ? EdgeInsets.fromLTRB(1.6.em, 1.2.em, 1.6.em, 1.em) : EdgeInsets.fromLTRB(1.1.em, 1.em, 1.1.em, .8.em),
             decoration: BoxDecoration(
               gradient: down(cmix(_white, .7, p.background), p.surface),
               borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em)),
