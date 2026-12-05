@@ -219,12 +219,12 @@ function checkAssets(p: KfProperty, v: KfJson, c: Check) {
     );
   if (p.required && !items.length) c.err(p.path, 'required', `${p.label.en} is required.`, `${p.label.ar} مطلوب.`);
   items.forEach((item, i) =>
-    checkAssetItem(p, rule, item, p.type === 'asset' ? p.path : `${p.path}.${i}`, fileRef(p, p.type === 'asset' ? null : i), c),
+    checkAssetItem(rule, item, p.type === 'asset' ? p.path : `${p.path}.${i}`, fileRef(p, p.type === 'asset' ? null : i), c),
   );
 }
 
 /** One file: uploaded and known, then its kind and size, then (when it has a size in pixels) its shape. A video plays to its end, so its length isn't limited. */
-function checkAssetItem(p: KfProperty, rule: AssetRule, item: KfJson, path: string, f: FileRef, c: Check) {
+function checkAssetItem(rule: AssetRule, item: KfJson, path: string, f: FileRef, c: Check) {
   const id =
     item && typeof item === 'object' && !Array.isArray(item) && typeof item['mediaId'] === 'string' ? item['mediaId'].toLowerCase() : null;
   if (!id) {
@@ -258,13 +258,13 @@ function checkAssetItem(p: KfProperty, rule: AssetRule, item: KfJson, path: stri
     } else c.err(path, 'format', `${f.en} is not a picture or video the kiosk can show.`, `${f.ar} ليس صورة أو فيديو يعرضه الكشك.`);
     return;
   }
-  checkAssetShape(p, rule, m.width, m.height, path, f, c);
+  checkAssetShape(rule, m.width, m.height, path, f, c);
 }
 
 const lowerFirst = (s: string): string => (s.startsWith('File ') ? 'file ' + s.slice(5) : s);
 
 /** A file's size in pixels: not too small, not needlessly big, the right orientation, and the screen's proportions. */
-function checkAssetShape(p: KfProperty, rule: AssetRule, w: number, h: number, path: string, f: FileRef, c: Check) {
+function checkAssetShape(rule: AssetRule, w: number, h: number, path: string, f: FileRef, c: Check) {
   if ((rule.minWidth !== undefined && w < rule.minWidth) || (rule.minHeight !== undefined && h < rule.minHeight))
     c.err(
       path,
