@@ -182,93 +182,98 @@ class PhoneCafeCustomise extends StatelessWidget {
       ),
     ];
 
-    return ColoredBox(
-      color: p.background,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: landscape ? .25.em : .6.em),
-            child: Row(
-              children: [
-                round('customise-back', PhoneIcons.back, flow.customiseBack),
-                Expanded(
-                  child: Text(
-                    fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, c.steps.length, arabic: !kx.isEnglish),
-                    key: const ValueKey('customise-step'),
-                    textAlign: TextAlign.center,
-                    style: pf(kx, .45.em, c: p.textMuted),
-                  ),
-                ),
-                round('customise-close', PhoneIcons.close, flow.customiseClose),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: .8.em),
-            child: Row(
-              children: [
-                for (var i = 0; i < c.steps.length; i++) ...[
-                  if (i > 0) SizedBox(width: .2.em),
+    // The steps come in over the menu (250 ms): until then they take no taps, so a
+    // quick second tap on the drink's + can't pick a choice.
+    return PhoneTapGuard(
+      duration: const Duration(milliseconds: 250),
+      child: ColoredBox(
+        color: p.background,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: landscape ? .25.em : .6.em),
+              child: Row(
+                children: [
+                  round('customise-back', PhoneIcons.back, flow.customiseBack),
                   Expanded(
-                    child: Container(
-                      height: .14.em,
-                      decoration: BoxDecoration(color: i <= c.step ? p.primary : p.border, borderRadius: BorderRadius.circular(1.em)),
+                    child: Text(
+                      fillStep(kx.t('userScreens.customise.stepOf'), c.step + 1, c.steps.length, arabic: !kx.isEnglish),
+                      key: const ValueKey('customise-step'),
+                      textAlign: TextAlign.center,
+                      style: pf(kx, .45.em, c: p.textMuted),
                     ),
                   ),
+                  round('customise-close', PhoneIcons.close, flow.customiseClose),
                 ],
-              ],
+              ),
             ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: landscape ? EdgeInsets.fromLTRB(.8.em, .4.em, .8.em, .4.em) : EdgeInsets.fromLTRB(.8.em, .7.em, .8.em, .7.em),
-              child: landscape
-                  // Sideways: the drink and the step's title on the start side; the
-                  // choices scroll on the end side above the total and "Continue".
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(
-                          width: 11.em,
-                          child: SingleChildScrollView(
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: .8.em),
+              child: Row(
+                children: [
+                  for (var i = 0; i < c.steps.length; i++) ...[
+                    if (i > 0) SizedBox(width: .2.em),
+                    Expanded(
+                      child: Container(
+                        height: .14.em,
+                        decoration: BoxDecoration(color: i <= c.step ? p.primary : p.border, borderRadius: BorderRadius.circular(1.em)),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: landscape ? EdgeInsets.fromLTRB(.8.em, .4.em, .8.em, .4.em) : EdgeInsets.fromLTRB(.8.em, .7.em, .8.em, .7.em),
+                child: landscape
+                    // Sideways: the drink and the step's title on the start side; the
+                    // choices scroll on the end side above the total and "Continue".
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: 11.em,
+                            child: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  drinkRow,
+                                  SizedBox(height: .5.em),
+                                  heading,
+                                ],
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: .8.em),
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                drinkRow,
-                                SizedBox(height: .5.em),
-                                heading,
+                                Expanded(child: list),
+                                SizedBox(height: .3.em),
+                                ...foot,
                               ],
                             ),
                           ),
-                        ),
-                        SizedBox(width: .8.em),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(child: list),
-                              SizedBox(height: .3.em),
-                              ...foot,
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        drinkRow,
-                        SizedBox(height: .8.em),
-                        heading,
-                        SizedBox(height: .5.em),
-                        Expanded(child: list),
-                        ...foot,
-                      ],
-                    ),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          drinkRow,
+                          SizedBox(height: .8.em),
+                          heading,
+                          SizedBox(height: .5.em),
+                          Expanded(child: list),
+                          ...foot,
+                        ],
+                      ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

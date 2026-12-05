@@ -4,6 +4,7 @@
 // from its faces; every tappable is at least kTap (48 real px).
 // Long because it is the phone's shared kit: buttons, links, sheets, the cart bars and the header pills.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -177,9 +178,40 @@ class KcalChip extends StatelessWidget {
   }
 }
 
-/// A sheet coming up from the bottom (220 ms). Until it is fully open it takes
-/// no taps, so a quick second tap on what opened it (a + on the menu) can't
-/// land on the sheet.
+/// Takes no taps for [duration] after it first appears: what just opened (a
+/// sheet, the drink steps) can't catch a quick second tap meant for what
+/// opened it (a + on the menu). It draws nothing of its own.
+class PhoneTapGuard extends StatefulWidget {
+  const PhoneTapGuard({super.key, this.duration = PhoneSheetEntrance.duration, required this.child});
+  final Duration duration;
+  final Widget child;
+
+  @override
+  State<PhoneTapGuard> createState() => _PhoneTapGuardState();
+}
+
+class _PhoneTapGuardState extends State<PhoneTapGuard> {
+  late final Timer _open;
+
+  @override
+  void initState() {
+    super.initState();
+    _open = Timer(widget.duration, () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _open.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AbsorbPointer(absorbing: _open.isActive, child: widget.child);
+}
+
+/// A sheet coming up from the bottom (220 ms), behind a [PhoneTapGuard] for as long.
 class PhoneSheetEntrance extends StatefulWidget {
   const PhoneSheetEntrance({super.key, required this.child});
   final Widget child;
@@ -192,11 +224,7 @@ class PhoneSheetEntrance extends StatefulWidget {
 }
 
 class _PhoneSheetEntranceState extends State<PhoneSheetEntrance> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: PhoneSheetEntrance.duration)
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) setState(() {});
-    })
-    ..forward();
+  late final AnimationController _c = AnimationController(vsync: this, duration: PhoneSheetEntrance.duration)..forward();
   late final Animation<Offset> _slide = Tween(
     begin: const Offset(0, 1),
     end: Offset.zero,
@@ -209,8 +237,7 @@ class _PhoneSheetEntranceState extends State<PhoneSheetEntrance> with SingleTick
   }
 
   @override
-  Widget build(BuildContext context) => AbsorbPointer(
-    absorbing: !_c.isCompleted,
+  Widget build(BuildContext context) => PhoneTapGuard(
     child: SlideTransition(position: _slide, child: widget.child),
   );
 }
