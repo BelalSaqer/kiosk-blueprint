@@ -1,0 +1,142 @@
+// A phone on its side (phone-landscape: landscape, 600–1023 wide, under 500 tall).
+// The kiosk preview keeps the start column at the full height under the app bar; the
+// step's editor, its stepper and Previous / Next take the end column. The app bar,
+// the stepper's sheet, the Check panel, dialogs and All settings' Page ▾ come from the
+// phone (phone-sheets in _phone.scss); here they are made a row shorter.
+// Loaded last: these widths also match stacked and one-column, whose rules this overrides.
+
+@use 'breakpoints' as *;
+
+@include phone-landscape {
+  .ui-root {
+    // ── Guided editor: the preview beside the editor ──
+    .kg-shell:not(.kg-all) {
+      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas: 'head head' 'preview steps' 'preview alert' 'preview body' 'preview foot';
+    }
+    .kg-shell:not(.kg-all) .kg-preview,
+    .kg-shell:not(.kg-all) .kg-preview.kg-dev-col {
+      height: auto;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--ui-line-soft);
+    }
+
+    // The app bar: one 48 px row of 44 px buttons.
+    .kg-head {
+      min-height: 48px;
+      padding: 2px 12px;
+    }
+
+    // The stepper on one row: the step's name, the bar of seven, Steps.
+    .kg-stepbar {
+      padding: 4px 12px;
+    }
+    .kg-steps-phone {
+      grid-template-columns: minmax(0, auto) minmax(48px, 1fr) auto;
+      grid-template-areas: 'text bar open';
+      gap: var(--sp-3);
+    }
+    .kg-steps-phone-text > b {
+      font-size: var(--ui-fs-body);
+    }
+    // stacked shows the wrapped step chips (and its own line above them); the phone stepper replaces both.
+    .kg-shell .kg-steps,
+    .kg-shell .kg-steps-now,
+    .kg-shell .kg-edge {
+      display: none;
+    }
+
+    // The preview's tools on one row over a tighter stage.
+    .kg-tools {
+      padding: var(--sp-2) var(--sp-2) 0;
+    }
+    // Screen ▾ gives way with an ellipsis, never under a tap wide; the preview needs no Enlarge here.
+    .kg-screen-pick {
+      flex: 1 1 auto;
+      > .ui-btn {
+        display: block;
+        width: 100%;
+        min-width: 44px;
+        padding-inline: 10px;
+        text-align: start;
+        text-overflow: ellipsis;
+        > kf-ic {
+          vertical-align: middle;
+        }
+      }
+    }
+    .kg-shell .kg-expand {
+      display: none;
+    }
+    .kg-stage {
+      padding: var(--sp-2);
+    }
+
+    .kg-body {
+      padding: var(--sp-3) var(--sp-4);
+    }
+    // The editor column is a phone's width: field grids in one column, as on a narrow tablet.
+    .kg-shell {
+      .kg-four,
+      .kg-pair-inputs,
+      .kg-body > .kf-fields,
+      .kg-sec > .kf-fields {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    // Screen ▾ opens towards the editor, inside the window.
+    .kg-screen-pick .kf-sheet-anchored .kf-sheet {
+      inset-inline: 0 auto;
+      width: min(280px, calc(100vw - 24px));
+    }
+
+    // Previous / Next: 44 px, the footer a row shorter.
+    .kg-foot {
+      min-height: 56px;
+      padding: 6px 12px;
+    }
+    .kg-foot .kg-go {
+      min-height: 44px;
+    }
+
+    // Under the shorter app bar and above the shorter footer.
+    .kg-check-panel {
+      top: 56px;
+      max-height: calc(100dvh - 72px);
+      overflow-y: auto;
+    }
+    .kf-toast,
+    .kg-tapbar {
+      bottom: 68px;
+    }
+    html.kg-typing & .kf-toast {
+      bottom: 16px;
+    }
+
+    // ── All settings: the preview at the start, Page ▾ and the fields at the end ──
+    .kg-shell.kg-all {
+      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      grid-template-areas: 'head head' 'preview side' 'preview alert' 'preview body';
+    }
+    .kg-all .kg-preview {
+      height: auto;
+      border-block-end: 0;
+      border-inline-end: 1px solid var(--ui-line-soft);
+    }
+    .kg-allbar {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      padding: var(--sp-1) var(--sp-3);
+    }
+
+    // Dialogs and sheets: from the bottom, no wider than a phone held upright.
+    .ui-modal,
+    .ui-modal-backdrop > .kg-leave,
+    .kf-sheet-host:not(.kf-sheet-anchored) .kf-sheet {
+      width: min(100%, 560px);
+      margin-inline: auto;
+    }
+  }
+}

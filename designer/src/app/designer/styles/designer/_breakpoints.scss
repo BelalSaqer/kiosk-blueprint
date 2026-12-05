@@ -5,6 +5,9 @@
 //   two-pane    1024–1279 landscape        two panes, preview 40 %
 //   desktop     1280+ landscape            two panes, 41 / 59
 //   kiosk-size  portrait ≥1600 tall        the kiosk screen itself
+//   phone-landscape  a phone on its side:  preview beside the editor, phone bars and sheets
+//               landscape, 600–1023 wide, under 500 tall (740×360, 844×390, 932×430);
+//               it also matches stacked, so its partial (_phone-landscape) is loaded last
 //
 // Use: @use 'breakpoints' as *; … @include phone { … }
 
@@ -30,6 +33,20 @@
 }
 @mixin kiosk-size {
   @media (orientation: portrait) and (min-height: 1600px) {
+    @content;
+  }
+}
+
+@mixin phone-landscape {
+  @media (orientation: landscape) and (min-width: 600px) and (max-width: 1023.98px) and (max-height: 499.98px) {
+    @content;
+  }
+}
+
+// phone + phone-landscape: a phone either way up. The compact app bar and stepper, sheets for
+// the steps, the Check panel, dialogs and All settings' pages.
+@mixin phone-sheets {
+  @media (max-width: 599.98px), (orientation: landscape) and (min-width: 600px) and (max-width: 1023.98px) and (max-height: 499.98px) {
     @content;
   }
 }
