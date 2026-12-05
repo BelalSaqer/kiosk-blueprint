@@ -26,7 +26,9 @@ class StaffMenu extends StatelessWidget {
     };
     final tiles = <(String, String, String, VoidCallback)>[
       ('menu-status', '🩺', kx.L('حالة الكشك', 'Kiosk status'), () => flow.openStaff(KScreen.status)),
-      ('menu-load', '⬇', kx.L('تحميل تصميم من الخادم', 'Load a design from the server'), () => flow.openStaff(KScreen.loadDesign)),
+      // No design server to reach (the web demo): no "Load a design" tile.
+      if (host.serverDesigns)
+        ('menu-load', '⬇', kx.L('تحميل تصميم من الخادم', 'Load a design from the server'), () => flow.openStaff(KScreen.loadDesign)),
       ('menu-builtin', '🎨', kx.L('تصميم بداية مدمج', 'Use a built-in starting design'), () => flow.openStaff(KScreen.builtIns)),
       ('menu-pin', '🔑', kx.L('تغيير الرقم السري', 'Change PIN'), () => flow.openStaff(KScreen.changePin)),
       if (host.canCloseApp) ('menu-close', '⏻', kx.L('إغلاق التطبيق', 'Close the app'), host.closeApp),
