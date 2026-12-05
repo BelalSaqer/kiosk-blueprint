@@ -376,6 +376,6 @@ class _Print extends StatelessWidget {
       textAlign: TextAlign.center,
       style: small,
     );
-    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tap == null ? printed : tapBox(tap, printed));
+    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tapBox(tap ?? kTap(context), printed));
   }
 }

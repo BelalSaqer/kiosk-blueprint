@@ -82,9 +82,12 @@ class CConfirmation extends StatelessWidget {
             child: Tap(
               key: const ValueKey('finish'),
               onTap: flow.finish,
-              child: Text(
-                '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${kx.number(flow.confirmLeft)} ${kx.L('ثانية', 's')}',
-                style: kx.f(KType.caption.em, c: const Color(0xB3FFFFFF)),
+              child: tapBox(
+                kTap(context),
+                Text(
+                  '${kx.L('العودة للبداية خلال', 'Back to the start in')} ${kx.number(flow.confirmLeft)} ${kx.L('ثانية', 's')}',
+                  style: kx.f(KType.caption.em, c: const Color(0xB3FFFFFF)),
+                ),
               ),
             ),
           ),
@@ -353,6 +356,6 @@ class _Print extends StatelessWidget {
       textAlign: TextAlign.center,
       style: small,
     );
-    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tap == null ? printed : tapBox(tap, printed));
+    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tapBox(tap ?? kTap(context), printed));
   }
 }

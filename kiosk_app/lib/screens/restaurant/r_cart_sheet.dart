@@ -319,9 +319,13 @@ class _Line extends StatelessWidget {
                 Tap(
                   key: ValueKey('remove-$index'),
                   onTap: () => flow.removeLine(index),
-                  child: Text(
-                    '🗑 ${kx.L('إزالة', 'Remove')}',
-                    style: kx.f(KType.caption.em, w: FontWeight.w700, c: p.primary),
+                  child: tapBox(
+                    kTap(context),
+                    Text(
+                      '🗑 ${kx.L('إزالة', 'Remove')}',
+                      style: kx.f(KType.caption.em, w: FontWeight.w700, c: p.primary),
+                    ),
+                    alignment: AlignmentDirectional.centerStart,
                   ),
                 ),
               ],

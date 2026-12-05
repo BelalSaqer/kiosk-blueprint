@@ -201,16 +201,20 @@ class _Line extends StatelessWidget {
     Widget qty(String sign, int delta, String key) => Tap(
       key: ValueKey(key),
       onTap: () => flow.changeQty(index, delta),
-      child: Container(
-        width: qtySide,
-        height: qtySide,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: p.surface,
-          border: Border.all(width: 1.5, color: p.border),
+      // The circle as drawn; its touch area at least kTap (48 real px).
+      child: tapBox(
+        kTap(context),
+        Container(
+          width: qtySide,
+          height: qtySide,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: p.surface,
+            border: Border.all(width: 1.5, color: p.border),
+          ),
+          child: Text(sign, style: kx.f(qtyFs, height: 1, font: KFont.latin)),
         ),
-        child: Text(sign, style: kx.f(qtyFs, height: 1, font: KFont.latin)),
       ),
     );
     final link = kx.f(KType.caption.em, c: p.textMuted);
@@ -261,13 +265,13 @@ class _Line extends StatelessWidget {
                     Tap(
                       key: ValueKey('edit-$index'),
                       onTap: () => flow.editLine(index),
-                      child: Text('⚙ ${kx.L('تعديل', 'Edit')}', style: link),
+                      child: tapBox(kTap(context), Text('⚙ ${kx.L('تعديل', 'Edit')}', style: link)),
                     ),
                     SizedBox(width: .4.em),
                     Tap(
                       key: ValueKey('remove-$index'),
                       onTap: () => flow.removeLine(index),
-                      child: Text('🗑 ${kx.L('إزالة', 'Remove')}', style: link.copyWith(color: p.primary)),
+                      child: tapBox(kTap(context), Text('🗑 ${kx.L('إزالة', 'Remove')}', style: link.copyWith(color: p.primary))),
                     ),
                   ],
                 ),

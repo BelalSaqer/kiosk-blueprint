@@ -137,7 +137,7 @@ class RMenu extends StatelessWidget {
         PositionedDirectional(
           bottom: 6.em,
           start: 5.6.em,
-          child: _SoundChip(flow: flow, tap: medium ? kTap(context) : null),
+          child: _SoundChip(flow: flow, tap: kTap(context)),
         ),
         Positioned(
           bottom: 0,
@@ -321,11 +321,11 @@ class _Band extends StatelessWidget {
     const white = Color(0xFFFFFFFF);
     final overFs = .42.em;
     final each = kx.seconds('userScreens.menu.bandSeconds');
-    // Outside the kiosk: tappables at least kTap, the slogans stop before the
-    // featured meal (a phone has PhoneMenu).
+    // Tappables at least kTap (48 real px) everywhere; outside the kiosk the
+    // slogans stop before the featured meal (a phone has PhoneMenu).
     final f = KFrameScope.of(context);
     final kiosk = f.layout == KLayout.kiosk;
-    final tap = kiosk ? null : kTap(context);
+    final tap = kTap(context);
     final artSide = 5.9.em;
     return Container(
       decoration: BoxDecoration(

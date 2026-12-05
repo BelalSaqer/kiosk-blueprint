@@ -284,10 +284,9 @@ class _Head extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final fs = .45.em;
-    // Outside the kiosk every tool is at least kTap; on a phone the head has two rows.
-    final f = KFrameScope.of(context);
-    final tap = f.layout == KLayout.kiosk ? null : kTap(context);
-    final toolSide = tap == null ? 3.2 * fs : math.max(3.2 * fs, tap);
+    // Every tool is at least kTap (48 real px), the kiosk's included.
+    final tap = kTap(context);
+    final toolSide = math.max(3.2 * fs, tap);
     Widget tool(String text, {bool on = false, VoidCallback? onTap, Key? key}) => Tap(
       key: key,
       onTap: onTap,
@@ -308,16 +307,14 @@ class _Head extends StatelessWidget {
       key: const ValueKey('start-over'),
       onTap: flow.startOver,
       child: Container(
-        constraints: tap == null ? null : BoxConstraints(minHeight: tap),
+        constraints: BoxConstraints(minHeight: tap),
         padding: EdgeInsets.symmetric(horizontal: fs, vertical: .6 * fs),
         decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(1.4 * fs)),
-        child: tap == null
-            ? Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white))
-            : Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white)),
-              ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white)),
+        ),
       ),
     );
     final brand = Column(

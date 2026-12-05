@@ -1,11 +1,9 @@
 // Every kiosk screen on phones, tablets and landscape screens, in English and
 // Arabic, for both built-in designs: each screen must draw without an
 // overflow (a FlutterError fails the test; the text is in the kiosk's real
-// faces, from test/goldens/fonts) and, outside the 1080×1920 kiosk
-// layout, every tappable must be at least 48 real pixels on each side.
-//
-// The kiosk layout's own tappables are pinned by the goldens and are not
-// checked; KIOSK_TOUCH_REPORT=1 prints the ones under 48 pixels.
+// faces, from test/goldens/fonts) and every tappable must be at least 48 real
+// pixels on each side, on the 1080×1920 kiosk layout too. KIOSK_TOUCH_REPORT=1
+// prints the ones under 48 pixels.
 //
 // Three tests per window: the menu (with the café's drink steps), the way from
 // the welcome through payment to the confirmation (the order-type cards' words
@@ -83,7 +81,7 @@ class _Declining implements PaymentDevice {
 }
 
 /// One screen checked: drawn without an exception, and its small tappables
-/// listed (outside the kiosk layout) or printed (on it, with KIOSK_TOUCH_REPORT).
+/// listed (and printed with KIOSK_TOUCH_REPORT).
 typedef Check = Future<void> Function(String screen);
 
 void main() {
@@ -114,9 +112,9 @@ void main() {
             expect(tester.takeException(), isNull, reason: '$name: $screen');
             for (final t in smallTaps(tester)) {
               final line = '$screen: ${t.label} ${t.real.width.toStringAsFixed(1)}×${t.real.height.toStringAsFixed(1)}';
-              if (layout != KLayout.kiosk) problems.add(line);
+              problems.add(line);
               // ignore: avoid_print
-              if (layout == KLayout.kiosk && report) print('kiosk touch $name, $line');
+              if (report) print('touch $name, $line');
             }
           }
 
