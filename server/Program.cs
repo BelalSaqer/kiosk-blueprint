@@ -119,7 +119,9 @@ api.MapDelete("/designs/{id:guid}", async (Guid id) => { await store.DeleteAsync
 api.MapGet("/designs/{id:guid}/file", async (Guid id, HttpContext ctx) =>
 {
     var file = await store.FileAsync(id);
-    var name = string.Concat((file["name"]?.GetValue<string>() ?? "design").Select(c => Path.GetInvalidFileNameChars().Contains(c) ? ' ' : c)).Trim();
+    // The characters no file name may hold on Windows, whatever the server runs on (on Linux,
+    // Path.GetInvalidFileNameChars is only '/' and NUL), so a download saves on any computer.
+    var name = string.Concat((file["name"]?.GetValue<string>() ?? "design").Select(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c) ? ' ' : c)).Trim();
     ctx.Response.Headers.ContentDisposition = new System.Net.Mime.ContentDisposition { FileName = $"{name}.kiosk-design.json" }.ToString();
     return Results.Text(file.ToJsonString(), "application/json");
 });

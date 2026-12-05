@@ -159,6 +159,14 @@ public sealed class ImportTests : IDisposable
         Assert.Equal("logo.png", (await client.GetFromJsonAsync<JsonObject>($"/api/media/{LogoId}", Ct))!["fileName"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task A_downloaded_design_file_is_named_after_the_design_without_characters_a_file_name_cannot_hold()
+    {
+        var id = await CreateDesign(client, "Lunch: a/b \\ c*?<>|\"x\"");
+        var r = await client.GetAsync($"/api/designs/{id}/file", Ct);
+        Assert.Equal("Lunch  a b   c      x.kiosk-design.json", r.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+    }
+
     [Theory]
     [InlineData("""{"format":1,"config":{}}""", "This file is not a kiosk design.")]
     [InlineData("""{"format":["kiosk-design"],"config":{}}""", "This file is not a kiosk design.")]
