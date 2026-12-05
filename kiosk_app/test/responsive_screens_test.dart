@@ -8,10 +8,12 @@
 // checked; KIOSK_TOUCH_REPORT=1 prints the ones under 48 pixels.
 //
 // Three tests per window: the menu (with the café's drink steps), the way from
-// the welcome through payment to the confirmation, and the staff screens.
+// the welcome through payment to the confirmation (the order-type cards' words
+// not cut off), and the staff screens.
 
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
@@ -158,13 +160,31 @@ void main() {
           }
           expect(flow.cart.isEmpty, isFalse);
           await check('menu with items');
+          if (layout == KLayout.compact) {
+            // The phone's list scrolled (the header shrunk), and "Cancel order" asking first.
+            await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -900));
+            await check('menu scrolled');
+            flow.askCancel();
+            expect(flow.cancelAsked, isTrue);
+            await check('cancel-order sheet');
+            flow.keepOrdering();
+          }
           flow.openCart();
           expect(flow.screen, KScreen.cart);
           await check('cart');
+          if (layout == KLayout.compact && preset == Preset.cafe) {
+            // A drink changed from the cart: its steps again.
+            flow.editLine(0);
+            expect(flow.screen, KScreen.customise);
+            await check('drink edited from the cart');
+            flow.customiseClose();
+            flow.openCart();
+          }
           flow.backToMenu();
           await seconds(tester, 15);
-          expect(flow.idleWarning, isTrue);
-          await check('idle');
+          // A phone is table ordering: nothing runs out on its own (see KioskFlow.tableOrdering).
+          expect(flow.idleWarning, layout != KLayout.compact);
+          await check(flow.idleWarning ? 'idle' : 'menu after 15 s');
           expect(problems.toSet().toList(), isEmpty, reason: 'tappables under 48 real pixels');
         });
 
@@ -172,6 +192,16 @@ void main() {
           // Paid at the cashier (no reader): the payment page, the receipt, the confirmation.
           var (flow, check, problems) = await open(tester);
           await check('welcome');
+          // The order-type cards say all their words (none cut to "Take a…").
+          for (final type in const ['type-dineIn', 'type-takeAway']) {
+            for (final e in find.descendant(of: find.byKey(ValueKey(type)), matching: find.byType(RichText)).evaluate()) {
+              final paragraph = e.renderObject! as RenderParagraph;
+              final words = paragraph.text.toPlainText();
+              expect(paragraph.didExceedMaxLines, isFalse, reason: '$name: $type "$words" is cut off');
+              final needs = paragraph.getMaxIntrinsicHeight(paragraph.size.width);
+              expect(paragraph.size.height, greaterThanOrEqualTo(needs - .5), reason: '$name: $type "$words" has no room for its lines');
+            }
+          }
           flow.start(OrderType.dineIn);
           fill(flow);
           flow.openCart();
@@ -179,7 +209,9 @@ void main() {
           expect(flow.screen, KScreen.payment);
           await check('payment, at the cashier');
           flow.payAtCashier();
-          expect(flow.receiptOpen, isTrue);
+          // On a phone the receipt opens only when asked.
+          expect(flow.receiptOpen, layout != KLayout.compact);
+          if (!flow.receiptOpen) flow.showReceipt();
           await check('receipt preview');
           flow.closeReceipt();
           await check('confirmation, at the cashier');
@@ -236,6 +268,10 @@ void main() {
             expect(flow.screen, s);
             await check('staff ${s.name}');
           }
+          // From the logo: the status with "Staff sign-in".
+          flow.closeStaff();
+          flow.openStatusByGesture();
+          await check('status from the logo');
           expect(problems.toSet().toList(), isEmpty, reason: 'tappables under 48 real pixels');
         });
       }

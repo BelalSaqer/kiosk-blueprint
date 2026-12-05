@@ -32,7 +32,9 @@ class KioskShell extends StatelessWidget {
         final scale = math.min(media.size.width / canvas.width, media.size.height / canvas.height);
         final kx = Kx(design: flow.design, catalog: flow.catalog, isEnglish: flow.isEnglish, compact: frame.compact);
         final appName = kx.t('branding.appName');
-        return Title(
+        // A phone is table ordering: see KioskFlow.tableOrdering.
+        flow.tableOrdering = frame.compact;
+        final page = Title(
           title: appName.isEmpty ? 'Kiosk' : appName,
           color: kx.p.primary,
           child: ColoredBox(
@@ -84,6 +86,16 @@ class KioskShell extends StatelessWidget {
               ),
             ),
           ),
+        );
+        if (!frame.compact) return page;
+        // The phone's back button (Android's, or the browser's: Flutter web
+        // keeps one history entry and sends its back here) never leaves the app.
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) flow.backPressed();
+          },
+          child: page,
         );
       },
     );

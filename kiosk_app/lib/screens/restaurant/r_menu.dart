@@ -6,6 +6,7 @@ import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import '../phone/phone_menu.dart';
 import 'r_overlays.dart' show RCartPanel;
 import 'r_parts.dart';
 import '../../design/kiosk_type.dart';
@@ -19,7 +20,7 @@ class RMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = KFrameScope.of(context);
-    if (f.compact) return _RMenuCompact(flow: flow);
+    if (f.compact) return PhoneMenu(flow: flow);
     if (f.wide) return _RMenuWide(flow: flow);
     // The kiosk, and a tablet in portrait with two columns of tiles.
     final kx = KxScope.of(context);
@@ -147,115 +148,6 @@ class RMenu extends StatelessWidget {
   }
 }
 
-/// The menu on a phone: the band, the categories as a grid of buttons, two
-/// columns of tiles, the cart bar. No rail.
-class _RMenuCompact extends StatelessWidget {
-  const _RMenuCompact({required this.flow});
-  final KioskFlow flow;
-
-  @override
-  Widget build(BuildContext context) {
-    final kx = KxScope.of(context);
-    final p = kx.p;
-    final f = KFrameScope.of(context);
-    final cat = restaurantCategories[flow.category];
-    final items = productsIn(flow.category);
-    final tap = kTap(context);
-    final bandH = 10.6.em;
-    final barH = 4.6.em;
-    final gap = .3.em;
-    return Stack(
-      children: [
-        Positioned.fill(child: ColoredBox(color: p.background)),
-        Positioned(
-          top: bandH - 1.75.em,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(.6.em, 2.15.em, .6.em, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LayoutBuilder(
-                  builder: (context, c) {
-                    final w = (c.maxWidth - 3 * gap) / 4;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        for (var i = 0; i < restaurantCategories.length; i++)
-                          SizedBox(
-                            width: w,
-                            child: _CatButton(
-                              key: ValueKey('cat-$i'),
-                              art: restaurantCategories[i].art,
-                              label: restaurantCategories[i].name.pick(kx.isEnglish),
-                              on: i == flow.category,
-                              minHeight: tap,
-                              onTap: () => flow.pickCategory(i),
-                            ),
-                          ),
-                        if (kx.b('hardware.scanner.enabled'))
-                          SizedBox(
-                            width: w,
-                            child: _CatButton(art: '▦', label: kx.L('امسح', 'Scan'), on: false, scan: true, minHeight: tap, onTap: null),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-                SizedBox(height: .45.em),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(cat.name.pick(kx.isEnglish), style: kx.f(KType.title.em, w: FontWeight.w700)),
-                    ),
-                    _SoundChip(flow: flow, tap: tap),
-                  ],
-                ),
-                SizedBox(height: .3.em),
-                Expanded(
-                  child: GridView.builder(
-                    padding: EdgeInsets.only(bottom: barH + .6.em),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: menuColumns(f, 0),
-                      crossAxisSpacing: .45.em,
-                      mainAxisSpacing: .6.em,
-                      childAspectRatio: 316 / 540,
-                    ),
-                    itemCount: items.length,
-                    itemBuilder: (context, i) => RTile(
-                      key: ValueKey('tile-${items[i].id}'),
-                      product: items[i],
-                      count: flow.cart.qtyOf(items[i].id),
-                      onTap: () => flow.addProduct(items[i]),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: bandH,
-          child: _Band(flow: flow),
-        ),
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: barH,
-          child: RCartBar(flow: flow),
-        ),
-      ],
-    );
-  }
-}
-
 /// The menu in wide: a low band, the rail at the start, the grid of tiles
 /// (3 to 5 columns), and the cart panel at the end.
 class _RMenuWide extends StatelessWidget {
@@ -361,61 +253,6 @@ class _RMenuWide extends StatelessWidget {
           child: _WideBand(flow: flow),
         ),
       ],
-    );
-  }
-}
-
-/// A category on a phone: its art over its name, in a grid of four across.
-class _CatButton extends StatelessWidget {
-  const _CatButton({
-    super.key,
-    required this.art,
-    required this.label,
-    required this.on,
-    required this.minHeight,
-    required this.onTap,
-    this.scan = false,
-  });
-  final String art;
-  final String label;
-  final bool on;
-  final bool scan;
-  final double minHeight;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final kx = KxScope.of(context);
-    final p = kx.p;
-    return Tap(
-      onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: minHeight),
-        padding: EdgeInsets.symmetric(horizontal: .2.em, vertical: .25.em),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(.5.em),
-          gradient: on ? kbRed(kx) : null,
-          color: on ? null : p.surface,
-          border: on ? null : Border.all(width: .05.em, color: p.border),
-          boxShadow: on ? [drop(.15.em, 0, cmix(p.primary, .3))] : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            scan ? Text(art, style: kx.f(.8.em, c: p.textMuted, height: 1)) : Emoji(art, .8.em),
-            SizedBox(height: .1.em),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: kx.f(KType.caption.em, w: on ? FontWeight.w700 : FontWeight.w400, c: on ? p.onPrimary : p.textMuted, height: 1.2),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

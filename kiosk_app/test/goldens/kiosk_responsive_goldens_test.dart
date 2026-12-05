@@ -131,6 +131,59 @@ void main() {
       await cafeSizeStep(tester, phone);
       await expectScreen('phone_cafe_size_en');
     });
+
+    testWidgets('restaurant add-ons sheet', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: phone);
+      flow.start(OrderType.dineIn);
+      await settle(tester);
+      flow.addProduct(productById('classic'));
+      await settle(tester);
+      expect(flow.addOnsFor, isNotNull);
+      await expectScreen('phone_restaurant_addons_en');
+    });
+
+    testWidgets('restaurant menu scrolled: the header shrunk, the categories pinned', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: phone);
+      flow.start(OrderType.dineIn);
+      await twoItems(tester, flow);
+      await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -900));
+      await settle(tester);
+      await expectScreen('phone_restaurant_menu_scrolled_en');
+    });
+
+    testWidgets('restaurant cancel-order sheet', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: phone);
+      flow.start(OrderType.dineIn);
+      await twoItems(tester, flow);
+      await tester.tap(find.byKey(const ValueKey('cancel-order')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('cancel-confirm')), findsOneWidget);
+      await expectScreen('phone_restaurant_cancel_en');
+    });
+
+    testWidgets('café cart', (tester) async {
+      final flow = await stillKiosk(tester, Preset.cafe, window: phone);
+      flow.setLanguage(true);
+      flow.start(OrderType.dineIn);
+      for (final d in [cafeDrinks[0], cafeDrinks[6]]) {
+        flow.openDrink(d);
+        flow.pickChoice(1);
+        for (var i = 0; i < 6 && flow.screen == KScreen.customise; i++) {
+          flow.customiseNext();
+        }
+      }
+      flow.openCart();
+      await settle(tester);
+      expect(flow.cart.count, 2);
+      await expectScreen('phone_cafe_cart_en');
+    });
+
+    testWidgets('staff status', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: phone);
+      flow.openStatusByGesture();
+      await settle(tester);
+      await expectScreen('phone_staff_status_en');
+    });
   });
 
   group('landscape', () {

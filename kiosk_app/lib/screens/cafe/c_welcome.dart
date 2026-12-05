@@ -9,6 +9,7 @@ import '../../widgets/kiosk_widgets.dart';
 import '../common/welcome_media.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import '../phone/phone_welcome.dart';
 import 'c_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -23,6 +24,7 @@ class CWelcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (KFrameScope.of(context).compact) return PhoneWelcome(flow: flow);
     if (KFrameScope.of(context).layout != KLayout.kiosk) return _CWelcomeFlex(flow: flow);
     final kx = KxScope.of(context);
     final p = kx.p;

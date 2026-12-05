@@ -37,11 +37,13 @@ abstract final class KType {
 
   /// [px] (design pixels) as drawn: unchanged, except on a phone ([compact]),
   /// where nothing is smaller than 0.46 em (about 12 real px on a 390 px phone)
-  /// and screen titles are one step down (heading → title, display → heading).
-  static double fit(double px, {required bool compact}) {
+  /// and screen titles are one step down (heading → title, display → heading)
+  /// unless [titles] is false (the phone's own screens, drawn at their sizes).
+  static double fit(double px, {required bool compact, bool titles = true}) {
     if (!compact) return px;
     const em = 40.0; // kEm, kept here so this file stays free of widgets
     if (px < .46 * em) return .46 * em;
+    if (!titles) return px;
     if (px == heading * em) return title * em;
     if (px == display * em) return heading * em;
     return px;

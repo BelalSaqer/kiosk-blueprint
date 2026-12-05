@@ -8,6 +8,7 @@ import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
+import '../phone/phone_cafe_customise.dart';
 import 'c_parts.dart';
 import '../../design/kiosk_type.dart';
 
@@ -50,6 +51,7 @@ class CCustomise extends StatelessWidget {
       _ => '✓',
     };
     final summary = c.options.map((o) => o.pick(kx.isEnglish)).join(' · ');
+    if (KFrameScope.of(context).compact) return PhoneCafeCustomise(flow: flow, title: _title(kx, step));
     if (KFrameScope.of(context).layout != KLayout.kiosk) {
       return _CCustomiseFlex(
         flow: flow,

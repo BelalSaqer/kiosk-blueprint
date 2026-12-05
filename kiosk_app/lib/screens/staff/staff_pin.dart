@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../../design/design_source.dart';
 import '../../design/kiosk_look.dart';
+import '../../platform/host.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
@@ -41,6 +43,14 @@ class StaffPin extends StatelessWidget {
               Text(kx.L('دخول الموظف', 'Staff sign-in'), style: Ops.t(kx, KType.title.em, w: FontWeight.w700)),
               SizedBox(height: KGap.m.em),
               Text(kx.L('رقم المشرف السري', 'Supervisor PIN'), style: Ops.t(kx, KType.body.em, c: Ops.muted)),
+              // The web demo (no design server) with the PIN unchanged: say it, so a visitor can reach the staff
+              // screens (and the café). A kiosk never shows it.
+              if (!host.serverDesigns && flow.settings.pin == KioskSettings.defaultPin)
+                Text(
+                  '${kx.L('للعرض التجريبي', 'Demo PIN')}: ${kx.number(int.parse(KioskSettings.defaultPin))}',
+                  key: const ValueKey('pin-demo-hint'),
+                  style: Ops.t(kx, KType.body.em, w: FontWeight.w700),
+                ),
               SizedBox(height: KGap.l.em),
               PinDots(filled: flow.pinEntry.length),
               SizedBox(height: KGap.l.em),

@@ -4,7 +4,7 @@
 
 A guided web designer for a restaurant's self-order kiosk, a small server that keeps the designs, and a Flutter kiosk app that downloads a design and shows it.
 
-**Live demos:** the designer at [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (saving in your browser; see [Demo mode](#demo-mode)) · the kiosk at kiosk-blueprint-kiosk.web.app (coming soon; see [Kiosk web demo](#kiosk-web-demo))
+**Live demos:** the designer at [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (saving in your browser; see [Demo mode](#demo-mode)) · the kiosk at [kiosk-blueprint-kiosk.web.app](https://kiosk-blueprint-kiosk.web.app)
 
 ![The guided designer: the Colours step with the live kiosk preview](docs/screenshots/02-designer-colours.png)
 
@@ -26,6 +26,7 @@ A guided web designer for a restaurant's self-order kiosk, a small server that k
 - One self-contained design file (settings and media together) for kiosks and backups
 - Kiosk staff screens behind a PIN: status, load a design, built-in presets, change PIN
 - Two kiosk layouts (restaurant and café) with menu, add-ons or step-by-step customising, cart, demo payment, confirmation and an on-screen receipt
+- One app, four uses: on a phone it is QR table ordering (a guest orders from their own phone at the table: one scrolling menu, a cart bar, sheets, nothing that runs out on its own); on the kiosk, a countertop tablet and a landscape screen it is a self-order kiosk
 - Arabic screens read in Arabic-Indic digits; prices show the riyal sign to the left of the number; the receipt stays a simplified tax invoice when the seller details are complete
 - The catalog sets every limit: the designer, its preview and the kiosk read the same defaults and bounds
 
@@ -108,7 +109,7 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 ## Kiosk web demo
 
-The kiosk app also runs in a browser, with no server: it starts on the built-in Restaurant design, and the staff screens switch to the Café (long-press the logo, or the corner button → PIN **1234** → **Use a built-in starting design**). The card payment, the printer (an on-screen receipt) and the sensors are simulated, as in the app's demo mode. Loading a design from a server isn't available on the web; the page says so. The settings (design, PIN, order number) are kept in the browser's localStorage.
+The kiosk app also runs in a browser, with no server: it starts on the built-in Restaurant design, and the staff screens switch to the Café (long-press the logo, the corner button, or **Staff (demo)** on a phone → PIN **1234**, which the web demo's sign-in shows while it is unchanged → **Use a built-in starting design**). The card payment, the printer (an on-screen receipt) and the sensors are simulated, as in the app's demo mode. Loading a design from a server isn't available on the web; the page says so. The settings (design, PIN, order number) are kept in the browser's localStorage.
 
 ```bash
 cd kiosk_app
@@ -126,8 +127,8 @@ python -m http.server 8080 --directory build/web   # or any static file server; 
 | Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 246 in 17 files | `cd kiosk_app && flutter test --exclude-tags golden` |
-| Kiosk app goldens | 29 screens in 26 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
+| Kiosk app (flutter_test) | 301 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app goldens | 34 screens in 31 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
 
