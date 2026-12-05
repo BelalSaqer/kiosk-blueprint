@@ -99,22 +99,28 @@ class _PhoneMenuState extends State<PhoneMenu> {
     final kx = KxScope.of(context);
     final p = kx.p;
     final tap = kTap(context);
-    final barH = tap + .5.em;
-    final headMax = barH + 2.9.em;
-    final catsH = math.max(2.em, tap) + .6.em;
+    // Sideways: the header scrolls away whole and the category row (with the
+    // language and "Cancel order" at its end) is the one bar pinned; the
+    // cards are smaller and as many across as fit.
+    final landscape = kPhoneLandscape(context);
+    final barH = landscape ? 0.0 : tap + .5.em;
+    final headMax = landscape ? 3.4.em : barH + 2.9.em;
+    final catsH = landscape ? tap + .3.em : math.max(2.em, tap) + .6.em;
     _pinned = barH + catsH;
     final titleH = 1.15.em * 1.3;
     final gap = .45.em;
     double topPad(int c) => c == 0 ? .2.em : .6.em;
     final canvasW = KFrameScope.of(context).canvas.width;
-    final textW = (canvasW - 1.2.em - gap) / 2 - .8.em - .08.em;
+    final cols = landscape ? math.max(2, ((canvasW - 1.2.em + gap) / (7.2.em + gap)).floor()) : 2;
+    final artH = landscape ? 3.4.em : _artH;
+    final textW = (canvasW - 1.2.em - (cols - 1) * gap) / cols - .8.em - .08.em;
     final lines = [for (var c = 0; c < restaurantCategories.length; c++) _nameLines(kx, productsIn(c), textW)];
-    final cardH = [for (final l in lines) _cardHeight(kx, tap, l)];
+    final cardH = [for (final l in lines) _cardHeight(kx, tap, l, artH)];
     final starts = <double>[];
     var at = headMax + catsH;
     for (var c = 0; c < restaurantCategories.length; c++) {
       starts.add(at);
-      final rows = (productsIn(c).length / 2).ceil();
+      final rows = (productsIn(c).length / cols).ceil();
       at += topPad(c) + titleH + gap + rows * cardH[c] + math.max(0, rows - 1) * gap;
     }
     _starts = starts;
@@ -135,7 +141,15 @@ class _PhoneMenuState extends State<PhoneMenu> {
                   ),
                   SliverPersistentHeader(
                     pinned: true,
-                    delegate: _CatsDelegate(kx: kx, height: catsH, active: _active, onPick: _jump, tap: tap),
+                    delegate: _CatsDelegate(
+                      kx: kx,
+                      flow: flow,
+                      height: catsH,
+                      active: _active,
+                      onPick: _jump,
+                      tap: tap,
+                      landscape: landscape,
+                    ),
                   ),
                   for (var c = 0; c < restaurantCategories.length; c++)
                     SliverMainAxisGroup(
@@ -164,7 +178,7 @@ class _PhoneMenuState extends State<PhoneMenu> {
                           padding: EdgeInsets.symmetric(horizontal: .6.em),
                           sliver: SliverGrid(
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
+                              crossAxisCount: cols,
                               crossAxisSpacing: gap,
                               mainAxisSpacing: gap,
                               mainAxisExtent: cardH[c],
@@ -177,6 +191,7 @@ class _PhoneMenuState extends State<PhoneMenu> {
                                   count: flow.cart.qtyOf(item.id),
                                   onAdd: () => flow.addProduct(item),
                                   lines: lines[c],
+                                  artH: artH,
                                 ),
                             ]),
                           ),
@@ -205,9 +220,9 @@ final _chipH = .46.em * 1.25 + .08.em;
 
 /// A card's height with [lines] of name: the art, the name, the calories, the
 /// price row (the mockup's spacing), and the border.
-double _cardHeight(Kx kx, double tap, int lines) {
+double _cardHeight(Kx kx, double tap, int lines, double artH) {
   final kcal = kx.b('userScreens.menu.showCalories') ? .15.em + _chipH : 0.0;
-  return _artH + .35.em + lines * _nameLine + kcal + .3.em + math.max(tap, 1.2.em) + .4.em + .1.em;
+  return artH + .35.em + lines * _nameLine + kcal + .3.em + math.max(tap, 1.2.em) + .4.em + .1.em;
 }
 
 /// Lines the names of [items] need on a card [width] wide: 1, or 2 if any wraps.
@@ -265,6 +280,58 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
         style: pf(kx, .32.em, w: FontWeight.w900, c: p.primary, font: KFont.latin, height: 1.2),
       ),
     );
+    if (min == 0) {
+      // Sideways: the brand, the slogan and the featured meal, scrolling away whole.
+      return ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.bottomCenter,
+          minHeight: max,
+          maxHeight: max,
+          child: Container(
+            color: p.secondary,
+            padding: EdgeInsets.symmetric(horizontal: .7.em, vertical: .4.em),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      brand,
+                      SizedBox(height: .2.em),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          slogan,
+                          maxLines: 1,
+                          style: pf(kx, .9.em, w: FontWeight.w900, c: const Color(0xFFFFFFFF), height: 1.1),
+                        ),
+                      ),
+                      if (sub.isNotEmpty)
+                        Text(
+                          sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: pf(kx, .42.em, c: const Color(0xD9FFFFFF)),
+                        ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: .6.em),
+                Container(
+                  width: 2.2.em,
+                  height: 2.2.em,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: p.surface),
+                  child: Emoji(featured.art, 1.2.em),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       color: p.secondary,
       padding: EdgeInsets.symmetric(horizontal: .7.em),
@@ -350,8 +417,21 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
 
 /// The category row, pinned under the header: four buttons, the active one filled.
 class _CatsDelegate extends SliverPersistentHeaderDelegate {
-  _CatsDelegate({required this.kx, required this.height, required this.active, required this.onPick, required this.tap});
+  _CatsDelegate({
+    required this.kx,
+    required this.flow,
+    required this.height,
+    required this.active,
+    required this.onPick,
+    required this.tap,
+    required this.landscape,
+  });
   final Kx kx;
+  final KioskFlow flow;
+
+  /// Sideways: each category on one line (art beside its name), and the
+  /// language and "Cancel order" at the row's end.
+  final bool landscape;
   final double height;
   final ValueNotifier<int> active;
   final void Function(int) onPick;
@@ -366,12 +446,13 @@ class _CatsDelegate extends SliverPersistentHeaderDelegate {
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final p = kx.p;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: .6.em, vertical: .3.em),
+      padding: EdgeInsets.symmetric(horizontal: .6.em, vertical: landscape ? .15.em : .3.em),
       decoration: BoxDecoration(color: p.background, boxShadow: overlapsContent ? [drop(.05.em, .3.em, cmix(p.secondary, .10))] : null),
       child: ValueListenableBuilder<int>(
         valueListenable: active,
         builder: (context, at, _) {
           PhoneMenu.barBuilds++;
+          if (landscape) return _sideways(at);
           return Row(
             children: [
               for (var i = 0; i < restaurantCategories.length; i++) ...[
@@ -410,20 +491,69 @@ class _CatsDelegate extends SliverPersistentHeaderDelegate {
     );
   }
 
+  /// The sideways row: the categories, then the language and "Cancel order".
+  Widget _sideways(int at) {
+    final p = kx.p;
+    return Row(
+      children: [
+        for (var i = 0; i < restaurantCategories.length; i++) ...[
+          if (i > 0) SizedBox(width: .25.em),
+          Expanded(
+            child: Tap(
+              key: ValueKey('cat-$i'),
+              onTap: () => onPick(i),
+              child: Container(
+                height: tap,
+                padding: EdgeInsets.symmetric(horizontal: .2.em),
+                decoration: BoxDecoration(color: i == at ? p.primary : null, borderRadius: BorderRadius.circular(.5.em)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Emoji(restaurantCategories[i].art, .6.em),
+                      SizedBox(width: .2.em),
+                      Text(
+                        restaurantCategories[i].name.pick(kx.isEnglish),
+                        maxLines: 1,
+                        style: pf(kx, .45.em, w: FontWeight.w700, c: i == at ? p.onPrimary : p.textMuted, height: 1.2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+        SizedBox(width: .4.em),
+        if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+        PhoneHeaderPill(key: const ValueKey('cancel-order'), label: kx.L('إلغاء الطلب', 'Cancel order'), onTap: flow.askCancel),
+      ],
+    );
+  }
+
   @override
   bool shouldRebuild(_CatsDelegate old) =>
-      old.kx.isEnglish != kx.isEnglish || old.kx.design != kx.design || old.height != height || old.tap != tap;
+      old.kx.isEnglish != kx.isEnglish ||
+      old.kx.design != kx.design ||
+      old.height != height ||
+      old.tap != tap ||
+      old.landscape != landscape ||
+      old.flow != flow;
 }
 
 /// A product card: the art, the name, the calories, the price and +.
 class _Card extends StatelessWidget {
-  const _Card({super.key, required this.product, required this.count, required this.onAdd, required this.lines});
+  const _Card({super.key, required this.product, required this.count, required this.onAdd, required this.lines, required this.artH});
   final Product product;
   final int count;
   final VoidCallback onAdd;
 
   /// Lines given to the name: 1, or 2 when a name in the section needs them.
   final int lines;
+
+  /// The art box's height.
+  final double artH;
 
   @override
   Widget build(BuildContext context) {
@@ -446,7 +576,7 @@ class _Card extends StatelessWidget {
           children: [
             Container(
               // The mockup's "3.2em" is set on the art's 1.6em font: 5.12 em.
-              height: _artH,
+              height: artH,
               color: p.surface,
               child: Stack(
                 children: [

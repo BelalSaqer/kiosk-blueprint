@@ -25,6 +25,7 @@ class PhoneCart extends StatelessWidget {
     final p = kx.p;
     final cart = flow.cart;
     final tap = kTap(context);
+    if (kPhoneLandscape(context)) return _SidewaysCart(flow: flow);
     return Positioned.fill(
       child: ColoredBox(
         color: p.secondary,
@@ -97,10 +98,110 @@ class PhoneCart extends StatelessWidget {
   }
 }
 
+/// The cart on a phone held sideways: the lines on the start side, scrolling
+/// under "My order" and the chevron; the total band as a column at the end, its
+/// checkout always on screen.
+class _SidewaysCart extends StatelessWidget {
+  const _SidewaysCart({required this.flow});
+  final KioskFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final cart = flow.cart;
+    final tap = kTap(context);
+    return Positioned.fill(
+      child: ColoredBox(
+        color: p.background,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(.7.em, .3.em, .4.em, .1.em),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: kx.L('طلبي', 'My order'),
+                                  style: pf(kx, 1.em, w: FontWeight.w900, c: p.text, height: 1.2),
+                                ),
+                                TextSpan(
+                                  text: '   ${(kx.isCafe ? phoneDrinks : phoneItems)(kx, cart.count)}',
+                                  style: pf(kx, .45.em, c: p.textMuted),
+                                ),
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        PhoneCircleButton(
+                          key: const ValueKey('cart-close'),
+                          icon: PhoneIcons.chevronDown,
+                          bg: p.surface,
+                          ink: p.text,
+                          side: tap,
+                          onTap: flow.backToMenu,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      key: const ValueKey('cart-lines'),
+                      padding: EdgeInsets.fromLTRB(.7.em, 0, .7.em, .4.em),
+                      itemCount: cart.lines.length,
+                      itemBuilder: (context, i) => _Line(flow: flow, index: i),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 11.em,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  border: BorderDirectional(
+                    start: BorderSide(width: .04.em, color: p.border),
+                  ),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [_TotalBand(flow: flow, sideways: true)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The panel's foot, on the surface colour: the total, the checkout and "Back to menu".
 class _TotalBand extends StatelessWidget {
-  const _TotalBand({required this.flow});
+  const _TotalBand({required this.flow, this.sideways = false});
   final KioskFlow flow;
+
+  /// In the sideways cart's end column (no border of its own there).
+  final bool sideways;
 
   @override
   Widget build(BuildContext context) {
@@ -110,12 +211,14 @@ class _TotalBand extends StatelessWidget {
     return Container(
       key: const ValueKey('cart-total-band'),
       padding: EdgeInsets.fromLTRB(.7.em, .55.em, .7.em, .5.em),
-      decoration: BoxDecoration(
-        color: p.surface,
-        border: Border(
-          top: BorderSide(width: .04.em, color: p.border),
-        ),
-      ),
+      decoration: sideways
+          ? null
+          : BoxDecoration(
+              color: p.surface,
+              border: Border(
+                top: BorderSide(width: .04.em, color: p.border),
+              ),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

@@ -22,6 +22,9 @@ class KFrame {
   bool get wide => layout == KLayout.wide;
   bool get compact => layout == KLayout.compact;
 
+  /// A phone on its side: compact on a canvas wider than tall.
+  bool get phoneLandscape => compact && canvas.width > canvas.height;
+
   @override
   bool operator ==(Object other) => other is KFrame && other.layout == layout && other.canvas == canvas;
 
@@ -36,15 +39,17 @@ class KFrame {
 ///
 /// Portrait keeps the window's shape on a canvas 600, 860 or 1080 wide (so a
 /// 1080×1920 kiosk gets exactly 1080×1920). Landscape from 600 tall is 1080
-/// tall and 1440–2560 wide; a phone on its side gets the phone's portrait
-/// canvas, letterboxed.
+/// tall and 1440–2560 wide. A phone on its side (landscape under 600 tall) is
+/// compact on a landscape canvas 600 tall: the density of the same phone held
+/// upright (600 across its short side), so text keeps its size; the phone
+/// screens lay themselves out for it (see [kPhoneLandscape]).
 KFrame kFrameFor(Size s) {
   final portrait = s.height >= s.width;
   if (!portrait && s.shortestSide >= 600) {
     final w = (1080 * s.width / s.height).clamp(1440.0, 2560.0);
     return KFrame(KLayout.wide, Size(w, 1080));
   }
-  if (!portrait) return const KFrame(KLayout.compact, Size(600, 1067));
+  if (!portrait) return KFrame(KLayout.compact, Size(s.width * 600 / s.height, 600));
   final cw = s.width < 600 ? 600.0 : (s.width < 900 ? 860.0 : 1080.0);
   final layout = s.width < 600 ? KLayout.compact : (s.width < 900 ? KLayout.medium : KLayout.kiosk);
   return KFrame(layout, Size(cw, cw * s.height / s.width));
@@ -73,6 +78,10 @@ class KFrameScope extends InheritedWidget {
 /// The side of a tappable, in design pixels, so it is at least 48 real pixels
 /// on the screen: 1.2 em on the kiosk, about 1.85 em on a 390 px phone.
 double kTap(BuildContext context) => tapSize(KFrameScope.scaleOf(context));
+
+/// Whether the phone screens are on a phone held sideways (see [KFrame.phoneLandscape]):
+/// they then keep one slim pinned bar, and every sheet scrolls with its buttons pinned.
+bool kPhoneLandscape(BuildContext context) => KFrameScope.of(context).phoneLandscape;
 
 /// [kTap] at [scale] real pixels per design pixel.
 double tapSize(double scale) => math.max(1.2.em, 48 / scale);
