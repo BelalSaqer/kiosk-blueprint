@@ -163,8 +163,9 @@ class PhoneWelcome extends StatelessWidget {
     );
 
     if (f.phoneLandscape) {
-      // Sideways: the campaign on the start side; beside it the badge, the
-      // question, the two order types and the footer, scrolling if they don't fit.
+      // Sideways: the campaign on the start side; beside it the badge, the question and
+      // the two order types, scrolling if they don't fit, over the footer, which stays put
+      // so the language switch and "Staff (demo)" are never cut off at the screen's edge.
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -175,26 +176,31 @@ class PhoneWelcome extends StatelessWidget {
           Expanded(
             child: ColoredBox(
               color: p.surface,
-              child: LayoutBuilder(
-                builder: (context, box) => SingleChildScrollView(
-                  key: const ValueKey('welcome-scroll'),
-                  padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .5.em),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: box.maxHeight - 1.em),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        badge,
-                        SizedBox(height: .5.em),
-                        ...heading,
-                        SizedBox(height: .7.em),
-                        cards,
-                        SizedBox(height: .6.em),
-                        footer,
-                      ],
+              child: Column(
+                children: [
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        key: const ValueKey('welcome-scroll'),
+                        padding: EdgeInsets.fromLTRB(.8.em, .4.em, .8.em, .3.em),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: box.maxHeight - .7.em),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              badge,
+                              SizedBox(height: .4.em),
+                              ...heading,
+                              SizedBox(height: .5.em),
+                              cards,
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  Padding(padding: EdgeInsets.fromLTRB(.8.em, 0, .8.em, .2.em), child: footer),
+                ],
               ),
             ),
           ),

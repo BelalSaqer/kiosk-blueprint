@@ -89,10 +89,11 @@ void main() {
             await expectLater(find.byType(KioskShell), matchesGoldenFile(Uri.file(file)));
           }
 
-          // The welcome, and the staff PIN card over it.
+          // The welcome, and the staff PIN card over it. The footer (the language switch and
+          // "Staff (demo)") stays under the scrolling part: touchable without a drag.
           await shot('welcome');
+          expectTouchable(tester, key(english ? 'lang-ar' : 'lang-en'), reason: '$name: language switch');
           if (find.byKey(const ValueKey('staff-button')).evaluate().isNotEmpty) {
-            await scrollTo(tester, 'staff-button');
             await tapVisible(tester, key('staff-button'));
             expect(flow.screen, KScreen.staffPin);
             for (final k in ['pin-1', 'pin-✓', 'pin-cancel']) {
