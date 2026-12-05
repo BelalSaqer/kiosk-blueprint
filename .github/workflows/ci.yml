@@ -39,6 +39,18 @@ jobs:
         run: |
           npx tsc -p tsconfig.app.json --noEmit
           npx tsc -p tsconfig.spec.json --noEmit
+      # server/wwwroot is this build, committed (the server serves it). The build is deterministic,
+      # so a fresh one must leave it unchanged: no changed, deleted or new files. `git add --dry-run`
+      # lists all three without staging anything, and compares contents, not timestamps or line endings
+      # (with core.autocrlf, git status lists a rewritten file whose contents are the same).
+      - name: Check server/wwwroot is the current build
+        run: |
+          npm run build
+          if [ -n "$(git add --all --dry-run -- ../server/wwwroot)" ]; then
+            git status --short -- ../server/wwwroot
+            echo "::error::server/wwwroot is stale: run npm run build in designer/ and commit"
+            exit 1
+          fi
 
   kiosk:
     name: Kiosk app (Flutter)

@@ -1,0 +1,4 @@
+<Project>
+  <!-- The same build rules as the server. -->
+  <Import Project="..\server\Directory.Build.props" />
+</Project>

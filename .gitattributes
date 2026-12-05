@@ -1,0 +1,10 @@
+# Text files are stored with LF in the repository (they all are already); each checkout
+# converts them as its own core.autocrlf says. Binary files (pictures, fonts) are found by content.
+* text=auto
+
+# Flutter rewrites these on every `flutter pub get` / `flutter run`, always with LF. With
+# core.autocrlf=true they were checked out with CRLF, so after every run git showed them as
+# modified with an empty diff. Checked out with LF, they match what Flutter writes.
+kiosk_app/windows/flutter/generated_plugin_registrant.cc text eol=lf
+kiosk_app/windows/flutter/generated_plugin_registrant.h text eol=lf
+kiosk_app/windows/flutter/generated_plugins.cmake text eol=lf

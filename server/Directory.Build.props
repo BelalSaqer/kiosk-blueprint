@@ -1,0 +1,12 @@
+<Project>
+  <!-- Build rules for the .NET projects (server/, and server.Tests/ imports this file): the recommended
+       analyzers and the code style are checked at build time, and any warning fails the build (locally
+       and in CI). Not at the repository root: MSBuild would also import it into the C++ projects that
+       Flutter generates under kiosk_app/build/windows. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
