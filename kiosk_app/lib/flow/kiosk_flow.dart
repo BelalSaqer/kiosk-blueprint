@@ -1,3 +1,6 @@
+// KioskFlow: the kiosk's one state machine (screens, cart, payment, timers, staff). Kept in one file on
+// purpose: every transition reads and writes the same state, and the screens only call it.
+
 import 'dart:async';
 import 'dart:collection';
 

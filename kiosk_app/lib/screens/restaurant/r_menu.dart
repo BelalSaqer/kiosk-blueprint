@@ -1,15 +1,18 @@
+// The restaurant menu outside the phone. Long because the band, the category rail, the grid and the cart bar
+// share one layout and its sizes for the kiosk, a tablet and wide; split, each piece would need them all.
+
 import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_menu.dart';
-import 'r_overlays.dart' show RCartPanel;
+import 'r_cart_sheet.dart' show RCartPanel;
 import 'r_parts.dart';
-import '../../design/kiosk_type.dart';
 
 /// The menu: the band with its curve, the category column, the white stage
 /// of product tiles, and the cart bar.
@@ -134,7 +137,7 @@ class RMenu extends StatelessWidget {
         PositionedDirectional(
           bottom: 6.em,
           start: 5.6.em,
-          child: _SoundChip(flow: flow, tap: medium ? kTap(context) : null),
+          child: _SoundChip(flow: flow, tap: kTap(context)),
         ),
         Positioned(
           bottom: 0,
@@ -318,12 +321,12 @@ class _Band extends StatelessWidget {
     const white = Color(0xFFFFFFFF);
     final overFs = .42.em;
     final each = kx.seconds('userScreens.menu.bandSeconds');
-    // Outside the kiosk: tappables at least kTap, the slogans stop before the
-    // featured meal, and on a phone that meal is smaller and the slogan may wrap.
+    // Tappables at least kTap (48 real px) everywhere; outside the kiosk the
+    // slogans stop before the featured meal (a phone has PhoneMenu).
     final f = KFrameScope.of(context);
     final kiosk = f.layout == KLayout.kiosk;
-    final tap = kiosk ? null : kTap(context);
-    final artSide = f.compact ? 3.4.em : 5.9.em;
+    final tap = kTap(context);
+    final artSide = 5.9.em;
     return Container(
       decoration: BoxDecoration(
         gradient: cssLinear(135, [p.secondaryLift, p.secondary, p.secondaryDeep], const [0, .45, 1]),
@@ -343,13 +346,13 @@ class _Band extends StatelessWidget {
                 top: 3.25.em,
                 start: .9.em,
                 width: kiosk ? 14.em : null,
-                end: kiosk ? null : artSide + (f.compact ? 1.3.em : 2.1.em),
+                end: kiosk ? null : artSide + 2.1.em,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       kx.t('userScreens.menu.sloganPrimary'),
-                      maxLines: f.compact ? 2 : 1,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,
                       style: kx.f(KType.title.em, w: FontWeight.w900, c: white, height: 1.1),
@@ -369,11 +372,7 @@ class _Band extends StatelessWidget {
                   ],
                 ),
               ),
-              PositionedDirectional(
-                top: f.compact ? 3.25.em : 2.4.em,
-                end: f.compact ? .9.em : 1.2.em,
-                child: _featuredArt(kx, featured, artSide, f.compact ? 1.85.em : 3.2.em),
-              ),
+              PositionedDirectional(top: 2.4.em, end: 1.2.em, child: _featuredArt(kx, featured, artSide, 3.2.em)),
             ],
           );
         },
@@ -730,9 +729,8 @@ class RCartBar extends StatelessWidget {
     final p = kx.p;
     final empty = flow.cart.isEmpty;
     final badgeFs = .45.em;
-    final compact = KFrameScope.of(context).compact;
     return Container(
-      padding: compact ? EdgeInsets.fromLTRB(.6.em, .6.em, .6.em, 0) : EdgeInsets.fromLTRB(1.1.em, .9.em, 1.1.em, 0),
+      padding: EdgeInsets.fromLTRB(1.1.em, .9.em, 1.1.em, 0),
       decoration: BoxDecoration(
         gradient: down(p.background, p.surface),
         borderRadius: BorderRadius.vertical(top: Radius.elliptical(13.5.em, 1.15.em)),

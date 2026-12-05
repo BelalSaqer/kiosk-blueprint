@@ -232,4 +232,25 @@ void main() {
       await expectScreen('wide_1440x900_staff_status_en');
     });
   });
+
+  group('phone on its side, 844×390', () {
+    const side = Size(844, 390);
+
+    testWidgets('restaurant menu, English', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: side);
+      flow.start(OrderType.dineIn);
+      flow.addProduct(productById('fries'));
+      await settle(tester);
+      await expectScreen('phone_restaurant_menu_landscape_en');
+    });
+
+    testWidgets('restaurant cart, English', (tester) async {
+      final flow = await stillKiosk(tester, Preset.restaurant, window: side);
+      flow.start(OrderType.dineIn);
+      await twoItems(tester, flow);
+      flow.openCart();
+      await settle(tester);
+      await expectScreen('phone_restaurant_cart_landscape_en');
+    });
+  });
 }

@@ -44,9 +44,17 @@ void main() {
       expect(kFrameFor(const Size(3840, 1080)).canvas, const Size(2560, 1080)); // 32:9, clamped down
     });
 
-    test('a phone on its side: compact, letterboxed on the phone canvas', () {
-      expect(kFrameFor(const Size(844, 390)), const KFrame(KLayout.compact, Size(600, 1067)));
-      expect(kFrameFor(const Size(667, 375)).wide, isFalse);
+    test("a phone on its side: compact, 600 tall, the phone's shape (the upright density)", () {
+      for (final s in const [Size(844, 390), Size(740, 360), Size(932, 430), Size(667, 375)]) {
+        final f = kFrameFor(s);
+        expect((f.layout, f.wide, f.phoneLandscape), (KLayout.compact, false, true), reason: '$s');
+        expect(f.canvas.height, 600, reason: '$s');
+        expect(f.canvas.width, closeTo(s.width * 600 / s.height, 1e-9), reason: '$s');
+      }
+      // Upright, the same phone is 600 across: the same design pixels per real pixel.
+      final up = kFrameFor(const Size(390, 844)), side = kFrameFor(const Size(844, 390));
+      expect(390 / up.canvas.width, closeTo(390 / side.canvas.height, 1e-9));
+      expect(up.phoneLandscape, isFalse);
     });
 
     test('a square window counts as portrait', () {

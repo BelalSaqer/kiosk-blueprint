@@ -160,67 +160,76 @@ class PhonePayment extends StatelessWidget {
       ),
     );
 
-    return ColoredBox(
-      color: p.surface,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .6.em),
-            child: Row(
+    final page = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .6.em),
+          child: Row(
+            children: [
+              PhoneCircleButton(
+                key: const ValueKey('pay-back'),
+                icon: PhoneIcons.back,
+                bg: white,
+                ink: p.text,
+                side: kTap(context),
+                onTap: flow.leavePayment,
+              ),
+              SizedBox(width: .5.em),
+              Expanded(
+                child: Text(
+                  kx.t('userScreens.payment.title'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: .8.em),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PhoneCircleButton(
-                  key: const ValueKey('pay-back'),
-                  icon: PhoneIcons.back,
-                  bg: white,
-                  ink: p.text,
-                  side: kTap(context),
-                  onTap: flow.leavePayment,
+                summary,
+                SizedBox(height: .6.em),
+                Text(
+                  kx.L('طريقة الدفع', 'How you pay'),
+                  style: pf(kx, .6.em, w: FontWeight.w700, c: p.text),
                 ),
-                SizedBox(width: .5.em),
-                Expanded(
-                  child: Text(
-                    kx.t('userScreens.payment.title'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
-                  ),
-                ),
+                SizedBox(height: .45.em),
+                method,
+                SizedBox(height: .45.em),
+                note,
+                SizedBox(height: .6.em),
               ],
             ),
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: .8.em),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  summary,
-                  SizedBox(height: .6.em),
-                  Text(
-                    kx.L('طريقة الدفع', 'How you pay'),
-                    style: pf(kx, .6.em, w: FontWeight.w700, c: p.text),
-                  ),
-                  SizedBox(height: .45.em),
-                  method,
-                  SizedBox(height: .45.em),
-                  note,
-                  SizedBox(height: .6.em),
-                ],
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(.8.em, 0, .8.em, .8.em),
+          child: PhoneButton(
+            key: const ValueKey('pay-now'),
+            label: card ? kx.L('ادفع الآن', 'Pay now') : kx.L('ادفع عند الكاشير', 'Pay at the cashier'),
+            onTap: flow.pay == PayStage.page ? (card ? flow.payNow : flow.payAtCashier) : null,
+            trailing: phonePrice(kx, cart.total, .55.em, c: p.onPrimary),
+          ),
+        ),
+      ],
+    );
+    // Sideways: the page down the middle, at most 24 em wide.
+    return ColoredBox(
+      color: p.surface,
+      child: kPhoneLandscape(context)
+          ? Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 24.em),
+                child: page,
               ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(.8.em, 0, .8.em, .8.em),
-            child: PhoneButton(
-              key: const ValueKey('pay-now'),
-              label: card ? kx.L('ادفع الآن', 'Pay now') : kx.L('ادفع عند الكاشير', 'Pay at the cashier'),
-              onTap: flow.pay == PayStage.page ? (card ? flow.payNow : flow.payAtCashier) : null,
-              trailing: phonePrice(kx, cart.total, .55.em, c: p.onPrimary),
-            ),
-          ),
-        ],
-      ),
+            )
+          : page,
     );
   }
 }
@@ -251,7 +260,7 @@ class PhonePayModal extends StatelessWidget {
       right: 0,
       bottom: 0,
       child: PhoneSheet(
-        children: [
+        content: [
           _mark(kx, PhoneIcons.card),
           SizedBox(height: .4.em),
           Text(
@@ -266,6 +275,8 @@ class PhonePayModal extends StatelessWidget {
             style: pf(kx, .5.em, c: p.textMuted),
           ),
           SizedBox(height: .7.em),
+        ],
+        actions: [
           PhoneButton(
             key: const ValueKey('demo-card'),
             label: kx.L('ادفع بالبطاقة التجريبية', 'Pay with the demo card'),
@@ -303,7 +314,7 @@ class PhonePayFailed extends StatelessWidget {
       right: 0,
       bottom: 0,
       child: PhoneSheet(
-        children: [
+        content: [
           _mark(kx, PhoneIcons.close),
           SizedBox(height: .4.em),
           Text(
@@ -318,6 +329,8 @@ class PhonePayFailed extends StatelessWidget {
             style: pf(kx, .5.em, c: p.textMuted),
           ),
           SizedBox(height: .7.em),
+        ],
+        actions: [
           PhoneButton(key: const ValueKey('pay-retry'), label: kx.L('حاول مرة أخرى', 'Try again'), onTap: flow.retryPayment),
           SizedBox(height: .2.em),
           Center(

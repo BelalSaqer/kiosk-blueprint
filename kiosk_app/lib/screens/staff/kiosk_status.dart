@@ -2,13 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_design.dart';
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_status.dart';
 import 'staff_parts.dart';
-import '../../design/kiosk_type.dart';
 
 /// The kiosk status screen, with the sections the design shows. Nothing
 /// here touches a device: each section says what the design sets.

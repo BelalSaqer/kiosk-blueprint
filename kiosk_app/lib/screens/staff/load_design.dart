@@ -4,13 +4,13 @@ import '../../design/catalog.dart';
 import '../../design/design_source.dart';
 import '../../design/kiosk_design.dart';
 import '../../design/kiosk_look.dart';
-import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
-import '../../flow/kiosk_flow.dart';
-import '../kiosk_layout.dart';
-import '../../platform/host.dart';
-import 'staff_parts.dart';
 import '../../design/kiosk_type.dart';
+import '../../design/palette.dart';
+import '../../flow/kiosk_flow.dart';
+import '../../platform/host.dart';
+import '../../widgets/kiosk_widgets.dart';
+import '../kiosk_layout.dart';
+import 'staff_parts.dart';
 
 /// Loads a design from the designer server: its address, its list, then
 /// the chosen design is downloaded, kept on this device and shown.

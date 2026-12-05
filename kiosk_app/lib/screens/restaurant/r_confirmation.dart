@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import 'r_parts.dart';
-import '../../design/kiosk_type.dart';
 
 /// The order is placed: the medal, the printer slot with the order number,
 /// the receipt (shown on the screen), the logo, and the way back.
@@ -194,9 +194,8 @@ Widget _ticket(Kx kx, KioskFlow flow, {required double width, required double nu
 
 /// The confirmation outside the portrait kiosk.
 ///
-/// - compact and medium: one column: the medal (2.6 em on a phone), the title,
-///   the ticket (order number 2.4 em on a phone), the receipt, the logo and the
-///   way back.
+/// - medium (a phone has PhoneConfirmation): one column: the medal, the
+///   title, the ticket, the receipt, the logo and the way back.
 /// - wide: the medal and the title on the start half; the ticket, the receipt
 ///   and the way back on the end half.
 class _RConfirmationFlex extends StatelessWidget {
@@ -213,8 +212,8 @@ class _RConfirmationFlex extends StatelessWidget {
     final w = f.canvas.width;
     final h = f.canvas.height;
     final confetti = [p.accent, p.primary, p.highlightAccent, p.success];
-    // A phone's medal is 2.6 em across; the rings and the check keep the kiosk's proportions.
-    final outer = f.compact ? 2.6.em : 4.75.em;
+    // The rings and the check keep the kiosk's proportions.
+    final outer = 4.75.em;
     final medal = _medal(kx, outer: outer, inner: outer * 3.3 / 4.75, medalFs: outer * 1.3 / 4.75);
     final title = Text(
       kx.t('userScreens.confirmation.title'),
@@ -227,7 +226,7 @@ class _RConfirmationFlex extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _slot(slotW),
-        _ticket(kx, flow, width: math.min(17.em, slotW - 2.em), number: f.compact ? 2.4.em : KType.display.em),
+        _ticket(kx, flow, width: math.min(17.em, slotW - 2.em), number: KType.display.em),
       ],
     );
     final print = SizedBox(
@@ -235,8 +234,8 @@ class _RConfirmationFlex extends StatelessWidget {
       child: _Print(flow: flow),
     );
     final logo = Container(
-      width: f.compact ? 2.4.em : 3.em,
-      height: f.compact ? 2.4.em : 3.em,
+      width: 3.em,
+      height: 3.em,
       padding: EdgeInsets.all(.3.em),
       decoration: BoxDecoration(shape: BoxShape.circle, color: white, boxShadow: [drop(.2.em, .5.em, const Color(0x26000000))]),
       child: ClipOval(
@@ -296,7 +295,7 @@ class _RConfirmationFlex extends StatelessWidget {
           ticket,
           const Spacer(flex: 2),
           print,
-          SizedBox(height: f.compact ? .7.em : 1.4.em),
+          SizedBox(height: 1.4.em),
           logo,
           finish,
         ],
@@ -334,9 +333,7 @@ class _RConfirmationFlex extends StatelessWidget {
           ),
         Positioned.fill(
           child: Padding(
-            padding: f.wide
-                ? EdgeInsets.fromLTRB(2.em, 1.4.em, 2.em, 1.em)
-                : EdgeInsets.fromLTRB(.6.em, f.compact ? 1.6.em : 2.6.em, .6.em, .3.em),
+            padding: f.wide ? EdgeInsets.fromLTRB(2.em, 1.4.em, 2.em, 1.em) : EdgeInsets.fromLTRB(.6.em, 2.6.em, .6.em, .3.em),
             child: body,
           ),
         ),
@@ -379,6 +376,6 @@ class _Print extends StatelessWidget {
       textAlign: TextAlign.center,
       style: small,
     );
-    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tap == null ? printed : tapBox(tap, printed));
+    return Tap(key: const ValueKey('show-receipt'), onTap: flow.showReceipt, child: tapBox(tap ?? kTap(context), printed));
   }
 }

@@ -2,7 +2,9 @@
 // Sizes are the mockups' em values: the phone canvas is 15 em wide, so 1 em of
 // a 390 px mockup is 1 em here. Colours come from the design's palette, text
 // from its faces; every tappable is at least kTap (48 real px).
+// Long because it is the phone's shared kit: buttons, links, sheets, the cart bars and the header pills.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -176,10 +178,40 @@ class KcalChip extends StatelessWidget {
   }
 }
 
-/// A bottom sheet: the handle, a rounded top, its [children] stacked.
-/// A sheet coming up from the bottom (220 ms). Until it is fully open it takes
-/// no taps, so a quick second tap on what opened it (a + on the menu) can't
-/// land on the sheet.
+/// Takes no taps for [duration] after it first appears: what just opened (a
+/// sheet, the drink steps) can't catch a quick second tap meant for what
+/// opened it (a + on the menu). It draws nothing of its own.
+class PhoneTapGuard extends StatefulWidget {
+  const PhoneTapGuard({super.key, this.duration = PhoneSheetEntrance.duration, required this.child});
+  final Duration duration;
+  final Widget child;
+
+  @override
+  State<PhoneTapGuard> createState() => _PhoneTapGuardState();
+}
+
+class _PhoneTapGuardState extends State<PhoneTapGuard> {
+  late final Timer _open;
+
+  @override
+  void initState() {
+    super.initState();
+    _open = Timer(widget.duration, () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _open.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AbsorbPointer(absorbing: _open.isActive, child: widget.child);
+}
+
+/// A sheet coming up from the bottom (220 ms), behind a [PhoneTapGuard] for as long.
 class PhoneSheetEntrance extends StatefulWidget {
   const PhoneSheetEntrance({super.key, required this.child});
   final Widget child;
@@ -192,11 +224,7 @@ class PhoneSheetEntrance extends StatefulWidget {
 }
 
 class _PhoneSheetEntranceState extends State<PhoneSheetEntrance> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: PhoneSheetEntrance.duration)
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) setState(() {});
-    })
-    ..forward();
+  late final AnimationController _c = AnimationController(vsync: this, duration: PhoneSheetEntrance.duration)..forward();
   late final Animation<Offset> _slide = Tween(
     begin: const Offset(0, 1),
     end: Offset.zero,
@@ -209,43 +237,76 @@ class _PhoneSheetEntranceState extends State<PhoneSheetEntrance> with SingleTick
   }
 
   @override
-  Widget build(BuildContext context) => AbsorbPointer(
-    absorbing: !_c.isCompleted,
+  Widget build(BuildContext context) => PhoneTapGuard(
     child: SlideTransition(position: _slide, child: widget.child),
   );
 }
 
+/// A sheet on a phone held sideways: at most [maxWidth] wide, centred along the
+/// bottom, and at most the screen's height less a margin, so its own column can
+/// scroll and keep its buttons on screen. Upright, [sheet] as it is.
+Widget phoneSheetFrame(BuildContext context, Widget sheet, {double? maxWidth}) {
+  final f = KFrameScope.of(context);
+  if (!f.phoneLandscape) return sheet;
+  return Align(
+    alignment: Alignment.bottomCenter,
+    heightFactor: 1,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth ?? 22.em, maxHeight: f.canvas.height - .6.em),
+      child: sheet,
+    ),
+  );
+}
+
+/// A bottom sheet: the handle, a rounded top, its [content] stacked, then its [actions].
 class PhoneSheet extends StatelessWidget {
-  const PhoneSheet({super.key, required this.children, this.padding});
-  final List<Widget> children;
+  const PhoneSheet({super.key, required this.content, this.actions = const [], this.padding});
+  final List<Widget> content;
+
+  /// The buttons under [content]: on a phone held sideways they stay on
+  /// screen while [content] scrolls.
+  final List<Widget> actions;
   final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
-    return PhoneSheetEntrance(
+    final landscape = kPhoneLandscape(context);
+    final handle = Center(
       child: Container(
-        width: double.infinity,
-        padding: padding ?? EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, .9.em),
-        decoration: BoxDecoration(
-          color: kx.p.background,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
-          boxShadow: [drop(-.1.em, .6.em, cmix(kx.p.shadow, .18))],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 1.6.em,
-                height: .16.em,
-                margin: EdgeInsets.only(bottom: .5.em),
-                decoration: BoxDecoration(color: kx.p.border, borderRadius: BorderRadius.circular(999)),
-              ),
-            ),
-            ...children,
-          ],
+        width: 1.6.em,
+        height: .16.em,
+        margin: EdgeInsets.only(bottom: .5.em),
+        decoration: BoxDecoration(color: kx.p.border, borderRadius: BorderRadius.circular(999)),
+      ),
+    );
+    return phoneSheetFrame(
+      context,
+      PhoneSheetEntrance(
+        child: Container(
+          width: double.infinity,
+          padding: padding ?? EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, .9.em),
+          decoration: BoxDecoration(
+            color: kx.p.background,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
+            boxShadow: [drop(-.1.em, .6.em, cmix(kx.p.shadow, .18))],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: landscape
+                ? [
+                    handle,
+                    Flexible(
+                      child: SingleChildScrollView(
+                        key: const ValueKey('sheet-scroll'),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: content),
+                      ),
+                    ),
+                    ...actions,
+                  ]
+                : [handle, ...content, ...actions],
+          ),
         ),
       ),
     );
@@ -266,7 +327,7 @@ class ConfirmCancelSheet extends StatelessWidget {
       right: 0,
       bottom: 0,
       child: PhoneSheet(
-        children: [
+        content: [
           Text(
             kx.L('إلغاء هذا الطلب؟', 'Cancel this order?'),
             textAlign: TextAlign.center,
@@ -279,6 +340,8 @@ class ConfirmCancelSheet extends StatelessWidget {
             style: pf(kx, .5.em, c: p.textMuted),
           ),
           SizedBox(height: .7.em),
+        ],
+        actions: [
           PhoneButton(key: const ValueKey('keep-ordering'), label: kx.L('متابعة الطلب', 'Keep ordering'), onTap: flow.keepOrdering),
           SizedBox(height: .2.em),
           Center(
@@ -307,7 +370,8 @@ class PhoneCartBar extends StatelessWidget {
     final p = kx.p;
     final count = flow.cart.count;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .5.em),
+      // Sideways, one slim row.
+      padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: kPhoneLandscape(context) ? .2.em : .5.em),
       decoration: BoxDecoration(
         color: p.background,
         boxShadow: [BoxShadow(offset: Offset(0, -.05.em), blurRadius: .4.em, color: cmix(p.secondary, .10))],
@@ -501,7 +565,7 @@ class PhoneCafeBar extends StatelessWidget {
     const white = Color(0xFFFFFFFF);
     return Container(
       color: p.secondary,
-      padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: .5.em),
+      padding: EdgeInsets.symmetric(horizontal: .8.em, vertical: kPhoneLandscape(context) ? .2.em : .5.em),
       child: Row(
         children: [
           Text(

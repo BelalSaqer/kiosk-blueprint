@@ -25,74 +25,100 @@ class PhoneAddOns extends StatelessWidget {
     final p = kx.p;
     final f = KFrameScope.of(context);
     final withWhat = flow.addOnsFor?.name.pick(kx.isEnglish);
+    final landscape = f.phoneLandscape;
+    final head = [
+      Center(child: Emoji('🔥', .9.em)),
+      SizedBox(height: .5.em),
+      Text(
+        kx.t('userScreens.addOns.title'),
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        style: pf(kx, 1.em, w: FontWeight.w900, c: p.text, height: 1.2),
+      ),
+      if (withWhat != null) ...[
+        SizedBox(height: .5.em),
+        Text(
+          // The item is in the order already: "No, thanks" keeps it.
+          kx.L('$withWhat في طلبك. تضيف معه شيئًا؟', '$withWhat is in your order. Add something with it?'),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: pf(kx, .45.em, c: p.textMuted),
+        ),
+      ],
+      SizedBox(height: .5.em),
+    ];
+    final rows = [
+      for (final id in restaurantAddOnIds) ...[_Row(flow: flow, product: productById(id)), SizedBox(height: .45.em)],
+    ];
+    final add = PhoneButton(
+      key: const ValueKey('addons-add'),
+      label: kx.t('userScreens.addOns.addButton'),
+      kind: PhoneButtonKind.secondary,
+      minHeight: 1.6.em,
+      onTap: flow.confirmAddOns,
+    );
+    final skip = PhoneButton(
+      key: const ValueKey('addons-skip'),
+      label: kx.t('userScreens.addOns.skipButton'),
+      kind: PhoneButtonKind.outline,
+      minHeight: 1.6.em,
+      onTap: flow.skipAddOns,
+    );
+    final handle = Center(
+      child: Container(
+        width: 2.em,
+        height: .18.em,
+        decoration: BoxDecoration(color: p.border, borderRadius: BorderRadius.circular(999)),
+      ),
+    );
     return Positioned(
       top: f.canvas.height * .06,
       left: 0,
       right: 0,
       bottom: 0,
-      child: PhoneSheetEntrance(
-        child: Container(
-          padding: EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, 1.em),
-          decoration: BoxDecoration(
-            color: p.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
-            boxShadow: [drop(-.2.em, 1.em, cmix(p.secondary, .25))],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 2.em,
-                  height: .18.em,
-                  decoration: BoxDecoration(color: p.border, borderRadius: BorderRadius.circular(999)),
-                ),
-              ),
-              SizedBox(height: .5.em),
-              Center(child: Emoji('🔥', .9.em)),
-              SizedBox(height: .5.em),
-              Text(
-                kx.t('userScreens.addOns.title'),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: pf(kx, 1.em, w: FontWeight.w900, c: p.text, height: 1.2),
-              ),
-              if (withWhat != null) ...[
-                SizedBox(height: .5.em),
-                Text(
-                  // The item is in the order already: "No, thanks" keeps it.
-                  kx.L('$withWhat في طلبك. تضيف معه شيئًا؟', '$withWhat is in your order. Add something with it?'),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: pf(kx, .45.em, c: p.textMuted),
-                ),
-              ],
-              SizedBox(height: .5.em),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    for (final id in restaurantAddOnIds) ...[_Row(flow: flow, product: productById(id)), SizedBox(height: .45.em)],
-                  ],
-                ),
-              ),
-              SizedBox(height: .5.em),
-              PhoneButton(
-                key: const ValueKey('addons-add'),
-                label: kx.t('userScreens.addOns.addButton'),
-                kind: PhoneButtonKind.secondary,
-                minHeight: 1.6.em,
-                onTap: flow.confirmAddOns,
-              ),
-              SizedBox(height: .4.em),
-              PhoneButton(
-                key: const ValueKey('addons-skip'),
-                label: kx.t('userScreens.addOns.skipButton'),
-                kind: PhoneButtonKind.outline,
-                minHeight: 1.6.em,
-                onTap: flow.skipAddOns,
-              ),
-            ],
+      child: phoneSheetFrame(
+        context,
+        maxWidth: 24.em,
+        PhoneSheetEntrance(
+          child: Container(
+            padding: landscape ? EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, .6.em) : EdgeInsets.fromLTRB(.9.em, .4.em, .9.em, 1.em),
+            decoration: BoxDecoration(
+              color: p.background,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(1.em)),
+              boxShadow: [drop(-.2.em, 1.em, cmix(p.secondary, .25))],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: landscape
+                  // Sideways: the heading scrolls with the rows; the two buttons side by side, always on screen.
+                  ? [
+                      handle,
+                      SizedBox(height: .3.em),
+                      Expanded(
+                        child: ListView(key: const ValueKey('addons-list'), padding: EdgeInsets.zero, children: [...head, ...rows]),
+                      ),
+                      SizedBox(height: .2.em),
+                      Row(
+                        children: [
+                          Expanded(child: skip),
+                          SizedBox(width: .4.em),
+                          Expanded(child: add),
+                        ],
+                      ),
+                    ]
+                  : [
+                      handle,
+                      SizedBox(height: .5.em),
+                      ...head,
+                      Expanded(
+                        child: ListView(key: const ValueKey('addons-list'), padding: EdgeInsets.zero, children: rows),
+                      ),
+                      SizedBox(height: .5.em),
+                      add,
+                      SizedBox(height: .4.em),
+                      skip,
+                    ],
+            ),
           ),
         ),
       ),

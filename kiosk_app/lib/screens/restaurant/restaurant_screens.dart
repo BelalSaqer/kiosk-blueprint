@@ -1,18 +1,20 @@
 import 'package:flutter/widgets.dart';
 
 import '../../flow/kiosk_flow.dart';
-import 'r_confirmation.dart';
-import 'r_menu.dart';
-import 'r_overlays.dart';
-import 'r_parts.dart';
-import 'r_payment.dart';
-import 'r_welcome.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_addons.dart';
 import '../phone/phone_cart.dart';
 import '../phone/phone_confirmation.dart';
-import '../phone/phone_payment.dart';
 import '../phone/phone_parts.dart' show ConfirmCancelSheet;
+import '../phone/phone_payment.dart';
+import 'r_addons.dart';
+import 'r_cart_sheet.dart';
+import 'r_confirmation.dart';
+import 'r_idle.dart';
+import 'r_menu.dart';
+import 'r_parts.dart';
+import 'r_payment.dart';
+import 'r_welcome.dart';
 
 /// The restaurant layout: the screen being shown and the pop-ups over it.
 class RestaurantScreens extends StatelessWidget {

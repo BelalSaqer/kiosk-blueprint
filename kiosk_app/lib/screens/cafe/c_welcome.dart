@@ -1,17 +1,20 @@
+// The café welcome outside the phone: the kiosk's, and the tablet / wide one. Long because both share the
+// brand, the media box and the order-type cards defined here.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
+import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../common/welcome_media.dart';
-import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_welcome.dart';
 import 'c_parts.dart';
-import '../../design/kiosk_type.dart';
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
@@ -196,14 +199,11 @@ class CWelcome extends StatelessWidget {
 }
 
 class _Type extends StatelessWidget {
-  const _Type({super.key, required this.icon, required this.title, required this.sub, required this.onTap, this.row = false, this.height});
+  const _Type({super.key, required this.icon, required this.title, required this.sub, required this.onTap, this.height});
   final String icon;
   final String title;
   final String sub;
   final VoidCallback onTap;
-
-  /// A phone's card: full width, the icon at the start and the words beside it.
-  final bool row;
 
   /// The card's height outside the kiosk (the kiosk's is 11.3 em).
   final double? height;
@@ -213,52 +213,6 @@ class _Type extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final icFs = .95.em;
-    if (row) {
-      return Tap(
-        onTap: onTap,
-        child: Container(
-          constraints: BoxConstraints(minHeight: math.max(3.4.em, kTap(context))),
-          padding: EdgeInsetsDirectional.fromSTEB(.5.em, .4.em, .8.em, .4.em),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(1.em),
-            gradient: down(_white, p.surface),
-            boxShadow: [drop(.3.em, 0, cmix(p.secondary, .75, _black))],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 2.5.em,
-                height: 2.5.em,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: cmix(p.primary, .08, p.background)),
-                child: Emoji(icon, 1.3.em),
-              ),
-              SizedBox(width: .6.em),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: kx.f(KType.subtitle.em, w: FontWeight.w800, c: p.secondary),
-                    ),
-                    Text(
-                      sub,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: kx.f(KType.body.em, c: p.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
     return Tap(
       onTap: onTap,
       child: Container(
@@ -294,8 +248,8 @@ class _Type extends StatelessWidget {
 
 /// The café's welcome outside the portrait kiosk.
 ///
-/// - compact and medium: one column: the brand and tagline, the media, the two
-///   ways to order (one above the other on a phone), the question, the language.
+/// - medium: one column: the brand and tagline, the media, the two ways to
+///   order, the question, the language (a phone has PhoneWelcome).
 /// - wide: the brand and media on the start 56 %, and at the end the question,
 ///   the two ways to order and the language switch.
 class _CWelcomeFlex extends StatelessWidget {
@@ -333,12 +287,7 @@ class _CWelcomeFlex extends StatelessWidget {
         GestureDetector(
           key: const ValueKey('logo'),
           onLongPress: kx.b('supervisorScreens.diagnosticsGesture') ? flow.openStatusByGesture : null,
-          child: cBrand(
-            kx,
-            size: big ? (f.compact ? 2.8.em : 3.4.em) : (f.compact ? 1.9.em : 2.3.em),
-            maxLogoHeight: big ? 4.em : 2.8.em,
-            maxLogoWidth: big ? 14.em : 12.em,
-          ),
+          child: cBrand(kx, size: big ? 3.4.em : 2.3.em, maxLogoHeight: big ? 4.em : 2.8.em, maxLogoWidth: big ? 14.em : 12.em),
         ),
         if (tag.isNotEmpty) ...[
           SizedBox(height: big ? .8.em : .5.em),
@@ -360,14 +309,13 @@ class _CWelcomeFlex extends StatelessWidget {
       borderRadius: BorderRadius.circular(1.2.em),
       child: _Media(flow: flow),
     );
-    _Type type(OrderType t, {bool row = false, double? height}) => t == OrderType.dineIn
+    _Type type(OrderType t, {double? height}) => t == OrderType.dineIn
         ? _Type(
             key: const ValueKey('type-dineIn'),
             icon: '🏪',
             title: kx.L('تناول هنا', 'Dine In'),
             sub: kx.L('Dine In', 'تناول هنا'),
             onTap: () => flow.start(OrderType.dineIn),
-            row: row,
             height: height,
           )
         : _Type(
@@ -376,24 +324,15 @@ class _CWelcomeFlex extends StatelessWidget {
             title: kx.L('سفري', 'Take Away'),
             sub: kx.L('Take Away', 'سفري'),
             onTap: () => flow.start(OrderType.takeAway),
-            row: row,
             height: height,
           );
-    final Widget types = f.compact
-        ? Column(
-            children: [
-              type(OrderType.dineIn, row: true),
-              SizedBox(height: .5.em),
-              type(OrderType.takeAway, row: true),
-            ],
-          )
-        : Row(
-            children: [
-              Expanded(child: type(OrderType.dineIn, height: 8.5.em)),
-              SizedBox(width: .9.em),
-              Expanded(child: type(OrderType.takeAway, height: 8.5.em)),
-            ],
-          );
+    final Widget types = Row(
+      children: [
+        Expanded(child: type(OrderType.dineIn, height: 8.5.em)),
+        SizedBox(width: .9.em),
+        Expanded(child: type(OrderType.takeAway, height: 8.5.em)),
+      ],
+    );
     final question = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -473,8 +412,9 @@ class _CWelcomeFlex extends StatelessWidget {
 
     final Widget body;
     if (f.wide) {
+      // The field's frame line is 1.5 em in: the cards keep .9 em clear of it.
       body = Padding(
-        padding: EdgeInsets.fromLTRB(1.6.em, 1.4.em, 1.6.em, 1.4.em),
+        padding: EdgeInsets.fromLTRB(2.4.em, 1.4.em, 2.4.em, 1.4.em),
         child: Row(
           children: [
             Expanded(
@@ -502,7 +442,7 @@ class _CWelcomeFlex extends StatelessWidget {
         ),
       );
     } else {
-      final side = f.compact ? .9.em : 1.75.em;
+      final side = 1.75.em;
       body = Padding(
         padding: EdgeInsets.fromLTRB(side, math.max(1.4.em, tap + .3.em), side, .8.em),
         child: Column(

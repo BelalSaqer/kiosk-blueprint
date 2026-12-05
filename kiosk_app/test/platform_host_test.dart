@@ -60,12 +60,23 @@ void main() {
     expect(flow.screen, KScreen.builtIns);
   });
 
-  testWidgets('no app to close: the staff menu leaves "Close the app" out', (tester) async {
+  testWidgets('no app to close and no design server: the staff menu leaves "Close the app" and "Load a design" out', (tester) async {
     useHost(_NoServerHost());
     final flow = await showKiosk(tester, Preset.restaurant);
     flow.openStaff(KScreen.staffMenu);
     await tester.pump();
     expect(find.byKey(const ValueKey('menu-close')), findsNothing);
+    expect(find.byKey(const ValueKey('menu-load')), findsNothing);
+    expect(find.text('Load a design from the server'), findsNothing);
+    expect(find.byKey(const ValueKey('menu-builtin')), findsOneWidget);
+  });
+
+  testWidgets('a device (with the design server) keeps "Load a design" in the staff menu', (tester) async {
+    final flow = await showKiosk(tester, Preset.restaurant);
+    flow.setLanguage(true);
+    flow.openStaff(KScreen.staffMenu);
+    await tester.pump();
+    expect(host.serverDesigns, isTrue);
     expect(find.byKey(const ValueKey('menu-load')), findsOneWidget);
   });
 

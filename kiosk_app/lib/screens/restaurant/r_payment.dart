@@ -1,15 +1,18 @@
+// The restaurant payment outside the phone: the kiosk's page, the tablet / wide page and the card pop-ups.
+// Long because the page and the pop-ups share the receipt card, the method and the reader art.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
+import '../../flow/kiosk_flow.dart';
 import '../../order/cart.dart';
 import '../../widgets/kiosk_widgets.dart';
-import '../../flow/kiosk_flow.dart';
 import '../kiosk_layout.dart';
 import 'r_parts.dart';
-import '../../design/kiosk_type.dart';
 
 /// The payment page: the head, the receipt card, the method, the pay bar.
 /// Demo only: nothing is charged.
@@ -387,7 +390,7 @@ class RPayModal extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(1.2.em, 1.3.em, 1.2.em, 1.1.em),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
-        borderRadius: f.compact ? BorderRadius.vertical(top: Radius.circular(1.2.em)) : BorderRadius.circular(1.2.em),
+        borderRadius: BorderRadius.circular(1.2.em),
         boxShadow: [drop(.6.em, 0, cmix(p.shadow, .18))],
       ),
       child: Column(
@@ -478,7 +481,7 @@ class RPayFailed extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(1.2.em, 1.3.em, 1.2.em, 1.1.em),
       decoration: BoxDecoration(
         color: white,
-        borderRadius: f.compact ? BorderRadius.vertical(top: Radius.circular(1.2.em)) : BorderRadius.circular(1.2.em),
+        borderRadius: BorderRadius.circular(1.2.em),
         boxShadow: [drop(.6.em, 0, cmix(p.shadow, .18))],
       ),
       child: Column(
@@ -533,12 +536,13 @@ class RPayFailed extends StatelessWidget {
   }
 }
 
-/// Where a payment pop-up goes: on the kiosk its place over the page; a sheet
-/// on a phone; centred, at most 18 em wide, on a tablet and in wide.
+/// Where a payment pop-up goes: on the kiosk its place over the page;
+/// centred, at most 18 em wide, on a tablet and in wide. A phone never gets
+/// here (it has PhonePayModal and PhonePayFailed); it shares wide's arm only
+/// to keep the switch exhaustive.
 Widget _payPopup(KFrame f, Widget card) => switch (f.layout) {
   KLayout.kiosk => Positioned(top: 17.em, left: 4.75.em, right: 4.75.em, child: card),
-  KLayout.compact => kOverlay(f: f, child: card),
-  KLayout.wide => kOverlay(f: f, child: card, maxWidth: 18.em),
+  KLayout.wide || KLayout.compact => kOverlay(f: f, child: card, maxWidth: 18.em),
   KLayout.medium => Positioned.fill(
     child: Center(
       child: Padding(
@@ -554,7 +558,7 @@ Widget _payPopup(KFrame f, Widget card) => switch (f.layout) {
 
 /// The payment page outside the portrait kiosk.
 ///
-/// - compact and medium: the head, then the receipt card, the method, the card
+/// - medium (a phone has PhonePayment): the head, then the receipt card, the method, the card
 ///   reader and the instruction in one column that scrolls, and Pay now pinned
 ///   at the bottom.
 /// - wide: the head, then the receipt card at the start and the method, the card
@@ -689,9 +693,7 @@ class _RPaymentFlex extends StatelessWidget {
           left: 0,
           right: 0,
           child: Container(
-            padding: f.wide
-                ? EdgeInsets.fromLTRB(1.6.em, 1.2.em, 1.6.em, 1.2.em)
-                : EdgeInsets.fromLTRB(f.compact ? .7.em : 1.1.em, .9.em, f.compact ? .7.em : 1.1.em, .9.em),
+            padding: f.wide ? EdgeInsets.fromLTRB(1.6.em, 1.2.em, 1.6.em, 1.2.em) : EdgeInsets.fromLTRB(1.1.em, .9.em, 1.1.em, .9.em),
             decoration: BoxDecoration(
               color: p.surface2,
               borderRadius: BorderRadius.vertical(top: Radius.circular(1.4.em)),

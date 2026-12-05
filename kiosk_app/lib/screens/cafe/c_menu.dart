@@ -1,17 +1,20 @@
+// The café menu outside the phone. Long because the header, the chips, the grid and the cart bar share
+// one layout and its sizes for the kiosk, a tablet and wide.
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
+import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
-import '../../widgets/kiosk_widgets.dart';
 import '../../flow/kiosk_flow.dart';
+import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_cafe_menu.dart';
-import 'c_overlays.dart' show CCartPanel;
+import 'c_cart_sheet.dart' show CCartPanel;
 import 'c_parts.dart';
-import '../../design/kiosk_type.dart';
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
@@ -281,10 +284,9 @@ class _Head extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final fs = .45.em;
-    // Outside the kiosk every tool is at least kTap; on a phone the head has two rows.
-    final f = KFrameScope.of(context);
-    final tap = f.layout == KLayout.kiosk ? null : kTap(context);
-    final toolSide = tap == null ? 3.2 * fs : math.max(3.2 * fs, tap);
+    // Every tool is at least kTap (48 real px), the kiosk's included.
+    final tap = kTap(context);
+    final toolSide = math.max(3.2 * fs, tap);
     Widget tool(String text, {bool on = false, VoidCallback? onTap, Key? key}) => Tap(
       key: key,
       onTap: onTap,
@@ -305,16 +307,14 @@ class _Head extends StatelessWidget {
       key: const ValueKey('start-over'),
       onTap: flow.startOver,
       child: Container(
-        constraints: tap == null ? null : BoxConstraints(minHeight: tap),
+        constraints: BoxConstraints(minHeight: tap),
         padding: EdgeInsets.symmetric(horizontal: fs, vertical: .6 * fs),
         decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(1.4 * fs)),
-        child: tap == null
-            ? Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white))
-            : Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white)),
-              ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text('↻ ${kx.t('userScreens.menu.startOver')}', style: kx.f(fs, c: _white)),
+        ),
       ),
     );
     final brand = Column(
@@ -340,24 +340,6 @@ class _Head extends StatelessWidget {
         tool(kx.b('kioskBehavior.tapSound') && flow.soundOn ? '🔊' : '🔇', onTap: kx.b('kioskBehavior.tapSound') ? flow.toggleSound : null),
       ],
     );
-    if (f.compact) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(.6.em, .45.em, .6.em, 0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Flexible(child: startOver),
-                const Spacer(),
-                tools,
-              ],
-            ),
-            SizedBox(height: .45.em),
-            brand,
-          ],
-        ),
-      );
-    }
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 1.1.em),
       child: Row(
@@ -503,8 +485,6 @@ class CCartBar extends StatelessWidget {
     final bagFs = .9.em;
     final countFs = .45 * bagFs;
     final empty = flow.cart.isEmpty;
-    // On a phone the sum gives way (it shrinks) rather than overflow.
-    final compact = KFrameScope.of(context).compact;
     final sum = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -518,7 +498,7 @@ class CCartBar extends StatelessWidget {
       ],
     );
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: compact ? .6.em : 1.1.em),
+      padding: EdgeInsets.symmetric(horizontal: 1.1.em),
       decoration: BoxDecoration(
         gradient: cssLinear(160, [p.primary, p.secondary]),
         borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(1.4.em)),
@@ -554,17 +534,8 @@ class CCartBar extends StatelessWidget {
               ],
             ),
           ),
-          if (compact)
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FittedBox(fit: BoxFit.scaleDown, child: sum),
-              ),
-            )
-          else ...[
-            const Spacer(),
-            sum,
-          ],
+          const Spacer(),
+          sum,
           SizedBox(width: .6.em),
           Opacity(
             opacity: empty ? .5 : 1,
@@ -573,7 +544,7 @@ class CCartBar extends StatelessWidget {
               onTap: empty ? null : flow.openCart,
               child: Container(
                 height: 2.6.em,
-                padding: EdgeInsets.symmetric(horizontal: compact ? .7.em : 1.2.em),
+                padding: EdgeInsets.symmetric(horizontal: 1.2.em),
                 decoration: BoxDecoration(
                   gradient: down(_white, p.background),
                   borderRadius: BorderRadius.circular(1.3.em),

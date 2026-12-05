@@ -3,6 +3,7 @@
 // chips that stays pinned and scrolls sideways (five chips would take two rows
 // at 360). Tapping a chip scrolls to its section; scrolling moves the active
 // chip (and brings it into view). The café bar sits below the list.
+// Long because the list's section offsets are computed here (the scroll-spy needs them exact).
 
 import 'dart:math' as math;
 
@@ -106,20 +107,27 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
     final kx = KxScope.of(context);
     final p = kx.p;
     final tap = kTap(context);
-    final barH = tap + .5.em;
+    // Sideways: the header scrolls away whole and the chips (with the language
+    // and "Cancel order" at the row's end) are the one bar pinned; the cards
+    // are smaller and as many across as fit.
+    final landscape = kPhoneLandscape(context);
+    final barH = landscape ? 0.0 : tap + .5.em;
     final hasTag = kx.t('branding.tagline').isNotEmpty;
-    final headMax = barH + (hasTag ? 1.2.em : .5.em);
-    final chipsH = tap + .5.em;
+    final headMax = landscape ? (hasTag ? 2.4.em : 1.8.em) : barH + (hasTag ? 1.2.em : .5.em);
+    final chipsH = landscape ? tap + .3.em : tap + .5.em;
     _pinned = barH + chipsH;
     final titleH = 1.15.em * 1.3;
     final gap = .45.em;
     double topPad(int c) => c == 0 ? .2.em : .6.em;
-    final cardH = _cardHeight(tap);
+    final canvasW = KFrameScope.of(context).canvas.width;
+    final cols = landscape ? math.max(2, ((canvasW - 1.4.em + gap) / (7.2.em + gap)).floor()) : 2;
+    final artH = landscape ? 3.6.em : _artH;
+    final cardH = _cardHeight(tap, artH);
     final starts = <double>[];
     var at = headMax + chipsH;
     for (var c = 0; c < cafeCategories.length; c++) {
       starts.add(at);
-      final rows = (drinksIn(c).length / 2).ceil();
+      final rows = (drinksIn(c).length / cols).ceil();
       at += topPad(c) + titleH + gap + rows * cardH + math.max(0, rows - 1) * gap;
     }
     _starts = starts;
@@ -148,6 +156,8 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
                       tap: tap,
                       keys: _chipKeys,
                       controller: _chipScroll,
+                      flow: flow,
+                      landscape: landscape,
                     ),
                   ),
                   for (var c = 0; c < cafeCategories.length; c++)
@@ -177,7 +187,7 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
                           padding: EdgeInsets.symmetric(horizontal: .7.em),
                           sliver: SliverGrid(
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
+                              crossAxisCount: cols,
                               crossAxisSpacing: gap,
                               mainAxisSpacing: gap,
                               mainAxisExtent: cardH,
@@ -189,6 +199,7 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
                                   drink: d,
                                   count: flow.cart.lines.where((l) => l.cafe?.drinkId == d.id).fold(0, (n, l) => n + l.qty),
                                   onOpen: () => flow.openDrink(d),
+                                  artH: artH,
                                 ),
                             ]),
                           ),
@@ -214,7 +225,7 @@ final _artH = 3.4 * 1.7.em;
 final _nameH = 2 * .5.em * 1.2;
 
 /// A card: the art, the padding (.35 / .45), the name, a .2 em gap, the price row and the border.
-double _cardHeight(double tap) => _artH + .35.em + _nameH + .2.em + math.max(tap, 1.2.em) + .45.em + .08.em;
+double _cardHeight(double tap, double artH) => artH + .35.em + _nameH + .2.em + math.max(tap, 1.2.em) + .45.em + .08.em;
 
 /// The header: open, the brand and the italic tagline; scrolled, a bar with the
 /// brand, the language pill and "Cancel order". Light, with a line under it.
@@ -236,6 +247,43 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     final open = max == min ? 0.0 : 1 - (shrinkOffset / (max - min)).clamp(0.0, 1.0);
     final tag = kx.t('branding.tagline');
     final cancel = PhoneHeaderPill(key: const ValueKey('cancel-order'), label: kx.L('إلغاء الطلب', 'Cancel order'), onTap: flow.askCancel);
+    if (min == 0) {
+      // Sideways: the brand and the tagline, scrolling away whole.
+      return ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.bottomCenter,
+          minHeight: max,
+          maxHeight: max,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: .7.em),
+            color: p.background,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    kx.brandName(),
+                    key: const ValueKey('menu-brand'),
+                    maxLines: 1,
+                    style: pf(kx, 1.15.em, w: FontWeight.w800, c: p.primary, height: 1.15),
+                  ),
+                ),
+                if (tag.isNotEmpty)
+                  Text(
+                    tag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: kx.f(.55.em, c: p.textMuted, font: KFont.display, italic: true, stepTitles: false),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       padding: EdgeInsets.symmetric(horizontal: .7.em),
       decoration: BoxDecoration(
@@ -306,8 +354,14 @@ class _ChipsDelegate extends SliverPersistentHeaderDelegate {
     required this.tap,
     required this.keys,
     required this.controller,
+    required this.flow,
+    required this.landscape,
   });
   final Kx kx;
+  final KioskFlow flow;
+
+  /// Sideways: the language and "Cancel order" at the row's end.
+  final bool landscape;
   final double height;
   final ValueNotifier<int> active;
   final void Function(int) onPick;
@@ -325,56 +379,82 @@ class _ChipsDelegate extends SliverPersistentHeaderDelegate {
     final p = kx.p;
     return Container(
       decoration: BoxDecoration(color: p.background, boxShadow: overlapsContent ? [drop(.05.em, .3.em, cmix(p.secondary, .10))] : null),
-      child: ValueListenableBuilder<int>(
-        valueListenable: active,
-        builder: (context, at, _) => ListView(
-          key: const ValueKey('cafe-chips'),
-          controller: controller,
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: .7.em, vertical: .25.em),
-          children: [
-            for (var i = 0; i < cafeCategories.length; i++) ...[
-              if (i > 0) SizedBox(width: .3.em),
-              KeyedSubtree(
-                key: keys[i],
-                child: Tap(
-                  key: ValueKey('cat-$i'),
-                  onTap: () => onPick(i),
-                  child: Container(
-                    constraints: BoxConstraints(minHeight: tap, minWidth: tap),
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(horizontal: .9 * .45.em),
-                    decoration: BoxDecoration(
-                      color: i == at ? p.primary : const Color(0xFFFFFFFF),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(width: .04.em, color: i == at ? p.primary : p.border),
-                    ),
-                    child: Text(
-                      cafeCategories[i].name.pick(kx.isEnglish),
-                      maxLines: 1,
-                      style: pf(kx, .45.em, w: FontWeight.w700, c: i == at ? p.onPrimary : p.textMuted, height: 1.2),
-                    ),
+      child: landscape
+          ? Padding(
+              padding: EdgeInsetsDirectional.only(end: .7.em),
+              child: Row(
+                children: [
+                  Expanded(child: _chips(.15.em)),
+                  SizedBox(width: .3.em),
+                  if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+                  PhoneHeaderPill(key: const ValueKey('cancel-order'), label: kx.L('إلغاء الطلب', 'Cancel order'), onTap: flow.askCancel),
+                ],
+              ),
+            )
+          : _chips(.25.em),
+    );
+  }
+
+  /// The chips, in a row that scrolls sideways, [vertical] above and below.
+  Widget _chips(double vertical) {
+    final p = kx.p;
+    return ValueListenableBuilder<int>(
+      valueListenable: active,
+      builder: (context, at, _) => ListView(
+        key: const ValueKey('cafe-chips'),
+        controller: controller,
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: .7.em, vertical: vertical),
+        children: [
+          for (var i = 0; i < cafeCategories.length; i++) ...[
+            if (i > 0) SizedBox(width: .3.em),
+            KeyedSubtree(
+              key: keys[i],
+              child: Tap(
+                key: ValueKey('cat-$i'),
+                onTap: () => onPick(i),
+                child: Container(
+                  constraints: BoxConstraints(minHeight: tap, minWidth: tap),
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.symmetric(horizontal: .9 * .45.em),
+                  decoration: BoxDecoration(
+                    color: i == at ? p.primary : const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(width: .04.em, color: i == at ? p.primary : p.border),
+                  ),
+                  child: Text(
+                    cafeCategories[i].name.pick(kx.isEnglish),
+                    maxLines: 1,
+                    style: pf(kx, .45.em, w: FontWeight.w700, c: i == at ? p.onPrimary : p.textMuted, height: 1.2),
                   ),
                 ),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 
   @override
   bool shouldRebuild(_ChipsDelegate old) =>
-      old.kx.isEnglish != kx.isEnglish || old.kx.design != kx.design || old.height != height || old.tap != tap;
+      old.kx.isEnglish != kx.isEnglish ||
+      old.kx.design != kx.design ||
+      old.height != height ||
+      old.tap != tap ||
+      old.landscape != landscape ||
+      old.flow != flow;
 }
 
 /// A drink card: the art box, the name (two lines), the price and a round +.
 class _Card extends StatelessWidget {
-  const _Card({super.key, required this.drink, required this.count, required this.onOpen});
+  const _Card({super.key, required this.drink, required this.count, required this.onOpen, required this.artH});
   final Drink drink;
   final int count;
   final VoidCallback onOpen;
+
+  /// The art box's height.
+  final double artH;
 
   @override
   Widget build(BuildContext context) {
@@ -394,7 +474,7 @@ class _Card extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              height: _artH,
+              height: artH,
               color: p.surface,
               child: Stack(
                 children: [
