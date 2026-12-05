@@ -67,9 +67,15 @@ class KioskShell extends StatelessWidget {
                                         Positioned.fill(
                                           child: kx.isCafe ? CafeScreens(flow: flow) : RestaurantScreens(flow: flow),
                                         ),
-                                        if (staffScreens.contains(flow.screen)) Positioned.fill(child: StaffScreens(flow: flow)),
+                                        // The customer screen stays under these two: hidden from screen readers too (BlockSemantics).
+                                        if (staffScreens.contains(flow.screen))
+                                          Positioned.fill(
+                                            child: BlockSemantics(child: StaffScreens(flow: flow)),
+                                          ),
                                         if (flow.screen == KScreen.confirmation && flow.receiptOpen)
-                                          Positioned.fill(child: ReceiptPreview(flow: flow)),
+                                          Positioned.fill(
+                                            child: BlockSemantics(child: ReceiptPreview(flow: flow)),
+                                          ),
                                       ],
                                     ),
                                   ),

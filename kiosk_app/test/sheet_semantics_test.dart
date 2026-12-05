@@ -1,6 +1,6 @@
-// A sheet or pop-up hides what is under it from screen readers too: the dimmed
-// page behind it is not in the semantics tree while it is open, so TalkBack or
-// VoiceOver cannot reach (or activate) the menu under an open sheet.
+// A sheet, a pop-up or the staff screens hide what is under them from screen readers too: the page
+// behind is not in the semantics tree while they are open, so TalkBack or VoiceOver cannot reach (or
+// activate) the menu under an open sheet, or the welcome under the staff screens.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +38,25 @@ void main() {
       flow.skipAddOns();
       await settleScreen(tester);
       expect(find.semantics.byLabel(RegExp('Steak burger')), findsAtLeast(1), reason: 'readable again once it closes');
+      semantics.dispose();
+    });
+
+    testWidgets('$name: the welcome under the staff screens is hidden from screen readers', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final flow = await showKiosk(tester, Preset.restaurant);
+      tester.view.physicalSize = size;
+      flow.setLanguage(true);
+      await settleScreen(tester);
+      expect(find.semantics.byLabel(RegExp('Dine in')), findsAtLeast(1), reason: 'the welcome is readable');
+
+      flow.openStaffPin();
+      await settleScreen(tester);
+      expect(find.semantics.byLabel(RegExp('Dine in')), findsNothing, reason: 'the welcome under the PIN screen');
+      expect(find.semantics.byLabel(RegExp('Staff sign-in')), findsAtLeast(1), reason: 'the PIN screen itself');
+
+      flow.closeStaff();
+      await settleScreen(tester);
+      expect(find.semantics.byLabel(RegExp('Dine in')), findsAtLeast(1), reason: 'readable again once it closes');
       semantics.dispose();
     });
   }
