@@ -138,7 +138,10 @@ api.MapGet("/media/{id:guid}", async (Guid id) => await store.MediaInfoAsync(id)
 app.MapGet("/media/{id:guid}", async (Guid id) =>
 {
     var m = await store.MediaInfoAsync(id);
-    return m is null ? Results.NotFound() : Results.File(store.MediaPath(id), m.ContentType, enableRangeProcessing: true);
+    if (m is null) return Results.NotFound();
+    // Opened here, not when the response is written: a file deleted since its details were read is a 404, not a 500.
+    try { return Results.Stream(File.OpenRead(store.MediaPath(id)), m.ContentType, enableRangeProcessing: true); }
+    catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return Results.NotFound(); }
 });
 
 api.MapFallback(() => Results.NotFound(new { error = "Not found." }));

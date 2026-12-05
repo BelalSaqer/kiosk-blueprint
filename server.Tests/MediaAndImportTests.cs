@@ -30,6 +30,28 @@ public sealed class MediaTests : IDisposable
     }
 
     [Fact]
+    public async Task A_file_gone_since_its_details_were_kept_is_a_404_not_a_500()
+    {
+        var r = await client.SendAsync(Upload(Bytes.Png(), "image/png", "logo.png"), Ct);
+        var id = (await r.Content.ReadFromJsonAsync<JsonObject>(Ct))!["mediaId"]!.GetValue<Guid>();
+        File.Delete(Path.Combine(server.DataPath, "media", id.ToString("N"))); // the details file stays
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/media/{id}", Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_picture_can_be_read_in_ranges()
+    {
+        var png = Bytes.Png(200);
+        var r = await client.SendAsync(Upload(png, "image/png", "logo.png"), Ct);
+        var id = (await r.Content.ReadFromJsonAsync<JsonObject>(Ct))!["mediaId"]!.GetValue<Guid>();
+        var req = new HttpRequestMessage(HttpMethod.Get, $"/media/{id}");
+        req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 9);
+        var part = await client.SendAsync(req, Ct);
+        Assert.Equal(HttpStatusCode.PartialContent, part.StatusCode);
+        Assert.Equal(png[..10], await part.Content.ReadAsByteArrayAsync(Ct));
+    }
+
+    [Fact]
     public async Task A_video_is_known_as_a_video()
     {
         var r = await client.SendAsync(Upload(Bytes.Mp4(), "video/mp4", "welcome.mp4"), Ct);
