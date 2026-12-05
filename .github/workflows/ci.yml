@@ -80,6 +80,25 @@ jobs:
       # without one): a browser would keep an old build. --pwa-strategy is gone from Flutter 3.50.
       - run: flutter build web --release --no-wasm-dry-run
 
+  # The app is also an Android app: a debug APK must keep building. ubuntu-24.04 has the Android
+  # SDK and JDK 17 (AGP 9's minimum) preinstalled; Gradle comes from the wrapper (9.5.0).
+  android:
+    name: Kiosk app (Android build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: kiosk_app
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --debug
+
   server:
     name: Server (ASP.NET Core)
     runs-on: ubuntu-24.04
