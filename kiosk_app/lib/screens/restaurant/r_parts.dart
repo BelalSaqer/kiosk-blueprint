@@ -100,11 +100,15 @@ class Scrim extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
+    // BlockSemantics: the dimmed page under it is hidden from screen readers too, so only the
+    // sheet or pop-up drawn after it can be reached while it is open.
     return Positioned.fill(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ColoredBox(color: cmix(kx.p.shadow, share)),
+      child: BlockSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: ColoredBox(color: cmix(kx.p.shadow, share)),
+        ),
       ),
     );
   }

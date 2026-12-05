@@ -249,8 +249,11 @@ class _PhoneSheetEntranceState extends State<PhoneSheetEntrance> with SingleTick
   }
 
   @override
-  Widget build(BuildContext context) => PhoneTapGuard(
-    child: SlideTransition(position: _slide, child: widget.child),
+  // BlockSemantics: the page under the sheet is hidden from screen readers while it is open.
+  Widget build(BuildContext context) => BlockSemantics(
+    child: PhoneTapGuard(
+      child: SlideTransition(position: _slide, child: widget.child),
+    ),
   );
 }
 
