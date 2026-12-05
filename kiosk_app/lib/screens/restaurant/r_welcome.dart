@@ -297,6 +297,7 @@ class _RWelcomeFlex extends StatelessWidget {
             onTap: () => flow.start(OrderType.dineIn),
             row: row,
             width: width,
+            fluid: true,
           )
         : _TypeCard(
             key: const ValueKey('type-takeAway'),
@@ -306,6 +307,7 @@ class _RWelcomeFlex extends StatelessWidget {
             onTap: () => flow.start(OrderType.takeAway),
             row: row,
             width: width,
+            fluid: true,
           );
     final Widget cards = f.compact
         ? Column(
@@ -315,13 +317,17 @@ class _RWelcomeFlex extends StatelessWidget {
               card(OrderType.takeAway, row: true),
             ],
           )
-        : Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(child: card(OrderType.dineIn)),
-              SizedBox(width: .7.em),
-              Flexible(child: card(OrderType.takeAway)),
-            ],
+        // The pair the same height, whichever needs a second line.
+        : IntrinsicHeight(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: card(OrderType.dineIn)),
+                SizedBox(width: .7.em),
+                Flexible(child: card(OrderType.takeAway)),
+              ],
+            ),
           );
     final langSwitch = kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage ? _LangSwitch(flow: flow, tap: tap) : null;
     final access = Container(
@@ -431,6 +437,7 @@ class _TypeCard extends StatelessWidget {
     required this.onTap,
     this.row = false,
     this.width,
+    this.fluid = false,
   });
   final String art;
   final String title;
@@ -442,6 +449,11 @@ class _TypeCard extends StatelessWidget {
 
   /// The card's width outside the kiosk (the kiosk's is 10.5 em).
   final double? width;
+
+  /// Outside the kiosk (tablet, desktop): the card grows to fit its words and
+  /// the title shrinks rather than cut off when the card gets narrow. The
+  /// kiosk keeps its fixed card.
+  final bool fluid;
 
   @override
   Widget build(BuildContext context) {
@@ -496,11 +508,26 @@ class _TypeCard extends StatelessWidget {
         ),
       );
     }
+    final titleText = Text(
+      title,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: kx.f(KType.title.em, w: FontWeight.w800, c: p.secondary, height: 1.1),
+    );
+    final lineText = Text(
+      line,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: kx.f(KType.small.em, c: p.textMuted),
+    );
     return Tap(
       onTap: onTap,
       child: Container(
         width: width ?? 10.5.em,
-        height: 9.25.em,
+        height: fluid ? null : 9.25.em,
+        constraints: fluid ? BoxConstraints(minHeight: 9.25.em) : null,
         padding: EdgeInsets.fromLTRB(.5.em, .7.em, .5.em, .8.em),
         decoration: BoxDecoration(
           color: const Color(0xFFFFFFFF),
@@ -518,23 +545,9 @@ class _TypeCard extends StatelessWidget {
               child: Emoji(art, 2.6.em),
             ),
             SizedBox(height: 1.1 * .35.em),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: kx.f(KType.title.em, w: FontWeight.w800, c: p.secondary, height: 1.1),
-            ),
+            if (fluid) FittedBox(fit: BoxFit.scaleDown, child: titleText) else titleText,
             SizedBox(height: .45 * .3.em),
-            Flexible(
-              child: Text(
-                line,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: kx.f(KType.small.em, c: p.textMuted),
-              ),
-            ),
+            if (fluid) lineText else Flexible(child: lineText),
           ],
         ),
       ),

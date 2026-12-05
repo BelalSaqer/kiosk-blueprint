@@ -8,10 +8,12 @@
 // checked; KIOSK_TOUCH_REPORT=1 prints the ones under 48 pixels.
 //
 // Three tests per window: the menu (with the café's drink steps), the way from
-// the welcome through payment to the confirmation, and the staff screens.
+// the welcome through payment to the confirmation (the order-type cards' words
+// not cut off), and the staff screens.
 
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
@@ -190,6 +192,16 @@ void main() {
           // Paid at the cashier (no reader): the payment page, the receipt, the confirmation.
           var (flow, check, problems) = await open(tester);
           await check('welcome');
+          // The order-type cards say all their words (none cut to "Take a…").
+          for (final type in const ['type-dineIn', 'type-takeAway']) {
+            for (final e in find.descendant(of: find.byKey(ValueKey(type)), matching: find.byType(RichText)).evaluate()) {
+              final paragraph = e.renderObject! as RenderParagraph;
+              final words = paragraph.text.toPlainText();
+              expect(paragraph.didExceedMaxLines, isFalse, reason: '$name: $type "$words" is cut off');
+              final needs = paragraph.getMaxIntrinsicHeight(paragraph.size.width);
+              expect(paragraph.size.height, greaterThanOrEqualTo(needs - .5), reason: '$name: $type "$words" has no room for its lines');
+            }
+          }
           flow.start(OrderType.dineIn);
           fill(flow);
           flow.openCart();
