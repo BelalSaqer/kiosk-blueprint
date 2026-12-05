@@ -173,7 +173,7 @@ The build registers no service worker (`web/flutter_bootstrap.js`), so a browser
 
 - every row above except the goldens, whose pixels differ between platforms;
 - both designer builds, failing if `server/wwwroot` isn't the current build;
-- the kiosk web build;
+- the kiosk web build and an Android debug APK;
 - the .NET format checks.
 
 ## Project structure

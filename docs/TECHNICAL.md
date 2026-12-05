@@ -1044,12 +1044,13 @@ cd kiosk_app && flutter build web --release --no-wasm-dry-run   # the web demo, 
 
 The three commits that only reformatted the code are listed in `.git-blame-ignore-revs`.
 
-**CI.** `.github/workflows/ci.yml` runs on every push and pull request to `main`, three jobs on Ubuntu 24.04:
+**CI.** `.github/workflows/ci.yml` runs on every push and pull request to `main`, four jobs on Ubuntu 24.04:
 
 | Job | Steps | Pinned to |
 | --- | --- | --- |
 | designer | `npm ci`, `format:check`, `lint`, `npm test`, `check:layers`, `tsc` for the app and the specs; `npm run build`, failing if `server/wwwroot` then differs from the commit (`git add --all --dry-run`, which compares contents, not line endings); `npm run build:demo` | Node 24.14.1; npm cache |
 | kiosk | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test --exclude-tags golden`, `flutter build web --release --no-wasm-dry-run` | Flutter 3.50.0 (stable); SDK and pub cache |
+| android | `flutter build apk --debug` (the runner's Android SDK and JDK 17; Gradle 9.5.0 from the wrapper, AGP 9.3.1, Kotlin 2.4.20) | Flutter 3.50.0 (stable) |
 | server | `dotnet format --verify-no-changes` for both projects, `dotnet test` | .NET SDK 10.0.403; NuGet cache on `server.Tests/packages.lock.json` |
 
 The actions are pinned to exact versions (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `actions/setup-dotnet` v6.1.0, `subosito/flutter-action` v2.23.0). Without an SDK version in `global.json`, `dotnet` uses the newest SDK on the runner, preinstalled ones included, as `setup-dotnet`'s README warns under its usage example ([README, v6.1.0](https://github.com/actions/setup-dotnet/blob/v6.1.0/README.md)); so the server job writes the pinned version into its copy of `global.json`, keeping the test runner setting there.
