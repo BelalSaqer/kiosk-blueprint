@@ -4,7 +4,7 @@
 
 A guided web designer for a restaurant's self-order kiosk, a small server that keeps the designs, and a Flutter kiosk app that downloads a design and shows it.
 
-**Live demos:** the designer at [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (saving in your browser; see [Demo mode](#demo-mode)) · the kiosk at kiosk-blueprint-kiosk.web.app (coming soon; see [Kiosk web demo](#kiosk-web-demo))
+**Live demos:** the designer at [kiosk-blueprint-demo.web.app](https://kiosk-blueprint-demo.web.app) (saving in your browser; see [Demo mode](#demo-mode)) · the kiosk at [kiosk-blueprint-kiosk.web.app](https://kiosk-blueprint-kiosk.web.app)
 
 ![The guided designer: the Colours step with the live kiosk preview](docs/screenshots/02-designer-colours.png)
 
@@ -127,7 +127,7 @@ python -m http.server 8080 --directory build/web   # or any static file server; 
 | Designer (Vitest) | 554 in 20 files | `cd designer && npm test` |
 | Designer layer check | 70 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean, 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 288 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 301 in 18 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 34 screens in 31 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app analyzer | no issues | `cd kiosk_app && flutter analyze` |
 | Server (xUnit) | 61 in 3 files | `dotnet test server.Tests` (from the repository root) |
