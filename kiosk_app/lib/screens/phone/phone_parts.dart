@@ -383,7 +383,7 @@ class PhoneLangSwitch extends StatelessWidget {
     final p = kx.p;
     final tap = kTap(context);
     if (short) {
-      // One small pill naming the other language ("ع" in English, "EN" in Arabic).
+      // One small pill naming the other language ("عربي" in English, "EN" in Arabic).
       final english = !kx.isEnglish;
       return Tap(
         key: const ValueKey('menu-lang'),
@@ -401,7 +401,7 @@ class PhoneLangSwitch extends StatelessWidget {
               widthFactor: 1,
               heightFactor: 1,
               child: Text(
-                english ? 'EN' : 'ع',
+                english ? 'EN' : 'عربي',
                 style: KioskFonts.style(
                   english ? [kx.latinFace] : [kx.arabicFace],
                   TextStyle(fontSize: .5.em, fontWeight: FontWeight.w700, color: onDark ? const Color(0xFFFFFFFF) : p.text, height: 1.2),

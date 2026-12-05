@@ -301,7 +301,7 @@ void main() {
       flow.start(OrderType.dineIn);
       flow.addProduct(productById('fries'));
       await tester.pump();
-      expect(find.descendant(of: find.byKey(const ValueKey('menu-lang')), matching: find.text('ع')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('menu-lang')), matching: find.text('عربي')), findsOneWidget);
       await tapKey(tester, 'menu-lang');
       expect(flow.isEnglish, isFalse);
       expect(find.descendant(of: find.byKey(const ValueKey('menu-lang')), matching: find.text('EN')), findsOneWidget);
