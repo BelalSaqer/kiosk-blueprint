@@ -115,9 +115,9 @@ class RAddOns extends StatelessWidget {
 }
 
 extension on RAddOns {
-  /// Outside the kiosk: on a phone a tall sheet with one row per add-on and
-  /// the buttons stacked; on a tablet in portrait a lower sheet of three cards;
-  /// in wide a dialog of three cards with the buttons side by side.
+  /// Outside the kiosk: on a tablet in portrait a sheet of three cards; in
+  /// wide a dialog of three cards with the buttons side by side (a phone has
+  /// PhoneAddOns).
   Widget _flexible(BuildContext context, KFrame f) {
     final kx = KxScope.of(context);
     final p = kx.p;
@@ -176,26 +176,7 @@ extension on RAddOns {
       SizedBox(height: .6.em),
     ];
     final Widget body;
-    if (f.compact) {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...head,
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                for (final id in restaurantAddOnIds) ...[_AddOnRow(flow: flow, id: id, tap: tap), SizedBox(height: .4.em)],
-              ],
-            ),
-          ),
-          SizedBox(height: .4.em),
-          add,
-          SizedBox(height: .35.em),
-          skip,
-        ],
-      );
-    } else if (f.wide) {
+    if (f.wide) {
       body = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,9 +212,9 @@ extension on RAddOns {
     }
     return kOverlay(
       f: f,
-      height: f.wide ? null : f.canvas.height * (f.compact ? .94 : .58),
+      height: f.wide ? null : f.canvas.height * .58,
       child: Container(
-        padding: f.compact ? EdgeInsets.fromLTRB(.6.em, .5.em, .6.em, .8.em) : EdgeInsets.fromLTRB(1.05.em, .55.em, 1.05.em, 1.1.em),
+        padding: EdgeInsets.fromLTRB(1.05.em, .55.em, 1.05.em, 1.1.em),
         decoration: BoxDecoration(
           color: p.background,
           borderRadius: f.wide ? BorderRadius.circular(.9.em) : BorderRadius.vertical(top: Radius.circular(1.4.em)),
@@ -251,79 +232,6 @@ extension on RAddOns {
                 text: p.secondary,
                 style: kx.f(ringFs, w: FontWeight.w800, font: KFont.latin),
                 size: ringFs,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// An add-on on a phone: a full-width row with its art, name, calories, price and a + / ✓.
-class _AddOnRow extends StatelessWidget {
-  const _AddOnRow({required this.flow, required this.id, required this.tap});
-  final KioskFlow flow;
-  final String id;
-  final double tap;
-
-  @override
-  Widget build(BuildContext context) {
-    final kx = KxScope.of(context);
-    final p = kx.p;
-    final product = productById(id);
-    final picked = flow.addOnsPicked.contains(id);
-    return Tap(
-      key: ValueKey('addon-$id'),
-      onTap: () => flow.toggleAddOn(id),
-      child: Container(
-        padding: EdgeInsets.all(.35.em),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFFFF),
-          borderRadius: BorderRadius.circular(.6.em),
-          border: Border.all(width: picked ? .1.em : .04.em, color: picked ? p.primary : p.edge),
-          boxShadow: [drop(.12.em, .35.em, cmix(p.shadow, .1))],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 2.2.em,
-              height: 2.2.em,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(gradient: down(p.surface2, p.surface), borderRadius: BorderRadius.circular(.5.em)),
-              child: Emoji(product.art, 1.3.em),
-            ),
-            SizedBox(width: .45.em),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name.pick(kx.isEnglish),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: kx.f(KType.body.em, w: FontWeight.w700),
-                  ),
-                  if (kx.b('userScreens.menu.showCalories'))
-                    Text(
-                      '${kx.number(product.kcal)} kcal',
-                      textDirection: TextDirection.ltr,
-                      style: kx.f(KType.micro.em, c: p.textFaint, font: KFont.latin),
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(width: .3.em),
-            Money(product.price, prefix: '+', style: kbPrice(kx, .55.em)),
-            SizedBox(width: .45.em),
-            Container(
-              width: tap,
-              height: tap,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(gradient: kbRed(kx), borderRadius: BorderRadius.circular(.5.em)),
-              child: Text(
-                picked ? '✓' : '+',
-                style: kx.f(.8.em, w: FontWeight.w600, c: p.onPrimary, height: 1),
               ),
             ),
           ],
@@ -404,7 +312,7 @@ class RCartSheet extends StatelessWidget {
         : null;
     if (f.wide) return _wide(context, f, checkout: checkoutButton(total: false), back: back, coupon: coupon, tap: tap!);
     return Positioned(
-      top: f.compact ? 2.4.em : 3.6.em,
+      top: 3.6.em,
       bottom: 0,
       left: 0,
       right: 0,
@@ -413,7 +321,7 @@ class RCartSheet extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Container(
-              padding: f.compact ? EdgeInsets.fromLTRB(.6.em, 1.9.em, .6.em, .6.em) : EdgeInsets.fromLTRB(1.3.em, 2.3.em, 1.3.em, 1.em),
+              padding: EdgeInsets.fromLTRB(1.3.em, 2.3.em, 1.3.em, 1.em),
               decoration: BoxDecoration(
                 color: p.background,
                 borderRadius: BorderRadius.vertical(top: Radius.elliptical(13.5.em, 2.em)),
@@ -430,7 +338,7 @@ class RCartSheet extends StatelessWidget {
                     child: ListView.builder(
                       padding: EdgeInsets.zero,
                       itemCount: cart.lines.length,
-                      itemBuilder: (context, i) => _Line(flow: flow, index: i, tap: tap, wrap: f.compact),
+                      itemBuilder: (context, i) => _Line(flow: flow, index: i, tap: tap),
                     ),
                   ),
                   Container(

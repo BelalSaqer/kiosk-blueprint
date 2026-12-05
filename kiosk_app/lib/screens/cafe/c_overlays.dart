@@ -25,7 +25,7 @@ class CCartSheet extends StatelessWidget {
     final f = KFrameScope.of(context);
     final tap = f.layout == KLayout.kiosk ? null : kTap(context);
     final btnH = tap == null ? null : math.max(2.6 * .7.em, tap);
-    final pad = f.compact ? .6.em : 1.05.em;
+    final pad = 1.05.em;
     final close = CRound(label: '✕', light: true, border: false, shadow: true, onTap: tap == null ? flow.backToMenu : null);
     final closeButton = tap == null ? close : Tap(onTap: flow.backToMenu, child: tapBox(tap, close));
     final checkout = CBtn(key: const ValueKey('checkout'), label: kx.t('userScreens.cart.checkout'), height: btnH, onTap: flow.checkout);
@@ -116,7 +116,7 @@ class CCartSheet extends StatelessWidget {
       );
     }
     return Positioned(
-      top: f.compact ? 2.4.em : 2.9.em,
+      top: 2.9.em,
       bottom: 0,
       left: 0,
       right: 0,
@@ -145,7 +145,7 @@ class CCartSheet extends StatelessWidget {
               child: ListView.builder(
                 padding: EdgeInsets.symmetric(horizontal: pad),
                 itemCount: cart.lines.length,
-                itemBuilder: (context, i) => _Line(flow: flow, index: i, tap: tap, wrap: f.compact),
+                itemBuilder: (context, i) => _Line(flow: flow, index: i, tap: tap),
               ),
             ),
             Container(
@@ -161,18 +161,13 @@ class CCartSheet extends StatelessWidget {
                   note,
                   if (coupon != null) ...[SizedBox(height: .35.em), coupon],
                   SizedBox(height: .35.em),
-                  if (f.compact) ...[
-                    checkout,
-                    SizedBox(height: .35.em),
-                    back,
-                  ] else
-                    Row(
-                      children: [
-                        Expanded(flex: 3, child: checkout),
-                        SizedBox(width: .5.em),
-                        Expanded(flex: 2, child: back),
-                      ],
-                    ),
+                  Row(
+                    children: [
+                      Expanded(flex: 3, child: checkout),
+                      SizedBox(width: .5.em),
+                      Expanded(flex: 2, child: back),
+                    ],
+                  ),
                 ],
               ),
             ),
