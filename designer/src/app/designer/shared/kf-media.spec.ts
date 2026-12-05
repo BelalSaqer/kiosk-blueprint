@@ -38,3 +38,19 @@ describe('the breakpoints', () => {
     expect(order.at(-2)).toBe("@use 'designer/phone';");
   });
 });
+
+// A phone on its side is short: ~300 px under the browser's bars, ~150 with Android's keyboard
+// (the page resizes to what it leaves). The editor must never shrink to nothing there.
+describe('phone-landscape scrolling', () => {
+  const landscape = readFileSync(new URL('../styles/designer/_phone-landscape.scss', import.meta.url), 'utf8');
+
+  it('the editor row keeps a minimum height and the shell scrolls when it does not fit', () => {
+    expect(landscape).toMatch(/\.kg-shell \{\s*overflow-y: auto;\s*overscroll-behavior: contain;/);
+    const rows = [...landscape.matchAll(/grid-template-rows: ([^;]+);/g)].map((m) => m[1]);
+    expect(rows).toEqual(['auto auto auto minmax(120px, 1fr) auto', 'auto auto auto minmax(120px, 1fr)']);
+  });
+
+  it('heights follow the visible window (dvh), never vh', () => {
+    expect(landscape).not.toMatch(/\d(vh)\b/);
+  });
+});

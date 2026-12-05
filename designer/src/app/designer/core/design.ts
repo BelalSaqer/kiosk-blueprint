@@ -2,7 +2,7 @@ import { getPath, setPath } from './catalog';
 import { KfCatalog, KfJson, KfObject, KfPreset, KfProperty } from './models';
 
 /** A setting's value in a preset: Restaurant's ("demo"), Café's ("cafe"), else the neutral default. */
-export function presetValue(p: KfProperty, preset: KfPreset): KfJson | undefined {
+function presetValue(p: KfProperty, preset: KfPreset): KfJson | undefined {
   return preset === 'demo' ? (p.demo ?? p.default) : preset === 'cafe' ? (p.cafe ?? p.default) : p.default;
 }
 

@@ -115,7 +115,7 @@ export const STEPS: readonly KfStep[] = [
 export const HIDDEN_GROUPS: readonly string[] = ['userScreens.fonts'];
 
 /** Settings shown only in "All settings"; "section.*" takes a whole section. */
-export const STAFF_GROUPS: readonly string[] = ['userScreens.behavior', 'userScreens.idle', 'supervisorScreens.*', 'hardware.*'];
+const STAFF_GROUPS: readonly string[] = ['userScreens.behavior', 'userScreens.idle', 'supervisorScreens.*', 'hardware.*'];
 
 // The order-type cards the screens show need catalog support (pending the lead):
 // until then they stay hidden and write nothing to the design.
