@@ -199,9 +199,8 @@ class RWelcome extends StatelessWidget {
 
 /// The welcome outside the portrait kiosk.
 ///
-/// - compact and medium: the campaign on the top 46 %, the order-type sheet on
-///   its curve below it, the tools bar at the bottom; a phone's cards are full
-///   width, one above the other.
+/// - medium: the campaign on the top 46 %, the order-type sheet on its curve
+///   below it, the tools bar at the bottom (a phone has PhoneWelcome).
 /// - wide: the campaign on the start 56 %, and at the end a panel with the
 ///   question, the two cards, and the language switch and tools.
 class _RWelcomeFlex extends StatelessWidget {
@@ -288,15 +287,13 @@ class _RWelcomeFlex extends StatelessWidget {
           ),
         ),
     ];
-    _TypeCard card(OrderType type, {bool row = false, double? width}) => type == OrderType.dineIn
+    _TypeCard card(OrderType type) => type == OrderType.dineIn
         ? _TypeCard(
             key: const ValueKey('type-dineIn'),
             art: '🍽',
             title: kx.L('تناول هنا', 'Dine in'),
             line: kx.t('userScreens.welcome.dineInLine'),
             onTap: () => flow.start(OrderType.dineIn),
-            row: row,
-            width: width,
             fluid: true,
           )
         : _TypeCard(
@@ -305,30 +302,20 @@ class _RWelcomeFlex extends StatelessWidget {
             title: kx.L('سفري', 'Take away'),
             line: kx.t('userScreens.welcome.pickUpLine'),
             onTap: () => flow.start(OrderType.takeAway),
-            row: row,
-            width: width,
             fluid: true,
           );
-    final Widget cards = f.compact
-        ? Column(
-            children: [
-              card(OrderType.dineIn, row: true),
-              SizedBox(height: .5.em),
-              card(OrderType.takeAway, row: true),
-            ],
-          )
-        // The pair the same height, whichever needs a second line.
-        : IntrinsicHeight(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(child: card(OrderType.dineIn)),
-                SizedBox(width: .7.em),
-                Flexible(child: card(OrderType.takeAway)),
-              ],
-            ),
-          );
+    // The pair the same height, whichever needs a second line.
+    final Widget cards = IntrinsicHeight(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(child: card(OrderType.dineIn)),
+          SizedBox(width: .7.em),
+          Flexible(child: card(OrderType.takeAway)),
+        ],
+      ),
+    );
     final langSwitch = kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage ? _LangSwitch(flow: flow, tap: tap) : null;
     final access = Container(
       width: 1.55 * .75.em,
@@ -381,7 +368,7 @@ class _RWelcomeFlex extends StatelessWidget {
       );
     }
 
-    // compact and medium
+    // medium
     final heroH = f.canvas.height * .46;
     final barH = math.max(2.6.em, tap + .3.em);
     return Stack(
@@ -399,7 +386,7 @@ class _RWelcomeFlex extends StatelessWidget {
               borderRadius: BorderRadius.vertical(top: Radius.elliptical(f.canvas.width / 2, 2.em)),
               boxShadow: [drop(-.4.em, 1.5.em, cmix(p.shadow, .16))],
             ),
-            padding: EdgeInsets.fromLTRB(f.compact ? .9.em : 1.4.em, 2.3.em, f.compact ? .9.em : 1.4.em, .6.em),
+            padding: EdgeInsets.fromLTRB(1.4.em, 2.3.em, 1.4.em, .6.em),
             child: Column(children: [...question, const Spacer(), cards, const Spacer()]),
           ),
         ),
@@ -429,26 +416,11 @@ class _RWelcomeFlex extends StatelessWidget {
 }
 
 class _TypeCard extends StatelessWidget {
-  const _TypeCard({
-    super.key,
-    required this.art,
-    required this.title,
-    required this.line,
-    required this.onTap,
-    this.row = false,
-    this.width,
-    this.fluid = false,
-  });
+  const _TypeCard({super.key, required this.art, required this.title, required this.line, required this.onTap, this.fluid = false});
   final String art;
   final String title;
   final String line;
   final VoidCallback onTap;
-
-  /// A phone's card: full width, the art at the start and the words beside it.
-  final bool row;
-
-  /// The card's width outside the kiosk (the kiosk's is 10.5 em).
-  final double? width;
 
   /// Outside the kiosk (tablet, desktop): the card grows to fit its words and
   /// the title shrinks rather than cut off when the card gets narrow. The
@@ -459,55 +431,6 @@ class _TypeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final p = kx.p;
-    if (row) {
-      return Tap(
-        onTap: onTap,
-        child: Container(
-          constraints: BoxConstraints(minHeight: math.max(3.6.em, kTap(context))),
-          padding: EdgeInsetsDirectional.fromSTEB(.5.em, .45.em, .7.em, .45.em),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(1.em),
-            border: Border.all(width: .05.em, color: p.border),
-            boxShadow: [drop(.3.em, .8.em, cmix(p.secondary, .08))],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 2.7.em,
-                height: 2.7.em,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: p.surface2),
-                child: Emoji(art, 1.45.em),
-              ),
-              SizedBox(width: .55.em),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: kx.f(KType.title.em, w: FontWeight.w800, c: p.secondary, height: 1.1),
-                    ),
-                    if (line.isNotEmpty)
-                      Text(
-                        line,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: kx.f(KType.small.em, c: p.textMuted),
-                      ),
-                  ],
-                ),
-              ),
-              Text(forward(kx), style: kx.f(KType.bodyLarge.em, c: p.secondary, height: 1)),
-            ],
-          ),
-        ),
-      );
-    }
     final titleText = Text(
       title,
       textAlign: TextAlign.center,
@@ -525,7 +448,7 @@ class _TypeCard extends StatelessWidget {
     return Tap(
       onTap: onTap,
       child: Container(
-        width: width ?? 10.5.em,
+        width: 10.5.em,
         height: fluid ? null : 9.25.em,
         constraints: fluid ? BoxConstraints(minHeight: 9.25.em) : null,
         padding: EdgeInsets.fromLTRB(.5.em, .7.em, .5.em, .8.em),
