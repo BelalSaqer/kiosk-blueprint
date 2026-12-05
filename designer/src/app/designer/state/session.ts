@@ -184,23 +184,6 @@ export class KfEditorSession {
     this.tick.update((n) => n + 1);
   }
 
-  async reload() {
-    const id = this.id;
-    if (!id) return;
-    try {
-      await this.take(await this.store.design(id));
-      if (this.live) await this.checkLive();
-      this.info.set(this.s.t('أُعيد تحميل التصميم.', 'The design was reloaded.'));
-    } catch (e) {
-      this.error.set(errorText(e));
-    }
-  }
-
-  discard() {
-    if (this.dirty() && !confirm(this.s.t('تجاهل كل التعديلات غير المحفوظة؟', 'Throw away every unsaved change?'))) return;
-    this.reload();
-  }
-
   /** A field changed the draft. */
   changed() {
     this.tick.update((n) => n + 1);
@@ -248,17 +231,6 @@ export class KfEditorSession {
       this.error.set(errorText(e));
     } finally {
       this.validating.set(false);
-    }
-  }
-
-  /** Saves, then downloads the design as one file. */
-  async download() {
-    const id = this.id;
-    if (!id || !(await this.save())) return;
-    try {
-      await this.store.download(id);
-    } catch (e) {
-      this.error.set(errorText(e));
     }
   }
 
@@ -331,19 +303,6 @@ export class KfEditorSession {
       e.preventDefault();
       e.returnValue = '';
     }
-  }
-
-  /** Leaving asks first, unless the next page keeps this session. */
-  canLeave(keepsSession: boolean): boolean {
-    if (!this.dirty() || keepsSession) return true;
-    return confirm(this.s.t('في التصميم تعديلات غير محفوظة. المغادرة بدون حفظ؟', 'The design has unsaved changes. Leave without saving?'));
-  }
-
-  /** Before moving to the other editor, which opens its own session: unsaved changes are saved only if the user agrees. */
-  async canSwitchMode(): Promise<boolean> {
-    if (!this.dirty()) return true;
-    if (!confirm(this.s.t('احفظ التعديلات وانتقل؟', 'Save your changes and switch?'))) return false;
-    return this.save();
   }
 }
 
