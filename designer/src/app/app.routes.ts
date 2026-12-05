@@ -8,7 +8,7 @@ import { KfGuidedPage } from './designer/pages/guided/kf-guided.page';
  * One page for both editing modes (designs/:id/guided/:step and designs/:id/all/:page):
  * moving between them keeps the open design, with its unsaved changes.
  */
-export function designModes(segs: UrlSegment[]): UrlMatchResult | null {
+function designModes(segs: UrlSegment[]): UrlMatchResult | null {
   if (segs.length !== 4 || segs[0].path !== 'designs' || !['guided', 'all'].includes(segs[2].path)) return null;
   const [, id, mode, page] = segs;
   return { consumed: segs, posParams: mode.path === 'guided' ? { id, mode, step: page } : { id, mode, page } };

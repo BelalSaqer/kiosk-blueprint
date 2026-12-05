@@ -2,7 +2,7 @@ import { WritableSignal, signal } from '@angular/core';
 import { KfProperty } from '../core/models';
 
 /** The setting (and language) of the field an event happened in, by its data-k. */
-export function fieldAt(ev: Event): { key: string; en: boolean } | null {
+function fieldAt(ev: Event): { key: string; en: boolean } | null {
   const el = (ev.target as HTMLElement | null)?.closest<HTMLElement>('[data-k]');
   return el ? { key: el.dataset['k']!, en: el.dataset['lang'] === 'en' } : null;
 }
