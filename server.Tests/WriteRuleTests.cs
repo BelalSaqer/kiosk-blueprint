@@ -100,6 +100,24 @@ public sealed class WriteRuleTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task Every_response_forbids_framing_and_sniffing_refusals_and_pages_included()
+    {
+        var responses = new[]
+        {
+            await client.SendAsync(Request(HttpMethod.Get, "/api/designs"), Ct),
+            await client.SendAsync(Request(HttpMethod.Get, "/designs/anything"), Ct), // the page (index.html fallback)
+            await client.SendAsync(NewDesign(ip: "192.168.1.50"), Ct),                 // refused: another computer
+            await client.SendAsync(NewDesign(host: "evil.example"), Ct),               // refused: another host name
+        };
+        foreach (var r in responses)
+        {
+            Assert.Equal("DENY", r.Headers.GetValues("X-Frame-Options").Single());
+            Assert.Equal("frame-ancestors 'none'", r.Headers.GetValues("Content-Security-Policy").Single());
+            Assert.Equal("nosniff", r.Headers.GetValues("X-Content-Type-Options").Single());
+        }
+    }
+
     private static HttpRequestMessage Retarget(HttpRequestMessage r, string host)
     {
         r.RequestUri = new Uri($"http://{host}{r.RequestUri!.PathAndQuery}");

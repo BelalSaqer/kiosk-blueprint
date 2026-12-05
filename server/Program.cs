@@ -28,6 +28,18 @@ if (allowRemoteEdits)
     foreach (var h in (builder.Configuration["Designer:EditHosts"] ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         editHosts.Add(h);
 
+// Every response, refusals and static files included: no sniffing a type other than the one sent, and
+// no page of another site may frame the designer (a framed page's own script would pass every write
+// check below, so a click on the other site could press Delete or Save here).
+app.Use(async (ctx, next) =>
+{
+    var headers = ctx.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+    await next();
+});
+
 // Errors the store refuses come back as { "error": "…" }.
 app.Use(async (ctx, next) =>
 {
@@ -76,7 +88,6 @@ app.Use(async (ctx, next) =>
             return;
         }
     }
-    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
     await next();
 });
 
