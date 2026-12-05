@@ -368,6 +368,45 @@ class PhoneCartBar extends StatelessWidget {
   }
 }
 
+/// A pill in the menu header (the language and "Cancel order"): one tap tall,
+/// a hairline outline (light on a dark header, the border colour on a light
+/// one, filled white there), the words centred.
+class PhoneHeaderPill extends StatelessWidget {
+  const PhoneHeaderPill({super.key, required this.label, required this.onTap, this.onDark = false, this.faces});
+  final String label;
+  final VoidCallback onTap;
+  final bool onDark;
+
+  /// The faces for [label] when it is in the other language; null: the design's.
+  final List<String>? faces;
+
+  @override
+  Widget build(BuildContext context) {
+    final kx = KxScope.of(context);
+    final p = kx.p;
+    final tap = kTap(context);
+    final ink = onDark ? const Color(0xFFFFFFFF) : p.text;
+    final size = .44.em;
+    final style = faces == null
+        ? pf(kx, size, w: FontWeight.w700, c: ink, height: 1.2)
+        : KioskFonts.style(faces!, TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: ink, height: 1.2));
+    return Tap(
+      onTap: onTap,
+      child: Container(
+        height: tap,
+        constraints: BoxConstraints(minWidth: tap),
+        padding: EdgeInsets.symmetric(horizontal: .42.em),
+        decoration: BoxDecoration(
+          color: onDark ? null : const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(width: .04.em, color: onDark ? const Color(0x66FFFFFF) : p.border),
+        ),
+        child: Center(widthFactor: 1, child: Text(label, maxLines: 1, style: style)),
+      ),
+    );
+  }
+}
+
 /// The language switch: a pill per language; [short], one small pill naming the other language (a header).
 class PhoneLangSwitch extends StatelessWidget {
   const PhoneLangSwitch({super.key, required this.flow, this.short = false, this.onDark = false});
@@ -383,33 +422,15 @@ class PhoneLangSwitch extends StatelessWidget {
     final p = kx.p;
     final tap = kTap(context);
     if (short) {
-      // One small pill naming the other language ("عربي" in English, "EN" in Arabic).
+      // The header pill naming the other language ("عربي" in English, "EN" in Arabic),
+      // the same size and outline as "Cancel order" beside it.
       final english = !kx.isEnglish;
-      return Tap(
+      return PhoneHeaderPill(
         key: const ValueKey('menu-lang'),
+        label: english ? 'EN' : 'عربي',
+        faces: english ? [kx.latinFace] : [kx.arabicFace],
+        onDark: onDark,
         onTap: () => flow.setLanguage(english),
-        child: tapBox(
-          tap,
-          Container(
-            constraints: BoxConstraints(minWidth: 1.5.em, minHeight: 1.2.em),
-            padding: EdgeInsets.symmetric(horizontal: .3.em),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(width: .04.em, color: onDark ? const Color(0x66FFFFFF) : p.border),
-            ),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Text(
-                english ? 'EN' : 'عربي',
-                style: KioskFonts.style(
-                  english ? [kx.latinFace] : [kx.arabicFace],
-                  TextStyle(fontSize: .5.em, fontWeight: FontWeight.w700, color: onDark ? const Color(0xFFFFFFFF) : p.text, height: 1.2),
-                ),
-              ),
-            ),
-          ),
-        ),
       );
     }
     final fs = .46.em;

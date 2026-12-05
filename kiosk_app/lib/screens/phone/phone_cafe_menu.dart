@@ -235,27 +235,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     final p = kx.p;
     final open = max == min ? 0.0 : 1 - (shrinkOffset / (max - min)).clamp(0.0, 1.0);
     final tag = kx.t('branding.tagline');
-    final cancel = Tap(
-      key: const ValueKey('cancel-order'),
-      onTap: flow.askCancel,
-      child: Container(
-        constraints: BoxConstraints(minHeight: kTap(context)),
-        padding: EdgeInsets.symmetric(horizontal: .42.em),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFFFF),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(width: .04.em, color: p.border),
-        ),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Text(
-            kx.L('إلغاء الطلب', 'Cancel order'),
-            style: pf(kx, .42.em, w: FontWeight.w700, c: p.text, height: 1.2),
-          ),
-        ),
-      ),
-    );
+    final cancel = PhoneHeaderPill(key: const ValueKey('cancel-order'), label: kx.L('إلغاء الطلب', 'Cancel order'), onTap: flow.askCancel);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: .7.em),
       decoration: BoxDecoration(
@@ -264,46 +244,48 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
           bottom: BorderSide(width: .04.em, color: p.border),
         ),
       ),
-      child: Row(
+      // The brand and the two pills on one line; the tagline under them while open.
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FittedBox(
+          Row(
+            children: [
+              Expanded(
+                child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     kx.brandName(),
+                    key: const ValueKey('menu-brand'),
                     maxLines: 1,
                     style: pf(kx, (.8 + .35 * open).em, w: FontWeight.w800, c: p.primary, height: 1.15),
                   ),
                 ),
-                if (tag.isNotEmpty && open > 0)
-                  ClipRect(
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      heightFactor: open,
-                      child: Opacity(
-                        opacity: open,
-                        child: Padding(
-                          padding: EdgeInsets.only(top: .1.em),
-                          child: Text(
-                            tag,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: kx.f(.55.em, c: p.textMuted, font: KFont.display, italic: true, stepTitles: false),
-                          ),
-                        ),
-                      ),
+              ),
+              if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+              cancel,
+            ],
+          ),
+          if (tag.isNotEmpty && open > 0)
+            ClipRect(
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: open,
+                child: Opacity(
+                  opacity: open,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: .1.em),
+                    child: Text(
+                      tag,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: kx.f(.55.em, c: p.textMuted, font: KFont.display, italic: true, stepTitles: false),
                     ),
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-          if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
-          Center(heightFactor: 1, child: cancel),
         ],
       ),
     );

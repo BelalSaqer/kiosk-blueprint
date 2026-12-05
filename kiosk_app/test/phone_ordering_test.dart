@@ -309,6 +309,51 @@ void main() {
       expect(flow.screen, KScreen.menu);
       expect(flow.cart.count, 1);
     });
+
+    // The language pill and "Cancel order" read as one pair: the same height
+    // (a full tap), on the brand's line, open and scrolled.
+    for (final (preset, design) in const [(Preset.restaurant, 'restaurant'), (Preset.cafe, 'café')]) {
+      for (final window in const [Size(390, 844), Size(360, 780)]) {
+        for (final english in const [true, false]) {
+          testWidgets('$design, ${window.width.toInt()}, ${english ? 'EN' : 'AR'}: the header pills match and share the brand line', (
+            tester,
+          ) async {
+            final flow = await phoneKiosk(tester, preset: preset);
+            tester.view.physicalSize = window;
+            flow.setLanguage(english);
+            flow.start(OrderType.dineIn);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 400));
+            for (final state in const ['open', 'scrolled']) {
+              if (state == 'scrolled') {
+                await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -600));
+                await tester.pumpAndSettle();
+              }
+              // The outlined pill as drawn, not only its tap area.
+              Rect outline(String key) => tester.getRect(
+                find
+                    .descendant(
+                      of: find.byKey(ValueKey(key)),
+                      matching: find.byWidgetPredicate(
+                        (w) => w is Container && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).border != null,
+                      ),
+                    )
+                    .first,
+              );
+              final lang = outline('menu-lang');
+              final cancel = outline('cancel-order');
+              final brand = tester.getRect(find.byKey(const ValueKey('menu-brand')));
+              expect(lang.height, moreOrLessEquals(cancel.height, epsilon: .5), reason: '$state: heights');
+              expect(lang.height, greaterThanOrEqualTo(48 - 1e-6), reason: '$state: a full tap');
+              expect(lang.center.dy, moreOrLessEquals(cancel.center.dy, epsilon: .5), reason: '$state: one line');
+              expect(lang.center.dy, moreOrLessEquals(brand.center.dy, epsilon: 1.5), reason: '$state: the brand line');
+              expect(lang.overlaps(cancel), isFalse, reason: '$state: apart');
+              expect(tester.takeException(), isNull);
+            }
+          });
+        }
+      }
+    }
   });
 
   group('the add-ons sheet', () {

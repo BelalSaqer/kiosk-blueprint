@@ -249,27 +249,14 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     final featured = productById(restaurantFeatured.first);
     final slogan = kx.t('userScreens.menu.sloganPrimary');
     final sub = kx.t('userScreens.menu.sloganSecondary');
-    final cancel = Tap(
+    final cancel = PhoneHeaderPill(
       key: const ValueKey('cancel-order'),
+      label: kx.L('إلغاء الطلب', 'Cancel order'),
+      onDark: true,
       onTap: flow.askCancel,
-      child: Container(
-        constraints: BoxConstraints(minHeight: kTap(context)),
-        padding: EdgeInsets.symmetric(horizontal: .45.em),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(width: .04.em, color: const Color(0x66FFFFFF)),
-        ),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Text(
-            kx.L('إلغاء الطلب', 'Cancel order'),
-            style: pf(kx, .42.em, w: FontWeight.w700, c: const Color(0xFFFFFFFF), height: 1.2),
-          ),
-        ),
-      ),
     );
     final brand = Container(
+      key: const ValueKey('menu-brand'),
       padding: EdgeInsets.symmetric(horizontal: .25.em, vertical: .06.em),
       decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(.15.em)),
       child: Text(
@@ -294,7 +281,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                 ),
                 if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true, onDark: true), SizedBox(width: .3.em)],
-                Center(heightFactor: 1, child: cancel),
+                cancel,
               ],
             ),
           ),
