@@ -235,9 +235,12 @@ Commits that only reformatted code are listed in `.git-blame-ignore-revs`. To ha
 
 ## My role
 
-This is my project from a one-month internship at a POS company: the kiosk designer, the server and the kiosk app I built there. The company allowed me to publish it after the internship. Before publishing, I removed their branding and their client code and replaced the data with demo data, so there are no brand, customer or company names.
+This is my project from a one-month internship at a POS company. The company allowed me to publish it after the internship. Before publishing, I removed their branding and their client code and replaced the data with demo data, so there are no brand, customer or company names.
 
-After the internship I kept working on it on my own. I added QR table ordering on phones, the landscape layouts, the Android build and a large part of the tests.
+- **Designer (Angular, TypeScript): most of my internship work.** I redesigned the whole UI: the seven guided steps, the live preview you can order on, All settings and the kiosk device step.
+- **Kiosk app (Flutter): extended.** The app already existed. During the internship I extended it, for example to apply the device step's settings and to add the demo menu. After the internship I added QR table ordering on phones, the landscape layouts and the Android build.
+- **Server (ASP.NET Core): not mine.** It is the company's existing backend, which the designer and the kiosk app talk to. I used its API and made fixes and small changes to it.
+- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 177 designer tests, 328 kiosk tests and all 68 server tests, plus the CI workflow.
 
 ---
 
