@@ -235,7 +235,9 @@ Commits that only reformatted code are listed in `.git-blame-ignore-revs`. To ha
 
 ## My role
 
-I built this during a one-month internship at a POS company. There I worked on the company's kiosk designer and its kiosk app. That client code isn't included here. This repository is a clean, generic rebuild of the idea, written from scratch with demo data only: no brand, customer or company names.
+This is my project from a one-month internship at a POS company: the kiosk designer, the server and the kiosk app I built there. The company allowed me to publish it after the internship. Before publishing, I removed their branding and their client code and replaced the data with demo data, so there are no brand, customer or company names.
+
+After the internship I kept working on it on my own. I added QR table ordering on phones, the landscape layouts, the Android build and a large part of the tests.
 
 ---
 
