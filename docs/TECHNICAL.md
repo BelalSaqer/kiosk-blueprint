@@ -626,6 +626,11 @@ Kiosks only read, so they work from anywhere on the network and under any name. 
 
 `npm run build` in `designer/` writes the built app into `server/wwwroot` (`angular.json` → `outputPath.base: ../server/wwwroot`). The server serves it with `UseDefaultFiles` / `UseStaticFiles` and falls back to `index.html` for the designer's own routes. Running only the server is therefore enough to use the designer.
 
+`server/wwwroot` is committed and CI rebuilds it, so the build must give the same files on every system:
+
+- **No network during the build.** The production configuration turns off font inlining (`optimization.fonts: false`). Inlining downloads Google Fonts' CSS at build time, and what Google serves changes with time and place. `index.html` keeps its `<link>` to Google Fonts, and the browser loads that CSS itself. The demo build still inlines fonts, and CI doesn't compare it.
+- **LF only.** `.gitattributes` stores and checks out `server/wwwroot/**` with LF (`text eol=lf`). The build copies some text with CRLF: tslib's licence in `3rdpartylicenses.txt`, and on Windows `index.html` from a CRLF checkout of `designer/src`. Git normalizes those lines to LF, so the comparison doesn't depend on the checkout's line endings.
+
 ---
 
 ## 5. Kiosk app (Flutter)
@@ -1048,7 +1053,7 @@ The three commits that only reformatted the code are listed in `.git-blame-ignor
 
 | Job | Steps | Pinned to |
 | --- | --- | --- |
-| designer | `npm ci`, `format:check`, `lint`, `npm test`, `check:layers`, `tsc` for the app and the specs; `npm run build`, failing if `server/wwwroot` then differs from the commit (`git add --all --dry-run`, which compares contents, not line endings); `npm run build:demo` | Node 24.14.1; npm cache |
+| designer | `npm ci`, `format:check`, `lint`, `npm test`, `check:layers`, `tsc` for the app and the specs; `npm run build`, failing if `server/wwwroot` then differs from the commit (`git add --all --dry-run`, which compares contents, not line endings; on failure it prints `git diff --stat` and the first 200 lines of the diff; see 4.5); `npm run build:demo` | Node 24.14.1; npm cache |
 | kiosk | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test --exclude-tags golden`, `flutter build web --release --no-wasm-dry-run` | Flutter 3.50.0 (stable); SDK and pub cache |
 | android | `flutter build apk --debug` (the runner's Android SDK and JDK 17; Gradle 9.5.0 from the wrapper, AGP 9.3.1, Kotlin 2.4.20) | Flutter 3.50.0 (stable) |
 | server | `dotnet format --verify-no-changes` for both projects, `dotnet test` | .NET SDK 10.0.403; NuGet cache on `server.Tests/packages.lock.json` |
