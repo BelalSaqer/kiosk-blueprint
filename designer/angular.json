@@ -49,7 +49,17 @@
                   "maximumError": "12kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              // server/wwwroot is committed and CI rebuilds it to check it is current, so the build must
+              // not depend on the network: fonts are not inlined (inlining downloads Google Fonts' CSS at
+              // build time, and what Google serves depends on when and from where it is asked). The page
+              // keeps its <link> to Google Fonts and the browser loads that CSS itself. Otherwise as the
+              // default production optimization.
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": true },
+                "fonts": false
+              }
             },
             "development": {
               "optimization": false,
