@@ -48,6 +48,10 @@ jobs:
           npm run build
           if [ -n "$(git add --all --dry-run -- ../server/wwwroot)" ]; then
             git status --short -- ../server/wwwroot
+            # What changed, to see the cause in the log: the size of each change, then the change
+            # itself (first 200 lines; --text, as a minified file may be taken for binary).
+            git diff --stat -- ../server/wwwroot
+            git diff --text -- ../server/wwwroot | head -n 200
             echo "::error::server/wwwroot is stale: run npm run build in designer/ and commit"
             exit 1
           fi
