@@ -8,3 +8,9 @@
 kiosk_app/windows/flutter/generated_plugin_registrant.cc text eol=lf
 kiosk_app/windows/flutter/generated_plugin_registrant.h text eol=lf
 kiosk_app/windows/flutter/generated_plugins.cmake text eol=lf
+
+# The designer's build, committed; CI rebuilds it and fails if anything differs. All text, stored
+# and checked out with LF on every system, so the comparison never depends on line-ending
+# detection (the build copies some text with CRLF, such as tslib's licence in 3rdpartylicenses.txt,
+# and index.html from a CRLF checkout of designer/src) and the files are the same bytes everywhere.
+server/wwwroot/** text eol=lf
