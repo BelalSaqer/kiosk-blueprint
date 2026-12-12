@@ -1,8 +1,8 @@
 # Kiosk Blueprint
 
-[![CI](https://github.com/BelalSaqer/kiosk-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/BelalSaqer/kiosk-blueprint/actions/workflows/ci.yml)
-
 A restaurant designs its self-order kiosk in a guided web designer, with a live preview it can order on; a small server keeps the designs; a Flutter app downloads a design and runs it on a kiosk, a tablet or a guest's phone, in Arabic and English.
+
+[![Designer demo](https://img.shields.io/badge/designer%20demo-kiosk--blueprint--demo.web.app-111111?style=flat-square)](https://kiosk-blueprint-demo.web.app) [![Kiosk demo](https://img.shields.io/badge/kiosk%20demo-kiosk--blueprint--kiosk.web.app-111111?style=flat-square)](https://kiosk-blueprint-kiosk.web.app) [![CI](https://github.com/BelalSaqer/kiosk-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/BelalSaqer/kiosk-blueprint/actions/workflows/ci.yml)
 
 **Live demos** (no sign-up, demo data only):
 
@@ -244,4 +244,4 @@ This is my project from a one-month internship at a POS company. The company all
 
 ---
 
-No licence is granted; all rights reserved.
+No license is granted; all rights reserved.
