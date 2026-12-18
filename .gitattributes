@@ -14,3 +14,8 @@ kiosk_app/windows/flutter/generated_plugins.cmake text eol=lf
 # detection (the build copies some text with CRLF, such as tslib's licence in 3rdpartylicenses.txt,
 # and index.html from a CRLF checkout of designer/src) and the files are the same bytes everywhere.
 server/wwwroot/** text eol=lf
+
+# The catalog's two source copies. The designer's tests compare them byte for byte with the built one
+# in server/wwwroot (LF, above), so a checkout with core.autocrlf=true must not turn them into CRLF.
+designer/public/catalog.json text eol=lf
+kiosk_app/assets/catalog.json text eol=lf
