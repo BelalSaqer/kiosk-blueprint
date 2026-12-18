@@ -126,6 +126,8 @@ The live designer is the designer on its own, built to run without the server:
 - **Smaller files.** Up to 5 MB per picture and 20 MB per video (the full version takes up to 100 MB).
 - **Same design files.** Download and **Open file** use the same `.kiosk-design.json` format, so a design moves between the demo and the full version.
 
+The designer opens in the language last chosen with the ع / EN switch. Without a choice it follows the browser: Arabic if that is its first language, otherwise English. `?lang=en` or `?lang=ar` in the address sets the language for that visit only.
+
 The build chooses the store, not a check at run time. `npm run build:demo` swaps in the in-browser store and writes the demo to `designer/dist/demo`. `designer/firebase.json` hosts it on Firebase Hosting.
 
 ```bash
@@ -155,8 +157,8 @@ The build registers no service worker (`web/flutter_bootstrap.js`), so a browser
 
 | Suite | Count | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 574 tests in 23 files | `cd designer && npm test` |
-| Designer layer check | 73 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
+| Designer (Vitest) | 584 tests in 24 files | `cd designer && npm test` |
+| Designer layer check | 74 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
 | Designer format, lint, types | Prettier, ESLint, `tsc` on the app and the specs | `npm run format:check && npm run lint` |
 | Kiosk app (flutter_test) | 330 tests in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `flutter test --tags golden` (local only) |
@@ -240,7 +242,7 @@ This is my project from a one-month internship at a POS company. The company all
 - **Designer (Angular, TypeScript): most of my internship work.** I redesigned the whole UI: the seven guided steps, the live preview you can order on, All settings and the kiosk device step.
 - **Kiosk app (Flutter): extended.** The app already existed. During the internship I extended it, for example to apply the device step's settings and to add the demo menu. After the internship I added QR table ordering on phones, the landscape layouts and the Android build.
 - **Server (ASP.NET Core): not mine.** It is the company's existing backend, which the designer and the kiosk app talk to. I used its API and made fixes and small changes to it.
-- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 177 designer tests, 328 kiosk tests and all 68 server tests, plus the CI workflow.
+- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 187 designer tests, 328 kiosk tests and all 68 server tests, plus the CI workflow.
 
 ---
 

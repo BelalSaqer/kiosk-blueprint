@@ -222,7 +222,7 @@ The designer is split into layers, and each layer may import only the layers bel
 | `simulator/` | `core`, `state` (the language service only), `shared` |
 | `pages/` | everything |
 
-**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 574 tests are on `core/`.
+**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 584 tests are on `core/`.
 
 ### 3.3 The guided seven steps
 
@@ -942,8 +942,8 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer (Vitest) | 574 in 23 files | `cd designer && npm test` |
-| Designer layers | 73 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
+| Designer (Vitest) | 584 in 24 files | `cd designer && npm test` |
+| Designer layers | 74 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
 | Kiosk app (flutter_test) | 330 in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
@@ -966,6 +966,7 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts`, `simulator/sim-numbers.spec.ts` | 33 + 14 + 4 | The test-order state machine and cart arithmetic in whole halalas, the VAT; preview states; the preview's seconds and numbers read as the kiosk does |
 | `core/check.spec.ts`, `state/session.spec.ts` | 22 + 19 | The check panel's lists; save states and the leave dialog |
 | `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 13 + 13 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds` |
+| `core/start-lang.spec.ts` | 10 | The language the designer opens in: `?lang`, the saved choice, the browser's language |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
 | `shared/kf-media.spec.ts`, `shared/kf-sheet.component.spec.ts`, `core/phone-tab.spec.ts` | 6 + 4 + 3 | The media queries match the breakpoints and the landscape partial loads last; Tab and Shift+Tab wrapping inside a sheet; the phone's Edit · Preview tab going back to Edit on a new step |
 
@@ -1081,7 +1082,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
    - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
    - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
 5. **A pure core layer, checked by a script.**
-   - **Why:** logic in plain functions is fast to test (the designer's 574 tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Why:** logic in plain functions is fast to test (the designer's 584 tests run in seconds), and the components stay thin. The layer check keeps it that way.
    - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
 6. **One mutable draft per open design.**
    - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.
