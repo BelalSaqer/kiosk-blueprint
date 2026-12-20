@@ -155,7 +155,7 @@ class StepHost {
 }
 
 describe('an upload that ends after its step is left', () => {
-  it('still puts the file in the design', async () => {
+  it('still puts the file in the design, and the design is no longer "Saved"', async () => {
     const store = new MemoryStore(testDesign('d1', 'neutral'));
     setupUi({ store });
     const f = TestBed.createComponent(StepHost);
@@ -173,7 +173,6 @@ describe('an upload that ends after its step is left', () => {
     release();
     await settle(f, 6);
     expect(getPath(session.draft, 'branding.logo')).toEqual({ mediaId: 'm1' });
-    // D1: nobody hears the field's "changed" any more, so the design still says "Saved" and a save would skip it.
-    expect(session.saveState()).toBe('saved');
+    expect(session.saveState()).toBe('dirty');
   });
 });
