@@ -269,3 +269,49 @@ export async function type(f: ComponentFixture<unknown>, el: Element, value: str
 export function testFile(name: string, type: string, bytes = 16): File {
   return new File([new Uint8Array(bytes)], name, { type });
 }
+
+/** The blob behind an object URL made in a test (ui-setup.ts). */
+export function blobOfUrl(url: string): Blob | undefined {
+  return (globalThis as { blobOfUrl?: (url: string) => Blob | undefined }).blobOfUrl?.(url);
+}
+
+/** Records the links clicked (downloads) from now on. */
+export function recordLinks(): { href: string; download: string }[] {
+  const list: { href: string; download: string }[] = [];
+  (globalThis as { clickedLinks?: typeof list }).clickedLinks = list;
+  return list;
+}
+
+/** One answer of the stubbed fetch: a JSON body (or none), a status, or a network failure. */
+export type FetchAnswer = { status?: number; json?: unknown; text?: string } | 'offline';
+
+/**
+ * Replaces fetch: `route(method, url, body)` answers each call; every call is recorded. `catalog.json` answers with
+ * the real catalog unless the route says otherwise. Undo with `restoreFetch()`.
+ */
+const realFetch = globalThis.fetch;
+
+/** Puts the real fetch back (after `stubFetch`). */
+export function restoreFetch() {
+  globalThis.fetch = realFetch;
+}
+
+export function stubFetch(route: (method: string, url: string, body: unknown) => FetchAnswer | undefined) {
+  const calls: { method: string; url: string; body: unknown; headers: Record<string, string> }[] = [];
+  const fetchStub = async (input: string, init: RequestInit = {}) => {
+    const method = init.method ?? 'GET';
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
+    calls.push({ method, url: input, body, headers: (init.headers ?? {}) as Record<string, string> });
+    const a =
+      route(method, input, body) ?? (input === 'catalog.json' ? { json: testCatalog() } : { status: 404, json: { error: 'Not found.' } });
+    if (a === 'offline') throw new TypeError('Failed to fetch');
+    const status = a.status ?? 200;
+    const text = a.text ?? (a.json === undefined ? '' : JSON.stringify(a.json));
+    return new Response(status === 204 ? null : text, {
+      status,
+      statusText: status >= 500 ? 'Server Error' : status === 404 ? 'Not Found' : 'OK',
+    });
+  };
+  globalThis.fetch = fetchStub as typeof fetch;
+  return calls;
+}
