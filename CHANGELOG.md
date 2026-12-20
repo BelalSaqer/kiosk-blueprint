@@ -18,6 +18,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Designer: Angular 20 → 22, one major at a time, with TypeScript 5.9 → 6.0, zone.js 0.15 → 0.16, angular-eslint 20 → 22, ESLint 9 → 10 and Vitest 3 → 5; minor and patch updates of the dev tools. Angular 22 makes OnPush the default: every component keeps the redrawing it had (`ChangeDetectionStrategy.Eager`, added by Angular's own update), so nothing changes on screen. Building the designer needs Node 22.22.3+ or 24.15+. `npm audit` reports no advisories.
 - Kiosk app: Flutter 3.50.0 → 3.50.3; minor and patch updates of its packages (`http` 1.7, `path_provider` 2.1.7, `video_player_win` 3.3.2 and the platform plugins), and `material_ui` 1.11 → 1.14 (the golden images are unchanged).
 - Kiosk app, Android build: Gradle 9.5.0 → 9.9.4, Android Gradle Plugin 9.3.1 → 9.5.3, Kotlin 2.4.20 → 2.5.0.
+- Server tests: `Microsoft.AspNetCore.Mvc.Testing` 10.0.14 → 10.0.16 (the runtime of .NET SDK 10.0.405), `xunit.v3` 4.0.3 → 4.0.4. The server stays on .NET 10 (LTS).
 
 ### Development
 
