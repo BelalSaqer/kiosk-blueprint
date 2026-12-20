@@ -944,7 +944,8 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer (Vitest) | 588 in 24 files | `cd designer && npm test` |
+| Designer logic (Vitest, Node) | 588 in 24 files | `cd designer && npm run test:node` |
+| Designer components (Angular's Vitest runner, TestBed in jsdom) | 4 in 1 file | `cd designer && npm run test:ui` (`npm test` runs both) |
 | Designer layers | 74 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
 | Kiosk app (flutter_test) | 338 in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
@@ -1043,9 +1044,9 @@ cd kiosk_app && flutter build apk --release       # Android
 cd kiosk_app && flutter build web --release --no-wasm-dry-run   # the web demo, build/web
 ```
 
-**Tests:** `cd designer && npm test`, `cd kiosk_app && flutter test` (the goldens included; `--exclude-tags golden` as in CI), `dotnet test server.Tests`.
+**Tests:** `cd designer && npm test` (the logic specs, `*.spec.ts`, in Node with `vitest.config.ts`; then the component specs, `*.ui.spec.ts`, with Angular's own runner, `ng test`, which builds them as the app is built and runs them with TestBed in jsdom; their shared helpers, an in-memory store and the real catalog, are in `src/testing/`), `cd kiosk_app && flutter test` (the goldens included; `--exclude-tags golden` as in CI), `dotnet test server.Tests`.
 
-**Coverage:** `npm run test:coverage` in `designer/` (every source file counts, also those no test loads), `flutter test --coverage` in `kiosk_app/` (writes `coverage/lcov.info`), and `dotnet test server.Tests --coverage --coverage-output-format cobertura` (writes into `TestResults/`).
+**Coverage:** `npm run test:coverage` in `designer/` (both runs; `scripts/coverage.mjs` joins them line by line: a line counts if either run has a statement on it and is covered if either ran it, and every source file counts, also those no test loads), `flutter test --coverage` in `kiosk_app/` (writes `coverage/lcov.info`), and `dotnet test server.Tests --coverage --coverage-output-format cobertura` (writes into `TestResults/`).
 
 **Format and lint.** Each part has its formatter, set to lines of up to 140 characters (the code is written wide):
 - Designer: Prettier (`npm run format`, `npm run format:check`; `.prettierrc.json`: single quotes, `endOfLine: auto` because a Windows checkout has CRLF and Linux LF) and ESLint with angular-eslint's recommended rules for the TypeScript and the templates, then `eslint-config-prettier` (`npm run lint`; `eslint.config.mjs`). Prettier leaves the Angular templates inside the `.ts` files as they are (`embeddedLanguageFormatting: off`): reformatting them changes their whitespace text nodes, so the compiled templates would no longer be byte-identical. `public/` (the catalog) is not formatted: its three copies must stay byte-identical.

@@ -23,4 +23,5 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 ### Development
 
+- Component tests for the designer: Angular's Vitest runner with TestBed in jsdom (`npm run test:ui`; `npm test` runs them after the logic specs, in CI too), with an in-memory store and the real catalog in `src/testing/`. `npm run test:coverage` reports one line coverage for both runs.
 - Test coverage for all three parts: `npm run test:coverage` (designer), `flutter test --coverage` (kiosk app) and `dotnet test server.Tests --coverage` (server).

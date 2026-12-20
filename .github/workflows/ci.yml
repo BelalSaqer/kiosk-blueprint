@@ -33,7 +33,9 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
-      - run: npm test
+      # The logic specs in Node, then the component specs with Angular's runner in jsdom (angular.json, "test").
+      - name: Tests (logic, then components)
+        run: npm test
       - run: npm run check:layers
       - name: Type-check the app and the specs
         run: |

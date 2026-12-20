@@ -102,6 +102,20 @@
           },
           "defaultConfiguration": "production"
         },
+        // The component tests (*.ui.spec.ts): Angular's Vitest runner with TestBed in jsdom. The other
+        // specs are plain TypeScript and run in Node with vitest.config.ts (npm test runs both).
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "tsConfig": "tsconfig.spec.json",
+            "include": ["**/*.ui.spec.ts"],
+            "setupFiles": ["src/testing/ui-setup.ts"],
+            "coverageInclude": ["src/app/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts"],
+            "coverageReporters": ["json"]
+          }
+        },
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
