@@ -2,7 +2,7 @@
 // designer's language, and a few ways to find and use what the page shows.
 import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Routes, provideRouter, withComponentInputBinding } from '@angular/router';
 import catalogJson from '../../public/catalog.json';
 import { KfHttpError, mediaIdsOf, normalize } from '../app/designer/core/design';
 import { KfCatalog, KfDesign, KfDesignRow, KfMediaInfo, KfMediaUpload, KfObject, KfPreset } from '../app/designer/core/models';
@@ -196,24 +196,32 @@ export class MemoryStore extends DesignStore {
   }
 }
 
-/** TestBed with the store, a router and the designer's language. Returns the store. */
-export function setupUi(opts: { lang?: 'ar' | 'en'; store?: MemoryStore; providers?: Provider[] } = {}): MemoryStore {
+/** TestBed with the store, a router (the routes given, if any), the designer's language and the screen's width. Returns the store. */
+export function setupUi(
+  opts: { lang?: 'ar' | 'en'; store?: MemoryStore; providers?: Provider[]; routes?: Routes; width?: number } = {},
+): MemoryStore {
   const store = opts.store ?? new MemoryStore();
+  (globalThis as { mediaWidth?: number }).mediaWidth = opts.width ?? 1280;
   TestBed.configureTestingModule({
-    providers: [{ provide: DesignStore, useValue: store }, provideRouter([]), ...(opts.providers ?? [])],
+    providers: [
+      { provide: DesignStore, useValue: store },
+      provideRouter(opts.routes ?? [], withComponentInputBinding()),
+      ...(opts.providers ?? []),
+    ],
   });
   TestBed.inject(Lang).setArabic((opts.lang ?? 'en') === 'ar');
   return store;
 }
 
-/** Lets pending promises and timers of 0 ms run, then redraws. */
+/**
+ * Lets pending promises and timers of 0 ms run, redrawing after each round. It does not wait for Angular to be
+ * "stable": the preview's one-second tick never lets it be.
+ */
 export async function settle(f?: ComponentFixture<unknown>, rounds = 3): Promise<void> {
   for (let i = 0; i < rounds; i++) {
     await new Promise((r) => setTimeout(r, 0));
     f?.detectChanges();
   }
-  await f?.whenStable();
-  f?.detectChanges();
 }
 
 /** The text of an element, with its spaces made single. */
@@ -314,4 +322,11 @@ export function stubFetch(route: (method: string, url: string, body: unknown) =>
   };
   globalThis.fetch = fetchStub as typeof fetch;
   return calls;
+}
+
+/** Records the elements scrolled into view from now on (ui-setup.ts). */
+export function recordScrolls(): Element[] {
+  const list: Element[] = [];
+  (globalThis as { scrolledTo?: Element[] }).scrolledTo = list;
+  return list;
 }

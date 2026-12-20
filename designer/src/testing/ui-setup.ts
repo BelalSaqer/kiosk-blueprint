@@ -15,8 +15,11 @@ URL.createObjectURL = (b: Blob | MediaSource) => {
 URL.revokeObjectURL = (url: string) => void blobs.delete(url);
 (globalThis as { blobOfUrl?: (url: string) => Blob | undefined }).blobOfUrl = (url) => blobs.get(url);
 
-// jsdom does not navigate: a link's click (a download) is recorded instead of logging "not implemented".
+// jsdom does not download: a download link's click is recorded instead of logging "not implemented". Other links
+// (the router's) are clicked as usual.
+const linkClick = HTMLAnchorElement.prototype.click;
 HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
+  if (!this.hasAttribute('download')) return linkClick.call(this);
   (globalThis as { clickedLinks?: { href: string; download: string }[] }).clickedLinks?.push({ href: this.href, download: this.download });
 };
 
@@ -32,3 +35,27 @@ const cloneKeepingBlobs = (value: unknown): unknown => {
   return nodeClone(value);
 };
 globalThis.structuredClone = ((value: unknown) => cloneKeepingBlobs(value)) as typeof structuredClone;
+
+// jsdom does not lay out the page: scrolling a field into view is recorded (scrolledTo) instead.
+Element.prototype.scrollIntoView = function (this: Element) {
+  (globalThis as { scrolledTo?: Element[] }).scrolledTo?.push(this);
+};
+
+// jsdom has no media queries: every query answers `mediaWidth` (a wide screen unless a test sets a phone's).
+(globalThis as { mediaWidth?: number }).mediaWidth = 1280;
+window.matchMedia = (query: string) => {
+  const max = /max-width:\s*([\d.]+)px/.exec(query);
+  const min = /min-width:\s*([\d.]+)px/.exec(query);
+  const width = (globalThis as { mediaWidth?: number }).mediaWidth ?? 1280;
+  const matches = (!max || width <= Number(max[1])) && (!min || width >= Number(min[1]));
+  return {
+    matches,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  } as MediaQueryList;
+};
