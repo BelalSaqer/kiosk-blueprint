@@ -33,7 +33,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "angular-eslint": "22.8.0",
-    "eslint": "9.39.5",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "fake-indexeddb": "6.2.9",
     "prettier": "3.10.3",

@@ -15,7 +15,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 ### Dependencies
 
-- Designer: Angular 20 → 22, one major at a time, with TypeScript 5.9 → 6.0, zone.js 0.15 → 0.16, angular-eslint 20 → 22, and Vitest 3 → 5; minor and patch updates of the dev tools. Angular 22 makes OnPush the default: every component keeps the redrawing it had (`ChangeDetectionStrategy.Eager`, added by Angular's own update), so nothing changes on screen. Building the designer needs Node 22.22.3+ or 24.15+.
+- Designer: Angular 20 → 22, one major at a time, with TypeScript 5.9 → 6.0, zone.js 0.15 → 0.16, angular-eslint 20 → 22, ESLint 9 → 10 and Vitest 3 → 5; minor and patch updates of the dev tools. Angular 22 makes OnPush the default: every component keeps the redrawing it had (`ChangeDetectionStrategy.Eager`, added by Angular's own update), so nothing changes on screen. Building the designer needs Node 22.22.3+ or 24.15+.
 
 ### Development
 
