@@ -142,8 +142,11 @@ describe('KfSimulatorComponent (the live kiosk preview)', () => {
   });
 
   describe('play (Review’s walk through the kiosk)', () => {
-    it('ignores taps that would pick a setting', async () => {
+    it('marks no part as editable, and ignores taps that would pick a setting', async () => {
       const { el, picked } = await sim({ mode: 'play' });
+      // The outline and pointer of a part that opens its setting would tell the user to tap to edit.
+      expect(el.querySelectorAll('.kf-part')).toHaveLength(0);
+      expect(el.querySelectorAll('.kf-still').length).toBeGreaterThan(0);
       for (const p of el.querySelectorAll<HTMLElement>('.kx-canvas *')) p.click();
       expect(picked).toEqual([]);
     });
