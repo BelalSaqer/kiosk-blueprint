@@ -5,3 +5,5 @@ obj/
 server/App_Data/
 designer/dist/
 .firebase/
+coverage/
+TestResults/

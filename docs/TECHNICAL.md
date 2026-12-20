@@ -1043,6 +1043,8 @@ cd kiosk_app && flutter build web --release --no-wasm-dry-run   # the web demo, 
 
 **Tests:** `cd designer && npm test`, `cd kiosk_app && flutter test` (the goldens included; `--exclude-tags golden` as in CI), `dotnet test server.Tests`.
 
+**Coverage:** `npm run test:coverage` in `designer/` (every source file counts, also those no test loads), `flutter test --coverage` in `kiosk_app/` (writes `coverage/lcov.info`), and `dotnet test server.Tests --coverage --coverage-output-format cobertura` (writes into `TestResults/`).
+
 **Format and lint.** Each part has its formatter, set to lines of up to 140 characters (the code is written wide):
 - Designer: Prettier (`npm run format`, `npm run format:check`; `.prettierrc.json`: single quotes, `endOfLine: auto` because a Windows checkout has CRLF and Linux LF) and ESLint with angular-eslint's recommended rules for the TypeScript and the templates, then `eslint-config-prettier` (`npm run lint`; `eslint.config.mjs`). Prettier leaves the Angular templates inside the `.ts` files as they are (`embeddedLanguageFormatting: off`): reformatting them changes their whitespace text nodes, so the compiled templates would no longer be byte-identical. `public/` (the catalog) is not formatted: its three copies must stay byte-identical.
 - Kiosk app: `dart format lib test` (`formatter: page_width: 140` in `analysis_options.yaml`).
