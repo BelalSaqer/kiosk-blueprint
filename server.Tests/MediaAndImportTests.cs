@@ -168,6 +168,24 @@ public sealed class ImportTests : IDisposable
     }
 
     [Theory]
+    [InlineData("مطعم الزاوية")]
+    [InlineData("مطعم الزاوية للمأكولات الشعبية والمشويات والحلويات العربية الطازجة كل يوم")]
+    [InlineData("Café crème ☕")]
+    public async Task A_name_in_any_language_downloads_under_its_own_name(string name)
+    {
+        var id = await CreateDesign(client, name);
+        var r = await client.GetAsync($"/api/designs/{id}/file", Ct);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var raw = string.Join(" ", r.Content.Headers.GetValues("Content-Disposition"));
+        Assert.DoesNotContain('\n', raw);
+        Assert.DoesNotContain('\r', raw);
+        var header = r.Content.Headers.ContentDisposition!;
+        Assert.Equal("attachment", header.DispositionType);
+        // What a browser saves it as: filename* (RFC 6266) when given, else filename.
+        Assert.Equal($"{name}.kiosk-design.json", header.FileNameStar ?? header.FileName!.Trim('"'));
+    }
+
+    [Theory]
     [InlineData("""{"format":1,"config":{}}""", "This file is not a kiosk design.")]
     [InlineData("""{"format":["kiosk-design"],"config":{}}""", "This file is not a kiosk design.")]
     [InlineData("""{"format":"other","config":{}}""", "This file is not a kiosk design.")]

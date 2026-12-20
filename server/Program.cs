@@ -122,7 +122,11 @@ api.MapGet("/designs/{id:guid}/file", async (Guid id, HttpContext ctx) =>
     // The characters no file name may hold on Windows, whatever the server runs on (on Linux,
     // Path.GetInvalidFileNameChars is only '/' and NUL), so a download saves on any computer.
     var name = string.Concat((file["name"]?.GetValue<string>() ?? "design").Select(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c) ? ' ' : c)).Trim();
-    ctx.Response.Headers.ContentDisposition = new System.Net.Mime.ContentDisposition { FileName = $"{name}.kiosk-design.json" }.ToString();
+    // ASP.NET's own header: filename* carries any name in UTF-8 (RFC 6266), on one line. The mail
+    // class used before folded a long encoded name onto several lines, which breaks the header.
+    var disposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("attachment");
+    disposition.SetHttpFileName($"{name}.kiosk-design.json");
+    ctx.Response.Headers.ContentDisposition = disposition.ToString();
     return Results.Text(file.ToJsonString(), "application/json");
 });
 api.MapPost("/designs/file", async (JsonObject file) => new { id = await store.ImportAsync(file) });

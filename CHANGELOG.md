@@ -18,6 +18,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 - Each new customer starts in the kiosk's starting language at once. After an order ended or was cleared, the welcome screen used to stay in the last customer's language for another 45 seconds. A phone at the table still keeps the guest's language.
 - Server: deleting a design no longer deletes pictures and videos when another design's file cannot be read (nobody can tell which media it uses). That delete keeps every media file and logs the unreadable file's name.
+- Server: a design file downloaded from `/api/designs/{id}/file` keeps a long Arabic or accented name. Such names used to be folded over several header lines, which breaks the download's header.
 
 ### Dependencies
 
