@@ -12,6 +12,7 @@ import {
   SimpleChanges,
   inject,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfObject, KfResolution } from '../core/models';
@@ -37,6 +38,7 @@ const STAGE_MARGIN = 48;
 @Component({
   selector: 'kf-simulator',
   imports: [KfSimCustomerComponent, KfSimCafeComponent, KfSimStaffComponent, KfSimReceiptComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kf-sim">
       <div class="kf-sim-stage">

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, inject, input } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { dropdownOptions } from '../../core/fields';
 import { Lang } from '../../state/lang';
 import { KfFieldHandle } from '../field-handle';
@@ -6,6 +6,7 @@ import { KfFieldHandle } from '../field-handle';
 /** A choice as the guided dropdown: a box with the chosen title, and a list with a title and a line for each option. */
 @Component({
   selector: 'div[kgDropdown]',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let f = field();
     <button type="button" class="kg-drop-box" aria-haspopup="listbox" [attr.aria-expanded]="open" [disabled]="f.disabled"

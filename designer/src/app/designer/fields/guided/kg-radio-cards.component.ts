@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { guidedField, optionWords, radioHint } from '../../core/fields';
 import { KfOption } from '../../core/models';
 import { Lang } from '../../state/lang';
@@ -9,6 +9,7 @@ import { KfFieldHandle } from '../field-handle';
 @Component({
   selector: 'span[kgRadioCards]',
   imports: [KfIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let f = field();
     @for (o of f.prop.options ?? []; track o.value) {

@@ -21,6 +21,10 @@ export default defineConfig(
       'prefer-const': 'error',
       'no-var': 'error',
       '@typescript-eslint/no-unused-vars': 'error',
+      // Angular 22 made OnPush the default; its update gave every component ChangeDetectionStrategy.Eager
+      // to keep how the designer redraws (the fields change the design object in place). Moving to OnPush
+      // is a change of its own, so the recommended rule against Eager is off until then.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
     },
   },
   {

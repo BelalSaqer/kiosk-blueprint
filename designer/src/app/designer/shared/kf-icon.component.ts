@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Line icons for the designer's tabs and pages, all drawn alike
@@ -75,6 +75,7 @@ export const KF_ICONS: Record<string, string> = {
 @Component({
   selector: 'kf-ic',
   host: { class: 'kf-ic-svg', 'aria-hidden': 'true' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `@if (d) {<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="d" /></svg>}`,
 })
 export class KfIconComponent {

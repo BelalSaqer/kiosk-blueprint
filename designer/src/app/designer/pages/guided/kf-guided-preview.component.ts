@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, inject, input, output, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { getPath } from '../../core/catalog';
 import { KfEditorSession } from '../../state/session';
@@ -29,6 +29,7 @@ const ZOOM_MIN = 0.5,
   selector: 'aside[kfGuidedPreview]',
   imports: [KfSimulatorComponent, KfIconComponent, KfSheetComponent],
   host: { '[class.kg-preview-full]': 'full()' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kg-tools">
       <button type="button" class="ui-btn ui-btn-light kg-back-edit" (click)="full.set(false)"><span aria-hidden="true">{{ s.arabic() ? '→' : '←' }}</span> {{ s.t('العودة للتعديل', 'Back to editing') }}</button>

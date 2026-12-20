@@ -1,4 +1,4 @@
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, computed, inject, output, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { applyContrastFix, planContrastFix } from '../../core/palettes';
 import { KfEditorSession } from '../../state/session';
@@ -9,6 +9,7 @@ import { KfStepId, STEPS, okSteps } from '../../core/steps';
 /** The guided Review step: what must be fixed, what is optional, and the steps that are fine. */
 @Component({
   selector: 'kf-guided-review',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (hint(); as h) { <p class="kg-hint">{{ h }}</p> }
     @for (r of rows(); track $index) {

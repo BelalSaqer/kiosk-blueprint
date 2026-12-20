@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { mediaIdOf, welcomePlays } from '../core/media';
 import { SimCtx } from './sim-context';
 import { DEMO_PRODUCTS, DemoLine, FIXED_RESTAURANT_CART, cartCount, cartTotal, demoMenu } from './sim-demo';
@@ -27,6 +27,7 @@ const CATEGORIES = [
 @Component({
   selector: 'kf-sim-customer',
   imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @switch (c.screen) {
       @case ('welcome') { <ng-container [ngTemplateOutlet]="welcome" /> }

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SimCtx } from './sim-context';
 import { money, vatIncluded } from './sim-demo';
 
@@ -41,6 +41,7 @@ const ITEMS: Item[] = [
  */
 @Component({
   selector: 'kf-sim-receipt',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kx-paperbed">
       <div class="kx-paperbar">

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { guidedField } from '../../core/fields';
 import { Lang } from '../../state/lang';
@@ -8,6 +8,7 @@ import { KfFieldHandle } from '../field-handle';
 @Component({
   selector: 'div[kgPair]',
   imports: [FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let f = field();
     <span class="kg-pair-label">{{ f.label() }}@if (f.prop.required) { <b class="kg-req" aria-hidden="true">*</b> }@if (optional()) { <small class="kg-opt">{{ s.t('(اختياري)', '(optional)') }}</small> }</span>

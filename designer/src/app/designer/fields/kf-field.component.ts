@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Lang } from '../state/lang';
 import { derivedColor, getPath, parseHex, setPath } from '../core/catalog';
@@ -47,6 +47,7 @@ const PLATFORM: Record<string, KfWords> = { windows: { ar: 'ويندوز', en: '
     KgSwitchRowComponent,
   ],
   host: { class: 'kf-cell kf-g', '[class.kf-wide]': 'wide()' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <ng-template #head>
       <span class="kf-flabel">

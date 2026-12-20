@@ -1,4 +1,16 @@
-import { Component, ElementRef, HostListener, computed, effect, inject, input, model, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  signal,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lang } from '../../state/lang';
 import { KfEditorSession } from '../../state/session';
@@ -14,6 +26,7 @@ import { KfSheetComponent } from '../../shared/kf-sheet.component';
   selector: 'kf-guided-steps',
   imports: [RouterLink, KfSheetComponent],
   host: { class: 'kg-stepbar' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <p class="kg-steps-now">
       <span>{{ s.t('الخطوة ', 'Step ') + number(steps.indexOf(current()) + 1) + s.t(' من ', ' of ') + number(steps.length) }}</span>

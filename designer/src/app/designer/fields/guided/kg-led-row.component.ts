@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { LED_COLOURS } from '../../core/fields';
 import { KfWords } from '../../core/models';
 import { Lang } from '../../state/lang';
@@ -18,6 +18,7 @@ const PATTERN_CHIPS: readonly { value: string; label: KfWords }[] = [
 @Component({
   selector: 'span[kgLedRow]',
   imports: [KgChipsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let f = field();
     @for (r of rings; track r.c) {

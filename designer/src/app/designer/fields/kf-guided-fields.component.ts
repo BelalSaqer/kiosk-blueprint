@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../state/lang';
 import { getPath } from '../core/catalog';
 import { KfProperty, KfWords } from '../core/models';
@@ -19,6 +19,7 @@ import { KfGuidedLaterComponent } from './kf-guided-later.component';
 @Component({
   selector: 'div[kgFields]',
   imports: [KfFieldComponent, KfGuidedLaterComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @for (pr of props(); track pr.path) {
       @if (pr.path === receiptNoteAt() && !taxInvoice()) {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Lang, errorText } from '../state/lang';
 import { getPath, setPath } from '../core/catalog';
 import { KfMediaBook, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uniqueWords, uploadLimits } from '../core/media';
@@ -19,6 +19,7 @@ import { KgUploadBoxComponent } from './guided/kg-upload-box.component';
 @Component({
   selector: 'kf-assets',
   imports: [KgLogoCardComponent, KgUploadBoxComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (look === 'logo') {
     <div class="kg-logo-card" kgLogoCard [assets]="this"></div>

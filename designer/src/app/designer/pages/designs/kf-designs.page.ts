@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Lang, errorText } from '../../state/lang';
@@ -25,6 +25,7 @@ type Dialog =
 @Component({
   selector: 'kf-designs',
   imports: [FormsModule, KfIconComponent, KfMenuDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kf-page-head">
       <h1>{{ s.t('التصاميم', 'Designs') }}</h1>
