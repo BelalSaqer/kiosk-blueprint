@@ -945,7 +945,7 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 | Suite | Tests | Command |
 | --- | --- | --- |
 | Designer logic (Vitest, Node) | 588 in 24 files | `cd designer && npm run test:node` |
-| Designer components (Angular's Vitest runner, TestBed in jsdom) | 4 in 1 file | `cd designer && npm run test:ui` (`npm test` runs both) |
+| Designer components (Angular's Vitest runner, TestBed in jsdom) | 209 in 23 files | `cd designer && npm run test:ui` (`npm test` runs both) |
 | Designer layers | 74 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
 | Kiosk app (flutter_test) | 338 in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
@@ -972,6 +972,21 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | `core/start-lang.spec.ts` | 11 | The language the designer opens in: `?lang`, the saved choice, the browser's language; the device language |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
 | `shared/kf-media.spec.ts`, `shared/kf-sheet.component.spec.ts`, `core/phone-tab.spec.ts` | 6 + 4 + 3 | The media queries match the breakpoints and the landscape partial loads last; Tab and Shift+Tab wrapping inside a sheet; the phone's Edit · Preview tab going back to Edit on a new step |
+
+**Designer components** (`designer/src/app/designer/**/*.ui.spec.ts`; TestBed in jsdom, with the real catalog and an in-memory store from `src/testing/`). They check what the user sees, in English and in Arabic where the words matter, and what ends up in the design. A comment names each known problem a test still describes as it is (D1, D2, D5, D6, D7, D10, U-b).
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `simulator/kf-simulator.component.ui.spec.ts` | 41 | Every screen of both layouts, each part opening a real catalog setting; the pretended states, printer and media modes; Review's walk through a whole order in both designs |
+| `fields/kf-field.component.ui.spec.ts` | 25 | Each kind of setting field shows its value and writes it to the design; its messages; the advanced colours' automatic state and ↺ |
+| `pages/designs/kf-designs.page.ui.spec.ts` | 17 | The designs list: open, create, duplicate, rename, delete, design files in and out, the first visit, a failed load |
+| `state/session.ui.spec.ts`, `state/server-store.ui.spec.ts`, `state/demo-store.ui.spec.ts` | 14 + 14 + 11 | The editor session (load, save, failed saves, the checks, the live check, the steps opened); the server store's calls and refusals over a stubbed `fetch`; the demo store on fake-indexeddb. They need Angular's injector, so they run here rather than in Node |
+| `pages/guided/kf-guided.page.ui.spec.ts` | 14 | The guided editor through the app's routes: the steps, saving, leaving with unsaved changes, publishing, Review with problems, the step count in Arabic digits |
+| `fields/kf-assets.component.ui.spec.ts` | 11 | Picture and video uploads: the rules shown, refusals, the saved media, removing; an upload finishing after its field is gone |
+| `pages/guided/kf-guided-preview.component.ui.spec.ts`, `pages/all-settings/kf-all-settings.component.ui.spec.ts` | 8 + 7 | The live preview's controls (language, zoom, states, enlarge, a part picked); All settings' pages, the language settings, the phone sheet, a picked part opening and outlining its setting |
+| `pages/guided/kf-guided-{colors,device,steps,leave,check}.component.ui.spec.ts` | 5 + 5 + 4 + 4 + 4 | The guided steps' own parts: colours, the device step, the steps bar, the unsaved-changes dialog, the check |
+| `state/lang.ui.spec.ts`, `state/media-measure.ui.spec.ts`, `state/tips-choice.ui.spec.ts`, `state/tap-bar.ui.spec.ts` | 5 + 3 + 2 + 2 | The language service; the browser's picture and video measuring; the tips choice; the kiosk-tap bar |
+| `pages/kf-demo-bar.component.demo.ui.spec.ts`, `shared/kf-sheet.component.ui.spec.ts`, `shared/kf-menu.directive.ui.spec.ts`, `fields/kf-guided-later.component.ui.spec.ts` | 5 + 4 + 2 + 2 | The demo build's notice and reset (imported directly: only the demo build swaps it in); the sheet's focus, Escape and closing; the ⋯ menus; the ways-to-order cards not yet in the catalog |
 
 **Kiosk app** (`kiosk_app/test/`). The flow tests build a `KioskFlow` without the screens inside `testWidgets`, so its one-second timer runs on the test's fake clock and `tester.pump(Duration(seconds: n))` moves it on exactly. `support/flow_harness.dart` disposes every flow with `addTearDown`, so no periodic timer outlives its test.
 
@@ -1046,7 +1061,7 @@ cd kiosk_app && flutter build web --release --no-wasm-dry-run   # the web demo, 
 
 **Tests:** `cd designer && npm test` (the logic specs, `*.spec.ts`, in Node with `vitest.config.ts`; then the component specs, `*.ui.spec.ts`, with Angular's own runner, `ng test`, which builds them as the app is built and runs them with TestBed in jsdom; their shared helpers, an in-memory store and the real catalog, are in `src/testing/`), `cd kiosk_app && flutter test` (the goldens included; `--exclude-tags golden` as in CI), `dotnet test server.Tests`.
 
-**Coverage:** `npm run test:coverage` in `designer/` (both runs; `scripts/coverage.mjs` joins them line by line: a line counts if either run has a statement on it and is covered if either ran it, and every source file counts, also those no test loads), `flutter test --coverage` in `kiosk_app/` (writes `coverage/lcov.info`), and `dotnet test server.Tests --coverage --coverage-output-format cobertura` (writes into `TestResults/`).
+**Coverage:** `npm run test:coverage` in `designer/` (both runs; `scripts/coverage.mjs` joins them line by line: a line counts if either run has a statement on it and is covered if either ran it, and every source file counts, also those no test loads; it also prints `ts-lines`, only the lines the Node run counts, since the component run adds the templates' lines), `flutter test --coverage` in `kiosk_app/` (writes `coverage/lcov.info`), and `dotnet test server.Tests --coverage --coverage-output-format cobertura` (writes into `TestResults/`).
 
 **Format and lint.** Each part has its formatter, set to lines of up to 140 characters (the code is written wide):
 - Designer: Prettier (`npm run format`, `npm run format:check`; `.prettierrc.json`: single quotes, `endOfLine: auto` because a Windows checkout has CRLF and Linux LF) and ESLint with angular-eslint's recommended rules for the TypeScript and the templates, then `eslint-config-prettier` (`npm run lint`; `eslint.config.mjs`). Prettier leaves the Angular templates inside the `.ts` files as they are (`embeddedLanguageFormatting: off`): reformatting them changes their whitespace text nodes, so the compiled templates would no longer be byte-identical. `public/` (the catalog) is not formatted: its three copies must stay byte-identical.
