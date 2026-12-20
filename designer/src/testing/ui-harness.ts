@@ -330,3 +330,28 @@ export function recordScrolls(): Element[] {
   (globalThis as { scrolledTo?: Element[] }).scrolledTo = list;
   return list;
 }
+
+/**
+ * The whole designer at an address (the app's own routes), with the store's designs (one restaurant design "d1",
+ * "Corner", unless given); waits for the design to load. `el()` is the open page, `clickOn` clicks and redraws.
+ */
+export async function openApp(url: string, opts: { lang?: 'ar' | 'en'; store?: MemoryStore; width?: number } = {}) {
+  const { routes } = await import('../app/app.routes');
+  const { RouterTestingHarness } = await import('@angular/router/testing');
+  const store = opts.store ?? new MemoryStore(testDesign('d1', 'demo', {}, 'Corner'));
+  setupUi({ lang: opts.lang, store, routes, width: opts.width });
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl(url);
+  await settle(harness.fixture, 6);
+  const el = () => harness.routeNativeElement as HTMLElement;
+  const go = async (to: string) => {
+    await harness.navigateByUrl(to);
+    await settle(harness.fixture, 6);
+  };
+  const clickOn = async (target: Element) => {
+    (target as HTMLElement).click();
+    await settle(harness.fixture, 6);
+  };
+  const { Router } = await import('@angular/router');
+  return { harness, f: harness.fixture as ComponentFixture<unknown>, store, el, go, clickOn, router: TestBed.inject(Router) };
+}
