@@ -127,7 +127,11 @@ public class DesignStore
         finally { gate.Release(); }
     }
 
-    /// <summary>Deletes a design, and the media no other design uses (once older than the grace period).</summary>
+    /// <summary>
+    /// Deletes a design, and the media no other design uses (once older than the grace period). When
+    /// another design's file cannot be read, nobody can tell which media it uses: the media are all
+    /// kept, and the unreadable file is logged.
+    /// </summary>
     public async Task DeleteAsync(Guid id)
     {
         await GetAsync(id);
@@ -139,10 +143,18 @@ public class DesignStore
         {
             File.Delete(DesignPath(id));
             var used = new HashSet<Guid>();
+            var unreadable = false;
             foreach (var f in Directory.EnumerateFiles(designsDir, "*.json"))
+            {
                 if (await ReadUnlockedAsync(f) is { } other) MediaIds(other.Draft, used);
+                else if (File.Exists(f))
+                {
+                    unreadable = true;
+                    Log.UnreadableDesign(logger, Path.GetFileName(f));
+                }
+            }
             if (AfterPruneScan is { } afterScan) await afterScan();
-            PruneUnlocked(used);
+            if (!unreadable) PruneUnlocked(used);
         }
         finally { gate.Release(); }
     }
