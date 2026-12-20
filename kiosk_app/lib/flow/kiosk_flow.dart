@@ -15,6 +15,7 @@ import '../design/json_path.dart';
 import '../design/kiosk_design.dart';
 import '../order/cart.dart';
 import '../payment/payment_device.dart';
+import '../platform/host.dart';
 import 'customise_flow.dart';
 import 'idle_timers.dart';
 import 'payment_flow.dart';
@@ -191,6 +192,7 @@ class KioskFlow extends ChangeNotifier {
   /// device's language may change while the kiosk runs.
   bool get defaultEn => startsInEnglish(
     languages: languages,
+    asked: host.askedLanguage,
     setting: _setting('localization.defaultLanguage'),
     device: WidgetsBinding.instance.platformDispatcher.locale,
   );

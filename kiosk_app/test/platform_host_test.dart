@@ -17,6 +17,9 @@ import 'support/flow_harness.dart';
 
 /// A browser-like host: no design server, no app to close.
 class _NoServerHost implements KioskHost {
+  _NoServerHost({this.askedLanguage});
+  @override
+  final String? askedLanguage;
   final _io = IoHost();
   @override
   bool get isAndroid => false;
@@ -44,6 +47,39 @@ void main() {
     expect(host.serverDesigns, isTrue);
     expect(host.isAndroid, isFalse);
     expect(host.createStore(), isA<FileStore>());
+    expect(host.askedLanguage, isNull);
+  });
+
+  test('?lang= in the address: ar or en, beside other parameters; anything else is ignored', () {
+    String? asked(String url) => languageAsked(Uri.parse(url));
+    expect(asked('https://kiosk.test/?lang=ar'), 'ar');
+    expect(asked('https://kiosk.test/?from=portfolio&lang=en#/'), 'en');
+    for (final url in ['/', '/?lang=', '/?lang=fr', '/?lang=english', '/?slang=en', '/?x=%E9', '/#/?lang=en']) {
+      expect(asked('https://kiosk.test$url'), isNull, reason: url);
+    }
+  });
+
+  testWidgets('?lang= starts the kiosk in that language, over the device and the design, for each customer', (tester) async {
+    deviceLanguage(tester, const Locale('en'));
+    useHost(_NoServerHost(askedLanguage: 'ar'));
+    for (final setting in ['device', 'en']) {
+      final flow = await startFlow(edits: {'localization.defaultLanguage': setting});
+      expect(flow.isEnglish, isFalse, reason: setting);
+      flow.setLanguage(true);
+      expect(flow.isEnglish, isTrue, reason: 'the customer can still switch');
+      await seconds(tester, 45);
+      expect(flow.isEnglish, isFalse, reason: 'back to the language asked for');
+    }
+  });
+
+  testWidgets('?lang= does not bring a language the design does not offer', (tester) async {
+    useHost(_NoServerHost(askedLanguage: 'en'));
+    final flow = await startFlow(
+      edits: {
+        'localization.languages': ['ar'],
+      },
+    );
+    expect(flow.isEnglish, isFalse);
   });
 
   testWidgets('no design server: "Load a design" says so and leads to the built-in designs', (tester) async {
