@@ -33,3 +33,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - `docs/TECHNICAL.md` lists the designer's component tests, file by file.
 - Test coverage for all three parts: `npm run test:coverage` (designer), `flutter test --coverage` (kiosk app) and `dotnet test server.Tests --coverage` (server).
 - Code comments give the technical reason for each hidden setting and switch, and the receipt preview's comment names the kiosk file it follows instead of a document that isn't in the repository.
+- The designer's build reports Angular's two template checks for `??` and `?.` on values that are never null again (Angular 22's update had turned them off). They find nothing today.
