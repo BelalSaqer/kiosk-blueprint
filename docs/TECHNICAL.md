@@ -222,7 +222,7 @@ The designer is split into layers, and each layer may import only the layers bel
 | `simulator/` | `core`, `state` (the language service only), `shared` |
 | `pages/` | everything |
 
-**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 584 tests are on `core/`.
+**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 588 tests are on `core/`.
 
 ### 3.3 The guided seven steps
 
@@ -760,7 +760,7 @@ Every tappable is at least `kTap` (48 real pixels), on the kiosk layout too, and
 
 **Table ordering on a phone.** On a phone the app is not a kiosk but QR table ordering: a guest scans the table's code and orders from their own phone. `KioskShell` sets `KioskFlow.tableOrdering` from the frame (`frame.compact`; a phone on its side is still compact). It is inferred from the window, not set by the design: a kiosk screen under 600 px wide would be treated as a phone (section 9). It is a plain field read by the flow; with it false (the kiosk, a countertop tablet, a landscape screen) every path is the kiosk's.
 
-- **Nothing runs out on its own.** No "Still there?", no return to the welcome when idle, no language reset, and the confirmation stays until "New order". The add-ons countdown (it only skips the suggestion) and the card's wait still run, and so does the staff screens' timeout.
+- **Nothing runs out on its own.** No "Still there?", no return to the welcome when idle, no language reset (the guest keeps their language from order to order), and the confirmation stays until "New order". The add-ons countdown (it only skips the suggestion) and the card's wait still run, and so does the staff screens' timeout.
 - **The receipt only when asked.** The confirmation offers "View receipt" (`showReceipt()`) instead of opening it. The paper says "Table order" / "طلب من الطاولة" where the kiosk's says "Cashier: Self-order kiosk" (`ReceiptPaper.tableOrder`); the kiosk's receipt is unchanged.
 - **The back button.** On compact only, the shell wraps the screens in `PopScope(canPop: false)` and calls `flow.backPressed()`: a sheet closes (add-ons are skipped, the card wait is cancelled, the cancel question is answered "keep ordering"), the cart goes back to the menu, the payment page back to the cart, a drink step back one step, and the menu asks "Cancel this order?" when the cart has items. It never leaves the app and never empties the cart without asking. On the web the browser's back button arrives as the same pop.
 - **"Cancel order"** (`askCancel()`) replaces "Start over": with items it asks in a sheet ("Keep ordering" / "Cancel order"), with an empty cart it goes straight back.
@@ -934,6 +934,8 @@ A cold load of the live demo, measured with the cache disabled (Chromium, a 390�
 
 **No service worker, no long cache.** Flutter's service worker is deprecated and could keep serving an old build, and Flutter 3.50 no longer has `--pwa-strategy`. `web/flutter_bootstrap.js` is the documented bootstrap template calling `_flutter.loader.load()` with no `serviceWorkerSettings`, so nothing is registered (checked on the live site and a local build: `navigator.serviceWorker.getRegistrations()` is empty). The `flutter_service_worker.js` the build still writes only unregisters an old worker. Flutter's web files keep the same names from build to build (`main.dart.js`, `flutter_bootstrap.js`), so `firebase.json` sends `Cache-Control: no-cache` for every file: the browser revalidates each one with its ETag and gets a 304 when it hasn't changed. The designer's year-long cache for hashed files has no equivalent here.
 
+**Language.** A new customer starts in the design's `localization.defaultLanguage`: `ar`, `en`, or `device`, the device's language (the system's, or the browser's first language on the web): Arabic for Arabic, English for anything else. A kiosk with one language always shows that one. On the web, `?lang=ar` or `?lang=en` in the address takes the place of the setting for that visit (`KioskHost.askedLanguage`; the address keeps it over a reload, and nothing is saved). The rule is `startsInEnglish` in `lib/flow/start_language.dart`; the designer's preview starts the same way (`startsInEnglish` in `state/session.ts`). Both built-in designs use `device`; a new design from the neutral preset starts in Arabic.
+
 CI builds the web target in the kiosk job so it can't break unnoticed.
 
 ---
@@ -942,10 +944,10 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer (Vitest) | 584 in 24 files | `cd designer && npm test` |
+| Designer (Vitest) | 588 in 24 files | `cd designer && npm test` |
 | Designer layers | 74 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 330 in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 338 in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
 | Server (xUnit) | 68 in 3 files | `dotnet test server.Tests` |
@@ -964,9 +966,9 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | `core/palettes.spec.ts` | 42 | The four colours, derived shades, hand-set colours kept, contrast fixes |
 | `core/local-designs.spec.ts`, `core/local-media.spec.ts`, `state/idb-blob-store.spec.ts` | 33 + 27 + 19 | The demo build's in-browser designs and media |
 | `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts`, `simulator/sim-numbers.spec.ts` | 33 + 14 + 4 | The test-order state machine and cart arithmetic in whole halalas, the VAT; preview states; the preview's seconds and numbers read as the kiosk does |
-| `core/check.spec.ts`, `state/session.spec.ts` | 22 + 19 | The check panel's lists; save states and the leave dialog |
+| `core/check.spec.ts`, `state/session.spec.ts` | 22 + 21 | The check panel's lists; save states and the leave dialog; the preview's starting language |
 | `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 13 + 13 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds` |
-| `core/start-lang.spec.ts` | 10 | The language the designer opens in: `?lang`, the saved choice, the browser's language |
+| `core/start-lang.spec.ts` | 11 | The language the designer opens in: `?lang`, the saved choice, the browser's language; the device language |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
 | `shared/kf-media.spec.ts`, `shared/kf-sheet.component.spec.ts`, `core/phone-tab.spec.ts` | 6 + 4 + 3 | The media queries match the breakpoints and the landscape partial loads last; Tab and Shift+Tab wrapping inside a sheet; the phone's Edit · Preview tab going back to Edit on a new step |
 
@@ -974,13 +976,13 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `flow_timers_test.dart` | 23 | Every countdown to the second: "Still there?", the language reset, add-ons, the card's 60 seconds, the confirmation, the staff screens' 120 seconds, the PIN lock (30 seconds, doubling), the log's 40 lines |
+| `flow_timers_test.dart` | 26 | Every countdown to the second: "Still there?", the language reset (at once for each new customer, after 45 seconds on the welcome screen, to the device's language as it is then), add-ons, the card's 60 seconds, the confirmation, the staff screens' 120 seconds, the PIN lock (30 seconds, doubling), the log's 40 lines |
 | `kiosk_text_test.dart` | 18 | The currency per place (the sign left of the number, checked from the drawn geometry, in English and in Arabic); Arabic-Indic numbers; the cart bar never overflows |
-| `design_test.dart` | 17 | Normalising against the catalog, presets, design files, the cache, the server list, the palette |
+| `design_test.dart` | 18 | Normalising against the catalog, presets (a design's own starting language kept), design files, the cache, the server list, the palette |
 | `kiosk_flow_test.dart` | 15 | Both flows through the screens, payment cases, idle, printer modes, device settings, staff, the PIN lock's countdown on screen |
-| `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 12 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design |
+| `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 13 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design, the device language included |
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
-| `platform_host_test.dart` | 6 | On a device the host keeps files and reaches the design server, and never shows the PIN; with a browser-like host, "Load a design" says there is no server and leads to the built-in designs, and the staff menu has no "Close the app"; the web demo's sign-in shows the PIN while it is the default, and its staff menu switches between the café and the restaurant (a device has no such button) |
+| `platform_host_test.dart` | 9 | On a device the host keeps files and reaches the design server, and never shows the PIN; `?lang=` on the web, over the device and the design, but only for a language the design offers; with a browser-like host, "Load a design" says there is no server and leads to the built-in designs, and the staff menu has no "Close the app"; the web demo's sign-in shows the PIN while it is the default, and its staff menu switches between the café and the restaurant (a device has no such button) |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
 | `responsive_screens_test.dart` | 84 | Every screen of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: the menu, add-ons, the café's drink steps, cart and "Still there?" (on a phone: that it never shows, the menu scrolled, the cancel-order sheet, a café drink edited from the cart); the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs, and on a phone the status opened from the logo. No overflow, the welcome's order-type cards never cut their words ("Take a…" at 1024×768), and no tappable under 48 real pixels, on the kiosk layout too |
 | `phone_ordering_test.dart` | 52 | Table ordering on a phone: no timers (and the kiosk keeps them; the add-ons sheet waits for the guest); switching design keeps the guest's language; sheets take no taps until they are open; the back button from every state; the welcome's switch centred and the staff link; the menu's category taps, scroll-spy (one change per tap, the cards not rebuilt), header (the language pill and "Cancel order" one matching pair on the brand's line, both designs, 390 and 360, EN/AR), cart bar and language switch keeping the cart; the add-ons sheet; the cart (rows packed, the total band on the panel bottom, a compact stepper), payment (card, cashier, declined) and confirmation by taps; the café's chips, bar, cart, edit, a whole order and "Table order" on its receipt (the kiosk's still says "Self-order kiosk"); the café's drink steps ("Continue" inactive until a size is picked, the card button while paying); the status at 360 in both languages |
@@ -1084,7 +1086,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
    - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
    - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
 5. **A pure core layer, checked by a script.**
-   - **Why:** logic in plain functions is fast to test (the designer's 584 tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Why:** logic in plain functions is fast to test (the designer's 588 tests run in seconds), and the components stay thin. The layer check keeps it that way.
    - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
 6. **One mutable draft per open design.**
    - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.

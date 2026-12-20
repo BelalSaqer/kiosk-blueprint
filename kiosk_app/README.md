@@ -80,8 +80,11 @@ default PIN.
   `onRequest`.
 * *Still there?* after `kioskBehavior.idleSeconds` without a touch (not on
   the welcome screen), then the order is cleared after
-  `kioskBehavior.idleWarningSeconds`. The language goes back to the default
-  after `kioskBehavior.languageResetSeconds` on the welcome screen.
+  `kioskBehavior.idleWarningSeconds`.
+* Each new customer starts in `localization.defaultLanguage`: Arabic,
+  English, or the device's language (Arabic for Arabic, else English). A
+  language picked on the welcome screen goes back after
+  `kioskBehavior.languageResetSeconds` without a touch.
 
 ## Code
 

@@ -144,6 +144,7 @@ The kiosk app also runs in a browser, with no server. It starts on the built-in 
 - **Simulated.** The card payment, the printer (an on-screen receipt) and the sensors.
 - **Not on the web.** Loading a design from a server isn't offered, so its tile is hidden.
 - **Settings.** The design, the PIN and the order number are kept in the browser's localStorage.
+- **Language.** Both built-in designs start in the device's language: Arabic if the browser's first language is Arabic, otherwise English. `?lang=ar` or `?lang=en` in the address sets it for that visit. Each new customer starts in that language again.
 
 ```bash
 cd kiosk_app
@@ -157,10 +158,10 @@ The build registers no service worker (`web/flutter_bootstrap.js`), so a browser
 
 | Suite | Count | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 584 tests in 24 files | `cd designer && npm test` |
+| Designer (Vitest) | 588 tests in 24 files | `cd designer && npm test` |
 | Designer layer check | 74 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
 | Designer format, lint, types | Prettier, ESLint, `tsc` on the app and the specs | `npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 330 tests in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 338 tests in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `flutter test --tags golden` (local only) |
 | Kiosk app format and analyzer | `dart format`, `flutter analyze`: no issues | |
 | Server (xUnit) | 68 tests in 3 files | `dotnet test server.Tests` (from the repository root) |
@@ -242,7 +243,7 @@ This is my project from a one-month internship at a POS company. The company all
 - **Designer (Angular, TypeScript): most of my internship work.** I redesigned the whole UI: the seven guided steps, the live preview you can order on, All settings and the kiosk device step.
 - **Kiosk app (Flutter): extended.** The app already existed. During the internship I extended it, for example to apply the device step's settings and to add the demo menu. After the internship I added QR table ordering on phones, the landscape layouts and the Android build.
 - **Server (ASP.NET Core): not mine.** It is the company's existing backend, which the designer and the kiosk app talk to. I used its API and made fixes and small changes to it.
-- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 187 designer tests, 328 kiosk tests and all 68 server tests, plus the CI workflow.
+- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 191 designer tests, 336 kiosk tests and all 68 server tests, plus the CI workflow.
 
 ---
 
