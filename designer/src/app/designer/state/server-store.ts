@@ -120,13 +120,13 @@ export class ServerDesignStore extends DesignStore {
     return out;
   }
 
-  /** What each media file a configuration uses is (missing ones are left out). */
+  /** What each media file a configuration uses is: one the server does not have (404) is left out; any other failure throws. */
   async mediaInfo(config: unknown): Promise<Map<string, KfMediaInfo>> {
     const out = new Map<string, KfMediaInfo>();
     for (const id of mediaIdsOf(config)) {
-      const r = await fetch(`api/media/${encodeURIComponent(id)}`);
-      if (!r.ok) continue;
-      const m = (await r.json()) as {
+      // Only a 404 means the server has no such file (the check then says it is missing); any other
+      // failure is thrown, so a server that could not answer is not taken for a missing file.
+      let m: {
         fileName: string;
         contentType: string;
         size: number;
@@ -135,6 +135,12 @@ export class ServerDesignStore extends DesignStore {
         height: number | null;
         durationSeconds: number | null;
       };
+      try {
+        m = await this.call('GET', `api/media/${encodeURIComponent(id)}`);
+      } catch (e) {
+        if (e instanceof KfHttpError && e.status === 404) continue;
+        throw e;
+      }
       out.set(id, {
         id,
         fileName: m.fileName,

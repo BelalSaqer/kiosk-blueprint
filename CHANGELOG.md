@@ -20,6 +20,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Server: deleting a design no longer deletes pictures and videos when another design's file cannot be read (nobody can tell which media it uses). That delete keeps every media file and logs the unreadable file's name.
 - Server: a design file downloaded from `/api/designs/{id}/file` keeps a long Arabic or accented name. Such names used to be folded over several header lines, which breaks the download's header.
 - Designer: a picture or video whose upload ends after its step was left now marks the design as not saved, so the next save keeps it. It used to say "Saved" and a save skipped the file.
+- Designer: a picture or video is reported missing only when the server answers that it has no such file (404). Any other failure to read its details is shown as an error, and the live check asks again instead of keeping a "missing" answer.
 
 ### Dependencies
 

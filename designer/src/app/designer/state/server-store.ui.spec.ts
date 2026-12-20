@@ -141,19 +141,23 @@ describe('ServerDesignStore (the designer server, over a stubbed fetch)', () => 
     expect(await store().mediaUrls(draft)).toEqual({ m1: 'media/m1', 'm 2': 'media/m%202' });
   });
 
-  it('reads each media file’s details, and leaves out one the server did not give', async () => {
+  it('reads each media file’s details, and leaves out one the server does not have', async () => {
     stubFetch((_m, url) =>
       url === 'api/media/m1'
         ? { json: { fileName: 'a.mp4', contentType: 'video/mp4', size: 9, kind: 'video', width: 1080, height: 1920, durationSeconds: 12 } }
-        : url === 'api/media/m2'
-          ? { status: 404 }
-          : { status: 500 },
+        : { status: 404 },
     );
-    const info = await store().mediaInfo({ a: { mediaId: 'm1' }, b: { mediaId: 'm2' }, c: { mediaId: 'm3' } });
+    const info = await store().mediaInfo({ a: { mediaId: 'm1' }, b: { mediaId: 'm2' } });
     expect(info.get('m1')).toMatchObject({ id: 'm1', kind: 'video', durationSeconds: 12 });
     expect(info.has('m2')).toBe(false);
-    // D2: a server error (500) is also left out, so the design reports the file as missing; the fix keeps 404 alone.
-    expect(info.has('m3')).toBe(false);
+  });
+
+  it('does not take a server that could not answer for a missing file', async () => {
+    const s = store();
+    stubFetch((_m, url) => (url === 'api/media/m1' ? { status: 500 } : { status: 404 }));
+    expect((await failure(s.mediaInfo({ a: { mediaId: 'm1' } }))).message).toMatch(/^500/);
+    stubFetch(() => 'offline');
+    expect((await failure(s.mediaInfo({ a: { mediaId: 'm1' } }))).message).toBe('The designer server could not be reached.');
   });
 
   it('reads the catalog once per visit, and again after a failed read', async () => {
