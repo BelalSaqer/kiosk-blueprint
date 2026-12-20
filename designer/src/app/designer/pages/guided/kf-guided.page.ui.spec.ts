@@ -48,14 +48,34 @@ describe('KfGuidedPage (the guided editor)', () => {
     expect(textOf(el().querySelector('.kg-count'))).toBe('Step 1 of 7');
   });
 
-  it('shows the Brand step’s logo, name and type of place, and not the languages', async () => {
+  it('shows the Brand step’s logo, name, type of place and languages', async () => {
     const { el } = await app('/designs/d1/guided/brand');
     const keys = fieldKeys(el());
-    expect(keys).toEqual(expect.arrayContaining(['branding.brandName', 'branding.layout']));
+    expect(keys).toEqual(
+      expect.arrayContaining(['branding.brandName', 'branding.layout', 'localization.languages', 'localization.defaultLanguage']),
+    );
     expect(el().querySelector('.kg-form kf-assets, .kg-form .kg-logo-card')).not.toBeNull();
-    // U-b: the languages belong to the Brand step, but only All settings shows them.
-    expect(keys).not.toContain('localization.languages');
-    expect(keys).not.toContain('localization.defaultLanguage');
+  });
+
+  it('sets the starting language in the Brand step, with its help, in English and in Arabic', async () => {
+    const { el, clickOn, store } = await app('/designs/d1/guided/brand', {
+      store: new MemoryStore(testDesign('d1', 'neutral', {}, 'Corner')),
+    });
+    const box = () => el().querySelector<HTMLElement>('.kg-form [data-k="localization.defaultLanguage"]')!;
+    expect(textOf(el().querySelector('.kg-form'))).toContain('Kiosk languages');
+    expect(textOf(box())).toContain('Language for each new customer');
+    await clickOn(box().querySelector('.kg-drop-box')!);
+    expect(allByText(box(), '[role=option] small', /./).map(textOf)).toContain(
+      'Arabic when the device (or the browser) is in Arabic, otherwise English.',
+    );
+    await clickOn(byText(box(), '[role=option]', 'Device language'));
+    await clickOn(byText(el(), 'button.kg-save', 'Save'));
+    expect((store.designs.get('d1')!.draft['localization'] as KfObject)['defaultLanguage']).toBe('device');
+    TestBed.resetTestingModule();
+
+    const ar = await app('/designs/d1/guided/brand', { lang: 'ar' });
+    expect(textOf(ar.el().querySelector('.kg-form'))).toContain('لغات الكشك');
+    expect(textOf(ar.el().querySelector('.kg-form'))).toContain('اللغة عند كل زبون جديد');
   });
 
   it('walks through all seven steps with Next, each with its title', async () => {

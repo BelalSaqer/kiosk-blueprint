@@ -61,6 +61,26 @@ export const GUIDED_FIELDS: Record<string, KfGuidedField> = {
   'branding.brandName': { label: { ar: 'اسم المطعم', en: 'Restaurant name' } },
   'branding.tagline': { label: { ar: 'السطر تحت الاسم', en: 'Line under the name' } },
   'branding.layout': { label: { ar: 'نوع المحل', en: 'Type of place' }, icons: { restaurant: 'menu', cafe: 'cup' } },
+  'localization.defaultLanguage': {
+    dropdown: {
+      ar: {
+        title: { ar: 'العربية', en: 'Arabic' },
+        hint: { ar: 'يبدأ كل زبون جديد بالعربية.', en: 'Every new customer starts in Arabic.' },
+      },
+      en: {
+        title: { ar: 'الإنجليزية', en: 'English' },
+        hint: { ar: 'يبدأ كل زبون جديد بالإنجليزية.', en: 'Every new customer starts in English.' },
+      },
+      // The catalog's help for this setting, as the line under its option.
+      device: {
+        title: { ar: 'لغة الجهاز', en: 'Device language' },
+        hint: {
+          ar: 'العربية إذا كان الجهاز (أو المتصفح) بالعربية، وإلا فالإنجليزية.',
+          en: 'Arabic when the device (or the browser) is in Arabic, otherwise English.',
+        },
+      },
+    },
+  },
   'userScreens.welcome.title': { label: { ar: 'عنوان نوع الطلب', en: 'Order type title' } },
   'userScreens.welcome.mediaMode': {
     label: { ar: 'أعلى شاشة الترحيب', en: 'Top of the welcome screen' },

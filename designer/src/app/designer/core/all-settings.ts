@@ -206,13 +206,16 @@ export interface KfAllSection {
  * A page's cards: first the fields its guided step shows, in the step's order;
  * then the rest of each group, in catalog order, under the group's name.
  */
+/** Shown in their guided step, but kept in their own card here (the Brand page's «اللغات»). */
+const OWN_CARD: ReadonlySet<string> = new Set(['localization.languages', 'localization.defaultLanguage']);
+
 export function pageSections(catalog: KfCatalog, id: KfAllPageId): KfAllSection[] {
   const page = allPage(id);
   if (!page) return [];
   const staff = staffSections(catalog, id);
   if (staff) return staff;
   const step = PAGE_STEP[id];
-  const main = step && id !== 'colors' ? mainOfStep(catalog, step) : [];
+  const main = step && id !== 'colors' ? mainOfStep(catalog, step).filter((p) => !OWN_CARD.has(p.path)) : [];
   const out: KfAllSection[] = main.length ? [{ title: MAIN_TITLE[id] ?? null, props: main }] : [];
   const taken = new Set(main.map((p) => p.path));
   for (const g of page.groups) {

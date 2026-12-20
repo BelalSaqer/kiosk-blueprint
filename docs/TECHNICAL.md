@@ -237,7 +237,7 @@ export const STEPS: readonly KfStep[] = [
     screen: 'welcome',
     title: { ar: 'الشعار والاسم', en: 'Logo and name' },
     groups: ['userScreens.brand', 'userScreens.languages'],
-    main: ['branding.logo', 'branding.brandName', 'branding.layout'],
+    main: ['branding.logo', 'branding.brandName', 'branding.layout', 'localization.languages', 'localization.defaultLanguage'],
   },
   {
     id: 'colors',
@@ -252,7 +252,7 @@ export const STEPS: readonly KfStep[] = [
 ];
 ```
 
-The steps are **Brand**, **Colours**, **Welcome**, **Menu**, **Payment & receipt**, **Kiosk device** and **Review & publish**. A step's mark in the step bar comes from the validator: a tick when it has no issues, a number or a warning sign when it has. Settings for staff and hardware details stay in **All settings**, which shows the whole catalog on nine pages.
+The steps are **Brand**, **Colours**, **Welcome**, **Menu**, **Payment & receipt**, **Kiosk device** and **Review & publish**. A step's mark in the step bar comes from the validator: a tick when it has no issues, a number or a warning sign when it has. Settings for staff and hardware details stay in **All settings**, which shows the whole catalog on nine pages. Its Brand page keeps the languages in their own «اللغات» card (`OWN_CARD` in `core/all-settings.ts`), although the guided Brand step shows them with the logo and name.
 
 ![The new-design dialog: Neutral, Restaurant and Café presets](images/designer-presets.png)
 

@@ -132,9 +132,7 @@ describe('mainOfStep', () => {
     const more = propsOfStep(catalog, 'brand')
       .map((p) => p.path)
       .filter((p) => !main.includes(p));
-    expect(more).toEqual(
-      expect.arrayContaining(['branding.appName', 'branding.tagline', 'localization.languages', 'localization.defaultLanguage']),
-    );
+    expect(more).toEqual(expect.arrayContaining(['branding.appName', 'branding.tagline']));
     expect(more).not.toContain('branding.brandName');
   });
 });
@@ -142,7 +140,13 @@ describe('mainOfStep', () => {
 describe('step contents', () => {
   it('shows exactly the fields of each step', () => {
     const main = (id: KfStepId) => mainOfStep(catalog, id).map((p) => p.path);
-    expect(main('brand')).toEqual(['branding.logo', 'branding.brandName', 'branding.layout']);
+    expect(main('brand')).toEqual([
+      'branding.logo',
+      'branding.brandName',
+      'branding.layout',
+      'localization.languages',
+      'localization.defaultLanguage',
+    ]);
     expect(main('welcome')).toEqual(['userScreens.welcome.title', 'userScreens.welcome.mediaMode', 'userScreens.welcome.media']);
     expect(main('menu')).toEqual(['userScreens.menu.sloganPrimary', 'userScreens.menu.showCalories']);
     expect(main('payment')).toEqual([

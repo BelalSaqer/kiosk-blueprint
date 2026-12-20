@@ -30,7 +30,7 @@ export const STEPS: readonly KfStep[] = [
     screen: 'welcome',
     title: { ar: 'الشعار والاسم', en: 'Logo and name' },
     groups: ['userScreens.brand', 'userScreens.languages'],
-    main: ['branding.logo', 'branding.brandName', 'branding.layout'],
+    main: ['branding.logo', 'branding.brandName', 'branding.layout', 'localization.languages', 'localization.defaultLanguage'],
   },
   {
     id: 'colors',
