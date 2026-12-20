@@ -297,7 +297,10 @@ class KioskFlow extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Back to the welcome screen for a new customer, in the starting language. A phone at the
+  /// table keeps the guest's ([tableOrdering]).
   void _toWelcome() {
+    if (!tableOrdering) _isEnglish = defaultEn;
     cart.clear();
     _addOnsOpen = false;
     _addOnsPicked.clear();
@@ -692,7 +695,7 @@ class KioskFlow extends ChangeNotifier {
     _design = d;
     _note('Design "${d.name}" shown (${d.origin.name})');
     _toWelcome();
-    if (!tableOrdering || !canSwitchLanguage) _isEnglish = defaultEn;
+    if (!canSwitchLanguage) _isEnglish = defaultEn;
     notifyListeners();
   }
 

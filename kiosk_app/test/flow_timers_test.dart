@@ -140,6 +140,41 @@ void main() {
       expect(flow.isEnglish, isTrue);
     });
 
+    testWidgets('each new customer starts in the default at once: after the idle clear, the confirmation, a cancel', (tester) async {
+      Future<KioskFlow> arabicOrder() async {
+        final flow = await withBurger();
+        flow.setLanguage(false);
+        return flow;
+      }
+
+      final idle = await arabicOrder();
+      await seconds(tester, 39);
+      expect((idle.screen, idle.idleWarning, idle.isEnglish), (KScreen.menu, true, false), reason: 'still their order');
+      await seconds(tester, 1);
+      expect((idle.screen, idle.isEnglish), (KScreen.welcome, true), reason: 'the idle clear');
+
+      final paid = await arabicOrder();
+      paid.checkout();
+      paid.payAtCashier();
+      expect((paid.screen, paid.isEnglish), (KScreen.confirmation, false), reason: 'still their order');
+      paid.closeReceipt();
+      await seconds(tester, paid.confirmLeft);
+      expect((paid.screen, paid.isEnglish), (KScreen.welcome, true), reason: 'the confirmation');
+
+      final cancelled = await arabicOrder();
+      cancelled.startOver();
+      expect((cancelled.screen, cancelled.isEnglish), (KScreen.welcome, true), reason: 'a cancel');
+    });
+
+    testWidgets('a phone at the table keeps its language from order to order', (tester) async {
+      final flow = await withBurger();
+      flow.tableOrdering = true;
+      flow.setLanguage(false);
+      flow.startOver();
+      await seconds(tester, 60);
+      expect((flow.screen, flow.isEnglish), (KScreen.welcome, false));
+    });
+
     testWidgets('a device-language kiosk goes back to the language the device is in by then', (tester) async {
       final flow = await startFlow();
       flow.setLanguage(false);
@@ -154,7 +189,9 @@ void main() {
       final ordering = await startFlow();
       ordering.setLanguage(false);
       ordering.start(OrderType.takeAway);
-      await seconds(tester, 50);
+      await seconds(tester, 25);
+      ordering.touch(); // or the idle clear would end the order
+      await seconds(tester, 25);
       expect(ordering.isEnglish, isFalse);
 
       final one = await startFlow(
