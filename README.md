@@ -68,14 +68,14 @@ More in the [technical documentation](docs/TECHNICAL.md).
 
 | Part | Stack | Versions (from the project files) |
 | --- | --- | --- |
-| Designer | Angular (standalone components, signals), TypeScript, Vitest, ESLint, Prettier | Angular ^20.3, TypeScript ~5.9, Vitest ^3.2 |
+| Designer | Angular (standalone components, signals), TypeScript, Vitest, ESLint, Prettier | Angular ^22.3, TypeScript ~6.0, Vitest ^5.1 |
 | Server | ASP.NET Core minimal API, xUnit | .NET 10 (`net10.0`) |
-| Kiosk app | Flutter and Dart, flutter_test with golden images | Dart SDK ^3.13; built and tested with Flutter 3.50 |
+| Kiosk app | Flutter and Dart, flutter_test with golden images | Dart SDK ^3.13; built and tested with Flutter 3.50.3 |
 | CI and hosting | GitHub Actions; Firebase Hosting for both demos | |
 
 ## Run it locally
 
-You need the .NET 10 SDK, Node 20.19+, 22.12+ or 24 (Angular 20's range), and the Flutter SDK.
+You need the .NET 10 SDK, Node 22.22.3+ or 24.15+ (Angular 22's range), and the Flutter SDK.
 
 **1. Server** (port 5100). `server/wwwroot` already holds a built designer, so this alone is enough to use the designer at http://localhost:5100.
 

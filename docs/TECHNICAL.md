@@ -1018,7 +1018,7 @@ The expected values come from running the designer's TypeScript, so a change to 
 
 ## 7. Running and building
 
-**Requirements:** the .NET 10 SDK, Node 20.19+, 22.12+ or 24 (Angular 20's range), and the Flutter SDK (Dart ^3.13; tested with Flutter 3.50). Windows builds need Visual Studio with the C++ desktop workload; Android builds need the Android SDK.
+**Requirements:** the .NET 10 SDK, Node 22.22.3+ or 24.15+ (Angular 22's range), and the Flutter SDK (Dart ^3.13; tested with Flutter 3.50.3). Windows builds need Visual Studio with the C++ desktop workload; Android builds need the Android SDK.
 
 **Development:**
 
@@ -1058,12 +1058,12 @@ The three commits that only reformatted the code are listed in `.git-blame-ignor
 
 | Job | Steps | Pinned to |
 | --- | --- | --- |
-| designer | `npm ci`, `format:check`, `lint`, `npm test`, `check:layers`, `tsc` for the app and the specs; `npm run build`, failing if `server/wwwroot` then differs from the commit (`git add --all --dry-run`, which compares contents, not line endings; on failure it prints `git diff --stat` and the first 200 lines of the diff; see 4.5); `npm run build:demo` | Node 24.14.1; npm cache |
-| kiosk | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test --exclude-tags golden`, `flutter build web --release --no-wasm-dry-run` | Flutter 3.50.0 (stable); SDK and pub cache |
-| android | `flutter build apk --debug` (the runner's Android SDK and JDK 17; Gradle 9.5.0 from the wrapper, AGP 9.3.1, Kotlin 2.4.20) | Flutter 3.50.0 (stable) |
-| server | `dotnet format --verify-no-changes` for both projects, `dotnet test` | .NET SDK 10.0.403; NuGet cache on `server.Tests/packages.lock.json` |
+| designer | `npm ci`, `format:check`, `lint`, `npm test`, `check:layers`, `tsc` for the app and the specs; `npm run build`, failing if `server/wwwroot` then differs from the commit (`git add --all --dry-run`, which compares contents, not line endings; on failure it prints `git diff --stat` and the first 200 lines of the diff; see 4.5); `npm run build:demo` | Node 24.22.3; npm cache |
+| kiosk | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test --exclude-tags golden`, `flutter build web --release --no-wasm-dry-run` | Flutter 3.50.3 (stable); SDK and pub cache |
+| android | `flutter build apk --debug` (the runner's Android SDK and JDK 17; Gradle 9.9.4 from the wrapper, AGP 9.5.3, Kotlin 2.5.0) | Flutter 3.50.3 (stable) |
+| server | `dotnet format --verify-no-changes` for both projects, `dotnet test` | .NET SDK 10.0.405; NuGet cache on `server.Tests/packages.lock.json` |
 
-The actions are pinned to exact versions (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `actions/setup-dotnet` v6.1.0, `subosito/flutter-action` v2.23.0). Without an SDK version in `global.json`, `dotnet` uses the newest SDK on the runner, preinstalled ones included, as `setup-dotnet`'s README warns under its usage example ([README, v6.1.0](https://github.com/actions/setup-dotnet/blob/v6.1.0/README.md)); so the server job writes the pinned version into its copy of `global.json`, keeping the test runner setting there.
+The actions are pinned to exact versions (`actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, `actions/setup-dotnet` v6.1.0, `subosito/flutter-action` v2.24.0). Without an SDK version in `global.json`, `dotnet` uses the newest SDK on the runner, preinstalled ones included, as `setup-dotnet`'s README warns under its usage example ([README, v6.1.0](https://github.com/actions/setup-dotnet/blob/v6.1.0/README.md)); so the server job writes the pinned version into its copy of `global.json`, keeping the test runner setting there.
 
 **Demo build.** The live demo is the same designer built with another store: `npm run build:demo` (`ng build --configuration demo`) swaps in, through `fileReplacements`, a store that keeps designs in the browser (localStorage) and media in IndexedDB, with smaller limits (5 MB per picture, 20 MB per video). It writes `designer/dist/demo`, which `designer/firebase.json` hosts on Firebase Hosting (`firebase deploy --only hosting`). `npm run build` is unchanged and writes into `server/wwwroot`.
 
@@ -1127,7 +1127,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
    - **Trade-off:** a getter beside each private field, and a method for every change a screen asks for.
 18. **Formatters and CI, with every version pinned.**
    - **Why:** one layout per language ends formatting differences in reviews, and CI runs the formatters' checks, the linter, the layer check and the three suites on every push, so a break is seen before it is merged. Exact versions (packages, actions, Node, Flutter, .NET SDK) make a run repeatable.
-   - **Trade-off:** pinned versions are updated by hand. ESLint stays on 9 because angular-eslint 20, the line for Angular 20, accepts nothing newer (section 9).
+   - **Trade-off:** pinned versions are updated by hand. TypeScript stays on 6.0 because Angular 22 and typescript-eslint accept nothing newer (section 9).
 
 ---
 
@@ -1140,7 +1140,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
 - **Two palette implementations.** The TypeScript and Dart palette rules are kept equal by tests, not by shared code. The same holds for the money and digits rules and `catalogSeconds`, written in Dart for the kiosk and in TypeScript for the simulator.
 - **Whole-file downloads.** Every load fetches all media again, even when only a text changed.
 - **An upload holds the store's gate while it writes.** `PutMediaAsync` writes the file (up to 100 MB) inside the gate, so while a large video is written, kiosks' media requests and design reads wait. The known fix: write the upload to a temporary file outside the gate, and take the gate only to check whether the id is already kept and for the final move into place.
-- **ESLint 9 is past its support.** npm marks eslint 9.39.5 as no longer supported, but angular-eslint 20 (the line for Angular 20) accepts only ESLint 8.57 or 9. angular-eslint 21, for Angular 21, also accepts ESLint 10, so moving the designer to a newer Angular lifts this.
+- **TypeScript 7 is not taken yet.** Angular 22 and typescript-eslint both require TypeScript below 6.1, so the designer stays on 6.0 until they accept 7.
 - **Table ordering is inferred from the window.** `tableOrdering` follows the frame (compact: under 600 px wide, or a landscape window under 600 px tall), not a setting of the design, so a very small kiosk screen would behave as a phone (no idle timers) and a phone in a wide browser window as a kiosk.
 - **Reads are open to any name.** Kiosks read designs and media from anywhere on the network and under any host name, by design. So a page on another site rebound to the server's address could read (not change) designs. Behind a reverse proxy, the proxy must pass the original `Host` and client address, or the write checks see the proxy's.
 - **A design file is held in memory.** Importing or downloading a design file builds it whole in memory (media in base64), up to the 200 MB body limit; streaming it is a possible next step.

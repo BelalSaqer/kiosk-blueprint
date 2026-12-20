@@ -25,9 +25,9 @@ jobs:
         working-directory: designer
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 24.14.1
+          node-version: 24.22.3
           cache: npm
           cache-dependency-path: designer/package-lock.json
       - run: npm ci
@@ -69,10 +69,10 @@ jobs:
         working-directory: kiosk_app
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
-          flutter-version: 3.50.0
+          flutter-version: 3.50.3
           # The Flutter SDK, and the pub cache keyed on pubspec.lock.
           cache: true
       - run: flutter pub get
@@ -85,7 +85,7 @@ jobs:
       - run: flutter build web --release --no-wasm-dry-run
 
   # The app is also an Android app: a debug APK must keep building. ubuntu-24.04 has the Android
-  # SDK and JDK 17 (AGP 9's minimum) preinstalled; Gradle comes from the wrapper (9.5.0).
+  # SDK and JDK 17 (AGP 9's minimum) preinstalled; Gradle comes from the wrapper (9.9.4).
   android:
     name: Kiosk app (Android build)
     runs-on: ubuntu-24.04
@@ -95,10 +95,10 @@ jobs:
         working-directory: kiosk_app
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
-          flutter-version: 3.50.0
+          flutter-version: 3.50.3
           cache: true
       - run: flutter pub get
       - run: flutter build apk --debug
@@ -108,7 +108,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      SDK_VERSION: 10.0.403
+      SDK_VERSION: 10.0.405
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
