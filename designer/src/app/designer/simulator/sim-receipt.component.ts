@@ -35,7 +35,7 @@ const ITEMS: Item[] = [
 ];
 
 /**
- * The printed invoice, as docs/requirements/RECEIPT_FORMAT.md lays it out:
+ * The printed invoice, laid out as the kiosk's receipt (kiosk_app/lib/screens/common/receipt_preview.dart):
  * every line in Arabic with the same line in English under it, centred, in
  * both languages whatever the screen shows.
  */

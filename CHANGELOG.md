@@ -32,3 +32,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The preview's play-mode test also checks that no part looks editable during Review's walk (a deliberate break of that guard passed before).
 - `docs/TECHNICAL.md` lists the designer's component tests, file by file.
 - Test coverage for all three parts: `npm run test:coverage` (designer), `flutter test --coverage` (kiosk app) and `dotnet test server.Tests --coverage` (server).
+- Code comments give the technical reason for each hidden setting and switch, and the receipt preview's comment names the kiosk file it follows instead of a document that isn't in the repository.

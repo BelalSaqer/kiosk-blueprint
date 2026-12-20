@@ -111,17 +111,17 @@ export const STEPS: readonly KfStep[] = [
   },
 ];
 
-/** Removed from BC in the 8 Nov meeting; the values stay in saved designs and the kiosk still uses them. */
+/** Not offered in the editor; the values stay in saved designs and the kiosk still uses them. */
 export const HIDDEN_GROUPS: readonly string[] = ['userScreens.fonts'];
 
 /** Settings shown only in "All settings"; "section.*" takes a whole section. */
 const STAFF_GROUPS: readonly string[] = ['userScreens.behavior', 'userScreens.idle', 'supervisorScreens.*', 'hardware.*'];
 
-// The order-type cards the screens show need catalog support (pending the lead):
-// until then they stay hidden and write nothing to the design.
+// The order-type cards the screens show have no catalog setting yet:
+// until the catalog has one, they stay hidden and write nothing to the design.
 export const CATALOG_LATER = false;
 
-// Still pending a team decision: change it here.
+// The editor a design opens in, one switch for the whole designer.
 export const DEFAULT_MODE: 'guided' | 'all' = 'guided';
 
 /** Whether a setting's group is one of these ("section.group" or "section.*"). */
