@@ -41,6 +41,12 @@ Future<KioskFlow> startFlow({String preset = Preset.restaurant, Catalog? catalog
   return flow;
 }
 
+/// The language the device (or the browser) is in, until the test ends. Without it, tests run in en_US.
+void deviceLanguage(WidgetTester tester, Locale locale) {
+  tester.platformDispatcher.localeTestValue = locale;
+  addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+}
+
 /// Changes one of the shown design's settings while the flow runs (it reads them as it goes).
 void setSetting(KioskFlow flow, String path, Object? value) => setPath(flow.design.config, path, value);
 

@@ -2,9 +2,11 @@
 // the languages and the default one, the payment device and the printer settings,
 // a wrong value, the staff PIN, and showing another design.
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/design/design_source.dart';
+import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/design/kiosk_design.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
 
@@ -42,9 +44,33 @@ void main() {
       }
     });
 
-    testWidgets('the built-in designs: the restaurant starts in English, the café in Arabic', (tester) async {
-      expect((await startFlow()).isEnglish, isTrue);
-      expect((await startFlow(preset: Preset.cafe)).isEnglish, isFalse);
+    testWidgets('the built-in designs start in the device\'s language: Arabic for Arabic, else English', (tester) async {
+      for (final (locale, isEnglish) in [
+        (const Locale('ar'), false),
+        (const Locale('ar', 'SA'), false),
+        (const Locale('en', 'US'), true),
+        (const Locale('fr', 'FR'), true),
+        (const Locale('und'), true),
+      ]) {
+        deviceLanguage(tester, locale);
+        for (final preset in [Preset.restaurant, Preset.cafe]) {
+          expect((await startFlow(preset: preset)).isEnglish, isEnglish, reason: '$preset $locale');
+        }
+      }
+    });
+
+    testWidgets('a fixed default, or a kiosk with one language, ignores the device\'s', (tester) async {
+      deviceLanguage(tester, const Locale('ar'));
+      expect((await startFlow(edits: {'localization.defaultLanguage': 'en'})).isEnglish, isTrue);
+      final one = await startFlow(
+        edits: {
+          'localization.languages': ['en'],
+          'localization.defaultLanguage': 'device',
+        },
+      );
+      expect(one.isEnglish, isTrue);
+      deviceLanguage(tester, const Locale('en'));
+      expect((await startFlow(edits: {'localization.defaultLanguage': 'ar'})).isEnglish, isFalse);
     });
 
     testWidgets('a language the design does not offer cannot be picked', (tester) async {
@@ -138,7 +164,9 @@ void main() {
   testWidgets('showing another design: the welcome screen, in its default language, with a log line', (tester) async {
     final flow = await startFlow();
     flow.start(OrderType.dineIn);
-    flow.applyDesign(KioskDesign.builtIn(flow.catalog, Preset.cafe));
+    final cafe = KioskDesign.builtIn(flow.catalog, Preset.cafe);
+    setPath(cafe.config, 'localization.defaultLanguage', 'ar');
+    flow.applyDesign(cafe);
     expect((flow.screen, flow.isCafe, flow.isEnglish), (KScreen.welcome, true, false));
     expect(logText(flow).first, startsWith('Design "'));
     expect(logText(flow).first, endsWith('" shown (builtIn)'));

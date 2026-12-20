@@ -135,6 +135,7 @@ const OPTION_ICON: Record<string, string> = {
   never: '🚫',
   ar: 'ع',
   en: 'EN',
+  device: '🌐',
   tax: '🧾',
   order: '🎟',
   taxInvoice: '🧾',

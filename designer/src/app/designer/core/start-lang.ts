@@ -20,11 +20,15 @@ export function langFromSearch(search: string): KfLang | null {
   return asLang(new URLSearchParams(search).get('lang'));
 }
 
+/** The device's language as one of the two: the browser's preferred language, where anything but Arabic means English. */
+export function deviceLang(browser: readonly string[]): KfLang {
+  return /^ar(-|$)/i.test(browser[0] ?? '') ? 'ar' : 'en';
+}
+
 /**
  * The language the designer opens in: the address's, for this visit; then the saved choice;
- * then the browser's preferred language, where anything but Arabic means English.
+ * then the browser's preferred language.
  */
 export function startLang(from: KfLangSources): KfLang {
-  const asked = langFromSearch(from.search) ?? asLang(from.visit) ?? asLang(from.saved);
-  return asked ?? (/^ar(-|$)/i.test(from.browser[0] ?? '') ? 'ar' : 'en');
+  return langFromSearch(from.search) ?? asLang(from.visit) ?? asLang(from.saved) ?? deviceLang(from.browser);
 }

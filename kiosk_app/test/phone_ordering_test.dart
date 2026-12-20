@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
+import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
 import 'package:kiosk_app/payment/payment_device.dart';
 import 'package:kiosk_app/screens/kiosk_shell.dart';
@@ -130,9 +131,10 @@ void main() {
       var flow = await phoneKiosk(tester);
       expect(flow.isEnglish, isTrue);
       final cafe = await flow.library.useBuiltIn(Preset.cafe);
+      setPath(cafe.config, 'localization.defaultLanguage', 'ar');
       flow.applyDesign(cafe);
       await tester.pump();
-      expect(flow.defaultEn, isFalse, reason: 'the café starts in Arabic');
+      expect(flow.defaultEn, isFalse, reason: 'this café starts in Arabic');
       expect((flow.isCafe, flow.isEnglish), (true, true), reason: 'a phone keeps English');
 
       flow = await showKiosk(tester, Preset.restaurant);

@@ -3,6 +3,7 @@
 // payment wait, the confirmation, the staff screens' time-out and the log.
 // The numbers are the catalog's defaults; flow_limits_test.dart pins the limits.
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
@@ -130,13 +131,23 @@ void main() {
 
   group('the language', () {
     testWidgets('on the welcome screen, the other language goes back to the default after 45 seconds', (tester) async {
-      final flow = await startFlow(); // the restaurant's default is English
+      final flow = await startFlow(); // the device is in English
       expect(flow.isEnglish, isTrue);
       flow.setLanguage(false);
       await seconds(tester, 44);
       expect(flow.isEnglish, isFalse);
       await seconds(tester, 1);
       expect(flow.isEnglish, isTrue);
+    });
+
+    testWidgets('a device-language kiosk goes back to the language the device is in by then', (tester) async {
+      final flow = await startFlow();
+      flow.setLanguage(false);
+      await seconds(tester, 45);
+      expect(flow.isEnglish, isTrue);
+      deviceLanguage(tester, const Locale('ar', 'EG'));
+      await seconds(tester, 45);
+      expect(flow.isEnglish, isFalse);
     });
 
     testWidgets('not while ordering, and not with one language', (tester) async {

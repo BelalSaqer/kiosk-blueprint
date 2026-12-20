@@ -381,7 +381,8 @@ function checkLanguages({ config, err }: Check) {
   const langsV = getPath(config, 'localization.languages');
   const langs = Array.isArray(langsV) ? langsV : [];
   const d = str(config, 'localization.defaultLanguage');
-  if (d && !langs.includes(d))
+  // "device" is Arabic or English as the device is; with one kiosk language the kiosk shows that one.
+  if (d && d !== 'device' && !langs.includes(d))
     err(
       'localization.defaultLanguage',
       'language',

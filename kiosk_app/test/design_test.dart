@@ -47,9 +47,18 @@ void main() {
       expect(getPath(n, 'branding.colors.primary'), '#123456');
       expect(getPath(n, 'branding.colors.secondary'), '#17323A');
       expect(getPath(n, 'userScreens.welcome.title'), {'ar': 'وين حاب تاكل اليوم؟', 'en': 'Where are you eating today?'});
-      expect(getPath(n, 'localization.defaultLanguage'), 'en');
+      expect(getPath(n, 'localization.defaultLanguage'), 'device');
       // The restaurant has no value of its own here: the neutral default.
       expect(getPath(n, 'kioskBehavior.idleSeconds'), 30);
+    });
+
+    test('a design that has chosen its language keeps it', () {
+      for (final lang in ['ar', 'en']) {
+        final n = normalize(catalog, {
+          'localization': {'defaultLanguage': lang},
+        }, Preset.restaurant);
+        expect(getPath(n, 'localization.defaultLanguage'), lang);
+      }
     });
 
     test('drops what the catalog does not know', () {
@@ -65,11 +74,12 @@ void main() {
       final cafe = normalize(catalog, const {}, Preset.cafe);
       expect(getPath(cafe, 'branding.layout'), 'cafe');
       expect(getPath(cafe, 'branding.fonts.latin'), 'Outfit');
-      expect(getPath(cafe, 'localization.defaultLanguage'), 'ar');
+      expect(getPath(cafe, 'localization.defaultLanguage'), 'device');
       final neutral = normalize(catalog, const {}, Preset.neutral);
       expect(getPath(neutral, 'branding.colors.primary'), '#111111');
       expect(getPath(neutral, 'branding.advancedColors.primaryDeep'), isNull);
       expect(getPath(neutral, 'branding.layout'), 'restaurant');
+      expect(getPath(neutral, 'localization.defaultLanguage'), 'ar');
     });
 
     test('a null setting is filled; the result does not share the catalog\'s objects', () {

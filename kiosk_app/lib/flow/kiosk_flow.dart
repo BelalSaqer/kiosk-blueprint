@@ -6,6 +6,7 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 
 import '../demo/menu_data.dart';
 import '../design/catalog.dart';
@@ -17,6 +18,7 @@ import '../payment/payment_device.dart';
 import 'customise_flow.dart';
 import 'idle_timers.dart';
 import 'payment_flow.dart';
+import 'start_language.dart';
 
 export 'customise_flow.dart' show CustomiseState;
 export 'payment_flow.dart' show OrderType, PaidOrder, PayStage;
@@ -185,11 +187,13 @@ class KioskFlow extends ChangeNotifier {
     return out.isEmpty ? const ['ar', 'en'] : out;
   }
 
-  bool get defaultEn {
-    final langs = languages;
-    if (langs.length == 1) return langs.first == 'en';
-    return _setting('localization.defaultLanguage') == 'en';
-  }
+  /// Whether a new customer starts in English (see [startsInEnglish]). Read each time: the
+  /// device's language may change while the kiosk runs.
+  bool get defaultEn => startsInEnglish(
+    languages: languages,
+    setting: _setting('localization.defaultLanguage'),
+    device: WidgetsBinding.instance.platformDispatcher.locale,
+  );
 
   bool get canSwitchLanguage => languages.length > 1;
   bool get isCafe => _design.isCafe;

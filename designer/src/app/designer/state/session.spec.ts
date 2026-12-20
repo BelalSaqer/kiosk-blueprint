@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KfCatalog, KfIssue, KfProperty } from '../core/models';
+import { KfCatalog, KfIssue, KfObject, KfProperty } from '../core/models';
 import { issueIndex, leavesAfter, needsLeaveDialog, saveErrorText, saveState, saveStateText, startsInEnglish } from './session';
 
 const catalog = { properties: [{ path: 'a.title' }, { path: 'b.seller.name' }] as KfProperty[] } as KfCatalog;
@@ -81,14 +81,26 @@ describe('leavesAfter', () => {
 });
 
 describe('startsInEnglish', () => {
-  it('follows the default language', () => {
-    expect(startsInEnglish({ localization: { defaultLanguage: 'en' } })).toBe(true);
-    expect(startsInEnglish({ localization: { defaultLanguage: 'ar' } })).toBe(false);
+  const opens = (localization: KfObject, browser = ['en-US']) => startsInEnglish({ localization }, browser);
+
+  it('follows the default language, whatever the browser speaks', () => {
+    expect(opens({ defaultLanguage: 'en' }, ['ar-SA'])).toBe(true);
+    expect(opens({ defaultLanguage: 'ar' })).toBe(false);
+  });
+
+  it('follows the browser for "device"', () => {
+    expect(opens({ languages: ['ar', 'en'], defaultLanguage: 'device' }, ['ar-SA', 'en'])).toBe(false);
+    expect(opens({ languages: ['ar', 'en'], defaultLanguage: 'device' }, ['fr-FR', 'ar'])).toBe(true);
+  });
+
+  it('is the only language of a kiosk with one', () => {
+    expect(opens({ languages: ['ar'], defaultLanguage: 'device' })).toBe(false);
+    expect(opens({ languages: ['en'], defaultLanguage: 'device' }, ['ar'])).toBe(true);
   });
 
   it('is Arabic when no language is set', () => {
-    expect(startsInEnglish({})).toBe(false);
-    expect(startsInEnglish({ localization: {} })).toBe(false);
+    expect(startsInEnglish({}, ['en'])).toBe(false);
+    expect(opens({})).toBe(false);
   });
 });
 

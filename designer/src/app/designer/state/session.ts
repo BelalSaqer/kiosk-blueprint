@@ -1,9 +1,10 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
 import { Lang, errorText } from './lang';
-import { issueOwner } from '../core/catalog';
+import { getPath, issueOwner } from '../core/catalog';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfDesign, KfIssue, KfMediaInfo, KfObject, KfWords } from '../core/models';
+import { deviceLang } from '../core/start-lang';
 import { KfStepId, issuesByStep, parseVisited, stepStatuses } from '../core/steps';
 import { KfHttpError, mediaIdsOf } from '../core/design';
 import { DesignStore } from './store';
@@ -63,9 +64,15 @@ export function leavesAfter(choice: KfLeaveChoice, saved: boolean): boolean {
   return choice === 'discard' || (choice === 'save' && saved);
 }
 
-/** Whether a design opens in English. */
-export function startsInEnglish(draft: KfObject): boolean {
-  return draft['localization'] !== undefined && (draft['localization'] as KfObject)['defaultLanguage'] === 'en';
+/**
+ * Whether a design opens in English, as the kiosk decides it (KioskFlow.defaultEn): its only language,
+ * else its default, where "device" follows this browser's languages.
+ */
+export function startsInEnglish(draft: KfObject, browser: readonly string[]): boolean {
+  const langs = getPath(draft, 'localization.languages');
+  if (Array.isArray(langs) && langs.length === 1) return langs[0] === 'en';
+  const start = getPath(draft, 'localization.defaultLanguage');
+  return (start === 'device' ? deviceLang(browser) : start) === 'en';
 }
 
 /**
@@ -180,7 +187,7 @@ export class KfEditorSession {
       () => media.setInfo(new Map(), ids),
     );
     this.design.set(d);
-    this.en.set(startsInEnglish(this.draft));
+    this.en.set(startsInEnglish(this.draft, navigator.languages));
     this.tick.update((n) => n + 1);
   }
 

@@ -203,7 +203,7 @@ void main() {
 
     testWidgets('the café: the menu\'s chip and the payment page', (tester) async {
       final flow = await showKiosk(tester, Preset.cafe);
-      expect(flow.isEnglish, isFalse);
+      flow.setLanguage(false);
       flow.start(OrderType.takeAway);
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('${arabicDigits('${drinksIn(0).length}')} مشروبات'), findsOneWidget);
