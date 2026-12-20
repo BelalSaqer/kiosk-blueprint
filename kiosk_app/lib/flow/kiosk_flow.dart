@@ -298,9 +298,11 @@ class KioskFlow extends ChangeNotifier {
   }
 
   /// Back to the welcome screen for a new customer, in the starting language. A phone at the
-  /// table keeps the guest's ([tableOrdering]).
-  void _toWelcome() {
-    if (!tableOrdering) _isEnglish = defaultEn;
+  /// table keeps the guest's ([tableOrdering]), and so does the guest's own "Start over" or
+  /// "Cancel order" ([keepLanguage]): the same guest is still there. Left alone, the welcome
+  /// screen returns to the starting language after `languageResetSeconds`.
+  void _toWelcome({bool keepLanguage = false}) {
+    if (!tableOrdering && !keepLanguage) _isEnglish = defaultEn;
     cart.clear();
     _addOnsOpen = false;
     _addOnsPicked.clear();
@@ -331,8 +333,9 @@ class KioskFlow extends ChangeNotifier {
     _go(KScreen.menu);
   }
 
+  /// The guest's "Start over": the order goes, their language stays.
   void startOver() {
-    _toWelcome();
+    _toWelcome(keepLanguage: true);
     notifyListeners();
   }
 
@@ -354,7 +357,7 @@ class KioskFlow extends ChangeNotifier {
   /// The order is cancelled: the cart is emptied and the welcome screen shows.
   void cancelOrder() {
     _note('Order cancelled by the guest');
-    _toWelcome();
+    _toWelcome(keepLanguage: true);
     notifyListeners();
   }
 

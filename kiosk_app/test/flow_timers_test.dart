@@ -140,7 +140,7 @@ void main() {
       expect(flow.isEnglish, isTrue);
     });
 
-    testWidgets('each new customer starts in the default at once: after the idle clear, the confirmation, a cancel', (tester) async {
+    testWidgets('each new customer starts in the default at once: after the idle clear and the confirmation', (tester) async {
       Future<KioskFlow> arabicOrder() async {
         final flow = await withBurger();
         flow.setLanguage(false);
@@ -160,10 +160,31 @@ void main() {
       paid.closeReceipt();
       await seconds(tester, paid.confirmLeft);
       expect((paid.screen, paid.isEnglish), (KScreen.welcome, true), reason: 'the confirmation');
+    });
 
-      final cancelled = await arabicOrder();
-      cancelled.startOver();
-      expect((cancelled.screen, cancelled.isEnglish), (KScreen.welcome, true), reason: 'a cancel');
+    testWidgets("the guest's own Start over and Cancel order keep their language, until the welcome screen is left alone", (tester) async {
+      final over = await withBurger();
+      over.setLanguage(false);
+      over.startOver();
+      expect((over.screen, over.isEnglish, over.cart.isEmpty), (KScreen.welcome, false, true), reason: 'Start over');
+      await seconds(tester, 44);
+      expect(over.isEnglish, isFalse);
+      await seconds(tester, 1);
+      expect(over.isEnglish, isTrue, reason: '45 seconds alone on the welcome screen');
+
+      final cancelled = await withBurger();
+      cancelled.setLanguage(false);
+      cancelled.askCancel();
+      cancelled.cancelOrder();
+      expect((cancelled.screen, cancelled.isEnglish, cancelled.cart.isEmpty), (KScreen.welcome, false, true), reason: 'Cancel order');
+    });
+
+    testWidgets('leaving the staff screens still returns to the starting language', (tester) async {
+      final staff = await startFlow();
+      staff.setLanguage(false);
+      staff.openStaffPin();
+      staff.closeStaff();
+      expect((staff.screen, staff.isEnglish), (KScreen.welcome, true));
     });
 
     testWidgets('a phone at the table keeps its language from order to order', (tester) async {

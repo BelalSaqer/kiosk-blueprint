@@ -9,6 +9,10 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - "Device language" for **Language for each new customer**, beside Arabic and English: the kiosk starts in the system's language, or the browser's on the web (Arabic for Arabic, English for anything else). Both built-in designs and the sample design use it. Saved designs keep their language.
 - `?lang=ar` and `?lang=en` in the kiosk web demo's address set the starting language for that visit, as in the designer.
 
+### Changed
+
+- Kiosk: the guest's own "Start over" and "Cancel order" keep their language. The idle clear, a confirmed order, the staff screens and a new design still return to the starting language, and so does the welcome screen when it is left alone for `languageResetSeconds`.
+
 ### Fixed
 
 - Each new customer starts in the kiosk's starting language at once. After an order ended or was cleared, the welcome screen used to stay in the last customer's language for another 45 seconds. A phone at the table still keeps the guest's language.
