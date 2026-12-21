@@ -1,5 +1,5 @@
 // The kiosk's type and spacing scale. Sizes are in em of the 1080×1920
-// canvas (1em = 40 design pixels; see `EmUnits` in widgets/kiosk_widgets.dart),
+// canvas (1em = 40 design pixels; see `EmUnits` in design/em_units.dart),
 // so `KType.body.em` is a size in design pixels. The designer's preview uses
 // the same values as CSS custom properties (`--kt-*` on `.kx-canvas`).
 

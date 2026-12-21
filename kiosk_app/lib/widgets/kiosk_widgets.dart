@@ -7,14 +7,7 @@ import '../design/kiosk_design.dart';
 import '../order/cart.dart';
 
 export '../design/digits.dart';
-
-/// 1em of the kiosk canvas: 40 design pixels of 1080×1920 (as in the designer).
-const double kEm = 40;
-
-extension EmUnits on num {
-  /// This many em in design pixels.
-  double get em => this * kEm;
-}
+export '../design/em_units.dart';
 
 /// CSS `linear-gradient(<deg>, …)` (0deg points up, 90deg right).
 LinearGradient cssLinear(double deg, List<Color> colors, [List<double>? stops]) {

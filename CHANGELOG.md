@@ -73,3 +73,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The restaurant and café previews share one tested file for what they both work out (the welcome's media and slides, the receipt step, the cart and category shown), and the add-ons and featured meal take their prices from the demo menu instead of typed-in ones (D8).
 - The designer's layer check fails on a source file outside the known layers (a new folder or a file at the top), instead of skipping it (D14).
 - The component test that opens every All settings page has a 20-second limit: it takes about 4.7 seconds alone and timed out at the default 5 when the machine was busy.
+- No folder cycles in the kiosk app: the em unit moved to design/em_units.dart (widgets re-exports it) and the café brand to screens/common/cafe_brand.dart, so design no longer imports widgets and the phone no longer imports the café (L4).

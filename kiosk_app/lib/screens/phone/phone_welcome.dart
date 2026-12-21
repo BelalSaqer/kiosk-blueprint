@@ -11,7 +11,7 @@ import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
-import '../cafe/c_parts.dart' show cBrand;
+import '../common/cafe_brand.dart';
 import '../common/welcome_media.dart';
 import '../kiosk_layout.dart';
 import 'phone_art.dart';

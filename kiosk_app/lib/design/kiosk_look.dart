@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../widgets/kiosk_widgets.dart' show EmUnits;
 import 'catalog.dart';
 import 'digits.dart';
+import 'em_units.dart';
 import 'json_path.dart';
 import 'kiosk_design.dart';
 import 'kiosk_type.dart';
