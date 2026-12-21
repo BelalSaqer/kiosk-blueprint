@@ -120,17 +120,6 @@ class Kx {
   DesignMedia? get logo => design.mediaOf(v('branding.logo'));
   DesignMedia? get printLogo => design.mediaOf(v('branding.logoPrint')) ?? logo;
 
-  List<String> languages() {
-    final l = v('localization.languages');
-    final out = l is List
-        ? [
-            for (final x in l)
-              if (x == 'ar' || x == 'en') x as String,
-          ]
-        : <String>[];
-    return out.isEmpty ? const ['ar', 'en'] : out;
-  }
-
   // ── Fonts ──
   String get latinFace => fontFamily(v('branding.fonts.latin'), 'Rubik');
   String get arabicFace => fontFamily(v('branding.fonts.arabic'), 'Almarai');

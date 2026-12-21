@@ -40,6 +40,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 ### Removed
 
 - Dead designer code: the session's check-on-demand-only path (the designer always checks live), and 32 line icons no screen can show. The colour field the audit listed turned out to be live (advanced colours use it) and stays, with its test (D10).
+- Dead kiosk code: phonePriceChip, the unused confirmAge getter, KGap.xxl and Kx.languages() (L2).
 
 ### Dependencies
 

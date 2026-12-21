@@ -844,7 +844,7 @@ Every text size on the kiosk comes from `KType` in `kiosk_app/lib/design/kiosk_t
 | `display` | 2.0 | 80 | the welcome item, totals, the order number |
 | `hero` | 3.2 | 128 | the café's amount and order number |
 
-`KGap` gives the staff screens' gaps: `xs` .1em, `s` .2, `m` .3, `l` .4, `xl` .6, `xxl` .8 (4 to 32 design px). The customer screens keep their designed spacing.
+`KGap` gives the staff screens' gaps: `xs` .1em, `s` .2, `m` .3, `l` .4, `xl` .6 (4 to 24 design px). The customer screens keep their designed spacing.
 
 Line height and letter spacing are decided in one place, `Kx.f()` in `kiosk_look.dart`:
 

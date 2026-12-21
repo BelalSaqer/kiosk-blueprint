@@ -59,12 +59,11 @@ abstract final class KLine {
   static const bodyArabic = 1.5;
 }
 
-/// Gaps between texts and blocks (em; 4, 8, 12, 16, 24 and 32 design px).
+/// Gaps between texts and blocks (em; 4, 8, 12, 16 and 24 design px).
 abstract final class KGap {
   static const xs = .1;
   static const s = .2;
   static const m = .3;
   static const l = .4;
   static const xl = .6;
-  static const xxl = .8;
 }

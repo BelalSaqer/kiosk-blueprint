@@ -148,7 +148,6 @@ class KioskFlow extends ChangeNotifier {
   bool _receiptOpen = false;
   int get confirmLeft => _confirmLeft;
   int _confirmLeft = 0;
-  int get confirmAge => _confirmAge;
   int _confirmAge = 0;
 
   // Staff

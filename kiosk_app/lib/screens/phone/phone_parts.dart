@@ -93,13 +93,6 @@ class PhoneButton extends StatelessWidget {
   }
 }
 
-/// A price chip inside a button (`Continue to payment  ⃁ 57.00`).
-Widget phonePriceChip(Kx kx, int amount, {required Color bg, required Color ink}) => Container(
-  padding: EdgeInsets.symmetric(horizontal: .4.em, vertical: .1.em),
-  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-  child: phonePrice(kx, amount, .5.em, c: ink),
-);
-
 /// A text link at least tap-sized.
 class PhoneLink extends StatelessWidget {
   const PhoneLink({
