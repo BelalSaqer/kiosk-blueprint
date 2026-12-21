@@ -1014,21 +1014,17 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 
 **Deliberate breaks.** The kiosk tests were checked by breaking the code on purpose (the 120 seconds, the log's 40 lines, the catalog's min, the card's 60 seconds, a late payment answer counting, a tax invoice without an address, "SR" in the log, Latin digits in Arabic, ice for a hot drink, a flow left undisposed, the VAT truncated instead of rounded): each break fails at least one test. The server's race tests fail on the old code with two holds of the gate, and the corrupt-details tests on the old reader. ESLint was checked with a file breaking one TypeScript rule and one rule in an inline template: both are reported.
 
-**The same shades on both sides.** The palette rules exist twice: TypeScript in the designer and Dart in the kiosk. A design must look the same in the preview and on the kiosk, so `kiosk_app/test/design_test.dart` pins the Dart results to the values the designer's `paletteOf` gives for the default palette:
+**The same shades on both sides.** The palette and `normalize` rules exist twice: TypeScript in the designer and Dart in the kiosk. A design must look the same in the preview and on the kiosk, so both test suites read one file of cases, `test-fixtures/design-rules.json`: `designer/src/app/designer/core/design-rules.spec.ts` and `kiosk_app/test/design_rules_test.dart` each check their own `paletteOf` and `normalize` against it.
 
-```dart
-test('works out the advanced colours as the designer does', () {
-  final p = paletteOf(const {});
-  expect(p['primary'], '#0F6B6B');
-  expect(p['primaryDeep'], '#0B5151');
-  expect(p['primaryShade'], '#0D5B5B');
-  expect(p['accentSoft'], '#F2D5A7');
-  expect(p['secondaryDeep'], '#11262C');
-  // … every one of the 14 shades
-});
+```json
+{
+  "name": "the default palette's worked-out colours",
+  "config": {},
+  "expect": { "primary": "#0F6B6B", "primaryDeep": "#0B5151", "primaryShade": "#0D5B5B", "accentSoft": "#F2D5A7", … }
+}
 ```
 
-The expected values come from running the designer's TypeScript, so a change to either implementation that makes them drift apart fails this test.
+A change to either implementation that makes them drift apart fails one of the two suites; a new rule gets a case in the file, and both sides answer it.
 
 ---
 
@@ -1153,7 +1149,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
 - **No accounts or history.** The server has no sign-in, roles, version history or undo across saves. It is meant for a trusted local network.
 - **Demo menu and payment.** The kiosk's menu comes from `menu_data.dart`, and the card reader is a demo. Real menus and real readers would plug in behind the data and `PaymentDevice` seams.
 - **Pull, not push.** Kiosks load a design when staff ask, and keep the last one. Nothing tells a kiosk that a design changed.
-- **Two palette implementations.** The TypeScript and Dart palette rules are kept equal by tests, not by shared code. The same holds for the money and digits rules and `catalogSeconds`, written in Dart for the kiosk and in TypeScript for the simulator.
+- **Two palette implementations.** The TypeScript and Dart palette and `normalize` rules are kept equal by one file of shared test cases (`test-fixtures/design-rules.json`), not by shared code. The same holds for the money and digits rules and `catalogSeconds`, written in Dart for the kiosk and in TypeScript for the simulator.
 - **Whole-file downloads.** Every load fetches all media again, even when only a text changed.
 - **An upload holds the store's gate while it writes.** `PutMediaAsync` writes the file (up to 100 MB) inside the gate, so while a large video is written, kiosks' media requests and design reads wait. The known fix: write the upload to a temporary file outside the gate, and take the gate only to check whether the id is already kept and for the final move into place.
 - **TypeScript 7 is not taken yet.** Angular 22 and typescript-eslint both require TypeScript below 6.1, so the designer stays on 6.0 until they accept 7.

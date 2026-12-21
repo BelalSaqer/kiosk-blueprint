@@ -1,0 +1,78 @@
+{
+  "about": "Cases both sides must answer alike: the designer's TypeScript (core/design-rules.spec.ts) and the kiosk's Dart (test/design_rules_test.dart) read this one file. A setting expected as null is absent.",
+  "palette": [
+    {
+      "name": "the default palette's worked-out colours",
+      "config": {},
+      "expect": {
+        "primary": "#0F6B6B",
+        "primaryDeep": "#0B5151",
+        "primaryShade": "#0D5B5B",
+        "accentSoft": "#F2D5A7",
+        "secondaryDeep": "#11262C",
+        "surface2": "#EEE9DF",
+        "surface3": "#E8E1D3",
+        "menuGround": "#FAF9F6",
+        "textFaint": "#616D73",
+        "edge": "#D9D3C6",
+        "decoration": "#F4DAB1",
+        "glow": "#FBFAF7",
+        "shadow": "#091417",
+        "secondaryLift": "#214753",
+        "secondaryLift2": "#26525F"
+      }
+    },
+    {
+      "name": "the given colours, a hand-set shade kept and a broken one worked out",
+      "config": {
+        "branding": {
+          "colors": { "primary": "#1E88E5", "secondary": "#00897B", "surface": "#FAFAFA", "accent": "#FDD835" },
+          "advancedColors": { "glow": "#123456", "edge": "bad" }
+        }
+      },
+      "expect": {
+        "primaryDeep": "#1468B0",
+        "primaryShade": "#1774C5",
+        "accentSoft": "#FEEDA4",
+        "secondaryDeep": "#00675C",
+        "surface2": "#F0F0F0",
+        "glow": "#123456",
+        "edge": "#D9D3C6",
+        "shadow": "#003731",
+        "secondaryLift": "#00A796"
+      }
+    }
+  ],
+  "normalize": [
+    {
+      "name": "missing settings take the preset's value, the design's own stay",
+      "preset": "demo",
+      "draft": { "branding": { "colors": { "primary": "#123456" } } },
+      "expect": {
+        "branding.colors.primary": "#123456",
+        "branding.colors.secondary": "#17323A",
+        "userScreens.welcome.title": { "ar": "وين حاب تاكل اليوم؟", "en": "Where are you eating today?" },
+        "localization.defaultLanguage": "device",
+        "kioskBehavior.idleSeconds": 30
+      }
+    },
+    {
+      "name": "a chosen starting language stays",
+      "preset": "demo",
+      "draft": { "localization": { "defaultLanguage": "en" } },
+      "expect": { "localization.defaultLanguage": "en" }
+    },
+    {
+      "name": "what the catalog does not know is dropped",
+      "preset": "neutral",
+      "draft": { "unknown": { "x": 1 }, "branding": { "nope": 2 } },
+      "expect": { "unknown": null, "branding.nope": null }
+    },
+    {
+      "name": "a font the catalog no longer offers takes the preset's; an offered one stays",
+      "preset": "cafe",
+      "draft": { "branding": { "fonts": { "latin": "Comic Sans", "arabic": "cairo" } } },
+      "expect": { "branding.fonts.latin": "Outfit", "branding.fonts.arabic": "cairo" }
+    }
+  ]
+}

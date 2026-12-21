@@ -61,16 +61,6 @@ void main() {
       expect(getPath(n, 'kioskBehavior.idleSeconds'), 30);
     });
 
-    test('a font the catalog no longer offers takes the preset\'s, as in the designer; an offered one stays', () {
-      final n = normalize(catalog, {
-        'branding': {
-          'fonts': {'latin': 'Comic Sans', 'arabic': 'cairo'},
-        },
-      }, Preset.cafe);
-      expect(getPath(n, 'branding.fonts.latin'), 'Outfit');
-      expect(getPath(n, 'branding.fonts.arabic'), 'cairo');
-    });
-
     test('a design that has chosen its language keeps it', () {
       for (final lang in ['ar', 'en']) {
         final n = normalize(catalog, {
@@ -119,43 +109,6 @@ void main() {
   });
 
   group('palette', () {
-    test('works out the advanced colours as the designer does', () {
-      final p = paletteOf(const {});
-      expect(p['primary'], '#0F6B6B');
-      expect(p['primaryDeep'], '#0B5151');
-      expect(p['primaryShade'], '#0D5B5B');
-      expect(p['accentSoft'], '#F2D5A7');
-      expect(p['secondaryDeep'], '#11262C');
-      expect(p['surface2'], '#EEE9DF');
-      expect(p['surface3'], '#E8E1D3');
-      expect(p['menuGround'], '#FAF9F6');
-      expect(p['textFaint'], '#616D73');
-      expect(p['edge'], '#D9D3C6');
-      expect(p['decoration'], '#F4DAB1');
-      expect(p['glow'], '#FBFAF7');
-      expect(p['shadow'], '#091417');
-      expect(p['secondaryLift'], '#214753');
-      expect(p['secondaryLift2'], '#26525F');
-    });
-
-    test('uses the given colours; a broken one is worked out instead', () {
-      final p = paletteOf({
-        'branding': {
-          'colors': {'primary': '#1E88E5', 'secondary': '#00897B', 'surface': '#FAFAFA', 'accent': '#FDD835'},
-          'advancedColors': {'glow': '#123456', 'edge': 'bad'},
-        },
-      });
-      expect(p['primaryDeep'], '#1468B0');
-      expect(p['primaryShade'], '#1774C5');
-      expect(p['accentSoft'], '#FEEDA4');
-      expect(p['secondaryDeep'], '#00675C');
-      expect(p['surface2'], '#F0F0F0');
-      expect(p['glow'], '#123456');
-      expect(p['edge'], '#D9D3C6');
-      expect(p['shadow'], '#003731');
-      expect(p['secondaryLift'], '#00A796');
-    });
-
     test('shade and mix', () {
       expect(shade('#808080', .5), '#C0C0C0');
       expect(shade('#808080', -.5), '#404040');
