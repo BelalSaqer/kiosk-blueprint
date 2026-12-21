@@ -35,6 +35,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - When the designs list cannot be read, the designs page says so and offers "Try again", instead of "No designs yet" as if there were none (D5).
 - The designs page's first visit counts the guided editor's seven steps, naming payment and the kiosk device, in Arabic and English (D6).
 - A field's own checks live in core/field-check.ts with tests of their own, and a field no longer shows its own message beside the check's for the same mistake once the design is checked (D7).
+- The kiosk says "1 item" and "1 drink", not "1 items", in the cart, on the payment page and on the café menu's chip; in Arabic two and eleven or more take their own forms (صنفان، ١٢ مشروبًا), as the phone already did. Three English goldens change for this: restaurant_cart_en, restaurant_payment_en and wide_1440x900_restaurant_addons_en (L1).
 
 ### Removed
 

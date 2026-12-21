@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import '../../design/kiosk_look.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import 'phone_art.dart';
 import 'phone_icons.dart';
@@ -68,7 +69,7 @@ class PhoneCart extends StatelessWidget {
                             style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
                           ),
                           SizedBox(height: .2.em),
-                          Text((kx.isCafe ? phoneDrinks : phoneItems)(kx, cart.count), style: pf(kx, .45.em, c: p.textMuted)),
+                          Text((kx.isCafe ? drinksText : itemsText)(kx, cart.count), style: pf(kx, .45.em, c: p.textMuted)),
                         ],
                       ),
                     ),
@@ -134,7 +135,7 @@ class _SidewaysCart extends StatelessWidget {
                                   style: pf(kx, 1.em, w: FontWeight.w900, c: p.text, height: 1.2),
                                 ),
                                 TextSpan(
-                                  text: '   ${(kx.isCafe ? phoneDrinks : phoneItems)(kx, cart.count)}',
+                                  text: '   ${(kx.isCafe ? drinksText : itemsText)(kx, cart.count)}',
                                   style: pf(kx, .45.em, c: p.textMuted),
                                 ),
                               ],

@@ -221,7 +221,7 @@ void main() {
       }
       flow.checkout();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('١٢ مشروبات · شامل الضريبة'), findsOneWidget);
+      expect(find.text('١٢ مشروبًا · شامل الضريبة'), findsOneWidget, reason: 'eleven and more: the singular form');
     });
   });
 }

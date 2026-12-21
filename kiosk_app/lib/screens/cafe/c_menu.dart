@@ -11,6 +11,7 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_cafe_menu.dart';
 import 'c_cart_sheet.dart' show CCartPanel;
@@ -145,7 +146,7 @@ Widget _stageHeading(Kx kx, MenuCategory cat, int count) => Row(
     ),
     Padding(
       padding: EdgeInsets.only(top: 1.4 * .4.em),
-      child: CChip('${kx.number(count)} ${kx.L('مشروبات', 'drinks')}'),
+      child: CChip(drinksText(kx, count)),
     ),
   ],
 );

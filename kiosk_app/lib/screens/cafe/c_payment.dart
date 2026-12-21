@@ -7,6 +7,7 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import 'c_parts.dart';
 
@@ -74,7 +75,7 @@ class CPaymentPage extends StatelessWidget {
                     signColor: p.textMuted,
                   ),
                 ),
-                CChip('${kx.number(cart.count)} ${kx.L('مشروبات · شامل الضريبة', 'drinks · VAT included')}', wide: true),
+                CChip('${drinksText(kx, cart.count)} · ${kx.L('شامل الضريبة', 'VAT included')}', wide: true),
                 SizedBox(height: .4 * 1.4.em),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -212,7 +213,7 @@ class _CPaymentFlex extends StatelessWidget {
             ),
           ),
         ),
-        CChip('${kx.number(cart.count)} ${kx.L('مشروبات · شامل الضريبة', 'drinks · VAT included')}', wide: true),
+        CChip('${drinksText(kx, cart.count)} · ${kx.L('شامل الضريبة', 'VAT included')}', wide: true),
       ],
     );
     final method = [

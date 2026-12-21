@@ -9,6 +9,7 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import 'r_parts.dart';
 
@@ -103,7 +104,7 @@ class RCartSheet extends StatelessWidget {
                   Text(kx.t('userScreens.cart.title'), style: kx.f(KType.display.em, w: FontWeight.w800, height: 1)),
                   Padding(
                     padding: EdgeInsets.only(top: .6 * .3.em, bottom: .6 * .5.em),
-                    child: Text('${kx.number(cart.count)} ${kx.L('أصناف', 'items')}', style: kx.f(KType.body.em, c: p.textMuted)),
+                    child: Text(itemsText(kx, cart.count), style: kx.f(KType.body.em, c: p.textMuted)),
                   ),
                   Expanded(
                     child: ListView.builder(
@@ -203,7 +204,7 @@ class RCartSheet extends StatelessWidget {
                   Text(kx.t('userScreens.cart.title'), style: kx.f(KType.heading.em, w: FontWeight.w800, height: 1)),
                   Padding(
                     padding: EdgeInsets.only(top: .2.em, bottom: .3.em),
-                    child: Text('${kx.number(cart.count)} ${kx.L('أصناف', 'items')}', style: kx.f(KType.body.em, c: p.textMuted)),
+                    child: Text(itemsText(kx, cart.count), style: kx.f(KType.body.em, c: p.textMuted)),
                   ),
                   Expanded(
                     child: ListView.builder(
@@ -492,7 +493,7 @@ class RCartPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(kx.t('userScreens.cart.title'), style: kx.f(KType.subtitle.em, w: FontWeight.w800, height: 1.1)),
-          Text('${kx.number(cart.count)} ${kx.L('أصناف', 'items')}', style: kx.f(KType.small.em, c: p.textMuted)),
+          Text(itemsText(kx, cart.count), style: kx.f(KType.small.em, c: p.textMuted)),
           SizedBox(height: .3.em),
           Expanded(
             child: empty
