@@ -7,7 +7,9 @@
 //   node scripts/check-layers.mjs        (or: npm run check:layers)
 //
 // Prints "N files | crossing imports: X | cycles: Y" and exits with 1 when
-// X or Y is not zero. Spec files (*.spec.ts) are not checked.
+// X or Y is not zero. Spec files (*.spec.ts) are not checked. A source file
+// outside the known layers counts as a crossing: a new folder must be given
+// its place in ALLOWED first, so nothing escapes the check unnoticed.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -66,7 +68,10 @@ const problems = [];
 
 for (const file of files) {
   const layer = layerOf(file);
-  if (!(layer in ALLOWED)) continue; // styles and other non-layer folders
+  if (!Object.hasOwn(ALLOWED, layer)) {
+    problems.push(`${rel(file)}: not in a known layer (give its folder a place in ALLOWED)`);
+    continue;
+  }
   for (const spec of specifiers(readFileSync(file, 'utf8'))) {
     if (!spec.startsWith('.')) {
       if (layer === 'core' && spec.startsWith('@angular/')) problems.push(`${rel(file)}: Angular in core (${spec})`);

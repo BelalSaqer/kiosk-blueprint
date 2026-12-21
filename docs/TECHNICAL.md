@@ -453,10 +453,10 @@ const ONLY = { simulator: { state: ['state/lang.ts'] } };
 
 ```
 $ npm run check:layers
-74 files | crossing imports: 0 | cycles: 0
+77 files | crossing imports: 0 | cycles: 0
 ```
 
-It exits with 1 on any finding, so it can run in CI. **Why it exists:** the layering is what keeps `core/` testable and the components thin, and a rule nobody checks erodes one convenient import at a time.
+It exits with 1 on any finding, so it can run in CI. A source file outside the six layers (a new folder, or a file at the top) is a finding too, so a new folder must be given its place first. **Why it exists:** the layering is what keeps `core/` testable and the components thin, and a rule nobody checks erodes one convenient import at a time.
 
 ### 3.10 Type and spacing
 
