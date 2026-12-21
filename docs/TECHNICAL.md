@@ -1147,7 +1147,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
 
 **Limitations:**
 - **No accounts or history.** The server has no sign-in, roles, version history or undo across saves. It is meant for a trusted local network.
-- **Demo menu and payment.** The kiosk's menu comes from `menu_data.dart`, and the card reader is a demo. Real menus and real readers would plug in behind the data and `PaymentDevice` seams.
+- **Demo menu and payment.** The kiosk's menu comes from `menu_data.dart`, and the card reader is a demo. The designer's preview types the same menu again (`simulator/sim-demo.ts`); both lists are checked against `test-fixtures/demo-menu.json`, so they cannot drift apart unnoticed. Real menus and real readers would plug in behind the data and `PaymentDevice` seams.
 - **Pull, not push.** Kiosks load a design when staff ask, and keep the last one. Nothing tells a kiosk that a design changed.
 - **Two palette implementations.** The TypeScript and Dart palette and `normalize` rules are kept equal by one file of shared test cases (`test-fixtures/design-rules.json`), not by shared code. The same holds for the money and digits rules and `catalogSeconds`, written in Dart for the kiosk and in TypeScript for the simulator.
 - **Whole-file downloads.** Every load fetches all media again, even when only a text changed.

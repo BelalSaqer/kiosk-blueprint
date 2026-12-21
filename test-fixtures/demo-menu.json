@@ -1,0 +1,35 @@
+{
+  "about": "The demo menus, typed twice: the designer's preview (simulator/sim-demo.ts) and the kiosk (lib/demo/menu_data.dart). Both test suites check their own list against this one, in order; prices in halalas (2400 is 24.00 SAR).",
+  "restaurant": [
+    { "id": "classic", "ar": "برجر كلاسيك", "en": "Classic burger", "price": 2400, "kcal": 660, "category": 0 },
+    { "id": "double", "ar": "دبل برجر", "en": "Double burger", "price": 3100, "kcal": 900, "category": 0 },
+    { "id": "chicken", "ar": "برجر دجاج", "en": "Chicken burger", "price": 2200, "kcal": 590, "category": 0 },
+    { "id": "steak", "ar": "برجر ستيك", "en": "Steak burger", "price": 2900, "kcal": 820, "category": 0 },
+    { "id": "fries", "ar": "بطاطس وسط", "en": "Medium fries", "price": 900, "kcal": 340, "category": 1 },
+    { "id": "drink", "ar": "مشروب غازي", "en": "Soft drink", "price": 700, "kcal": 190, "category": 2 },
+    { "id": "sundae", "ar": "صنداي", "en": "Sundae", "price": 600, "kcal": 330, "category": 3 },
+    { "id": "rings", "ar": "حلقات بصل", "en": "Onion rings", "price": 1100, "kcal": 410, "category": 1 },
+    { "id": "salad", "ar": "سلطة خضراء", "en": "Garden salad", "price": 1400, "kcal": 180, "category": 1 },
+    { "id": "juice", "ar": "عصير برتقال", "en": "Orange juice", "price": 900, "kcal": 150, "category": 2 },
+    { "id": "water", "ar": "مياه", "en": "Water", "price": 300, "kcal": 0, "category": 2 },
+    { "id": "cookie", "ar": "كوكيز", "en": "Cookie", "price": 500, "kcal": 220, "category": 3 }
+  ],
+  "addOns": ["fries", "drink", "sundae"],
+  "cafe": [
+    { "id": "brown-sugar", "ar": "شاي بالحليب والسكر البني مع اللؤلؤ", "en": "Brown Sugar Milk Tea with Pearls", "price": 2600, "kcal": 180, "category": 0 },
+    { "id": "black-milk", "ar": "شاي أسود بالحليب مع اللؤلؤ", "en": "Black Milk Tea with Pearls", "price": 2200, "kcal": 220, "category": 0 },
+    { "id": "creme-brulee", "ar": "كريم بروليه بالسكر البني واللؤلؤ", "en": "Creme Brulee Brown Sugar Milk Tea", "price": 2900, "kcal": 260, "category": 0 },
+    { "id": "pistachio", "ar": "فستق بالحليب مع اللؤلؤ", "en": "Pistachio Milk Tea with Pearls", "price": 2800, "kcal": 300, "category": 0 },
+    { "id": "taro", "ar": "تارو بالحليب مع رغوة الحليب", "en": "Taro Milk Tea with Milk Foam", "price": 2700, "kcal": 340, "category": 0 },
+    { "id": "matcha", "ar": "ماتشا بالحليب مع رغوة الحليب", "en": "Matcha Milk Tea with Milk Foam", "price": 2700, "kcal": 380, "category": 0 },
+    { "id": "mango", "ar": "شاي المانجو الأخضر", "en": "Mango Green Tea", "price": 2100, "kcal": 150, "category": 1 },
+    { "id": "passion", "ar": "شاي الباشن فروت", "en": "Passion Fruit Green Tea", "price": 2100, "kcal": 140, "category": 1 },
+    { "id": "strawberry", "ar": "شاي الفراولة", "en": "Strawberry Tea", "price": 2200, "kcal": 160, "category": 1 },
+    { "id": "cookie-frappe", "ar": "فرابيه كوكيز", "en": "Cookie Frappé", "price": 2700, "kcal": 420, "category": 2 },
+    { "id": "mango-frappe", "ar": "فرابيه مانجو", "en": "Mango Frappé", "price": 2500, "kcal": 330, "category": 2 },
+    { "id": "jasmine", "ar": "شاي الياسمين الأخضر", "en": "Jasmine Green Tea", "price": 1600, "kcal": 10, "category": 3 },
+    { "id": "oolong", "ar": "شاي أولونغ", "en": "Oolong Tea", "price": 1600, "kcal": 10, "category": 3 },
+    { "id": "hot-milk-tea", "ar": "شاي بالحليب ساخن", "en": "Hot Milk Tea", "price": 2000, "kcal": 210, "category": 4 },
+    { "id": "hot-ginger", "ar": "شاي الزنجبيل ساخن", "en": "Hot Ginger Tea", "price": 1800, "kcal": 90, "category": 4 }
+  ]
+}

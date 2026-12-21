@@ -202,7 +202,7 @@ kiosk_app/           Flutter kiosk app
   lib/platform/      device and web hosts
   lib/demo/          the demo menu
   test/              flow, responsive and golden tests
-test-fixtures/       test cases the designer and the kiosk both answer (palette, normalize)
+test-fixtures/       test cases the designer and the kiosk both answer (palette, normalize, demo menus)
 docs/                technical documentation, images
 ```
 

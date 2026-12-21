@@ -51,3 +51,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The designer's build reports Angular's two template checks for `??` and `?.` on values that are never null again (Angular 22's update had turned them off). They find nothing today.
 - The designer's test snapshots are checked out with LF on every system, so a test run on Windows no longer shows the validator snapshot as changed.
 - One file of test cases, `test-fixtures/design-rules.json`, is read by both the designer's and the kiosk's tests, so their palette and `normalize` rules cannot drift apart unnoticed (before, only the Dart side was pinned).
+- The demo menu, typed in both the designer's preview and the kiosk, is checked on both sides against `test-fixtures/demo-menu.json` (27 items: names, prices, calories, categories, order and the suggested add-ons).
