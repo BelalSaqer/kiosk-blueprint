@@ -4,6 +4,10 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 ## Unreleased
 
+## 1.0.0 – 2026-12-21
+
+The first release since the internship code was published. The kiosk keeps a guest's language when they start over, the designer shows the language settings in its guided steps, and both say more in Arabic. The phone menus take a second category tap while the list scrolls. Fixes to saving, deleting and downloading on the server, and to payments, settings and videos on the kiosk. Angular 22 and Flutter 3.50.3. 1,317 tests in all parts (885 of them added after the internship), with component tests for the designer and shared test cases that keep the designer and the kiosk in step.
+
 ### Added
 
 - "Device language" for **Language for each new customer**, beside Arabic and English: the kiosk starts in the system's language, or the browser's on the web (Arabic for Arabic, English for anything else). Both built-in designs and the sample design use it. Saved designs keep their language.
@@ -17,7 +21,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The docs name the right files and folders (the kiosk app's flow, order, payment, platform, phone and web folders; the designer's styles), give today's counts, and say that the phone's add-ons suggestion waits for the guest (M15).
 - The designer keeps the tax-invoice rule in one file (core/receipt-kind.ts, the kiosk's rule: a missing document type asks for a tax invoice) and the contrast limits in one place; the designer and the kiosk answer the same receipt cases from test-fixtures/design-rules.json. A design with no document type now also lists the missing seller details, as the kiosk would ask for them; the validator snapshot gains those three lines (D12).
 - The designer no longer offers the delivery card's line, which no kiosk screen shows (the kiosk takes dine-in and take-away orders only); like the fonts, it stays in the catalog and saved designs keep its value (L3).
-- TECHNICAL.md's test tables list the new test files and today's counts (616 + 215 designer, 376 kiosk, 75 server; 78 layer files).
+- TECHNICAL.md's test tables list the new test files and today's counts (616 + 215 designer, 378 kiosk, 75 server; 78 layer files).
 - README: today's test counts in every part (1,317 in all, 885 of them added after the internship), with the designer's component tests on their own row.
 
 ### Fixed
@@ -39,7 +43,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The designs page's first visit counts the guided editor's seven steps, naming payment and the kiosk device, in Arabic and English (D6).
 - A field's own checks live in core/field-check.ts with tests of their own, and a field no longer shows its own message beside the check's for the same mistake once the design is checked (D7).
 - The kiosk says "1 item" and "1 drink", not "1 items", in the cart, on the payment page and on the café menu's chip; in Arabic two and eleven or more take their own forms (صنفان، ١٢ مشروبًا), as the phone already did. Three English goldens change for this: restaurant_cart_en, restaurant_payment_en and wide_1440x900_restaurant_addons_en (L1).
-- On the phone menus only the latest category tap ends the scroll-spy's wait, so a jump cut short by another can no longer wake it mid-scroll; a test pins that a tap while the list still scrolls is ignored and no other category lights up on the way (L6).
+- On the phone menus only the latest category tap ends the scroll-spy's wait, so a jump cut short by another can no longer wake it mid-scroll and light up a category on the way (L6).
 - The web demo cuts a long design name, description or file name as the server does, never in the middle of an emoji; the designer swaps digits to Arabic-Indic in one place (L8).
 - The kiosk and café menus say the calories in Arabic as the phone does ("٦٦٠ سعرة", not "٦٦٠ kcal"); one shared `kcalText`.
 - On the phone menus a second category tap while the list scrolls wins: the list goes to the latest category, without flicker; a finger stops the scroll; the café's chips take taps while they scroll.
