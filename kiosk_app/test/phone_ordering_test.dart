@@ -320,20 +320,43 @@ void main() {
       expect(activeCategory(tester), restaurantCategories.length - 1);
     });
 
-    testWidgets('a second category tap while the list still scrolls is ignored, and nothing flickers', (tester) async {
+    testWidgets('a second category tap while the list still scrolls wins: the list goes there, and nothing flickers', (tester) async {
       await phoneKiosk(tester);
       await tapKey(tester, 'type-dineIn');
       await tester.tap(find.byKey(const ValueKey('cat-1')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      // A list that scrolls by itself takes no taps until it stops (Flutter's own rule).
-      await tester.tap(find.byKey(const ValueKey('cat-3')), warnIfMissed: false);
+      await tester.tap(find.byKey(const ValueKey('cat-3')));
       final seen = <int>[];
       for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         seen.add(activeCategory(tester));
       }
-      expect(seen.toSet(), {1}, reason: 'the category of the first tap, every frame');
+      expect(seen.toSet(), {3}, reason: 'the latest tap, every frame');
+      final title = tester.getRect(find.byKey(const ValueKey('section-3')));
+      final rowBottom = tester.getRect(find.byKey(const ValueKey('cat-3'))).bottom;
+      expect(title.top, greaterThanOrEqualTo(rowBottom - 1));
+      expect(title.top, lessThan(rowBottom + 40), reason: 'its section just under the category row');
+    });
+
+    testWidgets("a finger on the list stops a category tap's scroll where it is", (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      await tester.tap(find.byKey(const ValueKey('cat-3')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final list = tester.state<ScrollableState>(
+        find.descendant(of: find.byKey(const ValueKey('phone-menu-list')), matching: find.byType(Scrollable)).first,
+      );
+      final midway = list.position.pixels;
+      expect(midway, greaterThan(0), reason: 'the jump had started');
+      await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, 200));
+      await tester.pumpAndSettle();
+      final stopped = list.position.pixels;
+      expect(stopped, lessThan(midway), reason: 'the finger, not the jump, moved the list');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(list.position.pixels, stopped, reason: 'and the jump does not carry on later');
+      expect(activeCategory(tester), lessThan(3), reason: 'the row follows the list again');
     });
 
     testWidgets('the header shrinks to a bar as the list scrolls', (tester) async {
@@ -653,6 +676,21 @@ void main() {
       expect(PhoneCafeMenu.listBuilds, lists);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('section-3')), findsOneWidget);
+    });
+
+    testWidgets('a second chip tap while the list still scrolls wins', (tester) async {
+      await phoneKiosk(tester, preset: Preset.cafe);
+      await tapKey(tester, 'type-dineIn');
+      await tester.tap(find.byKey(const ValueKey('cat-1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.tap(find.byKey(const ValueKey('cat-3')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final title = tester.getRect(find.byKey(const ValueKey('section-3')));
+      final rowBottom = tester.getRect(find.byKey(const ValueKey('cafe-chips'))).bottom;
+      expect(title.top, greaterThanOrEqualTo(rowBottom - 1));
+      expect(title.top, lessThan(rowBottom + 40));
     });
 
     testWidgets('the bar shows with drinks; the cart edits and closes', (tester) async {
