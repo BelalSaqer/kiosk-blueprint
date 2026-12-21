@@ -54,6 +54,7 @@ const staffScreens = {KScreen.staffPin, KScreen.staffMenu, KScreen.status, KScre
 class KioskFlow extends ChangeNotifier {
   KioskFlow({required this._design, required this.catalog, required this.settings, required this.library}) {
     _payment = PaymentFlow(_setting);
+    library.note = _note;
     _isEnglish = defaultEn;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }

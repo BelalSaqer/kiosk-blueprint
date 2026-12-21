@@ -33,6 +33,15 @@ Map<String, Object?> _designFile({String name = 'Blue burger', String preset = '
   },
 };
 
+/// A device store that cannot write the kiosk's settings file (a full or read-only disk).
+class _NoSettingsStore extends MemoryStore {
+  @override
+  Future<void> write(String name, String content) async {
+    if (name == KioskSettings.fileName) throw const FileSystemException('disk full');
+    return super.write(name, content);
+  }
+}
+
 void main() {
   final catalog = Catalog.fromJson(jsonDecode(File('assets/catalog.json').readAsStringSync()) as Map<String, Object?>);
 
@@ -246,6 +255,23 @@ void main() {
       expect(again.name, 'Blue burger');
       expect(again.serverId, 'abc');
       expect(again.media.length, 1);
+    });
+
+    test('a settings file that cannot be written still shows the chosen design, and says so', () async {
+      final client = MockClient((req) async => http.Response(jsonEncode(_designFile()), 200));
+      final store = _NoSettingsStore();
+      final settings = KioskSettings(store);
+      final notes = <String>[];
+      final library = DesignLibrary(catalog: catalog, store: store, settings: settings)..note = notes.add;
+
+      final cafe = await library.useBuiltIn(Preset.cafe);
+      expect(cafe.basePreset, Preset.cafe);
+      final row = DesignRow.fromJson({'id': 'abc', 'name': 'Blue burger', 'basePreset': 'demo'});
+      final fromServer = await library.download(DesignServer('designer.test', client: client), row);
+      expect(fromServer.name, 'Blue burger');
+      expect(store.files.containsKey(DesignLibrary.cacheFile), isTrue);
+      expect(notes, hasLength(2));
+      expect(notes.first, startsWith('Settings not saved'));
     });
 
     test('a server error is said plainly', () async {

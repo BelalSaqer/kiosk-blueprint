@@ -48,7 +48,7 @@ class _LoadDesignState extends State<LoadDesign> {
     try {
       final rows = await server.list();
       widget.flow.settings.serverUrl = server.base;
-      await widget.flow.settings.save();
+      await widget.flow.library.keepSettings();
       if (!mounted) return;
       setState(() {
         _rows = rows;

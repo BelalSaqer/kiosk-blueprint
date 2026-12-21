@@ -84,6 +84,12 @@ void main() {
     });
   });
 
+  testWidgets("what the design library notes goes into the kiosk's log", (tester) async {
+    final flow = await startFlow();
+    flow.library.note('Settings not saved (disk full): the kiosk may start with the earlier design');
+    expect(logText(flow).first, 'Settings not saved (disk full): the kiosk may start with the earlier design');
+  });
+
   group('device settings', () {
     testWidgets('the provider: "built-in-reader", else the card terminal', (tester) async {
       for (final (value, want) in [

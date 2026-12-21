@@ -824,7 +824,7 @@ The demo reader approves a short time after the card picture is touched; no card
 
 ### 5.7 Settings on the device
 
-`KioskSettings` keeps a small JSON file, `kiosk-settings.json`, in the app support folder: the design to show (`builtin:<preset>` or `cache`), the server address, the staff PIN and the last order number. Order numbers run from A-001 to A-999 and then start again. The cached design sits next to it.
+`KioskSettings` keeps a small JSON file, `kiosk-settings.json`, in the app support folder: the design to show (`builtin:<preset>` or `cache`), the server address, the staff PIN and the last order number. Order numbers run from A-001 to A-999 and then start again. The cached design sits next to it. When the file cannot be written (a full or read-only disk), a design chosen by staff still shows at once; the kiosk's log says the settings were not saved (`DesignLibrary.keepSettings`), and after a restart it may show the earlier design.
 
 ### 5.8 Type and spacing
 
