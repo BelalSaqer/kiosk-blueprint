@@ -31,6 +31,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Kiosk: a design whose saved font the catalog no longer offers shows the preset's font, as the designer's preview does. The kiosk used to keep the unknown name.
 - Kiosk on a phone: the menus follow the design's "show language switch", as the welcome screens and the kiosk's menus already did. A design that hides the switch no longer shows it in the phone's menu header.
 - The designer says "This file is not a kiosk design", "Choose a picture or a video" and "Something went wrong" in Arabic too, when it is in Arabic; the server's own refusals stay in English (D4).
+- When the designs list cannot be read, the designs page says so and offers "Try again", instead of "No designs yet" as if there were none (D5).
 
 ### Dependencies
 

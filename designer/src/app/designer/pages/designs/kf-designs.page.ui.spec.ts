@@ -99,13 +99,17 @@ describe('KfDesignsPage (the designs)', () => {
     expect(textOf(el.querySelector('.kd-first p'))).toBe('ست خطوات: العلامة، الألوان، الترحيب، المنيو، الفاتورة، ثم النشر.');
   });
 
-  it('says why the list could not be read', async () => {
+  it('says why the list could not be read, never "No designs yet", and reads it again on request', async () => {
     const store = new MemoryStore();
     store.failNext('rows', new Error('The designer server could not be reached.'));
-    const { el } = await page({ store });
+    const { f, el } = await page({ store });
     expect(textOf(el.querySelector('.ui-alert-error'))).toBe('The designer server could not be reached.');
-    // D5: a failed list also shows the empty first-visit invitation, as if there were no designs.
-    expect(textOf(el.querySelector('.kd-first h2'))).toBe('No designs yet');
+    expect(el.querySelector('.kd-first')).toBeNull();
+    expect(textOf(el.querySelector('.kd-list-failed p'))).toBe('The designs could not be listed.');
+    await click(f, byText(el, '.kd-list-failed button', 'Try again'));
+    expect(el.querySelector('.kd-list-failed')).toBeNull();
+    expect(el.querySelector('.ui-alert-error')).toBeNull();
+    expect(textOf(el.querySelector('.kd-first h2'))).toBe('No designs yet'); // read again, the list is known to be empty
   });
 
   it('creates a design from the chosen start, with its name and description, and opens it', async () => {

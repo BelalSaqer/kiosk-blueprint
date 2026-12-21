@@ -48,6 +48,13 @@ type Dialog =
     @if (done()) { <div class="kf-toast" role="status">✓ <span>{{ done() }}</span><button type="button" (click)="done.set('')" [attr.aria-label]="s.t('إغلاق', 'Close')">✕</button></div> }
 
     @if (loading()) { <div class="ui-empty">{{ s.t('جارٍ التحميل…', 'Loading…') }}</div> }
+    @else if (listFailed()) {
+      <!-- The list could not be read: that says nothing about whether there are designs. -->
+      <div class="ui-empty kd-list-failed">
+        <p>{{ s.t('تعذّرت قراءة قائمة التصاميم.', 'The designs could not be listed.') }}</p>
+        <button type="button" class="ui-btn" (click)="retry()">{{ s.t('حاول مرة أخرى', 'Try again') }}</button>
+      </div>
+    }
     @else if (!rows().length) {
       <!-- The first visit: no design yet. -->
       <section class="kd-first">
@@ -129,6 +136,8 @@ export class KfDesignsPage implements OnInit {
 
   readonly rows = signal<KfDesignRow[]>([]);
   readonly loading = signal(true);
+  /** The last reading of the list failed: neither the designs nor "No designs yet" can be shown. */
+  readonly listFailed = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
   readonly done = signal('');
@@ -190,10 +199,18 @@ export class KfDesignsPage implements OnInit {
     this.error.set('');
     try {
       this.rows.set(await this.store.rows());
+      this.listFailed.set(false);
     } catch (e) {
       this.error.set(errorText(e, this.oops()));
+      this.listFailed.set(true);
     }
     this.loading.set(false);
+  }
+
+  /** Reads the list again after it failed. */
+  retry() {
+    this.loading.set(true);
+    return this.load();
   }
 
   /** A design opens as the routes say (DEFAULT_MODE). */

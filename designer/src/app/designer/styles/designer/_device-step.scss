@@ -351,6 +351,15 @@
   }
 
   // The designs page.
+  // The list could not be read: what failed, and "Try again".
+  .kd-list-failed {
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-3);
+    p {
+      margin: 0;
+    }
+  }
   // The first visit (no design yet): one dashed card instead of the grid.
   .kd-first {
     display: grid;
