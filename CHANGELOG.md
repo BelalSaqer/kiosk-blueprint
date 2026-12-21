@@ -21,6 +21,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Server: a design file downloaded from `/api/designs/{id}/file` keeps a long Arabic or accented name. Such names used to be folded over several header lines, which breaks the download's header.
 - Designer: a picture or video whose upload ends after its step was left now marks the design as not saved, so the next save keeps it. It used to say "Saved" and a save skipped the file.
 - Designer: a picture or video is reported missing only when the server answers that it has no such file (404). Any other failure to read its details is shown as an error, and the live check asks again instead of keeping a "missing" answer.
+- Kiosk: a card reader that fails, or does not answer within 60 seconds of the card, ends the payment as "not completed" (try again, or pay at the cashier) instead of leaving the kiosk on "processing".
 
 ### Dependencies
 

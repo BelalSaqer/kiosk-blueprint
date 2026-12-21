@@ -35,6 +35,10 @@ class PaymentFlow {
   /// How long the kiosk waits for a card.
   static const paySeconds = 60;
 
+  /// How long the kiosk waits for the reader's answer once a card is presented: a reader that
+  /// never answers ends as a [PaymentResult.timeout] instead of leaving the kiosk on "processing".
+  static const answerSeconds = 60;
+
   PayStage stage = PayStage.page;
 
   /// Seconds left for the card.
@@ -81,12 +85,29 @@ class PaymentFlow {
   }
 
   /// Reads the card for [amount]: null when no card is asked for (or there is no reader);
-  /// otherwise the reader's answer, or null when by then it no longer counts.
+  /// otherwise the reader's answer, or null when by then it no longer counts. A reader that
+  /// throws answers [PaymentResult.error]; one silent for [answerSeconds], [PaymentResult.timeout].
   Future<PaymentResult?>? read(int amount, PaymentDevice? device) {
     if (stage != PayStage.presenting || device == null) return null;
     stage = PayStage.processing;
     final run = ++_run;
-    return device.pay(amount).then((result) => run == _run && stage == PayStage.processing ? result : null);
+    final Future<PaymentResult> answer;
+    try {
+      answer = device.pay(amount);
+    } catch (_) {
+      return Future.value(PaymentResult.error);
+    }
+    return answer
+        .timeout(
+          const Duration(seconds: answerSeconds),
+          onTimeout: () {
+            // Only while this try still counts: by now the reader may be waiting for a newer one.
+            if (run == _run) device.cancel();
+            return PaymentResult.timeout;
+          },
+        )
+        .then<PaymentResult>((r) => r, onError: (Object _) => PaymentResult.error)
+        .then((result) => run == _run && stage == PayStage.processing ? result : null);
   }
 
   /// One second of waiting for the card; true when the time ran out.

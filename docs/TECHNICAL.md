@@ -820,7 +820,7 @@ PaymentDevice? paymentDeviceFor(String provider, {required bool android}) => swi
 };
 ```
 
-The demo reader approves a short time after the card picture is touched; no card is read and nothing is charged. When no reader can run (the built-in reader off Android), customers are sent to the cashier, and the status screen says why.
+The demo reader approves a short time after the card picture is touched; no card is read and nothing is charged. When no reader can run (the built-in reader off Android), customers are sent to the cashier, and the status screen says why. A reader that throws ends the payment as `PaymentResult.error`, and one that has not answered 60 seconds after the card (`PaymentFlow.answerSeconds`) as `timeout`; both show "payment not completed", where the guest can try again or pay at the cashier, so a faulty reader never leaves the kiosk on "processing".
 
 ### 5.7 Settings on the device
 

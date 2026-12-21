@@ -31,6 +31,16 @@ class _Reader implements PaymentDevice {
   void cancel() => cancels++;
 }
 
+/// A reader that throws as soon as it is asked.
+class _ThrowingReader implements PaymentDevice {
+  @override
+  String get provider => 'terminal-a';
+  @override
+  Future<PaymentResult> pay(int amount) => throw StateError('no reader');
+  @override
+  void cancel() {}
+}
+
 /// The kiosk uses [pick] to choose its readers in this test (put back afterwards).
 void useReaders(PaymentDevice? Function(String provider, {required bool android}) pick, {bool android = false}) {
   final choose = choosePaymentDevice, onAndroid = runsOnAndroid;
@@ -90,6 +100,64 @@ void main() {
       expect((flow.pay, flow.payLeft), (PayStage.presenting, 60));
     });
   }
+
+  testWidgets('a reader that fails, at once or later, ends the payment as not completed', (tester) async {
+    final reader = _Reader();
+    useReaders((p, {required android}) => reader);
+    final flow = await atPayment();
+    flow.payNow();
+    flow.presentCard();
+    reader.jobs.single.completeError(StateError('reader unplugged'));
+    await tester.pump();
+    expect((flow.screen, flow.pay, flow.cart.count), (KScreen.payment, PayStage.failed, 1));
+    expect(logText(flow).first, 'Payment error (terminal-a)');
+
+    useReaders((p, {required android}) => _ThrowingReader());
+    final other = await atPayment();
+    other.payNow();
+    other.presentCard();
+    await tester.pump();
+    expect((other.pay, logText(other).first), (PayStage.failed, 'Payment error (terminal-a)'));
+  });
+
+  testWidgets('a reader that never answers: after 60 seconds, a timeout and a retry', (tester) async {
+    final reader = _Reader();
+    useReaders((p, {required android}) => reader);
+    final flow = await atPayment();
+    flow.payNow();
+    flow.presentCard();
+    await tester.pump(const Duration(seconds: 59));
+    expect(flow.pay, PayStage.processing);
+    flow.touch(); // the guest is still there
+    await tester.pump(const Duration(seconds: 1));
+    expect((flow.screen, flow.pay), (KScreen.payment, PayStage.failed));
+    expect(logText(flow).first, 'Payment timeout (terminal-a)');
+    expect(reader.cancels, 1);
+    flow.retryPayment();
+    expect(flow.pay, PayStage.presenting);
+  });
+
+  testWidgets("an earlier try's time limit does not stop a newer payment", (tester) async {
+    final reader = _Reader();
+    useReaders((p, {required android}) => reader);
+    final flow = await atPayment();
+    flow.payNow();
+    flow.presentCard();
+    flow.leavePayment();
+    for (var s = 0; s < 30; s++) {
+      await tester.pump(const Duration(seconds: 1));
+      flow.touch(); // the guest is still there
+    }
+    flow.checkout();
+    flow.payNow();
+    flow.presentCard();
+    final cancels = reader.cancels;
+    await tester.pump(const Duration(seconds: 30)); // the first try's 60 seconds are up
+    expect((reader.cancels, flow.pay), (cancels, PayStage.processing));
+    reader.jobs.last.complete(PaymentResult.approved);
+    await tester.pump();
+    expect(flow.screen, KScreen.confirmation);
+  });
 
   testWidgets('a card is taken only while the kiosk asks for one', (tester) async {
     final reader = _Reader();

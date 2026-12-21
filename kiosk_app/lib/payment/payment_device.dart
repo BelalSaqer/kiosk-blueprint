@@ -2,8 +2,8 @@ import 'dart:async';
 
 import '../platform/host.dart';
 
-/// How a card payment ended.
-enum PaymentResult { approved, declined, timeout }
+/// How a card payment ended. [error]: the reader failed (it threw) instead of answering.
+enum PaymentResult { approved, declined, timeout, error }
 
 /// A card reader the kiosk takes payments with.
 ///
