@@ -26,6 +26,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Kiosk: "The PIN is changed" shows only once the new PIN is saved. When the settings cannot be written, the old PIN stays and the screen says so.
 - Kiosk: leaving the welcome screen, or a slide change, while a welcome video is getting ready no longer leaves a video player or a slide timer running in the background.
 - Server and designer demo: a design file without a name is refused before any of its pictures and videos are kept. They used to stay behind, unused.
+- Kiosk: a design whose saved font the catalog no longer offers shows the preset's font, as the designer's preview does. The kiosk used to keep the unknown name.
 
 ### Dependencies
 

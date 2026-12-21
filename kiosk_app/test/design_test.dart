@@ -61,6 +61,16 @@ void main() {
       expect(getPath(n, 'kioskBehavior.idleSeconds'), 30);
     });
 
+    test('a font the catalog no longer offers takes the preset\'s, as in the designer; an offered one stays', () {
+      final n = normalize(catalog, {
+        'branding': {
+          'fonts': {'latin': 'Comic Sans', 'arabic': 'cairo'},
+        },
+      }, Preset.cafe);
+      expect(getPath(n, 'branding.fonts.latin'), 'Outfit');
+      expect(getPath(n, 'branding.fonts.arabic'), 'cairo');
+    });
+
     test('a design that has chosen its language keeps it', () {
       for (final lang in ['ar', 'en']) {
         final n = normalize(catalog, {

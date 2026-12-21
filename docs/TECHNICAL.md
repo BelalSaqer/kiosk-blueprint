@@ -184,7 +184,7 @@ export function normalize(catalog: KfCatalog, draft: KfObject, preset: KfPreset)
 }
 ```
 
-The kiosk app has the same function in Dart, `normalize()` in `kiosk_app/lib/design/catalog.dart`. As a result, a design file written by an older designer still opens: a setting it lacks takes its preset's value.
+The kiosk app has the same function in Dart, `normalize()` in `kiosk_app/lib/design/catalog.dart`, with the same font rule (a test in `design_test.dart` pins it). As a result, a design file written by an older designer still opens: a setting it lacks takes its preset's value.
 
 ---
 
