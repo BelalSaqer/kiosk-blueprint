@@ -33,6 +33,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The designer says "This file is not a kiosk design", "Choose a picture or a video" and "Something went wrong" in Arabic too, when it is in Arabic; the server's own refusals stay in English (D4).
 - When the designs list cannot be read, the designs page says so and offers "Try again", instead of "No designs yet" as if there were none (D5).
 - The designs page's first visit counts the guided editor's seven steps, naming payment and the kiosk device, in Arabic and English (D6).
+- A field's own checks live in core/field-check.ts with tests of their own, and a field no longer shows its own message beside the check's for the same mistake once the design is checked (D7).
 
 ### Dependencies
 

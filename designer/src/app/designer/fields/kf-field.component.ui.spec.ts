@@ -63,13 +63,17 @@ describe('KfFieldComponent (one setting, drawn for its type)', () => {
       expect(byLabel(el, 'Restaurant name in Arabic').classList.contains('kf-input-bad')).toBe(false);
     });
 
-    it('shows the same missing text twice once the design is checked: its own message and the check’s', async () => {
+    it('says at once that a required text is missing, before the design is checked', async () => {
+      const draft = testDesign('d', 'neutral', { branding: { brandName: { ar: '', en: '' } } }).draft;
+      expect(errors((await field('branding.brandName', { draft })).el)).toEqual(['Needed in at least one language.']);
+    });
+
+    it('shows one message for one mistake once the design is checked: only the check’s', async () => {
       const draft = testDesign('d', 'neutral', { branding: { brandName: { ar: '', en: '' } } }).draft;
       const issues = validateDesign(testCatalog(), draft, new Map()).filter((i) => i.path.startsWith('branding.brandName'));
       expect(issues.length).toBeGreaterThan(0);
-      // D7: the field's own rule repeats the validator's, so a checked design shows both messages for one mistake.
       const shown = errors((await field('branding.brandName', { draft, issues })).el);
-      expect(shown).toEqual(['Needed in at least one language.', ...issues.map((i) => i.en)]);
+      expect(shown).toEqual(issues.map((i) => i.en));
     });
 
     it('marks both boxes yellow for a warning about the whole setting', async () => {

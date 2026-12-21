@@ -6,7 +6,8 @@ import { derivedColor, getPath, parseHex, setPath } from '../core/catalog';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfIssue, KfJson, KfObject, KfOption, KfProperty, KfWords } from '../core/models';
 import { dropdownOptions, guidedField, isRadioCards, noBrackets } from '../core/fields';
-import { boundsText, localNumber } from '../core/numbers';
+import { localNumber } from '../core/numbers';
+import { fieldMistake } from '../core/field-check';
 import { KfAssetsComponent } from './kf-assets.component';
 import { KfFieldHandle } from './field-handle';
 import { KgCheckCardsComponent } from './guided/kg-check-cards.component';
@@ -19,7 +20,6 @@ import { KgStepperComponent } from './guided/kg-stepper.component';
 import { KgSwitchRowComponent } from './guided/kg-switch-row.component';
 
 const WIDE = ['i18n', 'asset', 'assetList', 'ledPriority', 'enumList'];
-const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const PLATFORM: Record<string, KfWords> = { windows: { ar: 'ويندوز', en: 'Windows' }, android: { ar: 'أندرويد', en: 'Android' } };
 
 /**
@@ -328,30 +328,10 @@ export class KfFieldComponent implements KfFieldHandle {
     return typeof v === 'string' ? v : '#888';
   }
 
-  /** Mistakes seen at once, before the design is checked. */
+  /** A mistake seen at once, before the design is checked; none while the check already reports an error here. */
   localError(): string {
-    const p = this.prop;
-    const v = this.value();
-    switch (p.type) {
-      case 'int': {
-        if (typeof v !== 'number') return p.required ? this.s.t('أدخل رقمًا.', 'Enter a number.') : '';
-        if ((p.min !== undefined && v < p.min) || (p.max !== undefined && v > p.max))
-          // "Between 3 and 10.", or with one bound only "At most 10." / "At least 3.".
-          return this.s.arabic() ? `${boundsText(p.min, p.max, true)}.` : `${upperFirst(boundsText(p.min, p.max, false))}.`;
-        return '';
-      }
-      case 'color':
-        return this.str() && !parseHex(this.str()) ? this.s.t('لون مثل #1A2B3C.', 'A colour like #1A2B3C.') : '';
-      case 'i18n': {
-        const w = this.words();
-        return p.required && !w.ar.trim() && !w.en.trim()
-          ? this.s.t('مطلوب بلغة واحدة على الأقل.', 'Needed in at least one language.')
-          : '';
-      }
-      case 'enumList':
-        return p.min && (Array.isArray(v) ? v.length : 0) < p.min ? this.s.t('اختر واحدًا على الأقل.', 'Choose at least one.') : '';
-      default:
-        return '';
-    }
+    if (this.hasError()) return '';
+    const w = fieldMistake(this.prop, this.value());
+    return w ? this.s.t(w.ar, w.en) : '';
   }
 }
