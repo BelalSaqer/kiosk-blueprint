@@ -7,3 +7,4 @@ designer/dist/
 .firebase/
 coverage/
 TestResults/
+.vscode/
