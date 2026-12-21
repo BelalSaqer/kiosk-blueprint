@@ -183,6 +183,9 @@ class DesignLibrary {
   void Function(String what) note = _noNote;
   static void _noNote(String _) {}
 
+  /// Makes the connection "Load a design" reaches the server with (tests give a pretend server).
+  http.Client Function() newClient = http.Client.new;
+
   /// Saves the kiosk's settings. A failure is logged, not thrown: the design chosen still shows
   /// now, and only after a restart may the kiosk show the earlier one.
   Future<void> keepSettings() async {
