@@ -114,6 +114,20 @@ describe('DemoDesignStore (this browser: localStorage and IndexedDB)', () => {
     expect((await s.mediaInfo(back.draft)).get(up.mediaId)?.fileName).toBe('logo.png');
   });
 
+  it('refuses a design file without a name, and keeps none of its pictures', async () => {
+    const s = store();
+    const picture = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const base64 = btoa(String.fromCharCode(...new Uint8Array(await png().arrayBuffer())));
+    const file = {
+      format: 'kiosk-design',
+      name: '  ',
+      config: { branding: { logo: { mediaId: picture } } },
+      media: { [picture]: { fileName: 'logo.png', contentType: 'image/png', data: `data:image/png;base64,${base64}` } },
+    };
+    expect((await failure(s.open(new File([JSON.stringify(file)], 'unnamed.kiosk.json')))).message).toBe('The name is required.');
+    expect((await s.mediaInfo({ a: { mediaId: picture } })).size).toBe(0);
+  });
+
   it('refuses a file that is not a design, in the designer’s language', async () => {
     const en = (await failure(store('en').open(new File(['{"x":1}'], 'x.json')))).message;
     expect(en).toMatch(/design/i);

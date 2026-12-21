@@ -226,6 +226,26 @@ public sealed class ImportTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{LogoId}", Ct)).StatusCode);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public async Task A_file_without_a_name_leaves_none_of_its_media_behind(string? name)
+    {
+        var picture = Guid.NewGuid();
+        var file = new JsonObject
+        {
+            ["format"] = "kiosk-design",
+            ["name"] = name,
+            ["config"] = new JsonObject(),
+            ["media"] = new JsonObject { [picture.ToString()] = new JsonObject { ["data"] = DataUrl("image/png", Bytes.Png()) } },
+        }.ToJsonString();
+        var r = await Import(file);
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.Equal("The name is required.", await Error(r));
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{picture}", Ct)).StatusCode);
+        Assert.Empty(Directory.Exists(Path.Combine(server.DataPath, "media")) ? Directory.GetFiles(Path.Combine(server.DataPath, "media")) : []);
+    }
+
     [Fact]
     public async Task A_refused_file_leaves_none_of_its_media_behind()
     {

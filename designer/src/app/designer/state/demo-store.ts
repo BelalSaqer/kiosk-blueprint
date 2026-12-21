@@ -5,7 +5,7 @@ import { KfDemoControls } from './demo';
 import { IdbBlobStore, deleteMediaDb, openMediaDb } from './idb-blob-store';
 import { imageSize, videoSize } from './media-measure';
 import { mediaIdsOf } from '../core/design';
-import { KfKeyValue, KfLocalDesigns, KfLocalError, KfMemoryStorage } from '../core/local-designs';
+import { KfKeyValue, KfLocalDesigns, KfLocalError, KfMemoryStorage, cleanName } from '../core/local-designs';
 import { KfLocalMedia, MEDIA_ERRORS, base64ToBytes, bytesToBase64 } from '../core/local-media';
 import { KfFileMedia, buildDesignFile, designFileName, parseDesignFile } from '../core/design-file';
 import { DEMO_MEDIA_LIMITS_MB, mediaTypeOf } from '../core/media';
@@ -100,6 +100,7 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
   open(file: File): Promise<string> {
     return this.run(async () => {
       const f = parseDesignFile(await file.text());
+      const name = cleanName(f.name); // before any file is kept: a file without a name leaves nothing behind
       const media = await this.media();
       const keep: { id: string; fileName: string; blob: Blob }[] = [];
       if (media.available) {
@@ -118,7 +119,7 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
         }
       }
       for (const m of keep) await media.add({ id: m.id, blob: m.blob, fileName: m.fileName, type: m.blob.type });
-      return this.local.add(f.name, f.description, f.basePreset, f.config);
+      return this.local.add(name, f.description, f.basePreset, f.config);
     });
   }
 

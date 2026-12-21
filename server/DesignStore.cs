@@ -255,7 +255,8 @@ public class DesignStore
     {
         if (file is null || Str(file["format"]) != "kiosk-design" || file["config"] is not JsonObject config)
             throw new StoreException("This file is not a kiosk design.");
-        // Every file is decoded and checked before any is written: a refused file leaves nothing behind.
+        // The name and every file are checked before any file is written: a refused file leaves nothing behind.
+        var name = CleanName(Str(file["name"]));
         var files = new List<(Guid Id, string Name, string Type, byte[] Bytes)>();
         if (file["media"] is JsonObject media)
             foreach (var (key, value) in media)
@@ -269,7 +270,7 @@ public class DesignStore
                 files.Add((mid, Str(m["fileName"]) ?? "file", type, bytes));
             }
         foreach (var f in files) await PutMediaAsync(f.Id, f.Name, f.Type, f.Bytes, null, null, null);
-        return await CreateAsync(Str(file["name"]), Str(file["description"]), Str(file["basePreset"]), (JsonObject)config.DeepClone());
+        return await CreateAsync(name, Str(file["description"]), Str(file["basePreset"]), (JsonObject)config.DeepClone());
     }
 
     // ── Media ──
