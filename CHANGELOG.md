@@ -23,6 +23,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Designer: a picture or video is reported missing only when the server answers that it has no such file (404). Any other failure to read its details is shown as an error, and the live check asks again instead of keeping a "missing" answer.
 - Kiosk: a card reader that fails, or does not answer within 60 seconds of the card, ends the payment as "not completed" (try again, or pay at the cashier) instead of leaving the kiosk on "processing".
 - Kiosk: when the settings file cannot be written, a design chosen by staff (built-in or from the server) still shows, and the log says the settings were not saved. Before, the switch silently did nothing, or the server list showed a wrong server error.
+- Kiosk: "The PIN is changed" shows only once the new PIN is saved. When the settings cannot be written, the old PIN stays and the screen says so.
 
 ### Dependencies
 

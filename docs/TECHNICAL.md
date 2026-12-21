@@ -798,7 +798,7 @@ The staff menu offers:
 - **Kiosk status**;
 - **Load a design from the server**;
 - **Use a built-in starting design**;
-- **Change PIN** (4 to 8 digits, typed twice);
+- **Change PIN** (4 to 8 digits, typed twice; "changed" only once it is saved, and when the settings cannot be written the old PIN stays and the screen says so);
 - **Close the app** (Windows);
 - **Back to the kiosk**.
 

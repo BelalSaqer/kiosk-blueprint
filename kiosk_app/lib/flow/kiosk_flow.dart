@@ -687,10 +687,20 @@ class KioskFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> changePin(String pin) async {
+  /// Keeps a new staff PIN: true once it is saved. When the settings file cannot be written, the
+  /// old PIN stays (in use now and after a restart alike), and the log says so.
+  Future<bool> changePin(String pin) async {
+    final old = settings.pin;
     settings.pin = pin;
-    await settings.save();
+    try {
+      await settings.save();
+    } catch (e) {
+      settings.pin = old;
+      _note('Staff PIN not changed: the settings could not be saved ($e)');
+      return false;
+    }
     _note('Staff PIN changed');
+    return true;
   }
 
   /// Shows another design: back to the welcome screen in its default language. On a phone
