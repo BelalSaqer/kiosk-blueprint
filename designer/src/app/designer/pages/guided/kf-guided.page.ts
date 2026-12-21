@@ -323,7 +323,6 @@ export class KfGuidedPage {
   private keepOnce = false;
 
   constructor() {
-    this.session.enableLive();
     effect(() => {
       const id = this.id();
       if (id) untracked(() => this.session.load(id));

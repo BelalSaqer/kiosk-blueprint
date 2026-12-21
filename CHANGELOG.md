@@ -35,6 +35,10 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The designs page's first visit counts the guided editor's seven steps, naming payment and the kiosk device, in Arabic and English (D6).
 - A field's own checks live in core/field-check.ts with tests of their own, and a field no longer shows its own message beside the check's for the same mistake once the design is checked (D7).
 
+### Removed
+
+- Dead designer code: the session's check-on-demand-only path (the designer always checks live), and 32 line icons no screen can show. The colour field the audit listed turned out to be live (advanced colours use it) and stays, with its test (D10).
+
 ### Dependencies
 
 - Designer: Angular 20 → 22, one major at a time, with TypeScript 5.9 → 6.0, zone.js 0.15 → 0.16, angular-eslint 20 → 22, ESLint 9 → 10 and Vitest 3 → 5; minor and patch updates of the dev tools. Angular 22 makes OnPush the default: every component keeps the redrawing it had (`ChangeDetectionStrategy.Eager`, added by Angular's own update), so nothing changes on screen. Building the designer needs Node 22.22.3+ or 24.15+. `npm audit` reports no advisories.

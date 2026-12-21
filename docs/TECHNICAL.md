@@ -276,7 +276,7 @@ export class KfEditorSession {
   });
 ```
 
-`dirty` compares the draft with the JSON of the last save, so undoing a change by hand clears it. The guided editor turns on the live check: `validateDesign` runs 400 ms after the last edit (`LIVE_CHECK_MS`).
+`dirty` compares the draft with the JSON of the last save, so undoing a change by hand clears it. The session checks the design live: `validateDesign` runs when a design opens and 400 ms after the last edit (`LIVE_CHECK_MS`); opening the check list runs it at once (`validate()`), so the list is current.
 
 ### 3.5 The four-colour palette
 

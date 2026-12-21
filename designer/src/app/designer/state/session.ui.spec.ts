@@ -19,14 +19,15 @@ describe('KfEditorSession (one open design)', () => {
     vi.useRealTimers();
   });
 
-  it('loads a design with the catalog: an own copy of its draft, saved, and nothing checked yet', async () => {
+  it('loads a design with the catalog: an own copy of its draft, saved, and checked at once', async () => {
     const { s, store } = session();
     await s.load('d1');
     expect(s.catalog()).not.toBeNull();
     expect(s.design()?.name).toBe('Corner');
     expect(s.draft).toEqual(store.designs.get('d1')!.draft);
     expect(s.draft).not.toBe(store.designs.get('d1')!.draft);
-    expect([s.dirty(), s.saveState(), s.issues()]).toEqual([false, 'saved', null]);
+    expect([s.dirty(), s.saveState()]).toEqual([false, 'saved']);
+    expect(s.issues()).not.toBeNull();
   });
 
   it('shows the preview in the language the kiosk would start in', async () => {
@@ -130,7 +131,7 @@ describe('KfEditorSession (one open design)', () => {
     expect(s.saveState()).toBe('saved');
   });
 
-  it('checks the design on demand, and hides its findings once an edit makes them old', async () => {
+  it('checks the design on demand too, and gives each setting its findings', async () => {
     const { s } = session({ designs: [testDesign('d1', 'neutral', { branding: { brandName: '' } })] });
     await s.load('d1');
     await s.validate();
@@ -139,9 +140,6 @@ describe('KfEditorSession (one open design)', () => {
     expect(s.errorCount() + s.warningCount()).toBe(issues.length);
     const owned = issues.map((i) => s.issuesFor(i.path)).find((l) => l.length);
     expect(owned?.length).toBeGreaterThan(0);
-    s.changed();
-    expect(s.issuesStale()).toBe(true);
-    expect(issues.every((i) => s.issuesFor(i.path).length === 0)).toBe(true);
   });
 
   it('says why a check failed', async () => {
@@ -152,10 +150,9 @@ describe('KfEditorSession (one open design)', () => {
     expect([s.error(), s.validating()]).toEqual(['Media unavailable', false]);
   });
 
-  it('checks by itself after each edit when live, asking for the media again only when the files change', async () => {
+  it('checks by itself after each edit, asking for the media again only when the files change', async () => {
     vi.useFakeTimers();
     const { s, store } = session();
-    s.enableLive();
     const loaded = s.load('d1');
     await vi.runAllTimersAsync();
     await loaded;

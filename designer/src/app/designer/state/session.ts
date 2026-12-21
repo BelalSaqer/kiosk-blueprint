@@ -121,13 +121,11 @@ export class KfEditorSession {
 
   // Validation
   readonly issues = signal<KfIssue[] | null>(null);
-  readonly issuesStale = signal(false);
   private issueMap = new Map<string, KfIssue[]>();
   readonly errorCount = computed(() => (this.issues() ?? []).filter((i) => i.severity === 'error').length);
   readonly warningCount = computed(() => (this.issues() ?? []).length - this.errorCount());
 
-  // The live check (the guided editor turns it on)
-  private live = false;
+  // The live check: the design is checked by itself after each edit
   private liveTimer: ReturnType<typeof setTimeout> | undefined;
   private liveRun = 0;
   private liveMedia: Map<string, KfMediaInfo> | null = null;
@@ -167,7 +165,7 @@ export class KfEditorSession {
       this.catalog.set(c);
       await this.take(d);
       this.issues.set(null);
-      if (this.live) await this.checkLive();
+      await this.checkLive();
     } catch (e) {
       this.loadError.set(errorText(e, this.s.t('تعذّر تحميل التصميم.', 'The design could not be loaded.')));
     }
@@ -195,8 +193,7 @@ export class KfEditorSession {
   changed() {
     this.tick.update((n) => n + 1);
     this.info.set('');
-    if (this.live) this.scheduleLive();
-    else if (this.issues()) this.issuesStale.set(true);
+    this.scheduleLive();
   }
 
   async save(): Promise<boolean> {
@@ -212,7 +209,6 @@ export class KfEditorSession {
       this.saved.set(snapshot);
       this.failedDraft.set(null);
       this.design.update((d) => (d ? { ...d, updatedAtUtc: new Date().toISOString() } : d));
-      if (this.issues() && !this.live) this.issuesStale.set(true);
       this.info.set(this.s.t('تم الحفظ.', 'Saved.'));
       return true;
     } catch (e) {
@@ -243,11 +239,6 @@ export class KfEditorSession {
 
   // ── The live check ──
 
-  /** Checks the design by itself after each edit, instead of on demand. */
-  enableLive() {
-    this.live = true;
-  }
-
   private scheduleLive() {
     clearTimeout(this.liveTimer);
     this.liveTimer = setTimeout(() => this.checkLive(), LIVE_CHECK_MS);
@@ -275,11 +266,10 @@ export class KfEditorSession {
   private setIssues(list: KfIssue[]) {
     this.issueMap = issueIndex(this.catalog(), list);
     this.issues.set(list);
-    this.issuesStale.set(false);
   }
 
   issuesFor(path: string): KfIssue[] {
-    return this.issuesStale() ? NO_ISSUES : (this.issueMap.get(path) ?? NO_ISSUES);
+    return this.issueMap.get(path) ?? NO_ISSUES;
   }
 
   // ── The steps opened ──
