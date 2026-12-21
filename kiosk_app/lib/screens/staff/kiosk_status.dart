@@ -8,6 +8,7 @@ import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_status.dart';
+import '../status_facts.dart';
 import 'staff_parts.dart';
 
 /// The kiosk status screen, with the sections the design shows. Nothing
@@ -33,13 +34,12 @@ class KioskStatus extends StatelessWidget {
     if (KFrameScope.of(context).compact) return PhoneStatus(flow: flow);
     final kx = KxScope.of(context);
     final d = flow.design;
-    String adapter(String path) {
-      final id = kx.s(path);
-      return kx.catalog.adapters[id]?.pick(kx.isEnglish) ?? id;
-    }
+    final facts = StatusFacts(flow, kx);
+    final adapter = facts.adapter;
 
-    String onOff(String enabledPath, String adapterPath) =>
-        kx.b(enabledPath) ? '${kx.L('مفعّل في التصميم', 'On in the design')} · ${adapter(adapterPath)}' : kx.L('معطّل', 'Disabled');
+    String onOff(String device) => facts.on(device)
+        ? '${kx.L('مفعّل في التصميم', 'On in the design')} · ${adapter('hardware.$device.adapter')}'
+        : kx.L('معطّل', 'Disabled');
     String condition(String c) => kx.catalog.prop('ledStates.signals.$c')?.label.pick(kx.isEnglish) ?? c;
     Color signal(String c) {
       final v = kx.v('ledStates.signals.$c');
@@ -51,11 +51,7 @@ class KioskStatus extends StatelessWidget {
     for (final c in kx.catalog.ledConditions) {
       if (!priority.contains(c)) priority.add(c);
     }
-    final origin = switch (d.origin) {
-      DesignOrigin.builtIn => kx.L('مدمج', 'built-in'),
-      DesignOrigin.server => kx.L('من الخادم', 'from the server'),
-      DesignOrigin.cache => kx.L('محفوظ على الجهاز', 'kept on this device'),
-    };
+    final origin = facts.origin;
     final t = d.loadedAt;
     String two(int x) => x.toString().padLeft(2, '0');
     final paper = switch (kx.s('hardware.printer.headDots', 'auto')) {
@@ -69,10 +65,8 @@ class KioskStatus extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           OpsLine(
-            kx.b('hardware.statusLed.enabled')
-                ? '${condition('idle')} · ${adapter('hardware.statusLed.adapter')}'
-                : kx.L('معطّل', 'Disabled'),
-            lamp: kx.b('hardware.statusLed.enabled') ? signal('idle') : const Color(0xFF555555),
+            facts.on('statusLed') ? '${condition('idle')} · ${adapter('hardware.statusLed.adapter')}' : kx.L('معطّل', 'Disabled'),
+            lamp: facts.on('statusLed') ? signal('idle') : const Color(0xFF555555),
           ),
           SizedBox(height: KGap.s.em),
           Wrap(
@@ -102,31 +96,30 @@ class KioskStatus extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           OpsLine(
-            kx.b('hardware.printer.enabled')
+            facts.on('printer')
                 ? kx.L('الفاتورة تُعرض على الشاشة (لا تُطبع)', 'The receipt is shown on the screen (not printed)')
                 : kx.L('لا توجد طابعة', 'No printer'),
           ),
-          if (kx.b('hardware.printer.enabled'))
+          if (facts.on('printer'))
             OpsLine(
               '${adapter('hardware.printer.adapter')} · $paper · ${kx.s('hardware.printer.autoPrint', 'always') == 'onRequest' ? kx.L('عند الطلب', 'on request') : kx.L('دائماً', 'always')}',
             ),
         ],
       ),
-      'presence' => OpsLine(onOff('hardware.presenceSensor.enabled', 'hardware.presenceSensor.adapter')),
-      'scanner' => OpsLine(onOff('hardware.scanner.enabled', 'hardware.scanner.adapter')),
-      'camera' => OpsLine(onOff('hardware.camera.enabled', 'hardware.camera.adapter')),
-      'payment' => OpsLine(
-        !flow.cardEnabled
-            ? kx.L('معطّل · الدفع عند الكاشير', 'Off · customers pay at the cashier')
-            : !flow.cardOn
-            ? kx.L(
-                'قارئ البطاقات المدمج يعمل على أندرويد فقط · الدفع عند الكاشير',
-                'The built-in card reader runs on Android only · customers pay at the cashier',
-              )
-            : flow.provider == 'built-in-reader'
-            ? kx.L('قارئ البطاقات المدمج · دفع تجريبي', 'Built-in card reader · demo payment')
-            : kx.L('جهاز الدفع أ · دفع تجريبي', 'Card terminal A · demo payment'),
-      ),
+      'presence' => OpsLine(onOff('presenceSensor')),
+      'scanner' => OpsLine(onOff('scanner')),
+      'camera' => OpsLine(onOff('camera')),
+      'payment' => OpsLine(switch (facts.card) {
+        CardState.off => kx.L('معطّل · الدفع عند الكاشير', 'Off · customers pay at the cashier'),
+        CardState.androidOnly => kx.L(
+          'قارئ البطاقات المدمج يعمل على أندرويد فقط · الدفع عند الكاشير',
+          'The built-in card reader runs on Android only · customers pay at the cashier',
+        ),
+        CardState.demo =>
+          flow.provider == 'built-in-reader'
+              ? kx.L('قارئ البطاقات المدمج · دفع تجريبي', 'Built-in card reader · demo payment')
+              : kx.L('جهاز الدفع أ · دفع تجريبي', 'Card terminal A · demo payment'),
+      }),
       'cardPayments' => OpsLine('0 ${kx.L('دفعة نتيجتها مجهولة', 'payments with an unknown result')}'),
       _ => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,7 +146,7 @@ class KioskStatus extends StatelessWidget {
         ],
       ),
       for (final (key, ar, en) in sections)
-        if (kx.b('supervisorScreens.sections.$key')) OpsCard(title: kx.L(ar, en), children: [section(key)]),
+        if (facts.shown.contains(key)) OpsCard(title: kx.L(ar, en), children: [section(key)]),
     ];
     return OpsPage(
       title: kx.L('حالة الكشك', 'Kiosk status'),

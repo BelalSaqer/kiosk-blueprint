@@ -1,4 +1,4 @@
-// The staff screens' own steps, through their buttons: changing the PIN.
+// The staff screens' own steps, through their buttons: changing the PIN; what the status says.
 
 import 'dart:io';
 
@@ -31,6 +31,23 @@ Future<void> typePin(WidgetTester tester, String digits) async {
 }
 
 void main() {
+  group('the kiosk status', () {
+    testWidgets('shows the sections the design shows, and says how customers pay', (tester) async {
+      var flow = await showKiosk(tester, Preset.restaurant);
+      flow.openStaff(KScreen.status);
+      await tester.pump();
+      expect(find.text('Card reader'), findsOneWidget);
+      expect(find.text('Card terminal A · demo payment'), findsOneWidget);
+
+      flow = await showKiosk(tester, Preset.restaurant, {'hardware.payment.enabled': false, 'supervisorScreens.sections.camera': false});
+      flow.openStaff(KScreen.status);
+      await tester.pump();
+      expect(find.text('Off · customers pay at the cashier'), findsOneWidget);
+      expect(find.text('Camera'), findsNothing);
+      expect(find.text('Scanner'), findsOneWidget);
+    });
+  });
+
   group('change PIN', () {
     testWidgets('the new PIN typed twice is kept, and only then "changed" shows', (tester) async {
       final store = _NoSettingsStore();

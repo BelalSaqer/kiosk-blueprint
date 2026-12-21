@@ -671,6 +671,7 @@ kiosk_app/
 │   ├── screens/
 │   │   ├── kiosk_shell.dart       the scaled canvas
 │   │   ├── kiosk_layout.dart      KLayout, KFrame, kFrameFor: the canvas for the window; kTap, menuColumns, kOverlay
+│   │   ├── status_facts.dart      what both status screens report (sections shown, devices, the card reader)
 │   │   ├── restaurant/   welcome, menu, add-ons and cart overlays, payment, confirmation
 │   │   ├── cafe/         welcome, menu, customise, cart, payment, confirmation
 │   │   ├── common/       the on-screen receipt, the welcome media player
