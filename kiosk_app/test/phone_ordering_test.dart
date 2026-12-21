@@ -110,6 +110,17 @@ void main() {
       expect(flow.screen, KScreen.confirmation);
     });
 
+    testWidgets('table ordering follows the window: a phone turns it on, a kiosk again off', (tester) async {
+      final flow = await showKiosk(tester, Preset.restaurant);
+      expect(flow.tableOrdering, isFalse);
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pump();
+      expect(flow.tableOrdering, isTrue);
+      tester.view.physicalSize = const Size(1080, 1920);
+      await tester.pump();
+      expect(flow.tableOrdering, isFalse);
+    });
+
     testWidgets('the kiosk keeps its timers', (tester) async {
       final flow = await showKiosk(tester, Preset.restaurant, {'kioskBehavior.idleSeconds': 30});
       await tester.pump();

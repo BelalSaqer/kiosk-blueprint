@@ -79,7 +79,7 @@ class KioskFlow extends ChangeNotifier {
   KScreen _screen = KScreen.welcome;
 
   /// The guest orders from their own phone at the table (the phone layout; the
-  /// shell sets it from the frame). Then nothing runs out on its own: no "Still
+  /// shell sets it from the window's size, before it draws). Then nothing runs out on its own: no "Still
   /// there?", no language reset, no return from the confirmation, and the
   /// receipt opens only when asked. The staff screens' timeout stays.
   bool tableOrdering = false;

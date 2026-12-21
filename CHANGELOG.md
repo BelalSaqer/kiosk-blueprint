@@ -74,3 +74,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The designer's layer check fails on a source file outside the known layers (a new folder or a file at the top), instead of skipping it (D14).
 - The component test that opens every All settings page has a 20-second limit: it takes about 4.7 seconds alone and timed out at the default 5 when the machine was busy.
 - No folder cycles in the kiosk app: the em unit moved to design/em_units.dart (widgets re-exports it) and the café brand to screens/common/cafe_brand.dart, so design no longer imports widgets and the phone no longer imports the café (L4).
+- The kiosk shell sets table ordering when the window's size changes (didChangeDependencies), no longer inside build; a test turns a kiosk into a phone and back (L5).

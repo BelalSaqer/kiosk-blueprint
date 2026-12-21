@@ -16,9 +16,24 @@ import 'staff/staff_screens.dart';
 /// kiosk, see [kFrameFor]) scaled to fit the window, in the customer's
 /// language and direction, with the layout the design picks. The screens
 /// read the frame from [KFrameScope].
-class KioskShell extends StatelessWidget {
+class KioskShell extends StatefulWidget {
   const KioskShell({super.key, required this.flow});
   final KioskFlow flow;
+
+  @override
+  State<KioskShell> createState() => _KioskShellState();
+}
+
+class _KioskShellState extends State<KioskShell> {
+  KioskFlow get flow => widget.flow;
+
+  /// A phone is table ordering (see KioskFlow.tableOrdering). Set here, not in build: this runs
+  /// before the first build and again whenever the window's size changes.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    flow.tableOrdering = kFrameFor(MediaQuery.sizeOf(context)).compact;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +47,6 @@ class KioskShell extends StatelessWidget {
         final scale = math.min(media.size.width / canvas.width, media.size.height / canvas.height);
         final kx = Kx(design: flow.design, catalog: flow.catalog, isEnglish: flow.isEnglish, compact: frame.compact);
         final appName = kx.t('branding.appName');
-        // A phone is table ordering: see KioskFlow.tableOrdering.
-        flow.tableOrdering = frame.compact;
         final page = Title(
           title: appName.isEmpty ? 'Kiosk' : appName,
           color: kx.p.primary,
