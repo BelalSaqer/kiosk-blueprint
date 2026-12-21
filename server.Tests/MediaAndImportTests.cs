@@ -16,6 +16,16 @@ public sealed class MediaTests : IDisposable
     public void Dispose() => server.Dispose();
 
     [Fact]
+    public void The_allowed_types_are_the_list_shared_with_the_designer()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(dir.FullName, "test-fixtures", "media-types.json"))) dir = dir.Parent!;
+        var shared = JsonNode.Parse(File.ReadAllText(Path.Combine(dir.FullName, "test-fixtures", "media-types.json")))!["types"]!.AsArray()
+            .Select(t => (t!["type"]!.GetValue<string>(), t["kind"]!.GetValue<string>()));
+        Assert.Equal(shared.Order(), MediaTypes.All.Order());
+    }
+
+    [Fact]
     public async Task A_picture_is_kept_with_the_size_the_designer_measured_and_comes_back_byte_for_byte()
     {
         var png = Bytes.Png(200);
@@ -168,6 +178,24 @@ public sealed class ImportTests : IDisposable
     }
 
     [Theory]
+    [InlineData("مطعم الزاوية")]
+    [InlineData("مطعم الزاوية للمأكولات الشعبية والمشويات والحلويات العربية الطازجة كل يوم")]
+    [InlineData("Café crème ☕")]
+    public async Task A_name_in_any_language_downloads_under_its_own_name(string name)
+    {
+        var id = await CreateDesign(client, name);
+        var r = await client.GetAsync($"/api/designs/{id}/file", Ct);
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var raw = string.Join(" ", r.Content.Headers.GetValues("Content-Disposition"));
+        Assert.DoesNotContain('\n', raw);
+        Assert.DoesNotContain('\r', raw);
+        var header = r.Content.Headers.ContentDisposition!;
+        Assert.Equal("attachment", header.DispositionType);
+        // What a browser saves it as: filename* (RFC 6266) when given, else filename.
+        Assert.Equal($"{name}.kiosk-design.json", header.FileNameStar ?? header.FileName!.Trim('"'));
+    }
+
+    [Theory]
     [InlineData("""{"format":1,"config":{}}""", "This file is not a kiosk design.")]
     [InlineData("""{"format":["kiosk-design"],"config":{}}""", "This file is not a kiosk design.")]
     [InlineData("""{"format":"other","config":{}}""", "This file is not a kiosk design.")]
@@ -206,6 +234,26 @@ public sealed class ImportTests : IDisposable
         var r = await Import(FileWithMedia(new JsonObject { ["data"] = 12, ["fileName"] = new JsonObject() }));
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{LogoId}", Ct)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public async Task A_file_without_a_name_leaves_none_of_its_media_behind(string? name)
+    {
+        var picture = Guid.NewGuid();
+        var file = new JsonObject
+        {
+            ["format"] = "kiosk-design",
+            ["name"] = name,
+            ["config"] = new JsonObject(),
+            ["media"] = new JsonObject { [picture.ToString()] = new JsonObject { ["data"] = DataUrl("image/png", Bytes.Png()) } },
+        }.ToJsonString();
+        var r = await Import(file);
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.Equal("The name is required.", await Error(r));
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/media/{picture}", Ct)).StatusCode);
+        Assert.Empty(Directory.Exists(Path.Combine(server.DataPath, "media")) ? Directory.GetFiles(Path.Combine(server.DataPath, "media")) : []);
     }
 
     [Fact]

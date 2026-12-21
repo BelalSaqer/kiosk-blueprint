@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../state/lang';
 import { getPath } from '../core/catalog';
 import { KfProperty, KfWords } from '../core/models';
@@ -6,7 +6,8 @@ import { KfEditorSession } from '../state/session';
 import { guidedField } from '../core/fields';
 import { mediaBoxesFor, welcomeMediaNote } from '../core/media';
 import { localNumber } from '../core/numbers';
-import { CATALOG_LATER, isTaxInvoice, isTaxInvoiceOnly, shownInStep } from '../core/steps';
+import { CATALOG_LATER, isTaxInvoiceOnly, shownInStep } from '../core/steps';
+import { wantsTaxInvoice } from '../core/receipt-kind';
 import { isSaudiVat } from '../core/validator';
 import { KfFieldComponent } from './kf-field.component';
 import { KfGuidedLaterComponent } from './kf-guided-later.component';
@@ -19,6 +20,7 @@ import { KfGuidedLaterComponent } from './kf-guided-later.component';
 @Component({
   selector: 'div[kgFields]',
   imports: [KfFieldComponent, KfGuidedLaterComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @for (pr of props(); track pr.path) {
       @if (pr.path === receiptNoteAt() && !taxInvoice()) {
@@ -59,7 +61,7 @@ export class KfGuidedFieldsComponent {
   readonly receiptNoteAt = computed(() => this.props().find((p) => isTaxInvoiceOnly(p.path))?.path ?? null);
   readonly taxInvoice = computed(() => {
     this.session.tick();
-    return isTaxInvoice(this.session.draft);
+    return wantsTaxInvoice(this.session.draft);
   });
   readonly vatOk = computed(() => {
     this.session.tick();

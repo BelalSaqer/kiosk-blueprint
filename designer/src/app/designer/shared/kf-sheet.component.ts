@@ -1,4 +1,15 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, inject, input, output, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  inject,
+  input,
+  output,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 /**
  * A bottom sheet on a phone: a dimmed backdrop, the panel rising from the bottom
@@ -12,6 +23,7 @@ import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, inject, 
 @Component({
   selector: 'kf-sheet',
   host: { class: 'kf-sheet-host', '[class.kf-sheet-anchored]': 'anchored()' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kf-sheet-backdrop" (click)="closed.emit()"></div>
     <div #panel class="kf-sheet" role="dialog" aria-modal="true" [attr.aria-label]="label()" tabindex="-1">

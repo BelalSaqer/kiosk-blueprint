@@ -17,8 +17,9 @@
 
   <ItemGroup>
     <!-- Exact versions, so a new release cannot change the tests on its own. Mvc.Testing matches the installed ASP.NET Core runtime. -->
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.14" />
-    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 
   <ItemGroup>

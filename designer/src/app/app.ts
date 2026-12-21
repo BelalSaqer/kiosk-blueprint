@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Lang } from './designer/state/lang';
 import { KfDemoBarComponent } from './designer/pages/kf-demo-bar.component';
@@ -7,6 +7,7 @@ import { KfDemoBarComponent } from './designer/pages/kf-demo-bar.component';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, KfDemoBarComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kd-shell">
       <kf-demo-bar />

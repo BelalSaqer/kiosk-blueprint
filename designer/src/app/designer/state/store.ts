@@ -51,6 +51,6 @@ export abstract class DesignStore {
   abstract uploadMedia(file: File): Promise<KfMediaUpload>;
   /** Addresses of the media a configuration uses. */
   abstract mediaUrls(config: unknown): Promise<Record<string, string>>;
-  /** What each media file a configuration uses is (missing ones are left out). */
+  /** What each media file a configuration uses is. A file the store does not have is left out (the check calls it missing); a store that could not answer throws instead. */
   abstract mediaInfo(config: unknown): Promise<Map<string, KfMediaInfo>>;
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { KfWords } from '../../core/models';
 import {
@@ -46,6 +46,7 @@ const TEXT_ROWS: { key: TextColorKey; name: KfWords; where: KfWords }[] = [
  */
 @Component({
   selector: 'kf-guided-colors',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (tips()?.rows; as t) { <p class="kg-tipb" role="note"><i>{{ t.n }}</i>{{ t.text }}</p> }
     <div class="kg-four">

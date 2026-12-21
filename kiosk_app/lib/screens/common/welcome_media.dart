@@ -116,30 +116,26 @@ class _WelcomeMediaState extends State<WelcomeMedia> {
     if (run == _run && mounted) _show(_index + 1);
   }
 
+  /// Plays the video [m] for slide [run]. After each wait the slide may have changed or the
+  /// welcome screen gone: then the player is let go and nothing more is started.
   Future<void> _play(DesignMedia m, int run) async {
     final alone = widget.items.length == 1;
+    bool stale() => run != _run || !mounted;
+    HostVideo? mine; // this call's to dispose, until it becomes _held (then _stop lets it go)
     try {
-      final held = await host.video(m);
-      if (run != _run || !mounted) {
-        unawaited(held.dispose());
-        return;
-      }
-      final c = held.controller;
-      try {
-        await c.initialize();
-      } catch (_) {
-        unawaited(held.dispose());
-        rethrow;
-      }
-      if (run != _run || !mounted) {
-        unawaited(held.dispose());
-        return;
-      }
+      mine = await host.video(m);
+      final c = mine.controller;
+      if (stale()) return;
+      await c.initialize();
+      if (stale()) return;
       await c.setVolume(0);
       await c.setLooping(alone);
-      _held = held;
+      if (stale()) return;
+      _held = mine;
+      mine = null;
       c.addListener(_onVideo);
       await c.play();
+      if (stale()) return;
       if (!alone) {
         // The end shows in _onVideo; a stall or an error may send no event, so a check each second.
         final watch = VideoWatch();
@@ -151,7 +147,9 @@ class _WelcomeMediaState extends State<WelcomeMedia> {
       if (mounted) setState(() {});
     } catch (_) {
       // This video cannot play here: the next slide.
-      if (!alone) _timer = Timer(const Duration(milliseconds: 300), () => _next(run));
+      if (!alone && !stale()) _timer = Timer(const Duration(milliseconds: 300), () => _next(run));
+    } finally {
+      if (mine != null) unawaited(mine.dispose());
     }
   }
 

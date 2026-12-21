@@ -127,7 +127,11 @@ public class DesignStore
         finally { gate.Release(); }
     }
 
-    /// <summary>Deletes a design, and the media no other design uses (once older than the grace period).</summary>
+    /// <summary>
+    /// Deletes a design, and the media no other design uses (once older than the grace period). When
+    /// another design's file cannot be read, nobody can tell which media it uses: the media are all
+    /// kept, and the unreadable file is logged.
+    /// </summary>
     public async Task DeleteAsync(Guid id)
     {
         await GetAsync(id);
@@ -139,10 +143,18 @@ public class DesignStore
         {
             File.Delete(DesignPath(id));
             var used = new HashSet<Guid>();
+            var unreadable = false;
             foreach (var f in Directory.EnumerateFiles(designsDir, "*.json"))
+            {
                 if (await ReadUnlockedAsync(f) is { } other) MediaIds(other.Draft, used);
+                else if (File.Exists(f))
+                {
+                    unreadable = true;
+                    Log.UnreadableDesign(logger, Path.GetFileName(f));
+                }
+            }
             if (AfterPruneScan is { } afterScan) await afterScan();
-            PruneUnlocked(used);
+            if (!unreadable) PruneUnlocked(used);
         }
         finally { gate.Release(); }
     }
@@ -243,7 +255,8 @@ public class DesignStore
     {
         if (file is null || Str(file["format"]) != "kiosk-design" || file["config"] is not JsonObject config)
             throw new StoreException("This file is not a kiosk design.");
-        // Every file is decoded and checked before any is written: a refused file leaves nothing behind.
+        // The name and every file are checked before any file is written: a refused file leaves nothing behind.
+        var name = CleanName(Str(file["name"]));
         var files = new List<(Guid Id, string Name, string Type, byte[] Bytes)>();
         if (file["media"] is JsonObject media)
             foreach (var (key, value) in media)
@@ -257,7 +270,7 @@ public class DesignStore
                 files.Add((mid, Str(m["fileName"]) ?? "file", type, bytes));
             }
         foreach (var f in files) await PutMediaAsync(f.Id, f.Name, f.Type, f.Bytes, null, null, null);
-        return await CreateAsync(Str(file["name"]), Str(file["description"]), Str(file["basePreset"]), (JsonObject)config.DeepClone());
+        return await CreateAsync(name, Str(file["description"]), Str(file["basePreset"]), (JsonObject)config.DeepClone());
     }
 
     // ── Media ──

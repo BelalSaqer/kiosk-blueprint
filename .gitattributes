@@ -19,3 +19,7 @@ server/wwwroot/** text eol=lf
 # in server/wwwroot (LF, above), so a checkout with core.autocrlf=true must not turn them into CRLF.
 designer/public/catalog.json text eol=lf
 kiosk_app/assets/catalog.json text eol=lf
+
+# The designer's snapshots. Vitest writes them with LF whatever the checkout; with core.autocrlf=true
+# they were checked out with CRLF, so after every test run git showed them as modified with an empty diff.
+designer/src/app/designer/**/__snapshots__/*.snap text eol=lf

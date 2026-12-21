@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { optionWords } from '../../core/fields';
 import { KfOption } from '../../core/models';
 import { Lang } from '../../state/lang';
@@ -7,6 +7,7 @@ import { KfFieldHandle } from '../field-handle';
 /** A several-of choice as cards with a check mark. */
 @Component({
   selector: 'span[kgCheckCards]',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let f = field();
     @for (o of f.prop.options ?? []; track o.value) {

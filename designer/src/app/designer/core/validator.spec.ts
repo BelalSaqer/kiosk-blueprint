@@ -258,6 +258,19 @@ const CASES: [string, () => string[]][] = [
       ),
   ],
   [
+    'cross checks: the device language suits a kiosk with one language',
+    () =>
+      ['ar', 'en'].flatMap((lang) =>
+        lines(
+          catalog,
+          edit([
+            ['localization.languages', [lang]],
+            ['localization.defaultLanguage', 'device'],
+          ]),
+        ),
+      ),
+  ],
+  [
     'cross checks: printing',
     () =>
       lines(
@@ -344,6 +357,7 @@ const EXPECTED: Record<string, string[]> = {
     'error required userScreens.welcome.media',
     ...PRESET_BASELINE,
   ],
+  'cross checks: the device language suits a kiosk with one language': [...PRESET_BASELINE, ...PRESET_BASELINE],
   'cross checks: network printer and light': [
     ...PRESET_BASELINE,
     'warning printerHost hardware.printer.networkHost',
@@ -451,15 +465,12 @@ const EXPECTED: Record<string, string[]> = {
     'error option localization.languages',
     'error option localization.languages',
     'error duplicate localization.languages',
-    'error language localization.defaultLanguage',
     ...PRESET_BASELINE,
   ],
   'every enum list empty or not a list': [
     'error count localization.languages',
-    'error language localization.defaultLanguage',
     ...PRESET_BASELINE,
     'error type localization.languages',
-    'error language localization.defaultLanguage',
     ...PRESET_BASELINE,
   ],
   'every enum not a choice': [

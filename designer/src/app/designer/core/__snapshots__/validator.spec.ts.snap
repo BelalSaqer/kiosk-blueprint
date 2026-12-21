@@ -315,5 +315,8 @@ exports[`validateDesign, rule by rule > every required value missing 1`] = `
   "error required receipts.documentType | What is printed is required. | نوع الورقة المطبوعة مطلوب.",
   "error required receipts.collectLine | Collection line is required. | سطر الاستلام مطلوب.",
   "error required receipts.thankYou | Thank-you line is required. | سطر الشكر مطلوب.",
+  "warning invoiceDetails receipts.seller.name | A simplified tax invoice needs the seller's name. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج اسم البائع. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.address | A simplified tax invoice needs the address. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج العنوان. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
+  "warning invoiceDetails receipts.seller.vatNumber | A simplified tax invoice needs the VAT number. Until then the kiosk prints an order receipt, never an incomplete tax invoice. | الفاتورة الضريبية المبسطة تحتاج الرقم الضريبي. وحتى ذلك يطبع الكشك إيصال طلب، لا فاتورة ضريبية ناقصة.",
 ]
 `;

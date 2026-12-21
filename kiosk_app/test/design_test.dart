@@ -33,6 +33,15 @@ Map<String, Object?> _designFile({String name = 'Blue burger', String preset = '
   },
 };
 
+/// A device store that cannot write the kiosk's settings file (a full or read-only disk).
+class _NoSettingsStore extends MemoryStore {
+  @override
+  Future<void> write(String name, String content) async {
+    if (name == KioskSettings.fileName) throw const FileSystemException('disk full');
+    return super.write(name, content);
+  }
+}
+
 void main() {
   final catalog = Catalog.fromJson(jsonDecode(File('assets/catalog.json').readAsStringSync()) as Map<String, Object?>);
 
@@ -47,9 +56,18 @@ void main() {
       expect(getPath(n, 'branding.colors.primary'), '#123456');
       expect(getPath(n, 'branding.colors.secondary'), '#17323A');
       expect(getPath(n, 'userScreens.welcome.title'), {'ar': 'وين حاب تاكل اليوم؟', 'en': 'Where are you eating today?'});
-      expect(getPath(n, 'localization.defaultLanguage'), 'en');
+      expect(getPath(n, 'localization.defaultLanguage'), 'device');
       // The restaurant has no value of its own here: the neutral default.
       expect(getPath(n, 'kioskBehavior.idleSeconds'), 30);
+    });
+
+    test('a design that has chosen its language keeps it', () {
+      for (final lang in ['ar', 'en']) {
+        final n = normalize(catalog, {
+          'localization': {'defaultLanguage': lang},
+        }, Preset.restaurant);
+        expect(getPath(n, 'localization.defaultLanguage'), lang);
+      }
     });
 
     test('drops what the catalog does not know', () {
@@ -65,11 +83,12 @@ void main() {
       final cafe = normalize(catalog, const {}, Preset.cafe);
       expect(getPath(cafe, 'branding.layout'), 'cafe');
       expect(getPath(cafe, 'branding.fonts.latin'), 'Outfit');
-      expect(getPath(cafe, 'localization.defaultLanguage'), 'ar');
+      expect(getPath(cafe, 'localization.defaultLanguage'), 'device');
       final neutral = normalize(catalog, const {}, Preset.neutral);
       expect(getPath(neutral, 'branding.colors.primary'), '#111111');
       expect(getPath(neutral, 'branding.advancedColors.primaryDeep'), isNull);
       expect(getPath(neutral, 'branding.layout'), 'restaurant');
+      expect(getPath(neutral, 'localization.defaultLanguage'), 'ar');
     });
 
     test('a null setting is filled; the result does not share the catalog\'s objects', () {
@@ -90,43 +109,6 @@ void main() {
   });
 
   group('palette', () {
-    test('works out the advanced colours as the designer does', () {
-      final p = paletteOf(const {});
-      expect(p['primary'], '#0F6B6B');
-      expect(p['primaryDeep'], '#0B5151');
-      expect(p['primaryShade'], '#0D5B5B');
-      expect(p['accentSoft'], '#F2D5A7');
-      expect(p['secondaryDeep'], '#11262C');
-      expect(p['surface2'], '#EEE9DF');
-      expect(p['surface3'], '#E8E1D3');
-      expect(p['menuGround'], '#FAF9F6');
-      expect(p['textFaint'], '#616D73');
-      expect(p['edge'], '#D9D3C6');
-      expect(p['decoration'], '#F4DAB1');
-      expect(p['glow'], '#FBFAF7');
-      expect(p['shadow'], '#091417');
-      expect(p['secondaryLift'], '#214753');
-      expect(p['secondaryLift2'], '#26525F');
-    });
-
-    test('uses the given colours; a broken one is worked out instead', () {
-      final p = paletteOf({
-        'branding': {
-          'colors': {'primary': '#1E88E5', 'secondary': '#00897B', 'surface': '#FAFAFA', 'accent': '#FDD835'},
-          'advancedColors': {'glow': '#123456', 'edge': 'bad'},
-        },
-      });
-      expect(p['primaryDeep'], '#1468B0');
-      expect(p['primaryShade'], '#1774C5');
-      expect(p['accentSoft'], '#FEEDA4');
-      expect(p['secondaryDeep'], '#00675C');
-      expect(p['surface2'], '#F0F0F0');
-      expect(p['glow'], '#123456');
-      expect(p['edge'], '#D9D3C6');
-      expect(p['shadow'], '#003731');
-      expect(p['secondaryLift'], '#00A796');
-    });
-
     test('shade and mix', () {
       expect(shade('#808080', .5), '#C0C0C0');
       expect(shade('#808080', -.5), '#404040');
@@ -236,6 +218,23 @@ void main() {
       expect(again.name, 'Blue burger');
       expect(again.serverId, 'abc');
       expect(again.media.length, 1);
+    });
+
+    test('a settings file that cannot be written still shows the chosen design, and says so', () async {
+      final client = MockClient((req) async => http.Response(jsonEncode(_designFile()), 200));
+      final store = _NoSettingsStore();
+      final settings = KioskSettings(store);
+      final notes = <String>[];
+      final library = DesignLibrary(catalog: catalog, store: store, settings: settings)..note = notes.add;
+
+      final cafe = await library.useBuiltIn(Preset.cafe);
+      expect(cafe.basePreset, Preset.cafe);
+      final row = DesignRow.fromJson({'id': 'abc', 'name': 'Blue burger', 'basePreset': 'demo'});
+      final fromServer = await library.download(DesignServer('designer.test', client: client), row);
+      expect(fromServer.name, 'Blue burger');
+      expect(store.files.containsKey(DesignLibrary.cacheFile), isTrue);
+      expect(notes, hasLength(2));
+      expect(notes.first, startsWith('Settings not saved'));
     });
 
     test('a server error is said plainly', () async {

@@ -39,6 +39,7 @@ class CatalogProperty {
     this.screens = const [],
     this.min,
     this.max,
+    this.options = const [],
   });
 
   final String path;
@@ -55,6 +56,9 @@ class CatalogProperty {
   final num? min;
   final num? max;
 
+  /// The values a choice setting offers (empty for other settings).
+  final List<Object?> options;
+
   factory CatalogProperty.fromJson(Map<String, Object?> j) => CatalogProperty(
     path: '${j['path']}',
     type: '${j['type']}',
@@ -67,6 +71,10 @@ class CatalogProperty {
     screens: [for (final s in (j['screens'] as List? ?? const [])) '$s'],
     min: j['min'] is num ? j['min'] as num : null,
     max: j['max'] is num ? j['max'] as num : null,
+    options: [
+      for (final o in (j['options'] as List? ?? const []))
+        if (o is Map) o['value'],
+    ],
   );
 }
 
@@ -127,11 +135,14 @@ Object? presetValue(CatalogProperty p, String preset) {
 }
 
 /// A design brought up to the catalog: missing settings get the preset's
-/// value, unknown ones are dropped.
+/// value, unknown ones are dropped, and a font the catalog no longer offers takes the preset's.
 Map<String, Object?> normalize(Catalog catalog, Map<String, Object?> draft, String preset) {
   final o = <String, Object?>{'schemaVersion': catalog.schemaVersion};
   for (final p in catalog.properties) {
-    final v = getPath(draft, p.path) ?? presetValue(p, preset);
+    final own = getPath(draft, p.path);
+    // A saved font the catalog no longer offers takes the preset's, as in the designer (core/design.ts).
+    final badFont = p.group == 'fonts' && own != null && !p.options.contains(own);
+    final v = own == null || badFont ? presetValue(p, preset) : own;
     if (v != null) setPath(o, p.path, deepCopy(v));
   }
   return o;

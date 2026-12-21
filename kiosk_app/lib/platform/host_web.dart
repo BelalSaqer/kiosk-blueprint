@@ -25,6 +25,10 @@ class WebHost implements KioskHost {
   @override
   bool get serverDesigns => false;
 
+  /// Never saved: the address keeps it, so a reload does too.
+  @override
+  final String? askedLanguage = languageAsked(Uri.base);
+
   @override
   LocalStore createStore() => BrowserStore();
 

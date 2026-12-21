@@ -13,6 +13,7 @@ import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import 'phone_icons.dart';
 
@@ -91,13 +92,6 @@ class PhoneButton extends StatelessWidget {
     );
   }
 }
-
-/// A price chip inside a button (`Continue to payment  ⃁ 57.00`).
-Widget phonePriceChip(Kx kx, int amount, {required Color bg, required Color ink}) => Container(
-  padding: EdgeInsets.symmetric(horizontal: .4.em, vertical: .1.em),
-  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-  child: phonePrice(kx, amount, .5.em, c: ink),
-);
 
 /// A text link at least tap-sized.
 class PhoneLink extends StatelessWidget {
@@ -182,7 +176,7 @@ class KcalChip extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: .25.em, vertical: .04.em),
       decoration: BoxDecoration(color: kx.p.surface, borderRadius: BorderRadius.circular(.2.em)),
       child: Text(
-        '${kx.number(kcal)} ${kx.L('سعرة', 'kcal')}',
+        kcalText(kx, kcal),
         maxLines: 1,
         style: pf(kx, .32.em, w: FontWeight.w700, c: kx.p.textMuted, height: 1.25),
       ),
@@ -551,22 +545,6 @@ class PhoneLangSwitch extends StatelessWidget {
   }
 }
 
-/// "3 items", in Arabic with its number forms (صنف واحد، صنفان، ٣ أصناف، ١١ صنفًا).
-String phoneItems(Kx kx, int n) {
-  if (kx.isEnglish) return n == 1 ? '1 item' : '$n items';
-  if (n == 1) return 'صنف واحد';
-  if (n == 2) return 'صنفان';
-  return '${kx.number(n)} ${n <= 10 ? 'أصناف' : 'صنفًا'}';
-}
-
-/// "2 drinks", in Arabic with its number forms (مشروب واحد، مشروبان، ٣ مشروبات، ١١ مشروبًا).
-String phoneDrinks(Kx kx, int n) {
-  if (kx.isEnglish) return n == 1 ? '1 drink' : '$n drinks';
-  if (n == 1) return 'مشروب واحد';
-  if (n == 2) return 'مشروبان';
-  return '${kx.number(n)} ${n <= 10 ? 'مشروبات' : 'مشروبًا'}';
-}
-
 /// The café's bar (the mockup's KCafeMenu footer): how many drinks, the total and
 /// "View order", in the secondary colour. Part of the layout, below the list.
 class PhoneCafeBar extends StatelessWidget {
@@ -584,7 +562,7 @@ class PhoneCafeBar extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            phoneDrinks(kx, flow.cart.count),
+            drinksText(kx, flow.cart.count),
             key: const ValueKey('cart-count'),
             style: pf(kx, .45.em, c: const Color(0xD9FFFFFF)),
           ),

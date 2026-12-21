@@ -243,12 +243,8 @@ class ReceiptPaper extends StatelessWidget {
     );
 
     final now = order.at;
-    String two(int x) => x.toString().padLeft(2, '0');
-    final seq = int.tryParse(order.number.replaceAll(RegExp(r'\D'), '')) ?? 1;
-    final invoiceNo = '${now.year}${two(now.month)}${two(now.day)}${seq.toString().padLeft(4, '0')}';
-    final off = now.timeZoneOffset;
-    final tz = '${off.isNegative ? '-' : '+'}${two(off.inHours.abs())}:${two(off.inMinutes.abs() % 60)}';
-    final issued = '${now.year}-${two(now.month)}-${two(now.day)} ${two(now.hour)}:${two(now.minute)}:${two(now.second)} $tz';
+    final invoiceNo = invoiceNumber(order.number, now);
+    final issued = issuedAt(now);
     final dineIn = order.type == OrderType.dineIn;
     final brand = both('branding.brandName');
     final logo = kx.b('receipts.showLogo') ? kx.printLogo : null;

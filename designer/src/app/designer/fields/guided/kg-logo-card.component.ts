@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { KfIconComponent } from '../../shared/kf-icon.component';
 import { KfAssetsHandle } from '../field-handle';
@@ -7,6 +7,7 @@ import { KfAssetsHandle } from '../field-handle';
 @Component({
   selector: 'div[kgLogoCard]',
   imports: [KfIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let a = assets();
     <span class="kg-logo-thumb">

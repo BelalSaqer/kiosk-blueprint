@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, ViewChild, inject, input } from '@angular/core';
+import { Component, ElementRef, OnDestroy, ViewChild, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { atNumberEdge, clampNumber, secondsText, snapToStep, stepFrom, stepSizeFor, typedNumber } from '../../core/numbers';
 import { Lang } from '../../state/lang';
 import { KfFieldHandle } from '../field-handle';
@@ -10,6 +10,7 @@ const HOLD_DELAY_MS = 400,
 /** A number as − value +: the value becomes a box to type in, a held − or + repeats, and every step lands on the step grid. */
 @Component({
   selector: 'span[kgStepper]',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let f = field();
     <button type="button" class="kg-stepbtn" [disabled]="f.disabled || atEdge(-1)" [attr.aria-label]="s.t('أقل', 'Less')" (contextmenu)="$event.preventDefault()"

@@ -40,12 +40,19 @@ abstract class KioskHost {
   /// server address is blocked from an https page.
   bool get serverDesigns;
 
+  /// The language the page's address asks for (`?lang=ar` or `?lang=en`), in place of the
+  /// design's starting language for this visit; null without one, and always on a device.
+  String? get askedLanguage;
+
   /// Where the kiosk keeps its settings and the last design loaded.
   LocalStore createStore();
 
   /// A player for the welcome video [m].
   Future<HostVideo> video(DesignMedia m);
 }
+
+/// "ar" or "en" when [address] asks for it with `?lang=`, else null.
+String? languageAsked(Uri address) => RegExp(r'(?:^|&)lang=(ar|en)(?=&|$)').firstMatch(address.query)?.group(1);
 
 /// The platform the app runs on. Tests may replace it.
 KioskHost host = platform.platformHost();

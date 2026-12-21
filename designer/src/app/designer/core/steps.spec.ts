@@ -12,7 +12,6 @@ import {
   hiddenErrorSides,
   inStepMain,
   isHiddenSetting,
-  isTaxInvoice,
   isTaxInvoiceOnly,
   issuesByStep,
   mainOfStep,
@@ -44,9 +43,14 @@ describe('where every setting lives', () => {
     expect(unassigned(catalog)).toEqual([]);
   });
 
-  it('hides the fonts, and only them, from every step', () => {
+  it('hides the fonts and the delivery line, and only them, from every step', () => {
     expect(HIDDEN_GROUPS).toEqual(['userScreens.fonts']);
-    expect(catalog.properties.filter(isHiddenSetting).map((p) => p.path)).toEqual(['branding.fonts.latin', 'branding.fonts.arabic']);
+    expect(catalog.properties.filter(isHiddenSetting).map((p) => p.path)).toEqual([
+      'branding.fonts.latin',
+      'branding.fonts.arabic',
+      'userScreens.welcome.deliveryLine',
+    ]);
+    expect(stepOfPath(catalog, 'userScreens.welcome.deliveryLine')).toBeNull();
     expect(stepOfPath(catalog, 'branding.fonts.latin')).toBeNull();
     expect(stepOfPath(catalog, 'branding.fonts.arabic')).toBeNull();
   });
@@ -132,9 +136,7 @@ describe('mainOfStep', () => {
     const more = propsOfStep(catalog, 'brand')
       .map((p) => p.path)
       .filter((p) => !main.includes(p));
-    expect(more).toEqual(
-      expect.arrayContaining(['branding.appName', 'branding.tagline', 'localization.languages', 'localization.defaultLanguage']),
-    );
+    expect(more).toEqual(expect.arrayContaining(['branding.appName', 'branding.tagline']));
     expect(more).not.toContain('branding.brandName');
   });
 });
@@ -142,7 +144,13 @@ describe('mainOfStep', () => {
 describe('step contents', () => {
   it('shows exactly the fields of each step', () => {
     const main = (id: KfStepId) => mainOfStep(catalog, id).map((p) => p.path);
-    expect(main('brand')).toEqual(['branding.logo', 'branding.brandName', 'branding.layout']);
+    expect(main('brand')).toEqual([
+      'branding.logo',
+      'branding.brandName',
+      'branding.layout',
+      'localization.languages',
+      'localization.defaultLanguage',
+    ]);
     expect(main('welcome')).toEqual(['userScreens.welcome.title', 'userScreens.welcome.mediaMode', 'userScreens.welcome.media']);
     expect(main('menu')).toEqual(['userScreens.menu.sloganPrimary', 'userScreens.menu.showCalories']);
     expect(main('payment')).toEqual([
@@ -434,14 +442,6 @@ describe('stepStatus', () => {
 
   it('does not mark review for warnings', () => {
     expect(stepStatus(catalog, [warning], 'review', true)).toBe('done');
-  });
-});
-
-describe('isTaxInvoice', () => {
-  it('is true only for the simplified tax invoice', () => {
-    expect(isTaxInvoice({ receipts: { documentType: 'simplified-tax-invoice' } })).toBe(true);
-    expect(isTaxInvoice({ receipts: { documentType: 'order-receipt' } })).toBe(false);
-    expect(isTaxInvoice({})).toBe(false);
   });
 });
 

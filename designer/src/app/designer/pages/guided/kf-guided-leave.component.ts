@@ -1,10 +1,21 @@
-import { AfterViewInit, Component, ElementRef, HostListener, inject, input, output, viewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  output,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Lang } from '../../state/lang';
 import { KfLeaveChoice } from '../../state/session';
 
 /** Asked before the guided editor is left with unsaved changes: save and go, go without saving, or stay. */
 @Component({
   selector: 'kf-guided-leave',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-modal-backdrop" (click)="saving() || choose.emit('stay')">
       <div class="kg-leave" role="dialog" aria-modal="true" aria-labelledby="kg-leave-title" (click)="$event.stopPropagation()">

@@ -69,6 +69,28 @@ public sealed class DesignStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task An_unreadable_design_file_keeps_every_media_file_at_a_delete_and_is_logged()
+    {
+        var log = new ListLogger<DesignStore>();
+        var logged = new DesignStore(dir.Path, logger: log);
+        var picture = (await logged.UploadAsync(Bytes.FormFile(Bytes.Png(), "image/png", "a.png"), null, null, null)).MediaId;
+        Age(picture, TimeSpan.FromDays(2));
+        var broken = Guid.NewGuid();   // it may well use the picture: nobody can tell
+        await File.WriteAllTextAsync(DesignFile(broken), "{not json", Ct);
+
+        await logged.DeleteAsync(await logged.CreateAsync("A", null, null, new JsonObject()));
+
+        Assert.NotNull(await logged.MediaInfoAsync(picture));
+        Assert.True(File.Exists(logged.MediaPath(picture)));
+        var warning = Assert.Single(log.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning);
+        Assert.Contains(broken.ToString("N"), warning.Message);
+
+        File.Delete(DesignFile(broken));   // mended (or removed): the next delete prunes as before
+        await logged.DeleteAsync(await logged.CreateAsync("B", null, null, new JsonObject()));
+        Assert.Null(await logged.MediaInfoAsync(picture));
+    }
+
+    [Fact]
     public async Task An_orphan_a_kiosk_is_playing_does_not_fail_the_delete_is_logged_and_goes_at_the_next_delete()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to delete a file that is open; elsewhere it is deleted at once.");

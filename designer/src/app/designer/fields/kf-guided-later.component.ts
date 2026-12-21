@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../state/lang';
 import { KfWords } from '../core/models';
 import { KfIconComponent } from '../shared/kf-icon.component';
@@ -18,6 +18,7 @@ const ORDER_TYPES: { id: string; icon: string; title: KfWords; hint: KfWords }[]
   selector: 'kf-guided-later',
   imports: [KfIconComponent],
   host: { class: 'kf-cell kf-wide' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <span class="ui-label">{{ s.t('طرق الطلب', 'Ways to order') }}</span>
     <div class="kg-mcards" role="group">

@@ -1,5 +1,5 @@
 // The kiosk's type and spacing scale. Sizes are in em of the 1080×1920
-// canvas (1em = 40 design pixels; see `EmUnits` in widgets/kiosk_widgets.dart),
+// canvas (1em = 40 design pixels; see `EmUnits` in design/em_units.dart),
 // so `KType.body.em` is a size in design pixels. The designer's preview uses
 // the same values as CSS custom properties (`--kt-*` on `.kx-canvas`).
 
@@ -59,12 +59,11 @@ abstract final class KLine {
   static const bodyArabic = 1.5;
 }
 
-/// Gaps between texts and blocks (em; 4, 8, 12, 16, 24 and 32 design px).
+/// Gaps between texts and blocks (em; 4, 8, 12, 16 and 24 design px).
 abstract final class KGap {
   static const xs = .1;
   static const s = .2;
   static const m = .3;
   static const l = .4;
   static const xl = .6;
-  static const xxl = .8;
 }

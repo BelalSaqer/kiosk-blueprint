@@ -41,6 +41,12 @@ Future<KioskFlow> startFlow({String preset = Preset.restaurant, Catalog? catalog
   return flow;
 }
 
+/// The language the device (or the browser) is in, until the test ends. Without it, tests run in en_US.
+void deviceLanguage(WidgetTester tester, Locale locale) {
+  tester.platformDispatcher.localeTestValue = locale;
+  addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+}
+
 /// Changes one of the shown design's settings while the flow runs (it reads them as it goes).
 void setSetting(KioskFlow flow, String path, Object? value) => setPath(flow.design.config, path, value);
 
@@ -55,16 +61,16 @@ Future<void> seconds(WidgetTester tester, int seconds) async {
 List<String> logText(KioskFlow flow) => [for (final l in flow.log) l.replaceFirst(RegExp(r'^\d\d:\d\d:\d\d  '), '')];
 
 /// The whole kiosk, screens and all, on a 1080×1920 window showing [preset], with [edits] made
-/// before it is drawn. Taken down when the test ends.
-Future<KioskFlow> showKiosk(WidgetTester tester, String preset, [Map<String, Object?> edits = const {}]) async {
+/// before it is drawn, its files in [store] (in memory by default). Taken down when the test ends.
+Future<KioskFlow> showKiosk(WidgetTester tester, String preset, [Map<String, Object?> edits = const {}, MemoryStore? store]) async {
   // A kiosk from an earlier value goes first: a new KioskApp in its place would keep its state.
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 1));
   tester.view.physicalSize = const Size(1080, 1920);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final store = MemoryStore()..files[KioskSettings.fileName] = jsonEncode({'design': 'builtin:$preset'});
-  await tester.pumpWidget(KioskApp(store: store, catalogJson: catalogJson, onlineFonts: false));
+  final files = (store ?? MemoryStore())..files[KioskSettings.fileName] = jsonEncode({'design': 'builtin:$preset'});
+  await tester.pumpWidget(KioskApp(store: files, catalogJson: catalogJson, onlineFonts: false));
   for (var i = 0; i < 10 && find.byType(KioskShell).evaluate().isEmpty; i++) {
     await tester.pump(const Duration(milliseconds: 20));
   }

@@ -16,6 +16,7 @@ import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
+import 'list_jump.dart';
 import 'phone_art.dart';
 import 'phone_icons.dart';
 import 'phone_parts.dart';
@@ -32,12 +33,15 @@ class PhoneCafeMenu extends StatefulWidget {
   State<PhoneCafeMenu> createState() => _PhoneCafeMenuState();
 }
 
-class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
+class _PhoneCafeMenuState extends State<PhoneCafeMenu> with TickerProviderStateMixin {
   final _scroll = ScrollController();
+  late final _list = ListJump(this, _scroll);
+  late final _chips = ListJump(this, _chipScroll, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
   final _chipScroll = ScrollController();
   final _active = ValueNotifier<int>(0);
   final _chipKeys = [for (var i = 0; i < cafeCategories.length; i++) GlobalKey()];
   bool _jumping = false;
+  int _jumpRun = 0;
   double _pinned = 0;
   List<double> _starts = const [];
 
@@ -51,6 +55,8 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
 
   @override
   void dispose() {
+    _list.dispose();
+    _chips.dispose();
     _scroll.dispose();
     _chipScroll.dispose();
     _active.dispose();
@@ -64,11 +70,7 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
     if (box == null || !_chipScroll.hasClients) return;
     final target = RenderAbstractViewport.of(box).getOffsetToReveal(box, .5).offset;
     final pos = _chipScroll.position;
-    _chipScroll.animateTo(
-      target.clamp(pos.minScrollExtent, pos.maxScrollExtent),
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-    );
+    _chips.to(target.clamp(pos.minScrollExtent, pos.maxScrollExtent));
   }
 
   void _spy() {
@@ -92,11 +94,14 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
     if (!_scroll.hasClients || i >= _starts.length) return;
     final pos = _scroll.position;
     final target = i == 0 ? 0.0 : (_starts[i] - _pinned).clamp(0.0, pos.maxScrollExtent);
+    // Only the latest jump ends the wait: one that another jump cut short must not wake the
+    // scroll-spy while the other still scrolls.
+    final run = ++_jumpRun;
     _jumping = true;
     try {
-      await _scroll.animateTo(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+      await _list.to(target);
     } finally {
-      _jumping = false;
+      if (run == _jumpRun) _jumping = false;
     }
   }
 
@@ -138,76 +143,83 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
         children: [
           Expanded(
             child: LayoutBuilder(
-              builder: (context, box) => CustomScrollView(
-                key: const ValueKey('phone-menu-list'),
-                controller: _scroll,
-                slivers: [
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _HeaderDelegate(flow: flow, kx: kx, min: barH, max: headMax),
-                  ),
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _ChipsDelegate(
-                      kx: kx,
-                      height: chipsH,
-                      active: _active,
-                      onPick: _jump,
-                      tap: tap,
-                      keys: _chipKeys,
-                      controller: _chipScroll,
-                      flow: flow,
-                      landscape: landscape,
+              builder: (context, box) => NotificationListener<ScrollStartNotification>(
+                // A finger dragging the list, or the chip row, ends its scroll where it is.
+                onNotification: (n) {
+                  if (n.dragDetails != null) (n.metrics.axis == Axis.horizontal ? _chips : _list).stop();
+                  return false;
+                },
+                child: CustomScrollView(
+                  key: const ValueKey('phone-menu-list'),
+                  controller: _scroll,
+                  slivers: [
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _HeaderDelegate(flow: flow, kx: kx, min: barH, max: headMax),
                     ),
-                  ),
-                  for (var c = 0; c < cafeCategories.length; c++)
-                    SliverMainAxisGroup(
-                      slivers: [
-                        SliverPadding(
-                          padding: EdgeInsets.fromLTRB(.7.em, topPad(c), .7.em, gap),
-                          sliver: SliverToBoxAdapter(
-                            child: SizedBox(
-                              height: titleH,
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    cafeCategories[c].name.pick(kx.isEnglish),
-                                    key: ValueKey('section-$c'),
-                                    maxLines: 1,
-                                    style: pf(kx, 1.15.em, w: FontWeight.w800, c: p.text, height: 1.2),
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _ChipsDelegate(
+                        kx: kx,
+                        height: chipsH,
+                        active: _active,
+                        onPick: _jump,
+                        tap: tap,
+                        keys: _chipKeys,
+                        controller: _chipScroll,
+                        flow: flow,
+                        landscape: landscape,
+                      ),
+                    ),
+                    for (var c = 0; c < cafeCategories.length; c++)
+                      SliverMainAxisGroup(
+                        slivers: [
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(.7.em, topPad(c), .7.em, gap),
+                            sliver: SliverToBoxAdapter(
+                              child: SizedBox(
+                                height: titleH,
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      cafeCategories[c].name.pick(kx.isEnglish),
+                                      key: ValueKey('section-$c'),
+                                      maxLines: 1,
+                                      style: pf(kx, 1.15.em, w: FontWeight.w800, c: p.text, height: 1.2),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(horizontal: .7.em),
-                          sliver: SliverGrid(
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: cols,
-                              crossAxisSpacing: gap,
-                              mainAxisSpacing: gap,
-                              mainAxisExtent: cardH,
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(horizontal: .7.em),
+                            sliver: SliverGrid(
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: cols,
+                                crossAxisSpacing: gap,
+                                mainAxisSpacing: gap,
+                                mainAxisExtent: cardH,
+                              ),
+                              delegate: SliverChildListDelegate([
+                                for (final d in drinksIn(c))
+                                  _Card(
+                                    key: ValueKey('tile-${d.id}'),
+                                    drink: d,
+                                    count: flow.cart.drinkCount(d.id),
+                                    onOpen: () => flow.openDrink(d),
+                                    artH: artH,
+                                  ),
+                              ]),
                             ),
-                            delegate: SliverChildListDelegate([
-                              for (final d in drinksIn(c))
-                                _Card(
-                                  key: ValueKey('tile-${d.id}'),
-                                  drink: d,
-                                  count: flow.cart.lines.where((l) => l.cafe?.drinkId == d.id).fold(0, (n, l) => n + l.qty),
-                                  onOpen: () => flow.openDrink(d),
-                                  artH: artH,
-                                ),
-                            ]),
                           ),
-                        ),
-                      ],
-                    ),
-                  SliverToBoxAdapter(child: SizedBox(height: math.max(1.2.em, box.maxHeight - _pinned - lastExtent))),
-                ],
+                        ],
+                      ),
+                    SliverToBoxAdapter(child: SizedBox(height: math.max(1.2.em, box.maxHeight - _pinned - lastExtent))),
+                  ],
+                ),
               ),
             ),
           ),
@@ -311,7 +323,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                 ),
               ),
-              if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+              if (flow.showsLanguageSwitch) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
               cancel,
             ],
           ),
@@ -386,7 +398,7 @@ class _ChipsDelegate extends SliverPersistentHeaderDelegate {
                 children: [
                   Expanded(child: _chips(.15.em)),
                   SizedBox(width: .3.em),
-                  if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+                  if (flow.showsLanguageSwitch) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
                   PhoneHeaderPill(key: const ValueKey('cancel-order'), label: kx.L('إلغاء الطلب', 'Cancel order'), onTap: flow.askCancel),
                 ],
               ),

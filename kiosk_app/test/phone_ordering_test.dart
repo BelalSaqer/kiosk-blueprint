@@ -6,11 +6,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/demo/menu_data.dart';
 import 'package:kiosk_app/design/catalog.dart';
+import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
 import 'package:kiosk_app/payment/payment_device.dart';
 import 'package:kiosk_app/screens/kiosk_shell.dart';
 import 'package:kiosk_app/screens/phone/phone_cafe_menu.dart';
 import 'package:kiosk_app/screens/phone/phone_menu.dart';
+import 'package:kiosk_app/screens/phone/phone_parts.dart';
 
 import 'goldens/golden_fonts.dart';
 import 'support/flow_harness.dart';
@@ -108,6 +110,17 @@ void main() {
       expect(flow.screen, KScreen.confirmation);
     });
 
+    testWidgets('table ordering follows the window: a phone turns it on, a kiosk again off', (tester) async {
+      final flow = await showKiosk(tester, Preset.restaurant);
+      expect(flow.tableOrdering, isFalse);
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pump();
+      expect(flow.tableOrdering, isTrue);
+      tester.view.physicalSize = const Size(1080, 1920);
+      await tester.pump();
+      expect(flow.tableOrdering, isFalse);
+    });
+
     testWidgets('the kiosk keeps its timers', (tester) async {
       final flow = await showKiosk(tester, Preset.restaurant, {'kioskBehavior.idleSeconds': 30});
       await tester.pump();
@@ -125,14 +138,33 @@ void main() {
     });
   });
 
+  group('"show language switch"', () {
+    for (final preset in [Preset.restaurant, Preset.cafe]) {
+      testWidgets('$preset: the welcome and the menu follow it, as on the kiosk', (tester) async {
+        var flow = await phoneKiosk(tester, preset: preset);
+        expect(find.byType(PhoneLangSwitch), findsWidgets, reason: 'the welcome');
+        flow.start(OrderType.dineIn);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(PhoneLangSwitch), findsWidgets, reason: 'the menu');
+
+        flow = await phoneKiosk(tester, preset: preset, edits: {'userScreens.welcome.showLanguageSwitch': false});
+        expect(find.byType(PhoneLangSwitch), findsNothing, reason: 'the welcome');
+        flow.start(OrderType.dineIn);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(PhoneLangSwitch), findsNothing, reason: 'the menu');
+      });
+    }
+  });
+
   group('switching design', () {
     testWidgets('on a phone the guest keeps their language; the kiosk goes back to the design default', (tester) async {
       var flow = await phoneKiosk(tester);
       expect(flow.isEnglish, isTrue);
       final cafe = await flow.library.useBuiltIn(Preset.cafe);
+      setPath(cafe.config, 'localization.defaultLanguage', 'ar');
       flow.applyDesign(cafe);
       await tester.pump();
-      expect(flow.defaultEn, isFalse, reason: 'the café starts in Arabic');
+      expect(flow.defaultEn, isFalse, reason: 'this café starts in Arabic');
       expect((flow.isCafe, flow.isEnglish), (true, true), reason: 'a phone keeps English');
 
       flow = await showKiosk(tester, Preset.restaurant);
@@ -286,6 +318,45 @@ void main() {
       await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, -5000));
       await tester.pumpAndSettle();
       expect(activeCategory(tester), restaurantCategories.length - 1);
+    });
+
+    testWidgets('a second category tap while the list still scrolls wins: the list goes there, and nothing flickers', (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      await tester.tap(find.byKey(const ValueKey('cat-1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.tap(find.byKey(const ValueKey('cat-3')));
+      final seen = <int>[];
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add(activeCategory(tester));
+      }
+      expect(seen.toSet(), {3}, reason: 'the latest tap, every frame');
+      final title = tester.getRect(find.byKey(const ValueKey('section-3')));
+      final rowBottom = tester.getRect(find.byKey(const ValueKey('cat-3'))).bottom;
+      expect(title.top, greaterThanOrEqualTo(rowBottom - 1));
+      expect(title.top, lessThan(rowBottom + 40), reason: 'its section just under the category row');
+    });
+
+    testWidgets("a finger on the list stops a category tap's scroll where it is", (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      await tester.tap(find.byKey(const ValueKey('cat-3')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final list = tester.state<ScrollableState>(
+        find.descendant(of: find.byKey(const ValueKey('phone-menu-list')), matching: find.byType(Scrollable)).first,
+      );
+      final midway = list.position.pixels;
+      expect(midway, greaterThan(0), reason: 'the jump had started');
+      await tester.drag(find.byKey(const ValueKey('phone-menu-list')), const Offset(0, 200));
+      await tester.pumpAndSettle();
+      final stopped = list.position.pixels;
+      expect(stopped, lessThan(midway), reason: 'the finger, not the jump, moved the list');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(list.position.pixels, stopped, reason: 'and the jump does not carry on later');
+      expect(activeCategory(tester), lessThan(3), reason: 'the row follows the list again');
     });
 
     testWidgets('the header shrinks to a bar as the list scrolls', (tester) async {
@@ -605,6 +676,21 @@ void main() {
       expect(PhoneCafeMenu.listBuilds, lists);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('section-3')), findsOneWidget);
+    });
+
+    testWidgets('a second chip tap while the list still scrolls wins', (tester) async {
+      await phoneKiosk(tester, preset: Preset.cafe);
+      await tapKey(tester, 'type-dineIn');
+      await tester.tap(find.byKey(const ValueKey('cat-1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.tap(find.byKey(const ValueKey('cat-3')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final title = tester.getRect(find.byKey(const ValueKey('section-3')));
+      final rowBottom = tester.getRect(find.byKey(const ValueKey('cafe-chips'))).bottom;
+      expect(title.top, greaterThanOrEqualTo(rowBottom - 1));
+      expect(title.top, lessThan(rowBottom + 40));
     });
 
     testWidgets('the bar shows with drinks; the cart edits and closes', (tester) async {

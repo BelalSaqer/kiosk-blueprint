@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Lang, errorText } from '../state/lang';
 import { getPath, setPath } from '../core/catalog';
-import { KfMediaBook, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uniqueWords, uploadLimits } from '../core/media';
+import { KfMediaBook, IMAGE_ACCEPT, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uniqueWords, uploadLimits } from '../core/media';
 import { KfJson, KfObject, KfProperty } from '../core/models';
 import { localDigits, localNumber } from '../core/numbers';
 import { DesignStore } from '../state/store';
+import { KfEditorSession } from '../state/session';
 import { KF_DEMO } from '../state/demo';
 import { KfAssetsHandle } from './field-handle';
 import { KgLogoCardComponent } from './guided/kg-logo-card.component';
@@ -19,6 +20,7 @@ import { KgUploadBoxComponent } from './guided/kg-upload-box.component';
 @Component({
   selector: 'kf-assets',
   imports: [KgLogoCardComponent, KgUploadBoxComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (look === 'logo') {
     <div class="kg-logo-card" kgLogoCard [assets]="this"></div>
@@ -36,6 +38,16 @@ export class KfAssetsComponent implements KfAssetsHandle {
   private readonly store = inject(DesignStore);
   /** The demo's smaller upload limits; null in the normal build, where the catalog's apply. */
   private readonly demoLimits = inject(KF_DEMO)?.mediaLimitsMb ?? null;
+  /**
+   * The open design's session (none outside the editor). An upload can end after its step was left:
+   * nobody hears `changed` then, so the field tells the session itself, or the design would still
+   * say "Saved" and a save would skip the file.
+   */
+  private readonly session = inject(KfEditorSession, { optional: true });
+  private gone = false;
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.gone = true));
+  }
   @Input({ required: true }) prop!: KfProperty;
   @Input({ required: true }) model!: KfObject;
   @Input({ required: true }) media!: KfMediaBook;
@@ -77,15 +89,15 @@ export class KfAssetsComponent implements KfAssetsHandle {
   }
 
   accept() {
-    if (this.only === 'image') return 'image/png,image/jpeg,image/webp';
+    if (this.only === 'image') return IMAGE_ACCEPT;
     if (this.only === 'video') return VIDEO_ACCEPT;
     switch (this.prop.asset?.kind) {
       case 'video':
         return VIDEO_ACCEPT;
       case 'media':
-        return 'image/png,image/jpeg,image/webp,' + VIDEO_ACCEPT;
+        return IMAGE_ACCEPT + ',' + VIDEO_ACCEPT;
       default:
-        return 'image/png,image/jpeg,image/webp';
+        return IMAGE_ACCEPT;
     }
   }
 
@@ -141,7 +153,8 @@ export class KfAssetsComponent implements KfAssetsHandle {
   private write(ids: string[]) {
     const value: KfJson | undefined = this.list ? ids.map((mediaId) => ({ mediaId })) : ids[0] ? { mediaId: ids[0] } : undefined;
     setPath(this.model, this.prop.path, value);
-    this.changed.emit(this.prop.path);
+    if (this.gone) this.session?.changed();
+    else this.changed.emit(this.prop.path);
   }
 
   remove(i: number) {

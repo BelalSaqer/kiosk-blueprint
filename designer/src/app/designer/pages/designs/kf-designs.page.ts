@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Lang, errorText } from '../../state/lang';
@@ -25,6 +25,7 @@ type Dialog =
 @Component({
   selector: 'kf-designs',
   imports: [FormsModule, KfIconComponent, KfMenuDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kf-page-head">
       <h1>{{ s.t('التصاميم', 'Designs') }}</h1>
@@ -47,12 +48,19 @@ type Dialog =
     @if (done()) { <div class="kf-toast" role="status">✓ <span>{{ done() }}</span><button type="button" (click)="done.set('')" [attr.aria-label]="s.t('إغلاق', 'Close')">✕</button></div> }
 
     @if (loading()) { <div class="ui-empty">{{ s.t('جارٍ التحميل…', 'Loading…') }}</div> }
+    @else if (listFailed()) {
+      <!-- The list could not be read: that says nothing about whether there are designs. -->
+      <div class="ui-empty kd-list-failed">
+        <p>{{ s.t('تعذّرت قراءة قائمة التصاميم.', 'The designs could not be listed.') }}</p>
+        <button type="button" class="ui-btn" (click)="retry()">{{ s.t('حاول مرة أخرى', 'Try again') }}</button>
+      </div>
+    }
     @else if (!rows().length) {
       <!-- The first visit: no design yet. -->
       <section class="kd-first">
         <span class="kd-first-ic" aria-hidden="true"><kf-ic name="userScreens" /></span>
         <h2>{{ s.t('لا توجد تصاميم بعد', 'No designs yet') }}</h2>
-        <p>{{ s.t('ست خطوات: العلامة، الألوان، الترحيب، المنيو، الفاتورة، ثم النشر.', 'Six steps: brand, colours, welcome, menu, receipt, then publish.') }}</p>
+        <p>{{ s.t('سبع خطوات: العلامة، الألوان، الترحيب، المنيو، الدفع والفاتورة، جهاز الكشك، ثم النشر.', 'Seven steps: brand, colours, welcome, menu, payment and receipt, the kiosk device, then publish.') }}</p>
         <button type="button" class="ui-btn ui-btn-primary kd-first-go" (click)="openCreate()">+ {{ s.t('تصميم جديد', 'New design') }}</button>
       </section>
     } @else {
@@ -121,11 +129,15 @@ type Dialog =
 })
 export class KfDesignsPage implements OnInit {
   readonly s = inject(Lang);
+  /** What a failure without its own words says. */
+  private oops = () => this.s.t('حدث خطأ.', 'Something went wrong.');
   private readonly store = inject(DesignStore);
   private readonly router = inject(Router);
 
   readonly rows = signal<KfDesignRow[]>([]);
   readonly loading = signal(true);
+  /** The last reading of the list failed: neither the designs nor "No designs yet" can be shown. */
+  readonly listFailed = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
   readonly done = signal('');
@@ -187,10 +199,18 @@ export class KfDesignsPage implements OnInit {
     this.error.set('');
     try {
       this.rows.set(await this.store.rows());
+      this.listFailed.set(false);
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
+      this.listFailed.set(true);
     }
     this.loading.set(false);
+  }
+
+  /** Reads the list again after it failed. */
+  retry() {
+    this.loading.set(true);
+    return this.load();
   }
 
   /** A design opens as the routes say (DEFAULT_MODE). */
@@ -241,7 +261,7 @@ export class KfDesignsPage implements OnInit {
       this.dialog.set(null);
       await this.load();
     } catch (e) {
-      this.modalError.set(errorText(e));
+      this.modalError.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }
@@ -253,7 +273,7 @@ export class KfDesignsPage implements OnInit {
     try {
       await this.store.download(r.id);
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }
@@ -270,7 +290,7 @@ export class KfDesignsPage implements OnInit {
       const id = await this.store.open(file);
       this.router.navigate(['/designs', id]);
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }
@@ -284,7 +304,7 @@ export class KfDesignsPage implements OnInit {
       this.done.set(this.s.t('تم الحذف.', 'Deleted.'));
       this.load();
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }

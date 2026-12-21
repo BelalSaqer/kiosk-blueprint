@@ -1,6 +1,7 @@
 import { catalogSeconds, fontFamily, getPath, paletteOf, pickWords } from '../core/catalog';
 import { KfMediaBook, mediaIdOf } from '../core/media';
 import { KfCatalog, KfJson, KfObject, KfProperty } from '../core/models';
+import { arabicDigits } from '../core/numbers';
 import { DemoLayout, DemoState, cartCount, cartTotal, demoStart, demoStep, money } from './sim-demo';
 
 /** What the simulator pretends is happening. Never a hardware test. */
@@ -91,7 +92,7 @@ export class SimCtx {
   }
   /** A number as the customer reads it (Kx.number in the kiosk): Arabic-Indic digits in Arabic. */
   num(n: number): string {
-    return this.en ? String(n) : String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+    return this.en ? String(n) : arabicDigits(String(n));
   }
 
   /**
@@ -101,7 +102,7 @@ export class SimCtx {
    */
   price(halalas: number, prefix = ''): string {
     const s = prefix + money(halalas);
-    return this.en ? s : s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace('.', '٫');
+    return this.en ? s : arabicDigits(s).replace('.', '٫');
   }
 
   // ── The two-way key ──

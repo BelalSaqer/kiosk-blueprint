@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input } from '@angular/core';
-import { mediaIdOf, welcomePlays } from '../core/media';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SimCtx } from './sim-context';
 import { DEMO_DRINKS, DEMO_SUGAR, DemoLine, FIXED_CAFE_CART, cartCount, cartTotal, demoItem, demoMenu } from './sim-demo';
+import { previewCart, previewCategory, printKey, printStep, welcomeMediaKey, welcomeMediaNow, welcomeSlide } from './sim-screens';
 
 /** The fixed screens' drinks: the kiosk's first six. */
 const DRINKS = DEMO_DRINKS.slice(0, 6);
@@ -37,6 +37,7 @@ const SUGAR = [
 @Component({
   selector: 'kf-sim-cafe',
   imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @switch (c.screen) {
       @case ('welcome') { <ng-container [ngTemplateOutlet]="welcome" /> }
@@ -327,13 +328,13 @@ export class KfSimCafeComponent {
 
   // ── Play mode reads the demo; pick mode shows the fixed screens ──
   cat() {
-    return this.c.play ? this.c.demo.category : 0;
+    return previewCategory(this.c);
   }
   grid() {
     return this.c.play ? demoMenu('cafe', this.c.demo.category) : this.drinks;
   }
   cartLines(): DemoLine[] {
-    return this.c.play ? this.c.demo.cart : FIXED_CART;
+    return previewCart(this.c, FIXED_CART);
   }
   /** The drink on the sugar step. */
   sheetDrink() {
@@ -369,33 +370,23 @@ export class KfSimCafeComponent {
     return this.c.s('userScreens.welcome.mediaMode', 'none');
   }
   mediaKey() {
-    return ['images', 'video', 'mixed'].includes(this.mediaMode()) ? 'userScreens.welcome.media' : 'userScreens.welcome.mediaMode';
-  }
-  private mediaIds(): string[] {
-    const en = this.c.en ? this.c.v('userScreens.welcome.mediaEn') : null;
-    const v = Array.isArray(en) && en.length ? en : this.c.v('userScreens.welcome.media');
-    const ids = Array.isArray(v) ? v.map((x) => mediaIdOf(x)).filter((x): x is string => !!x) : [];
-    // Only what the kiosk itself would play in this mode.
-    return welcomePlays(this.mediaMode(), ids, (id) => this.c.media.kind(id));
+    return welcomeMediaKey(this.mediaMode());
   }
   slide() {
-    return Math.floor(this.c.tick / this.c.seconds('userScreens.welcome.slideSeconds', 6));
+    return welcomeSlide(this.c);
   }
   currentMedia(): string | null {
-    const ids = this.mediaIds();
-    return ids.length ? ids[this.slide() % ids.length] : null;
+    return welcomeMediaNow(this.c, this.mediaMode());
   }
   logo(): string | null {
     return this.c.logoUrl();
   }
 
-  printStep(): 'none' | 'ask' | 'failed' | 'printed' {
-    if (!this.c.b('hardware.printer.enabled')) return 'none';
-    if (this.c.state.paperOut || this.c.state.printerError) return 'failed';
-    if (this.c.s('hardware.printer.autoPrint', 'always') === 'onRequest') return 'ask';
-    return 'printed';
+  /** The receipt step as the confirmation shows it in the simulated state. */
+  printStep() {
+    return printStep(this.c);
   }
   printKey() {
-    return this.printStep() === 'ask' ? 'hardware.printer.autoPrint' : 'hardware.printer.enabled';
+    return printKey(this.c);
   }
 }

@@ -8,12 +8,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../../design/kiosk_design.dart';
 import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
+import '../status_facts.dart';
 import 'phone_parts.dart';
 
 enum _State { ok, warn, off }
@@ -28,29 +28,21 @@ class PhoneStatus extends StatelessWidget {
     final p = kx.p;
     final d = flow.design;
     const white = Color(0xFFFFFFFF);
-    String adapter(String path) {
-      final id = kx.s(path);
-      return kx.catalog.adapters[id]?.pick(kx.isEnglish) ?? id;
-    }
-
-    final origin = switch (d.origin) {
-      DesignOrigin.builtIn => kx.L('مدمج', 'built-in'),
-      DesignOrigin.server => kx.L('من الخادم', 'from the server'),
-      DesignOrigin.cache => kx.L('محفوظ على الجهاز', 'kept on this device'),
-    };
+    final facts = StatusFacts(flow, kx);
+    final origin = facts.origin;
     final ready = kx.L('جاهز', 'Ready'), off = kx.L('متوقف', 'Off');
     (String, String, String, String, _State) device(String art, String ar, String en, String key) {
-      final on = kx.b('hardware.$key.enabled');
+      final on = facts.on(key);
       return (
         art,
         kx.L(ar, en),
-        on ? adapter('hardware.$key.adapter') : kx.L('معطّل في التصميم', 'Off in the design'),
+        on ? facts.adapter('hardware.$key.adapter') : kx.L('معطّل في التصميم', 'Off in the design'),
         on ? ready : off,
         on ? _State.ok : _State.off,
       );
     }
 
-    final printerOn = kx.b('hardware.printer.enabled');
+    final printerOn = facts.on('printer');
     final rows = <String, (String, String, String, String, _State)>{
       'design': ('🎨', kx.L('التصميم', 'Design'), '${d.name} · $origin', kx.L('محمّل', 'Loaded'), _State.ok),
       'statusLight': device('💡', 'ضوء الحالة', 'Status light', 'statusLed'),
@@ -64,17 +56,23 @@ class PhoneStatus extends StatelessWidget {
       'presence': device('👋', 'حساس الحضور', 'Presence sensor', 'presenceSensor'),
       'scanner': device('🔎', 'الماسح', 'Scanner', 'scanner'),
       'camera': device('📷', 'الكاميرا', 'Camera', 'camera'),
-      'payment': (
-        '💳',
-        kx.L('جهاز الدفع', 'Card reader'),
-        !flow.cardEnabled
-            ? kx.L('الدفع عند الكاشير', 'Customers pay at the cashier')
-            : !flow.cardOn
-            ? kx.L('يعمل على أندرويد فقط · الدفع عند الكاشير', 'Android only · customers pay at the cashier')
-            : kx.L('دفع تجريبي', 'Demo payment'),
-        flow.cardOn ? ready : (flow.cardEnabled ? kx.L('افحص', 'Check') : off),
-        flow.cardOn ? _State.ok : (flow.cardEnabled ? _State.warn : _State.off),
-      ),
+      'payment': switch (facts.card) {
+        CardState.off => (
+          '💳',
+          kx.L('جهاز الدفع', 'Card reader'),
+          kx.L('الدفع عند الكاشير', 'Customers pay at the cashier'),
+          off,
+          _State.off,
+        ),
+        CardState.androidOnly => (
+          '💳',
+          kx.L('جهاز الدفع', 'Card reader'),
+          kx.L('يعمل على أندرويد فقط · الدفع عند الكاشير', 'Android only · customers pay at the cashier'),
+          kx.L('افحص', 'Check'),
+          _State.warn,
+        ),
+        CardState.demo => ('💳', kx.L('جهاز الدفع', 'Card reader'), kx.L('دفع تجريبي', 'Demo payment'), ready, _State.ok),
+      },
       'cardPayments': ('⏳', kx.L('دفعات بانتظار الموظف', 'Payments waiting for staff'), kx.L('لا شيء', 'None'), ready, _State.ok),
       'log': (
         '📋',
@@ -84,11 +82,7 @@ class PhoneStatus extends StatelessWidget {
         _State.off,
       ),
     };
-    final shown = [
-      'design',
-      for (final key in rows.keys.skip(1))
-        if (kx.b('supervisorScreens.sections.$key')) key,
-    ];
+    final shown = ['design', ...facts.shown];
 
     Widget row(String key) {
       final (art, name, detail, state, kind) = rows[key]!;

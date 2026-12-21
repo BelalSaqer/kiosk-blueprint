@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../design/kiosk_look.dart';
@@ -22,12 +24,35 @@ class _ChangePinState extends State<ChangePin> {
   String? _message;
   bool _bad = false;
   bool _done = false;
+  bool _saving = false;
+
+  /// Saves the PIN typed twice; "changed" only once it is saved.
+  Future<void> _save(String pin) async {
+    final kx = KxScope.of(context);
+    final saved = await widget.flow.changePin(pin);
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (saved) {
+        _message = kx.L('✓ تغيّر الرقم السري', '✓ The PIN is changed');
+        _bad = false;
+        _done = true;
+      } else {
+        _message = kx.L('تعذّر حفظ الرقم السري؛ الرقم القديم ما زال يعمل', 'The PIN could not be saved: the old PIN still works');
+        _bad = true;
+        _first = '';
+        _entry = '';
+        _repeat = false;
+      }
+    });
+  }
 
   void _key(String k) {
     final kx = KxScope.of(context);
+    String? toSave;
     setState(() {
       _message = null;
-      if (_done) return;
+      if (_done || _saving) return;
       if (k == '⌫') {
         if (_entry.isNotEmpty) _entry = _entry.substring(0, _entry.length - 1);
       } else if (k == '✓') {
@@ -45,15 +70,14 @@ class _ChangePinState extends State<ChangePin> {
           _entry = '';
           _repeat = false;
         } else {
-          widget.flow.changePin(_entry);
-          _message = kx.L('✓ تغيّر الرقم السري', '✓ The PIN is changed');
-          _bad = false;
-          _done = true;
+          toSave = _entry;
+          _saving = true;
         }
       } else if (_entry.length < 8) {
         _entry += k;
       }
     });
+    if (toSave case final pin?) unawaited(_save(pin));
   }
 
   @override

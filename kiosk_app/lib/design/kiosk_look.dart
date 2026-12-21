@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../widgets/kiosk_widgets.dart' show EmUnits;
 import 'catalog.dart';
 import 'digits.dart';
+import 'em_units.dart';
 import 'json_path.dart';
 import 'kiosk_design.dart';
 import 'kiosk_type.dart';
@@ -119,17 +119,6 @@ class Kx {
   String brandName() => t('branding.brandName');
   DesignMedia? get logo => design.mediaOf(v('branding.logo'));
   DesignMedia? get printLogo => design.mediaOf(v('branding.logoPrint')) ?? logo;
-
-  List<String> languages() {
-    final l = v('localization.languages');
-    final out = l is List
-        ? [
-            for (final x in l)
-              if (x == 'ar' || x == 'en') x as String,
-          ]
-        : <String>[];
-    return out.isEmpty ? const ['ar', 'en'] : out;
-  }
 
   // ── Fonts ──
   String get latinFace => fontFamily(v('branding.fonts.latin'), 'Rubik');

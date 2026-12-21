@@ -1,6 +1,6 @@
 import { getPath, mix, paletteOf, parseHex, setPath, shade } from './catalog';
 import { KfObject, KfWords } from './models';
-import { CONTRAST_PAIRS, contrastRatio } from './validator';
+import { CONTRAST_FAR, CONTRAST_HARD, CONTRAST_PAIRS, contrastRatio } from './validator';
 
 /** A ready colour set: the four colours that make a design's identity. */
 export interface KfPalette {
@@ -212,14 +212,14 @@ function nearestGround(text: string, ground: string, target: number): string | n
 /**
  * How to fix a text colour's contrast without touching anything yet: the text
  * colour alone when one exists; else its failing grounds, darkened as little
- * as possible. 4.5:1 reads well; 3:1 is the validator's error line.
+ * as possible: to the validator's warning line (CONTRAST_FAR) when it can, else its error line (CONTRAST_HARD).
  */
 export function planContrastFix(draft: KfObject, fg: string): KfContrastFix | null {
   const from = color(draft, fg);
   const pairs = pairsOf(draft, fg);
   if (!from || !pairs.length) return null;
   const lowest = Math.min(...pairs.map((p) => contrastRatio(from, p.ground)));
-  const targets = [4.5, 3].filter((t) => t > lowest);
+  const targets = [CONTRAST_FAR, CONTRAST_HARD].filter((t) => t > lowest);
   for (const target of targets) {
     const to = nearestText(
       from,

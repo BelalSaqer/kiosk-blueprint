@@ -1,9 +1,11 @@
-/* The Vitest specs and their config: checked by editors like the tests run them (node types, the same strict options). */
+/* The specs, their helpers and the Vitest config: checked by editors like the tests run them (node types, the same strict
+   options). The component specs (*.ui.spec.ts) are also built with this file by Angular's runner (angular.json, "test"). */
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
-    "types": ["node"]
+    "types": ["node"],
+    "resolveJsonModule": true
   },
-  "include": ["src/**/*.spec.ts", "vitest.config.ts", "vitest.setup.ts"]
+  "include": ["src/**/*.spec.ts", "src/testing/**/*.ts", "vitest.config.ts", "vitest.setup.ts"]
 }

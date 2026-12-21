@@ -1864,6 +1864,10 @@
     "ar": "اللغة عند كل زبون جديد",
     "en": "Language for each new customer"
    },
+   "help": {
+    "ar": "لغة الجهاز: العربية إذا كان الجهاز (أو المتصفح) بالعربية، وإلا فالإنجليزية.",
+    "en": "Device language: Arabic when the device (or the browser) is in Arabic, otherwise English."
+   },
    "options": [
     {
      "value": "ar",
@@ -1878,10 +1882,18 @@
       "ar": "الإنجليزية",
       "en": "English"
      }
+    },
+    {
+     "value": "device",
+     "label": {
+      "ar": "لغة الجهاز",
+      "en": "Device language"
+     }
     }
    ],
    "default": "ar",
-   "demo": "en"
+   "demo": "device",
+   "cafe": "device"
   },
   {
    "path": "supervisorScreens.staffButton",

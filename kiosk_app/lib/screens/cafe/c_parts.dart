@@ -5,6 +5,8 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../widgets/kiosk_widgets.dart';
 
+export '../common/cafe_brand.dart';
+
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
 
@@ -283,32 +285,5 @@ Widget cTagline(Kx kx, String text, {double size = .85 * kEm, bool lines = true}
       ),
       if (lines) ...[SizedBox(width: .6 * size), line],
     ],
-  );
-}
-
-/// The brand in the serif, in capitals, or its logo.
-Widget cBrand(Kx kx, {required double size, required double maxLogoHeight, required double maxLogoWidth}) {
-  final name = kx.brandName().toUpperCase();
-  final arabic = Kx.hasArabic(name);
-  final word = Text(
-    name,
-    textAlign: TextAlign.center,
-    maxLines: 2,
-    // Spaced capitals in Latin; Arabic is never spaced, and gets the Arabic line height.
-    style: kx.f(
-      size,
-      w: FontWeight.w500,
-      c: _white,
-      font: KFont.display,
-      spacing: .12 * size,
-      height: arabic ? null : KLine.none,
-      latinScript: !arabic,
-    ),
-  );
-  final logo = kx.logo;
-  if (logo == null) return word;
-  return ConstrainedBox(
-    constraints: BoxConstraints(maxHeight: maxLogoHeight, maxWidth: maxLogoWidth),
-    child: MediaImage(logo, fallback: word),
   );
 }

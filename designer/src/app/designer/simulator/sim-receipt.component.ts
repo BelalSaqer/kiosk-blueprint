@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SimCtx } from './sim-context';
 import { money, vatIncluded } from './sim-demo';
+import { printsTaxInvoice, wantsTaxInvoice } from '../core/receipt-kind';
 
 interface Line {
   ar: string;
@@ -35,12 +36,13 @@ const ITEMS: Item[] = [
 ];
 
 /**
- * The printed invoice, as docs/requirements/RECEIPT_FORMAT.md lays it out:
+ * The printed invoice, laid out as the kiosk's receipt (kiosk_app/lib/screens/common/receipt_preview.dart):
  * every line in Arabic with the same line in English under it, centred, in
  * both languages whatever the screen shows.
  */
 @Component({
   selector: 'kf-sim-receipt',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kx-paperbed">
       <div class="kx-paperbar">
@@ -179,11 +181,11 @@ export class KfSimReceiptComponent {
     return ar || en ? { ar, en } : null;
   }
   wantsTax() {
-    return this.c.s('receipts.documentType', 'simplified-tax-invoice') === 'simplified-tax-invoice';
+    return wantsTaxInvoice(this.c.draft);
   }
   /** "Simplified tax invoice" only with the seller's name, address and VAT number; else an order receipt. */
   taxInvoice() {
-    return this.wantsTax() && !!this.seller('name') && !!this.seller('address') && !!this.c.s('receipts.seller.vatNumber').trim();
+    return printsTaxInvoice(this.c.draft);
   }
   narrow() {
     return this.c.s('hardware.printer.headDots', 'auto') === '384';

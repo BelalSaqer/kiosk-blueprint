@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../state/lang';
 import { KF_DEMO } from '../state/demo';
 
@@ -24,6 +24,7 @@ import { KF_DEMO } from '../state/demo';
       </div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .kd-demo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 24px; background: #fff7e6;
       border-bottom: 1px solid #f3d9a4; color: #5c4210; font-size: var(--ui-fs-small); line-height: 1.5; }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { setPath } from '../../core/catalog';
 import { KfDevicePartId, devicePart, ledColor, partOn, receiptOut } from '../../core/device';
@@ -14,6 +14,7 @@ import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
 @Component({
   selector: 'aside[kgDevicePreview]',
   imports: [KfSimulatorComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kg-dev-stage">
       <!-- The prototype's drawing: a 300×560 kiosk, every part placed in percentages of it. -->

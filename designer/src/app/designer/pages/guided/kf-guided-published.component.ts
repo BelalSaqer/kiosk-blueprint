@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { publishedTexts } from '../../core/check';
 import { localNumber } from '../../core/numbers';
@@ -6,6 +6,7 @@ import { localNumber } from '../../core/numbers';
 /** After «احفظ وانشر»: the design is saved, and how staff put it on the kiosk. */
 @Component({
   selector: 'kf-guided-published',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="kg-published" role="status">
       <span class="kg-pub-mark" aria-hidden="true">✓</span>

@@ -1,4 +1,15 @@
-import { Component, ElementRef, HostListener, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Lang } from '../../state/lang';
 import { allPage, allPageOf, guidedTap, pageOfStep, tapMovedText } from '../../core/all-settings';
@@ -55,6 +66,7 @@ import { KfPhoneTab, phoneTabOnStep } from '../../core/phone-tab';
     KfIconComponent,
   ],
   providers: [KfEditorSession, KfTipsChoice, KfTapBar, KfDeviceView],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (session.loadError(); as e) {
       <div class="ui-alert ui-alert-error">{{ e }}</div>
@@ -311,7 +323,6 @@ export class KfGuidedPage {
   private keepOnce = false;
 
   constructor() {
-    this.session.enableLive();
     effect(() => {
       const id = this.id();
       if (id) untracked(() => this.session.load(id));

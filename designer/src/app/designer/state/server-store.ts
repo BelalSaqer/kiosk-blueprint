@@ -69,7 +69,7 @@ export class ServerDesignStore extends DesignStore {
     try {
       body = JSON.parse(await file.text());
     } catch {
-      throw new Error('This file is not a kiosk design.');
+      throw new Error(this.s.t('هذا الملف ليس تصميم كشك.', 'This file is not a kiosk design.'));
     }
     return (await this.call<{ id: string }>('POST', 'api/designs/file', body)).id;
   }
@@ -81,7 +81,7 @@ export class ServerDesignStore extends DesignStore {
     // AVI and MKV often come without a type, or with another spelling: the server takes the one their name gives.
     const type = mediaTypeOf(file.name, file.type || '');
     const kind = type.startsWith('video/') ? 'video' : type.startsWith('image/') ? 'image' : null;
-    if (!kind) throw new Error('Choose a picture or a video.');
+    if (!kind) throw new Error(this.s.t('اختر صورة أو فيديو.', 'Choose a picture or a video.'));
     const size = kind === 'image' ? await imageSize(file) : await videoSize(file);
     const form = new FormData();
     form.append('file', type === file.type ? file : new Blob([file], { type }), file.name);
@@ -120,13 +120,13 @@ export class ServerDesignStore extends DesignStore {
     return out;
   }
 
-  /** What each media file a configuration uses is (missing ones are left out). */
+  /** What each media file a configuration uses is: one the server does not have (404) is left out; any other failure throws. */
   async mediaInfo(config: unknown): Promise<Map<string, KfMediaInfo>> {
     const out = new Map<string, KfMediaInfo>();
     for (const id of mediaIdsOf(config)) {
-      const r = await fetch(`api/media/${encodeURIComponent(id)}`);
-      if (!r.ok) continue;
-      const m = (await r.json()) as {
+      // Only a 404 means the server has no such file (the check then says it is missing); any other
+      // failure is thrown, so a server that could not answer is not taken for a missing file.
+      let m: {
         fileName: string;
         contentType: string;
         size: number;
@@ -135,6 +135,12 @@ export class ServerDesignStore extends DesignStore {
         height: number | null;
         durationSeconds: number | null;
       };
+      try {
+        m = await this.call('GET', `api/media/${encodeURIComponent(id)}`);
+      } catch (e) {
+        if (e instanceof KfHttpError && e.status === 404) continue;
+        throw e;
+      }
       out.set(id, {
         id,
         fileName: m.fileName,

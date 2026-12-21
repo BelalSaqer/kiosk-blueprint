@@ -179,6 +179,23 @@ class DesignLibrary {
   final LocalStore store;
   final KioskSettings settings;
 
+  /// Where the library notes what went wrong: the kiosk's log (the flow sets it).
+  void Function(String what) note = _noNote;
+  static void _noNote(String _) {}
+
+  /// Makes the connection "Load a design" reaches the server with (tests give a pretend server).
+  http.Client Function() newClient = http.Client.new;
+
+  /// Saves the kiosk's settings. A failure is logged, not thrown: the design chosen still shows
+  /// now, and only after a restart may the kiosk show the earlier one.
+  Future<void> keepSettings() async {
+    try {
+      await settings.save();
+    } catch (e) {
+      note('Settings not saved ($e): the kiosk may start with the earlier design');
+    }
+  }
+
   /// The design chosen before; nothing chosen (or the cache gone): Restaurant.
   Future<KioskDesign> startup() async {
     final d = settings.design ?? '';
@@ -204,7 +221,7 @@ class DesignLibrary {
 
   Future<KioskDesign> useBuiltIn(String preset) async {
     settings.design = 'builtin:${Preset.of(preset)}';
-    await settings.save();
+    await keepSettings();
     return KioskDesign.builtIn(catalog, Preset.of(preset));
   }
 
@@ -218,7 +235,7 @@ class DesignLibrary {
     }
     settings.design = 'cache';
     settings.serverUrl = server.base;
-    await settings.save();
+    await keepSettings();
     return design;
   }
 }

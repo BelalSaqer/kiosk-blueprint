@@ -68,14 +68,14 @@ More in the [technical documentation](docs/TECHNICAL.md).
 
 | Part | Stack | Versions (from the project files) |
 | --- | --- | --- |
-| Designer | Angular (standalone components, signals), TypeScript, Vitest, ESLint, Prettier | Angular ^20.3, TypeScript ~5.9, Vitest ^3.2 |
+| Designer | Angular (standalone components, signals), TypeScript, Vitest, ESLint, Prettier | Angular ^22.3, TypeScript ~6.0, Vitest ^5.1 |
 | Server | ASP.NET Core minimal API, xUnit | .NET 10 (`net10.0`) |
-| Kiosk app | Flutter and Dart, flutter_test with golden images | Dart SDK ^3.13; built and tested with Flutter 3.50 |
+| Kiosk app | Flutter and Dart, flutter_test with golden images | Dart SDK ^3.13; built and tested with Flutter 3.50.3 |
 | CI and hosting | GitHub Actions; Firebase Hosting for both demos | |
 
 ## Run it locally
 
-You need the .NET 10 SDK, Node 20.19+, 22.12+ or 24 (Angular 20's range), and the Flutter SDK.
+You need the .NET 10 SDK, Node 22.22.3+ or 24.15+ (Angular 22's range), and the Flutter SDK.
 
 **1. Server** (port 5100). `server/wwwroot` already holds a built designer, so this alone is enough to use the designer at http://localhost:5100.
 
@@ -144,6 +144,7 @@ The kiosk app also runs in a browser, with no server. It starts on the built-in 
 - **Simulated.** The card payment, the printer (an on-screen receipt) and the sensors.
 - **Not on the web.** Loading a design from a server isn't offered, so its tile is hidden.
 - **Settings.** The design, the PIN and the order number are kept in the browser's localStorage.
+- **Language.** Both built-in designs start in the device's language: Arabic if the browser's first language is Arabic, otherwise English. `?lang=ar` or `?lang=en` in the address sets it for that visit. Each new customer starts in that language again.
 
 ```bash
 cd kiosk_app
@@ -157,13 +158,17 @@ The build registers no service worker (`web/flutter_bootstrap.js`), so a browser
 
 | Suite | Count | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 584 tests in 24 files | `cd designer && npm test` |
-| Designer layer check | 74 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
+| Designer logic (Vitest, Node) | 616 tests in 29 files | `cd designer && npm run test:node` |
+| Designer components (Angular, TestBed in jsdom) | 215 tests in 23 files | `npm run test:ui` (`npm test` runs both) |
+| Designer layer check | 78 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
 | Designer format, lint, types | Prettier, ESLint, `tsc` on the app and the specs | `npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 330 tests in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 378 tests in 25 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `flutter test --tags golden` (local only) |
 | Kiosk app format and analyzer | `dart format`, `flutter analyze`: no issues | |
-| Server (xUnit) | 68 tests in 3 files | `dotnet test server.Tests` (from the repository root) |
+| Server (xUnit) | 75 tests in 3 files | `dotnet test server.Tests` (from the repository root) |
+| **All parts** | **1,317 tests** (831 designer, 378 kiosk, 33 goldens, 75 server) | |
+
+Before a release, [docs/MANUAL-TESTS.md](docs/MANUAL-TESTS.md) is a check by hand of about 40 minutes: a real browser, window and touch, and the three parts together.
 
 **What the tests cover:**
 
@@ -189,6 +194,7 @@ designer/            Angular designer
     fields/          the editor for each kind of setting
     simulator/       the live kiosk preview and its test order
     shared/          sheets, menus, icons
+    styles/          the designer's style sheets
   scripts/           the layer check
 server/              ASP.NET Core server; wwwroot is the built designer
 server.Tests/        xUnit tests (in-memory server)
@@ -200,7 +206,9 @@ kiosk_app/           Flutter kiosk app
   lib/screens/       restaurant, café, phone and staff screens
   lib/platform/      device and web hosts
   lib/demo/          the demo menu
+  lib/widgets/       em units, the riyal sign, shapes, buttons
   test/              flow, responsive and golden tests
+test-fixtures/       test cases the designer and the kiosk both answer (palette, normalize, receipt kind, demo menus)
 docs/                technical documentation, images
 ```
 
@@ -242,7 +250,7 @@ This is my project from a one-month internship at a POS company. The company all
 - **Designer (Angular, TypeScript): most of my internship work.** I redesigned the whole UI: the seven guided steps, the live preview you can order on, All settings and the kiosk device step.
 - **Kiosk app (Flutter): extended.** The app already existed. During the internship I extended it, for example to apply the device step's settings and to add the demo menu. After the internship I added QR table ordering on phones, the landscape layouts and the Android build.
 - **Server (ASP.NET Core): not mine.** It is the company's existing backend, which the designer and the kiosk app talk to. I used its API and made fixes and small changes to it.
-- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 187 designer tests, 328 kiosk tests and all 68 server tests, plus the CI workflow.
+- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 434 designer tests, 376 kiosk tests (goldens included) and all 75 server tests: 885 of today's 1,317, plus the CI workflow.
 
 ---
 

@@ -11,7 +11,7 @@ import '../../design/kiosk_look.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
-import '../cafe/c_parts.dart' show cBrand;
+import '../common/cafe_brand.dart';
 import '../common/welcome_media.dart';
 import '../kiosk_layout.dart';
 import 'phone_art.dart';
@@ -105,7 +105,7 @@ class PhoneWelcome extends StatelessWidget {
       ),
     );
 
-    final langSwitch = kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage ? PhoneLangSwitch(flow: flow) : null;
+    final langSwitch = flow.showsLanguageSwitch ? PhoneLangSwitch(flow: flow) : null;
     final staff = kx.b('supervisorScreens.staffButton')
         ? PhoneLink(
             key: const ValueKey('staff-button'),

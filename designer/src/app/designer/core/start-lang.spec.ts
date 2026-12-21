@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KfLangSources, langFromSearch, startLang } from './start-lang';
+import { KfLangSources, deviceLang, langFromSearch, startLang } from './start-lang';
 
 /** A first visit in an English browser, with what a test changes. */
 const start = (from: Partial<KfLangSources> = {}) => startLang({ search: '', visit: null, saved: null, browser: ['en-US', 'en'], ...from });
@@ -42,6 +42,13 @@ describe('startLang', () => {
   it('ignores a value that is not one of the two languages', () => {
     expect(start({ search: '?lang=fr', saved: 'ar' })).toBe('ar');
     expect(start({ visit: 'x', saved: 'y', browser: ['ar'] })).toBe('ar');
+  });
+});
+
+describe('deviceLang', () => {
+  it('is Arabic for a first language of ar or ar-*, else English', () => {
+    expect([['ar'], ['ar-EG', 'en'], ['AR-sa']].map(deviceLang)).toEqual(['ar', 'ar', 'ar']);
+    expect([['en-GB', 'ar'], ['de'], ['arn'], []].map(deviceLang)).toEqual(['en', 'en', 'en', 'en']);
   });
 });
 

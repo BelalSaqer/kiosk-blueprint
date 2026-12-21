@@ -14,6 +14,7 @@ import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../kiosk_layout.dart';
+import 'list_jump.dart';
 import 'phone_icons.dart';
 import 'phone_parts.dart';
 
@@ -32,14 +33,16 @@ class PhoneMenu extends StatefulWidget {
   State<PhoneMenu> createState() => _PhoneMenuState();
 }
 
-class _PhoneMenuState extends State<PhoneMenu> {
+class _PhoneMenuState extends State<PhoneMenu> with SingleTickerProviderStateMixin {
   final _scroll = ScrollController();
+  late final _list = ListJump(this, _scroll);
 
   /// The category the list is at: only the category row listens to it.
   final _active = ValueNotifier<int>(0);
 
   /// A category tap is scrolling the list: the scroll-spy waits.
   bool _jumping = false;
+  int _jumpRun = 0;
 
   /// What stays on top while the list scrolls (the collapsed header and the
   /// category row), in design pixels; set by build.
@@ -54,6 +57,7 @@ class _PhoneMenuState extends State<PhoneMenu> {
 
   @override
   void dispose() {
+    _list.dispose();
     _scroll.dispose();
     _active.dispose();
     super.dispose();
@@ -85,11 +89,14 @@ class _PhoneMenuState extends State<PhoneMenu> {
     final pos = _scroll.position;
     // The first category is the top of the list (the header open again).
     final target = i == 0 ? 0.0 : (_starts[i] - _pinned).clamp(0.0, pos.maxScrollExtent);
+    // Only the latest jump ends the wait: one that another jump cut short must not wake the
+    // scroll-spy while the other still scrolls.
+    final run = ++_jumpRun;
     _jumping = true;
     try {
-      await _scroll.animateTo(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+      await _list.to(target);
     } finally {
-      _jumping = false;
+      if (run == _jumpRun) _jumping = false;
     }
   }
 
@@ -132,76 +139,83 @@ class _PhoneMenuState extends State<PhoneMenu> {
         children: [
           Expanded(
             child: LayoutBuilder(
-              builder: (context, box) => CustomScrollView(
-                key: const ValueKey('phone-menu-list'),
-                controller: _scroll,
-                slivers: [
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _HeaderDelegate(flow: flow, kx: kx, min: barH, max: headMax),
-                  ),
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _CatsDelegate(
-                      kx: kx,
-                      flow: flow,
-                      height: catsH,
-                      active: _active,
-                      onPick: _jump,
-                      tap: tap,
-                      landscape: landscape,
+              builder: (context, box) => NotificationListener<ScrollStartNotification>(
+                // A finger dragging the list ends a category tap's scroll where it is.
+                onNotification: (n) {
+                  if (n.dragDetails != null) _list.stop();
+                  return false;
+                },
+                child: CustomScrollView(
+                  key: const ValueKey('phone-menu-list'),
+                  controller: _scroll,
+                  slivers: [
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _HeaderDelegate(flow: flow, kx: kx, min: barH, max: headMax),
                     ),
-                  ),
-                  for (var c = 0; c < restaurantCategories.length; c++)
-                    SliverMainAxisGroup(
-                      slivers: [
-                        SliverPadding(
-                          padding: EdgeInsets.fromLTRB(.6.em, topPad(c), .6.em, gap),
-                          sliver: SliverToBoxAdapter(
-                            child: SizedBox(
-                              height: titleH,
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    restaurantCategories[c].name.pick(kx.isEnglish),
-                                    key: ValueKey('section-$c'),
-                                    maxLines: 1,
-                                    style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _CatsDelegate(
+                        kx: kx,
+                        flow: flow,
+                        height: catsH,
+                        active: _active,
+                        onPick: _jump,
+                        tap: tap,
+                        landscape: landscape,
+                      ),
+                    ),
+                    for (var c = 0; c < restaurantCategories.length; c++)
+                      SliverMainAxisGroup(
+                        slivers: [
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(.6.em, topPad(c), .6.em, gap),
+                            sliver: SliverToBoxAdapter(
+                              child: SizedBox(
+                                height: titleH,
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      restaurantCategories[c].name.pick(kx.isEnglish),
+                                      key: ValueKey('section-$c'),
+                                      maxLines: 1,
+                                      style: pf(kx, 1.15.em, w: FontWeight.w900, c: p.text, height: 1.2),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(horizontal: .6.em),
-                          sliver: SliverGrid(
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: cols,
-                              crossAxisSpacing: gap,
-                              mainAxisSpacing: gap,
-                              mainAxisExtent: cardH[c],
+                          SliverPadding(
+                            padding: EdgeInsets.symmetric(horizontal: .6.em),
+                            sliver: SliverGrid(
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: cols,
+                                crossAxisSpacing: gap,
+                                mainAxisSpacing: gap,
+                                mainAxisExtent: cardH[c],
+                              ),
+                              delegate: SliverChildListDelegate([
+                                for (final item in productsIn(c))
+                                  _Card(
+                                    key: ValueKey('tile-${item.id}'),
+                                    product: item,
+                                    count: flow.cart.qtyOf(item.id),
+                                    onAdd: () => flow.addProduct(item),
+                                    lines: lines[c],
+                                    artH: artH,
+                                  ),
+                              ]),
                             ),
-                            delegate: SliverChildListDelegate([
-                              for (final item in productsIn(c))
-                                _Card(
-                                  key: ValueKey('tile-${item.id}'),
-                                  product: item,
-                                  count: flow.cart.qtyOf(item.id),
-                                  onAdd: () => flow.addProduct(item),
-                                  lines: lines[c],
-                                  artH: artH,
-                                ),
-                            ]),
                           ),
-                        ),
-                      ],
-                    ),
-                  // The end of the list: room for the last section to come up under the category row.
-                  SliverToBoxAdapter(child: SizedBox(height: math.max(1.2.em, box.maxHeight - _pinned - lastExtent))),
-                ],
+                        ],
+                      ),
+                    // The end of the list: room for the last section to come up under the category row.
+                    SliverToBoxAdapter(child: SizedBox(height: math.max(1.2.em, box.maxHeight - _pinned - lastExtent))),
+                  ],
+                ),
               ),
             ),
           ),
@@ -348,7 +362,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                     child: FittedBox(fit: BoxFit.scaleDown, child: brand),
                   ),
                 ),
-                if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true, onDark: true), SizedBox(width: .3.em)],
+                if (flow.showsLanguageSwitch) ...[PhoneLangSwitch(flow: flow, short: true, onDark: true), SizedBox(width: .3.em)],
                 cancel,
               ],
             ),
@@ -527,7 +541,7 @@ class _CatsDelegate extends SliverPersistentHeaderDelegate {
           ),
         ],
         SizedBox(width: .4.em),
-        if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+        if (flow.showsLanguageSwitch) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
         PhoneHeaderPill(key: const ValueKey('cancel-order'), label: kx.L('إلغاء الطلب', 'Cancel order'), onTap: flow.askCancel),
       ],
     );

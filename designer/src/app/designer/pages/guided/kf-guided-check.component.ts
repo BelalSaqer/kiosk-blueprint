@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, inject, output, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { KfEditorSession } from '../../state/session';
 import { checkRows, checkSummary } from '../../core/check';
@@ -13,6 +13,7 @@ import { STEPS, inStepMain } from '../../core/steps';
 @Component({
   selector: 'kf-guided-check',
   host: { class: 'kg-checkwrap' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button class="ui-btn ui-btn-light kg-tall kg-check" type="button" aria-haspopup="true" [attr.aria-expanded]="open()" (click)="toggle()">
       {{ session.validating() ? s.t('جارٍ الفحص…', 'Checking…') : s.t('فحص', 'Check') }}

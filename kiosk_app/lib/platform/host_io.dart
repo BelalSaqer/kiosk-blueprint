@@ -26,6 +26,9 @@ class IoHost implements KioskHost {
   bool get serverDesigns => true;
 
   @override
+  String? get askedLanguage => null;
+
+  @override
   LocalStore createStore() => FileStore();
 
   /// Videos are played from files: each is written once to the temp folder.

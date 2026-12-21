@@ -61,4 +61,20 @@ void main() {
       expect((wantsTaxInvoice(c), receiptKind(c)), (wants, kind), reason: name);
     }
   });
+
+  test('the invoice number: the day and the order\'s sequence in four digits', () {
+    final at = DateTime(2026, 12, 21, 14, 5, 9);
+    expect(invoiceNumber('A-42', at), '202612210042');
+    expect(invoiceNumber('7', at), '202612210007');
+    expect(invoiceNumber('no digits', at), '202612210001');
+  });
+
+  test('when it was issued, to the second, with the time zone', () {
+    final at = DateTime(2026, 1, 2, 3, 4, 5);
+    final off = at.timeZoneOffset;
+    String two(int x) => x.toString().padLeft(2, '0');
+    final tz = '${off.isNegative ? '-' : '+'}${two(off.inHours.abs())}:${two(off.inMinutes.abs() % 60)}';
+    expect(issuedAt(at), '2026-01-02 03:04:05 $tz');
+    expect(issuedAt(DateTime.utc(2026, 1, 2, 3, 4, 5)), '2026-01-02 03:04:05 +00:00');
+  });
 }

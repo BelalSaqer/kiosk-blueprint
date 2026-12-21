@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SimCtx } from './sim-context';
 
 const SECTIONS: { key: string; ar: string; en: string }[] = [
@@ -18,6 +18,7 @@ const SECTIONS: { key: string; ar: string; en: string }[] = [
  */
 @Component({
   selector: 'kf-sim-staff',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @switch (c.screen) {
       @case ('diagnostics') {

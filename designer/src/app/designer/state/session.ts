@@ -1,9 +1,10 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
 import { Lang, errorText } from './lang';
-import { issueOwner } from '../core/catalog';
+import { getPath, issueOwner } from '../core/catalog';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfDesign, KfIssue, KfMediaInfo, KfObject, KfWords } from '../core/models';
+import { deviceLang } from '../core/start-lang';
 import { KfStepId, issuesByStep, parseVisited, stepStatuses } from '../core/steps';
 import { KfHttpError, mediaIdsOf } from '../core/design';
 import { DesignStore } from './store';
@@ -63,9 +64,15 @@ export function leavesAfter(choice: KfLeaveChoice, saved: boolean): boolean {
   return choice === 'discard' || (choice === 'save' && saved);
 }
 
-/** Whether a design opens in English. */
-export function startsInEnglish(draft: KfObject): boolean {
-  return draft['localization'] !== undefined && (draft['localization'] as KfObject)['defaultLanguage'] === 'en';
+/**
+ * Whether a design opens in English, as the kiosk decides it (KioskFlow.defaultEn): its only language,
+ * else its default, where "device" follows this browser's languages.
+ */
+export function startsInEnglish(draft: KfObject, browser: readonly string[]): boolean {
+  const langs = getPath(draft, 'localization.languages');
+  if (Array.isArray(langs) && langs.length === 1) return langs[0] === 'en';
+  const start = getPath(draft, 'localization.defaultLanguage');
+  return (start === 'device' ? deviceLang(browser) : start) === 'en';
 }
 
 /**
@@ -114,13 +121,11 @@ export class KfEditorSession {
 
   // Validation
   readonly issues = signal<KfIssue[] | null>(null);
-  readonly issuesStale = signal(false);
   private issueMap = new Map<string, KfIssue[]>();
   readonly errorCount = computed(() => (this.issues() ?? []).filter((i) => i.severity === 'error').length);
   readonly warningCount = computed(() => (this.issues() ?? []).length - this.errorCount());
 
-  // The live check (the guided editor turns it on)
-  private live = false;
+  // The live check: the design is checked by itself after each edit
   private liveTimer: ReturnType<typeof setTimeout> | undefined;
   private liveRun = 0;
   private liveMedia: Map<string, KfMediaInfo> | null = null;
@@ -160,7 +165,7 @@ export class KfEditorSession {
       this.catalog.set(c);
       await this.take(d);
       this.issues.set(null);
-      if (this.live) await this.checkLive();
+      await this.checkLive();
     } catch (e) {
       this.loadError.set(errorText(e, this.s.t('تعذّر تحميل التصميم.', 'The design could not be loaded.')));
     }
@@ -180,7 +185,7 @@ export class KfEditorSession {
       () => media.setInfo(new Map(), ids),
     );
     this.design.set(d);
-    this.en.set(startsInEnglish(this.draft));
+    this.en.set(startsInEnglish(this.draft, navigator.languages));
     this.tick.update((n) => n + 1);
   }
 
@@ -188,8 +193,7 @@ export class KfEditorSession {
   changed() {
     this.tick.update((n) => n + 1);
     this.info.set('');
-    if (this.live) this.scheduleLive();
-    else if (this.issues()) this.issuesStale.set(true);
+    this.scheduleLive();
   }
 
   async save(): Promise<boolean> {
@@ -205,14 +209,13 @@ export class KfEditorSession {
       this.saved.set(snapshot);
       this.failedDraft.set(null);
       this.design.update((d) => (d ? { ...d, updatedAtUtc: new Date().toISOString() } : d));
-      if (this.issues() && !this.live) this.issuesStale.set(true);
       this.info.set(this.s.t('تم الحفظ.', 'Saved.'));
       return true;
     } catch (e) {
       if (e instanceof KfHttpError) {
         this.error.set(saveErrorText(e.status, e.serverMessage, this.s.arabic()));
         this.errorCode.set(e.status);
-      } else this.error.set(errorText(e));
+      } else this.error.set(errorText(e, this.s.t('حدث خطأ.', 'Something went wrong.')));
       this.failedDraft.set(JSON.stringify(this.draft));
       return false;
     } finally {
@@ -228,18 +231,13 @@ export class KfEditorSession {
     try {
       this.setIssues(validateDesign(c, this.draft, await this.store.mediaInfo(this.draft)));
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.s.t('حدث خطأ.', 'Something went wrong.')));
     } finally {
       this.validating.set(false);
     }
   }
 
   // ── The live check ──
-
-  /** Checks the design by itself after each edit, instead of on demand. */
-  enableLive() {
-    this.live = true;
-  }
 
   private scheduleLive() {
     clearTimeout(this.liveTimer);
@@ -261,18 +259,17 @@ export class KfEditorSession {
       }
       this.setIssues(validateDesign(c, this.draft, this.liveMedia));
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.s.t('حدث خطأ.', 'Something went wrong.')));
     }
   }
 
   private setIssues(list: KfIssue[]) {
     this.issueMap = issueIndex(this.catalog(), list);
     this.issues.set(list);
-    this.issuesStale.set(false);
   }
 
   issuesFor(path: string): KfIssue[] {
-    return this.issuesStale() ? NO_ISSUES : (this.issueMap.get(path) ?? NO_ISSUES);
+    return this.issueMap.get(path) ?? NO_ISSUES;
   }
 
   // ── The steps opened ──

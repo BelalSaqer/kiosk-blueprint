@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { getPath, setPath } from '../../core/catalog';
 import { DEVICE_PARTS, KfDevicePart, KfDevicePartId, LED_CHIPS, PAYMENT_PROVIDER, PRINT_WHEN, partOn, partStatus } from '../../core/device';
@@ -17,6 +17,7 @@ import { KfIconComponent } from '../../shared/kf-icon.component';
 @Component({
   selector: 'kf-guided-device',
   imports: [KfIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @for (t of tips(); track t.at) { <p class="kg-tipb" role="note"><i>{{ number(t.n) }}</i>{{ s.t(t.words.ar, t.words.en) }}</p> }
     <div class="kg-dev-list">

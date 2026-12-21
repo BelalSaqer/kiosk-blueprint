@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Lang } from '../../state/lang';
 import { ALL_PAGES, KfAllPageId, allPage, allPageOf, pageSections } from '../../core/all-settings';
@@ -37,6 +37,7 @@ const GROUPS = [
     KgKeyboardSafeDirective,
   ],
   host: { class: 'kg-allview' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <!-- Phone: the mode switch, then the open page as a button that lists the others in a sheet. -->
     <div class="kg-allbar">

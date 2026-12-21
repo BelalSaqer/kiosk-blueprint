@@ -11,6 +11,7 @@ import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../order/cart.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import 'r_parts.dart';
 
@@ -147,7 +148,7 @@ Widget _receiptCard(Kx kx, KioskFlow flow) {
                 children: [
                   Text(kx.L('طلبك', 'Your order'), style: kx.f(KType.bodyLarge.em, w: FontWeight.w800)),
                   Text(
-                    '${kx.number(cart.count)} ${kx.L('أصناف · شامل الضريبة', 'items · VAT included')}',
+                    '${itemsText(kx, cart.count)} · ${kx.L('شامل الضريبة', 'VAT included')}',
                     style: kx.f(KType.caption.em, c: p.textMuted),
                   ),
                 ],

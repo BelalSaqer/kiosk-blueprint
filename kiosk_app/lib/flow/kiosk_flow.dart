@@ -6,6 +6,7 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 
 import '../demo/menu_data.dart';
 import '../design/catalog.dart';
@@ -14,9 +15,11 @@ import '../design/json_path.dart';
 import '../design/kiosk_design.dart';
 import '../order/cart.dart';
 import '../payment/payment_device.dart';
+import '../platform/host.dart';
 import 'customise_flow.dart';
 import 'idle_timers.dart';
 import 'payment_flow.dart';
+import 'start_language.dart';
 
 export 'customise_flow.dart' show CustomiseState;
 export 'payment_flow.dart' show OrderType, PaidOrder, PayStage;
@@ -51,6 +54,7 @@ const staffScreens = {KScreen.staffPin, KScreen.staffMenu, KScreen.status, KScre
 class KioskFlow extends ChangeNotifier {
   KioskFlow({required this._design, required this.catalog, required this.settings, required this.library}) {
     _payment = PaymentFlow(_setting);
+    library.note = _note;
     _isEnglish = defaultEn;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
@@ -75,7 +79,7 @@ class KioskFlow extends ChangeNotifier {
   KScreen _screen = KScreen.welcome;
 
   /// The guest orders from their own phone at the table (the phone layout; the
-  /// shell sets it from the frame). Then nothing runs out on its own: no "Still
+  /// shell sets it from the window's size, before it draws). Then nothing runs out on its own: no "Still
   /// there?", no language reset, no return from the confirmation, and the
   /// receipt opens only when asked. The staff screens' timeout stays.
   bool tableOrdering = false;
@@ -144,7 +148,6 @@ class KioskFlow extends ChangeNotifier {
   bool _receiptOpen = false;
   int get confirmLeft => _confirmLeft;
   int _confirmLeft = 0;
-  int get confirmAge => _confirmAge;
   int _confirmAge = 0;
 
   // Staff
@@ -185,13 +188,20 @@ class KioskFlow extends ChangeNotifier {
     return out.isEmpty ? const ['ar', 'en'] : out;
   }
 
-  bool get defaultEn {
-    final langs = languages;
-    if (langs.length == 1) return langs.first == 'en';
-    return _setting('localization.defaultLanguage') == 'en';
-  }
+  /// Whether a new customer starts in English (see [startsInEnglish]). Read each time: the
+  /// device's language may change while the kiosk runs.
+  bool get defaultEn => startsInEnglish(
+    languages: languages,
+    asked: host.askedLanguage,
+    setting: _setting('localization.defaultLanguage'),
+    device: WidgetsBinding.instance.platformDispatcher.locale,
+  );
 
   bool get canSwitchLanguage => languages.length > 1;
+
+  /// Whether a screen shows the language switch: the design shows one and there are two languages.
+  /// Every screen with a switch asks this (the welcome screens, the café's menu, the phone's menus).
+  bool get showsLanguageSwitch => canSwitchLanguage && _isOn('userScreens.welcome.showLanguageSwitch');
   bool get isCafe => _design.isCafe;
   int get idleSeconds => _seconds('kioskBehavior.idleSeconds');
   int get idleWarningSeconds => _seconds('kioskBehavior.idleWarningSeconds');
@@ -291,7 +301,12 @@ class KioskFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _toWelcome() {
+  /// Back to the welcome screen for a new customer, in the starting language. A phone at the
+  /// table keeps the guest's ([tableOrdering]), and so does the guest's own "Start over" or
+  /// "Cancel order" ([keepLanguage]): the same guest is still there. Left alone, the welcome
+  /// screen returns to the starting language after `languageResetSeconds`.
+  void _toWelcome({bool keepLanguage = false}) {
+    if (!tableOrdering && !keepLanguage) _isEnglish = defaultEn;
     cart.clear();
     _addOnsOpen = false;
     _addOnsPicked.clear();
@@ -322,8 +337,9 @@ class KioskFlow extends ChangeNotifier {
     _go(KScreen.menu);
   }
 
+  /// The guest's "Start over": the order goes, their language stays.
   void startOver() {
-    _toWelcome();
+    _toWelcome(keepLanguage: true);
     notifyListeners();
   }
 
@@ -345,7 +361,7 @@ class KioskFlow extends ChangeNotifier {
   /// The order is cancelled: the cart is emptied and the welcome screen shows.
   void cancelOrder() {
     _note('Order cancelled by the guest');
-    _toWelcome();
+    _toWelcome(keepLanguage: true);
     notifyListeners();
   }
 
@@ -674,10 +690,20 @@ class KioskFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> changePin(String pin) async {
+  /// Keeps a new staff PIN: true once it is saved. When the settings file cannot be written, the
+  /// old PIN stays (in use now and after a restart alike), and the log says so.
+  Future<bool> changePin(String pin) async {
+    final old = settings.pin;
     settings.pin = pin;
-    await settings.save();
+    try {
+      await settings.save();
+    } catch (e) {
+      settings.pin = old;
+      _note('Staff PIN not changed: the settings could not be saved ($e)');
+      return false;
+    }
     _note('Staff PIN changed');
+    return true;
   }
 
   /// Shows another design: back to the welcome screen in its default language. On a phone
@@ -686,7 +712,7 @@ class KioskFlow extends ChangeNotifier {
     _design = d;
     _note('Design "${d.name}" shown (${d.origin.name})');
     _toWelcome();
-    if (!tableOrdering || !canSwitchLanguage) _isEnglish = defaultEn;
+    if (!canSwitchLanguage) _isEnglish = defaultEn;
     notifyListeners();
   }
 

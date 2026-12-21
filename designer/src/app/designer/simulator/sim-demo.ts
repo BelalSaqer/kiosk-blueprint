@@ -37,7 +37,7 @@ export const DEMO_PRODUCTS: DemoItem[] = [
 ];
 
 /** The add-ons the pop-up suggests after a meal is added. */
-const DEMO_ADDONS = ['fries', 'drink', 'sundae'];
+export const DEMO_ADDONS = ['fries', 'drink', 'sundae'];
 
 /** The café kiosk's drinks, in its order (the simulator's fixed screens use the first six). */
 export const DEMO_DRINKS: DemoItem[] = [

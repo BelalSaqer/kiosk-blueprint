@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { guidedField } from '../../core/fields';
 import { Lang } from '../../state/lang';
@@ -9,6 +9,7 @@ import { KfFieldHandle } from '../field-handle';
 @Component({
   selector: 'label[kgSwitchRow]',
   imports: [FormsModule, KfIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let f = field();
     <input type="checkbox" [disabled]="f.disabled" [ngModel]="f.bool()" (ngModelChange)="f.set($event)" />

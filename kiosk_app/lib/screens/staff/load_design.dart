@@ -44,11 +44,11 @@ class _LoadDesignState extends State<LoadDesign> {
       _rows = null;
     });
     _server?.close();
-    final server = _server = DesignServer(_url.text);
+    final server = _server = DesignServer(_url.text, client: widget.flow.library.newClient());
     try {
       final rows = await server.list();
       widget.flow.settings.serverUrl = server.base;
-      await widget.flow.settings.save();
+      await widget.flow.library.keepSettings();
       if (!mounted) return;
       setState(() {
         _rows = rows;
