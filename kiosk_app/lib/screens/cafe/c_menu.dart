@@ -38,20 +38,7 @@ class CMenu extends StatelessWidget {
     final medium = f.layout == KLayout.medium;
     final stageW = medium ? f.canvas.width - 5.25.em : 21.75.em;
     final tileW = (stageW - 2 * 1.05.em - (medium ? 1 : 2) * .6.em) / (medium ? 2 : 3);
-    final rail = Column(
-      children: [
-        for (var i = 0; i < cafeCategories.length; i++) ...[
-          _Cat(
-            key: ValueKey('cat-$i'),
-            label: cafeCategories[i].name.pick(kx.isEnglish),
-            on: i == flow.category,
-            onTap: () => flow.pickCategory(i),
-          ),
-          SizedBox(height: .3.em),
-        ],
-        if (kx.b('hardware.scanner.enabled')) _Cat(label: '▦ ${kx.L('امسح', 'Scan')}', on: false, onTap: null),
-      ],
-    );
+    final rail = _cafeRail(kx, flow);
     return Stack(
       children: [
         const Positioned.fill(child: CField(frame: false)),
@@ -87,24 +74,7 @@ class CMenu extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(cat.name.pick(kx.isEnglish), style: kx.f(KType.title.em, w: FontWeight.w800, height: 1.1)),
-                          Text(cat.name.pick(!kx.isEnglish), style: kx.f(KType.body.em, c: p.textMuted, other: true)),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 1.4 * .4.em),
-                      child: CChip('${kx.number(drinks.length)} ${kx.L('مشروبات', 'drinks')}'),
-                    ),
-                  ],
-                ),
+                _stageHeading(kx, cat, drinks.length),
                 SizedBox(height: .6.em),
                 Expanded(
                   child: GridView.builder(
@@ -116,12 +86,7 @@ class CMenu extends StatelessWidget {
                       childAspectRatio: tileW / 9.2.em,
                     ),
                     itemCount: drinks.length,
-                    itemBuilder: (context, i) => _Tile(
-                      key: ValueKey('tile-${drinks[i].id}'),
-                      drink: drinks[i],
-                      count: flow.cart.lines.where((l) => l.cafe?.drinkId == drinks[i].id).fold(0, (n, l) => n + l.qty),
-                      onTap: () => flow.openDrink(drinks[i]),
-                    ),
+                    itemBuilder: (context, i) => _tile(flow, drinks[i]),
                   ),
                 ),
               ],
@@ -139,6 +104,31 @@ class CMenu extends StatelessWidget {
     );
   }
 }
+
+/// The category rail: a button for each category, then the scanner's when
+/// the scanner is on.
+Widget _cafeRail(Kx kx, KioskFlow flow) => Column(
+  children: [
+    for (var i = 0; i < cafeCategories.length; i++) ...[
+      _Cat(
+        key: ValueKey('cat-$i'),
+        label: cafeCategories[i].name.pick(kx.isEnglish),
+        on: i == flow.category,
+        onTap: () => flow.pickCategory(i),
+      ),
+      SizedBox(height: .3.em),
+    ],
+    if (kx.b('hardware.scanner.enabled')) _Cat(label: '▦ ${kx.L('امسح', 'Scan')}', on: false, onTap: null),
+  ],
+);
+
+/// One cup of the grid, with how many of it the cart holds; a tap opens it.
+Widget _tile(KioskFlow flow, Drink drink) => _Tile(
+  key: ValueKey('tile-${drink.id}'),
+  drink: drink,
+  count: flow.cart.lines.where((l) => l.cafe?.drinkId == drink.id).fold(0, (n, l) => n + l.qty),
+  onTap: () => flow.openDrink(drink),
+);
 
 /// The café stage's heading: the category in both languages and how many drinks it has.
 Widget _stageHeading(Kx kx, MenuCategory cat, int count) => Row(
@@ -180,12 +170,7 @@ Widget _cupGrid(
         childAspectRatio: tileW / tileH,
       ),
       itemCount: drinks.length,
-      itemBuilder: (context, i) => _Tile(
-        key: ValueKey('tile-${drinks[i].id}'),
-        drink: drinks[i],
-        count: flow.cart.lines.where((l) => l.cafe?.drinkId == drinks[i].id).fold(0, (n, l) => n + l.qty),
-        onTap: () => flow.openDrink(drinks[i]),
-      ),
+      itemBuilder: (context, i) => _tile(flow, drinks[i]),
     );
   },
 );
@@ -231,20 +216,7 @@ class _CMenuWide extends StatelessWidget {
                 width: kWideRail.em,
                 child: SingleChildScrollView(
                   padding: EdgeInsetsDirectional.fromSTEB(.25.em, .1.em, .2.em, .6.em),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < cafeCategories.length; i++) ...[
-                        _Cat(
-                          key: ValueKey('cat-$i'),
-                          label: cafeCategories[i].name.pick(kx.isEnglish),
-                          on: i == flow.category,
-                          onTap: () => flow.pickCategory(i),
-                        ),
-                        SizedBox(height: .3.em),
-                      ],
-                      if (kx.b('hardware.scanner.enabled')) _Cat(label: '▦ ${kx.L('امسح', 'Scan')}', on: false, onTap: null),
-                    ],
-                  ),
+                  child: _cafeRail(kx, flow),
                 ),
               ),
               Expanded(

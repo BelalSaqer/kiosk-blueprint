@@ -43,21 +43,7 @@ class RWelcome extends StatelessWidget {
           PositionedDirectional(
             top: 1.4 * .8.em,
             start: 1.4 * .8.em,
-            child: Tap(
-              key: const ValueKey('staff-button'),
-              onTap: flow.openStaffPin,
-              child: Container(
-                width: 1.95 * .8.em,
-                height: 1.95 * .8.em,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0x29FFFFFF),
-                  border: Border.all(width: 1.2, color: const Color(0x47FFFFFF)),
-                ),
-                child: Text(backward(kx), style: kx.f(KType.bodyLarge.em, c: const Color(0xBFFFFFFF), height: 1)),
-              ),
-            ),
+            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: _staffCircle(kx)),
           ),
         // The order-type sheet on its curve.
         Positioned(
@@ -77,26 +63,14 @@ class RWelcome extends StatelessWidget {
                 Flexible(
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 1.4.em),
-                    child: Text(
-                      kx.t('userScreens.welcome.title'),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: kx.f(KType.title.em, w: FontWeight.w800, c: p.secondary, height: 1.2),
-                    ),
+                    child: _title(kx),
                   ),
                 ),
                 if (subtitle.isNotEmpty)
                   Flexible(
                     child: Padding(
                       padding: EdgeInsets.only(top: .525 * .45.em),
-                      child: Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: kx.f(KType.small.em, c: p.textMuted),
-                      ),
+                      child: _subtitle(kx, subtitle),
                     ),
                   ),
                 SizedBox(height: .65.em),
@@ -105,21 +79,9 @@ class RWelcome extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _TypeCard(
-                        key: const ValueKey('type-dineIn'),
-                        art: '🍽',
-                        title: kx.L('تناول هنا', 'Dine in'),
-                        line: kx.t('userScreens.welcome.dineInLine'),
-                        onTap: () => flow.start(OrderType.dineIn),
-                      ),
+                      _typeCard(kx, flow, OrderType.dineIn),
                       SizedBox(width: .7.em),
-                      _TypeCard(
-                        key: const ValueKey('type-takeAway'),
-                        art: '🛍',
-                        title: kx.L('سفري', 'Take away'),
-                        line: kx.t('userScreens.welcome.pickUpLine'),
-                        onTap: () => flow.start(OrderType.takeAway),
-                      ),
+                      _typeCard(kx, flow, OrderType.takeAway),
                     ],
                   ),
                 ),
@@ -132,29 +94,7 @@ class RWelcome extends StatelessWidget {
           top: (29.4 - 1.9).em,
           left: 0,
           right: 0,
-          child: Center(
-            child: GestureDetector(
-              key: const ValueKey('logo'),
-              onLongPress: kx.b('supervisorScreens.diagnosticsGesture') ? flow.openStatusByGesture : null,
-              child: SizedBox(
-                width: 3.75.em,
-                height: 3.75.em,
-                child: MediaImage(
-                  kx.logo,
-                  fallback: Container(
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.all(.55 * .6.em),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: p.background,
-                      boxShadow: [drop(.2 * .55.em, .6 * .55.em, cmix(p.shadow, .2))],
-                    ),
-                    child: brandWord(kx, .55.em),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          child: Center(child: _logo(kx, flow)),
         ),
         // The tools bar: the language switch, accessibility, the sensors.
         Positioned(
@@ -222,24 +162,7 @@ class _RWelcomeFlex extends StatelessWidget {
         ? PositionedDirectional(
             top: .6.em,
             start: .6.em,
-            child: Tap(
-              key: const ValueKey('staff-button'),
-              onTap: flow.openStaffPin,
-              child: tapBox(
-                tap,
-                Container(
-                  width: 1.95 * .8.em,
-                  height: 1.95 * .8.em,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0x29FFFFFF),
-                    border: Border.all(width: 1.2, color: const Color(0x47FFFFFF)),
-                  ),
-                  child: Text(backward(kx), style: kx.f(KType.bodyLarge.em, c: const Color(0xBFFFFFFF), height: 1)),
-                ),
-              ),
-            ),
+            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: tapBox(tap, _staffCircle(kx))),
           )
         : null;
     final promo = Stack(
@@ -249,64 +172,16 @@ class _RWelcomeFlex extends StatelessWidget {
         ?staffButton,
       ],
     );
-    final logo = GestureDetector(
-      key: const ValueKey('logo'),
-      onLongPress: kx.b('supervisorScreens.diagnosticsGesture') ? flow.openStatusByGesture : null,
-      child: SizedBox(
-        width: 3.75.em,
-        height: 3.75.em,
-        child: MediaImage(
-          kx.logo,
-          fallback: Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.all(.55 * .6.em),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: p.background,
-              boxShadow: [drop(.2 * .55.em, .6 * .55.em, cmix(p.shadow, .2))],
-            ),
-            child: brandWord(kx, .55.em),
-          ),
-        ),
-      ),
-    );
+    final logo = _logo(kx, flow);
     final question = [
-      Text(
-        kx.t('userScreens.welcome.title'),
-        textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: kx.f(KType.title.em, w: FontWeight.w800, c: p.secondary, height: 1.2),
-      ),
+      _title(kx),
       if (subtitle.isNotEmpty)
         Padding(
           padding: EdgeInsets.only(top: .525 * .45.em),
-          child: Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: kx.f(KType.small.em, c: p.textMuted),
-          ),
+          child: _subtitle(kx, subtitle),
         ),
     ];
-    _TypeCard card(OrderType type) => type == OrderType.dineIn
-        ? _TypeCard(
-            key: const ValueKey('type-dineIn'),
-            art: '🍽',
-            title: kx.L('تناول هنا', 'Dine in'),
-            line: kx.t('userScreens.welcome.dineInLine'),
-            onTap: () => flow.start(OrderType.dineIn),
-            fluid: true,
-          )
-        : _TypeCard(
-            key: const ValueKey('type-takeAway'),
-            art: '🛍',
-            title: kx.L('سفري', 'Take away'),
-            line: kx.t('userScreens.welcome.pickUpLine'),
-            onTap: () => flow.start(OrderType.takeAway),
-            fluid: true,
-          );
+    _TypeCard card(OrderType type) => _typeCard(kx, flow, type, fluid: true);
     // The pair the same height, whichever needs a second line.
     final Widget cards = IntrinsicHeight(
       child: Row(
@@ -643,3 +518,86 @@ class _Dots extends StatelessWidget {
     ],
   );
 }
+
+/// The staff button's circle, on the campaign.
+Widget _staffCircle(Kx kx) => Container(
+  width: 1.95 * .8.em,
+  height: 1.95 * .8.em,
+  alignment: Alignment.center,
+  decoration: BoxDecoration(
+    shape: BoxShape.circle,
+    color: const Color(0x29FFFFFF),
+    border: Border.all(width: 1.2, color: const Color(0x47FFFFFF)),
+  ),
+  child: Text(backward(kx), style: kx.f(KType.bodyLarge.em, c: const Color(0xBFFFFFFF), height: 1)),
+);
+
+/// The logo (the brand word when there is none); a long press opens the
+/// kiosk status when the diagnostics gesture is on.
+Widget _logo(Kx kx, KioskFlow flow) {
+  final p = kx.p;
+  return GestureDetector(
+    key: const ValueKey('logo'),
+    onLongPress: kx.b('supervisorScreens.diagnosticsGesture') ? flow.openStatusByGesture : null,
+    child: SizedBox(
+      width: 3.75.em,
+      height: 3.75.em,
+      child: MediaImage(
+        kx.logo,
+        fallback: Container(
+          alignment: Alignment.center,
+          padding: EdgeInsets.all(.55 * .6.em),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: p.background,
+            boxShadow: [drop(.2 * .55.em, .6 * .55.em, cmix(p.shadow, .2))],
+          ),
+          child: brandWord(kx, .55.em),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The welcome's question.
+Widget _title(Kx kx) {
+  final p = kx.p;
+  return Text(
+    kx.t('userScreens.welcome.title'),
+    textAlign: TextAlign.center,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: kx.f(KType.title.em, w: FontWeight.w800, c: p.secondary, height: 1.2),
+  );
+}
+
+/// The line under the question.
+Widget _subtitle(Kx kx, String subtitle) {
+  final p = kx.p;
+  return Text(
+    subtitle,
+    textAlign: TextAlign.center,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: kx.f(KType.small.em, c: p.textMuted),
+  );
+}
+
+/// The card for one order type.
+_TypeCard _typeCard(Kx kx, KioskFlow flow, OrderType type, {bool fluid = false}) => type == OrderType.dineIn
+    ? _TypeCard(
+        key: const ValueKey('type-dineIn'),
+        art: '🍽',
+        title: kx.L('تناول هنا', 'Dine in'),
+        line: kx.t('userScreens.welcome.dineInLine'),
+        onTap: () => flow.start(OrderType.dineIn),
+        fluid: fluid,
+      )
+    : _TypeCard(
+        key: const ValueKey('type-takeAway'),
+        art: '🛍',
+        title: kx.L('سفري', 'Take away'),
+        line: kx.t('userScreens.welcome.pickUpLine'),
+        onTap: () => flow.start(OrderType.takeAway),
+        fluid: fluid,
+      );

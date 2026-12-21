@@ -51,51 +51,17 @@ class RMenu extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: 5.75.em),
                         child: Padding(
                           padding: EdgeInsets.only(top: 2.6.em),
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < restaurantCategories.length; i++) ...[
-                                _Category(
-                                  key: ValueKey('cat-$i'),
-                                  art: restaurantCategories[i].art,
-                                  label: restaurantCategories[i].name.pick(kx.isEnglish),
-                                  on: i == flow.category,
-                                  onTap: () => flow.pickCategory(i),
-                                ),
-                                SizedBox(height: .55.em),
-                              ],
-                              if (kx.b('hardware.scanner.enabled'))
-                                _Category(art: '▦', label: kx.L('امسح', 'Scan'), on: false, scan: true, onTap: null),
-                            ],
-                          ),
+                          child: _categoryRail(kx, flow, .55.em),
                         ),
                       )
                     : Padding(
                         padding: EdgeInsets.only(top: 2.6.em),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < restaurantCategories.length; i++) ...[
-                              _Category(
-                                key: ValueKey('cat-$i'),
-                                art: restaurantCategories[i].art,
-                                label: restaurantCategories[i].name.pick(kx.isEnglish),
-                                on: i == flow.category,
-                                onTap: () => flow.pickCategory(i),
-                              ),
-                              SizedBox(height: .55.em),
-                            ],
-                            if (kx.b('hardware.scanner.enabled'))
-                              _Category(art: '▦', label: kx.L('امسح', 'Scan'), on: false, scan: true, onTap: null),
-                          ],
-                        ),
+                        child: _categoryRail(kx, flow, .55.em),
                       ),
               ),
               Expanded(
                 child: Container(
-                  decoration: BoxDecoration(
-                    color: p.background,
-                    borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(1.1.em)),
-                    boxShadow: [drop(-.1.em, .65.em, const Color(0x12000000))],
-                  ),
+                  decoration: _panel(p),
                   padding: EdgeInsets.fromLTRB(1.05.em, 2.25.em, 1.05.em, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,12 +78,7 @@ class RMenu extends StatelessWidget {
                             childAspectRatio: 316 / 456,
                           ),
                           itemCount: items.length,
-                          itemBuilder: (context, i) => RTile(
-                            key: ValueKey('tile-${items[i].id}'),
-                            product: items[i],
-                            count: flow.cart.qtyOf(items[i].id),
-                            onTap: () => flow.addProduct(items[i]),
-                          ),
+                          itemBuilder: (context, i) => _tile(flow, items[i]),
                         ),
                       ),
                     ],
@@ -181,31 +142,12 @@ class _RMenuWide extends StatelessWidget {
                 width: kWideRail.em,
                 child: SingleChildScrollView(
                   padding: EdgeInsets.only(top: 1.6.em, bottom: .6.em),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < restaurantCategories.length; i++) ...[
-                        _Category(
-                          key: ValueKey('cat-$i'),
-                          art: restaurantCategories[i].art,
-                          label: restaurantCategories[i].name.pick(kx.isEnglish),
-                          on: i == flow.category,
-                          onTap: () => flow.pickCategory(i),
-                        ),
-                        SizedBox(height: .45.em),
-                      ],
-                      if (kx.b('hardware.scanner.enabled'))
-                        _Category(art: '▦', label: kx.L('امسح', 'Scan'), on: false, scan: true, onTap: null),
-                    ],
-                  ),
+                  child: _categoryRail(kx, flow, .45.em),
                 ),
               ),
               Expanded(
                 child: Container(
-                  decoration: BoxDecoration(
-                    color: p.background,
-                    borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(1.1.em)),
-                    boxShadow: [drop(-.1.em, .65.em, const Color(0x12000000))],
-                  ),
+                  decoration: _panel(p),
                   padding: EdgeInsets.fromLTRB(kWidePad.em, 1.6.em, kWidePad.em, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,12 +171,7 @@ class _RMenuWide extends StatelessWidget {
                             childAspectRatio: 316 / 456,
                           ),
                           itemCount: items.length,
-                          itemBuilder: (context, i) => RTile(
-                            key: ValueKey('tile-${items[i].id}'),
-                            product: items[i],
-                            count: flow.cart.qtyOf(items[i].id),
-                            onTap: () => flow.addProduct(items[i]),
-                          ),
+                          itemBuilder: (context, i) => _tile(flow, items[i]),
                         ),
                       ),
                     ],
@@ -318,7 +255,6 @@ class _Band extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final p = kx.p;
-    const white = Color(0xFFFFFFFF);
     final overFs = .42.em;
     final each = kx.seconds('userScreens.menu.bandSeconds');
     // Tappables at least kTap (48 real px) everywhere; outside the kiosk the
@@ -350,21 +286,7 @@ class _Band extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      kx.t('userScreens.menu.sloganPrimary'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                      style: kx.f(KType.title.em, w: FontWeight.w900, c: white, height: 1.1),
-                    ),
-                    SizedBox(height: .2.em),
-                    Text(
-                      kx.t('userScreens.menu.sloganSecondary'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                      style: kx.f(KType.small.em, c: p.accentSoft),
-                    ),
+                    ..._slogan(kx, .2.em),
                     SizedBox(height: .45.em),
                     _orderPill(kx, flow, featured, tap),
                     SizedBox(height: .45.em),
@@ -390,7 +312,6 @@ class _WideBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final kx = KxScope.of(context);
     final p = kx.p;
-    const white = Color(0xFFFFFFFF);
     final each = kx.seconds('userScreens.menu.bandSeconds');
     final tap = kTap(context);
     return Container(
@@ -414,21 +335,7 @@ class _WideBand extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      kx.t('userScreens.menu.sloganPrimary'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                      style: kx.f(KType.title.em, w: FontWeight.w900, c: white, height: 1.1),
-                    ),
-                    SizedBox(height: .15.em),
-                    Text(
-                      kx.t('userScreens.menu.sloganSecondary'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                      style: kx.f(KType.small.em, c: p.accentSoft),
-                    ),
+                    ..._slogan(kx, .15.em),
                     SizedBox(height: .3.em),
                     _dots(slide),
                   ],
@@ -449,6 +356,54 @@ class _WideBand extends StatelessWidget {
 }
 
 /// The design's logo in the band, or its name on a light plate.
+/// The category rail: a card for each category, then the scanner's card when
+/// the scanner is on. The kiosk, the tablet and wide differ only in the gap.
+Widget _categoryRail(Kx kx, KioskFlow flow, double gap) => Column(
+  children: [
+    for (var i = 0; i < restaurantCategories.length; i++) ...[
+      _Category(
+        key: ValueKey('cat-$i'),
+        art: restaurantCategories[i].art,
+        label: restaurantCategories[i].name.pick(kx.isEnglish),
+        on: i == flow.category,
+        onTap: () => flow.pickCategory(i),
+      ),
+      SizedBox(height: gap),
+    ],
+    if (kx.b('hardware.scanner.enabled')) _Category(art: '▦', label: kx.L('امسح', 'Scan'), on: false, scan: true, onTap: null),
+  ],
+);
+
+/// The stage the tiles sit on, rounded at the rail's side.
+BoxDecoration _panel(KioskPalette p) => BoxDecoration(
+  color: p.background,
+  borderRadius: BorderRadiusDirectional.only(topStart: Radius.circular(1.1.em)),
+  boxShadow: [drop(-.1.em, .65.em, const Color(0x12000000))],
+);
+
+/// One tile of the grid: a tap adds the product.
+Widget _tile(KioskFlow flow, Product product) =>
+    RTile(key: ValueKey('tile-${product.id}'), product: product, count: flow.cart.qtyOf(product.id), onTap: () => flow.addProduct(product));
+
+/// The band's two slogan lines, [gap] apart.
+List<Widget> _slogan(Kx kx, double gap) => [
+  Text(
+    kx.t('userScreens.menu.sloganPrimary'),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    softWrap: false,
+    style: kx.f(KType.title.em, w: FontWeight.w900, c: const Color(0xFFFFFFFF), height: 1.1),
+  ),
+  SizedBox(height: gap),
+  Text(
+    kx.t('userScreens.menu.sloganSecondary'),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    softWrap: false,
+    style: kx.f(KType.small.em, c: kx.p.accentSoft),
+  ),
+];
+
 Widget _bandLogo(Kx kx) => MediaImage(
   kx.logo,
   fallback: Center(
