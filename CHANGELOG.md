@@ -71,3 +71,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Kiosk tests for "Load a design": the server's list, an empty list, a server error, an address that is not one, a download that shows the design, and a download that fails and leaves the design as it was (M13).
 - The restaurant and café previews share one tested file for what they both work out (the welcome's media and slides, the receipt step, the cart and category shown), and the add-ons and featured meal take their prices from the demo menu instead of typed-in ones (D8).
 - The designer's layer check fails on a source file outside the known layers (a new folder or a file at the top), instead of skipping it (D14).
+- The component test that opens every All settings page has a 20-second limit: it takes about 4.7 seconds alone and timed out at the default 5 when the machine was busy.

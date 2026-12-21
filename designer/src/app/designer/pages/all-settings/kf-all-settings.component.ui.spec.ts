@@ -16,7 +16,8 @@ describe('KfAllSettingsComponent (every setting, page by page)', () => {
       expect(el().querySelectorAll('.kg-form [data-k]').length).toBeGreaterThan(0);
       expect(el().querySelector('.kg-allside a.on')?.getAttribute('aria-current')).toBe('page');
     }
-  });
+    // Every page is drawn in turn: close to 5 seconds alone, so a busy machine needs more.
+  }, 20_000);
 
   it('shows the language settings on the Brand page', async () => {
     const { el } = await openApp('/designs/d1/all/brand');
