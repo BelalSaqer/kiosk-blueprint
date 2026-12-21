@@ -58,6 +58,9 @@ class Cart {
 
   int qtyOf(String key) => lines.where((l) => l.key == key).fold(0, (n, l) => n + l.qty);
 
+  /// How many of a café drink the cart holds, whatever its choices (each choice is a line of its own).
+  int drinkCount(String drinkId) => lines.where((l) => l.cafe?.drinkId == drinkId).fold(0, (n, l) => n + l.qty);
+
   /// Adds a line, or more of the same one.
   void add(CartLine line) {
     for (final l in lines) {

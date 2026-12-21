@@ -124,12 +124,8 @@ Widget _cafeRail(Kx kx, KioskFlow flow) => Column(
 );
 
 /// One cup of the grid, with how many of it the cart holds; a tap opens it.
-Widget _tile(KioskFlow flow, Drink drink) => _Tile(
-  key: ValueKey('tile-${drink.id}'),
-  drink: drink,
-  count: flow.cart.lines.where((l) => l.cafe?.drinkId == drink.id).fold(0, (n, l) => n + l.qty),
-  onTap: () => flow.openDrink(drink),
-);
+Widget _tile(KioskFlow flow, Drink drink) =>
+    _Tile(key: ValueKey('tile-${drink.id}'), drink: drink, count: flow.cart.drinkCount(drink.id), onTap: () => flow.openDrink(drink));
 
 /// The café stage's heading: the category in both languages and how many drinks it has.
 Widget _stageHeading(Kx kx, MenuCategory cat, int count) => Row(

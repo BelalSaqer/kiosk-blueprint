@@ -201,7 +201,7 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
                                 _Card(
                                   key: ValueKey('tile-${d.id}'),
                                   drink: d,
-                                  count: flow.cart.lines.where((l) => l.cafe?.drinkId == d.id).fold(0, (n, l) => n + l.qty),
+                                  count: flow.cart.drinkCount(d.id),
                                   onOpen: () => flow.openDrink(d),
                                   artH: artH,
                                 ),
