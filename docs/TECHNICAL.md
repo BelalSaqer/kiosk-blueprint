@@ -611,7 +611,7 @@ Kiosks only read, so they work from anywhere on the network and under any name. 
 
 ### 4.4 Media handling
 
-- **Size limits:** request bodies up to 200 MB; one media file up to 100 MB (`DesignStore.DefaultMaxMediaBytes`, a constructor argument so tests can lower it).
+- **Size limits:** request bodies up to 200 MB; one media file up to 100 MB (`DesignStore.DefaultMaxMediaBytes`, a constructor argument so tests can lower it). A design file carries its media in base64, a third larger than the files, so a design whose media add up to more than about 150 MB downloads as a file this server will not open again (the 200 MB body limit answers 413). Nothing warns about this before the download (section 9).
 - **Type check:** a file is accepted only when its declared type is on the list **and** its first bytes match that type:
   - PNG, JPEG, GIF and WebP pictures;
   - MP4, MOV, M4V, WebM, MKV and AVI videos (`MediaTypes.cs`).
@@ -1157,6 +1157,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
 - **Table ordering is inferred from the window.** `tableOrdering` follows the frame (compact: under 600 px wide, or a landscape window under 600 px tall), not a setting of the design, so a very small kiosk screen would behave as a phone (no idle timers) and a phone in a wide browser window as a kiosk.
 - **Reads are open to any name.** Kiosks read designs and media from anywhere on the network and under any host name, by design. So a page on another site rebound to the server's address could read (not change) designs. Behind a reverse proxy, the proxy must pass the original `Host` and client address, or the write checks see the proxy's.
 - **A design file is held in memory.** Importing or downloading a design file builds it whole in memory (media in base64), up to the 200 MB body limit; streaming it is a possible next step.
+- **A design with more than about 150 MB of media cannot travel as a file.** Its download works, but base64 makes the file a third larger than its media, so the file is over the 200 MB body limit and opening it again is refused (413). Keeping media under about 150 MB per design avoids it; a warning in the designer before the download, or streaming the import, would remove it.
 - **Server messages are in English.** The store's error messages come back in English; the designer shows them as they are, also in Arabic.
 - **Small hotspots on a phone on its side.** The designer's device diagram draws its hotspots at the diagram's scale (some under 44 px at 844×390); each has a full-size switch in the list beside it.
 - **Fonts on first run.** Fonts come from Google Fonts on first use; without a network, the system fonts are used until the next start with a connection.

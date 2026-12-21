@@ -13,6 +13,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 - Kiosk: the guest's own "Start over" and "Cancel order" keep their language. The idle clear, a confirmed order, the staff screens and a new design still return to the starting language, and so does the welcome screen when it is left alone for `languageResetSeconds`.
 - Designer: the guided Brand step shows the kiosk's languages and the language for each new customer, with a line under each choice ("Device language": Arabic when the device or browser is in Arabic, otherwise English). All settings keeps them in their own card.
+- TECHNICAL.md says that a design with more than about 150 MB of media downloads as a file the server will not open again (base64 is a third larger, and the body limit is 200 MB) (M14).
 
 ### Fixed
 
