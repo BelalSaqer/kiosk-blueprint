@@ -38,6 +38,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - A field's own checks live in core/field-check.ts with tests of their own, and a field no longer shows its own message beside the check's for the same mistake once the design is checked (D7).
 - The kiosk says "1 item" and "1 drink", not "1 items", in the cart, on the payment page and on the café menu's chip; in Arabic two and eleven or more take their own forms (صنفان، ١٢ مشروبًا), as the phone already did. Three English goldens change for this: restaurant_cart_en, restaurant_payment_en and wide_1440x900_restaurant_addons_en (L1).
 - On the phone menus only the latest category tap ends the scroll-spy's wait, so a jump cut short by another can no longer wake it mid-scroll; a test pins that a tap while the list still scrolls is ignored and no other category lights up on the way (L6).
+- The web demo cuts a long design name, description or file name as the server does, never in the middle of an emoji; the designer swaps digits to Arabic-Indic in one place (L8).
 
 ### Removed
 

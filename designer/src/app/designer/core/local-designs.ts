@@ -1,6 +1,7 @@
 import { getPath } from './catalog';
 import { normalize } from './design';
 import { KfCatalog, KfDesign, KfDesignRow, KfObject, KfPreset, KfWords } from './models';
+import { cutText } from './text';
 
 /**
  * The designs of the demo build, kept in the browser instead of on the server.
@@ -83,13 +84,13 @@ export function cleanPreset(p: unknown): KfPreset {
 export function cleanName(name: unknown): string {
   const n = typeof name === 'string' ? name.trim() : '';
   if (!n) throw new KfLocalError(LOCAL_ERRORS.nameRequired);
-  return n.slice(0, 120);
+  return cutText(n, 120);
 }
 
 /** As the server: blank is none; otherwise trimmed, at most 1000 characters. */
 export function cleanDescription(d: unknown): string | null {
   const t = typeof d === 'string' ? d.trim() : '';
-  return t ? t.slice(0, 1000) : null;
+  return t ? cutText(t, 1000) : null;
 }
 
 /** A design card's colours: primary, secondary, accent, background ("" when not set). */

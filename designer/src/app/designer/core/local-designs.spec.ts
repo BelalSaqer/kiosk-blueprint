@@ -62,6 +62,7 @@ describe('rules shared with the server', () => {
   it('trims a name, keeps at most 120 characters and refuses an empty one', () => {
     expect(cleanName('  Lunch  ')).toBe('Lunch');
     expect(cleanName('x'.repeat(200))).toHaveLength(120);
+    expect(cleanName('x'.repeat(119) + '🍔')).toBe('x'.repeat(119)); // as the server: no half emoji
     expect(refusal(() => cleanName('   ')).words).toEqual(LOCAL_ERRORS.nameRequired);
     expect(refusal(() => cleanName(42)).words).toEqual(LOCAL_ERRORS.nameRequired);
   });

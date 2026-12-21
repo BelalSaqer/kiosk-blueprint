@@ -7,6 +7,7 @@ import {
   clampNumber,
   lastEdited,
   openDesignLabel,
+  arabicDigits,
   localDigits,
   localNumber,
   secondsText,
@@ -34,6 +35,12 @@ describe('boundsText', () => {
   it('says nothing with no bound, and takes 0 as a bound', () => {
     expect(boundsText(undefined, undefined, true)).toBe('');
     expect(boundsText(0, undefined, false)).toBe('at least 0');
+  });
+});
+
+describe('arabicDigits', () => {
+  it('swaps every Latin digit and leaves the rest', () => {
+    expect(arabicDigits('+12.50 × 3')).toBe('+١٢.٥٠ × ٣');
   });
 });
 

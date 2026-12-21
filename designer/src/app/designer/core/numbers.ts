@@ -20,9 +20,14 @@ export function boundsText(min: number | undefined, max: number | undefined, ara
   return '';
 }
 
+/** Latin digits in a text as Arabic-Indic ones (the one place the designer swaps them). */
+export function arabicDigits(s: string): string {
+  return s.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+}
+
 /** A size or a place as the UI writes it: Arabic-Indic in Arabic, with no thousands mark (١٠٨٠×١٩٢٠). */
 export function localDigits(n: number, arabic: boolean): string {
-  return arabic ? String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]) : String(n);
+  return arabic ? arabicDigits(String(n)) : String(n);
 }
 
 /** A length of time in words: Arabic has its own forms for one, two and three to ten. */

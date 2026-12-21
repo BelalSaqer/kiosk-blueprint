@@ -1,6 +1,7 @@
 import { KfLocalError, isQuotaError } from './local-designs';
 import { DEMO_MEDIA_LIMITS, SNIFF_BYTES, sniffMedia } from './media';
 import { KfMediaInfo, KfWords } from './models';
+import { cutText } from './text';
 
 /**
  * The pictures and videos of the demo build, kept in the browser. The same
@@ -78,7 +79,7 @@ export interface KfMediaInput {
 /** As the server: the name without folders, trimmed, at most 200 characters, else "file". */
 export function cleanFileName(name: string): string {
   const n = (name.split(/[\\/]/).pop() ?? '').trim();
-  return n ? n.slice(0, 200) : 'file';
+  return n ? cutText(n, 200) : 'file';
 }
 
 const positive = (v: number | null | undefined) => (v && v > 0 && v < 100_000 ? v : null);
