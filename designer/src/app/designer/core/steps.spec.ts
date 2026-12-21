@@ -12,7 +12,6 @@ import {
   hiddenErrorSides,
   inStepMain,
   isHiddenSetting,
-  isTaxInvoice,
   isTaxInvoiceOnly,
   issuesByStep,
   mainOfStep,
@@ -438,14 +437,6 @@ describe('stepStatus', () => {
 
   it('does not mark review for warnings', () => {
     expect(stepStatus(catalog, [warning], 'review', true)).toBe('done');
-  });
-});
-
-describe('isTaxInvoice', () => {
-  it('is true only for the simplified tax invoice', () => {
-    expect(isTaxInvoice({ receipts: { documentType: 'simplified-tax-invoice' } })).toBe(true);
-    expect(isTaxInvoice({ receipts: { documentType: 'order-receipt' } })).toBe(false);
-    expect(isTaxInvoice({})).toBe(false);
   });
 });
 

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/design/json_path.dart';
 import 'package:kiosk_app/design/palette.dart';
+import 'package:kiosk_app/order/receipt_kind.dart';
 
 import 'support/flow_harness.dart';
 
@@ -28,6 +29,14 @@ void main() {
         final n = normalize(catalog, c['draft'] as Map<String, Object?>, c['preset'] as String);
         expect(n['schemaVersion'], catalog.schemaVersion);
         (c['expect'] as Map<String, Object?>).forEach((path, v) => expect(getPath(n, path), v, reason: path));
+      });
+    }
+
+    for (final c in (rules['receipt'] as List).cast<Map<String, Object?>>()) {
+      test('receipt: ${c['name']}', () {
+        final config = c['config'] as Map<String, Object?>;
+        expect(wantsTaxInvoice(config), c['wants']);
+        expect(receiptKind(config) == ReceiptKind.simplifiedTaxInvoice, c['taxInvoice']);
       });
     }
   });

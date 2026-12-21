@@ -1,6 +1,7 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SimCtx } from './sim-context';
 import { money, vatIncluded } from './sim-demo';
+import { printsTaxInvoice, wantsTaxInvoice } from '../core/receipt-kind';
 
 interface Line {
   ar: string;
@@ -180,11 +181,11 @@ export class KfSimReceiptComponent {
     return ar || en ? { ar, en } : null;
   }
   wantsTax() {
-    return this.c.s('receipts.documentType', 'simplified-tax-invoice') === 'simplified-tax-invoice';
+    return wantsTaxInvoice(this.c.draft);
   }
   /** "Simplified tax invoice" only with the seller's name, address and VAT number; else an order receipt. */
   taxInvoice() {
-    return this.wantsTax() && !!this.seller('name') && !!this.seller('address') && !!this.c.s('receipts.seller.vatNumber').trim();
+    return printsTaxInvoice(this.c.draft);
   }
   narrow() {
     return this.c.s('hardware.printer.headDots', 'auto') === '384';

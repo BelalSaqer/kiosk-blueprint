@@ -2,6 +2,7 @@ import { getPath, isVisible } from './catalog';
 import { noBrackets } from './fields';
 import { KfAssetRule, KfCatalog, KfIssue, KfJson, KfMediaInfo, KfObject, KfProperty } from './models';
 import { boundsText, localDigits, localNumber } from './numbers';
+import { hasSellerWords, hasVatNumber, wantsTaxInvoice } from './receipt-kind';
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
@@ -340,8 +341,8 @@ export const CONTRAST_PAIRS: readonly { fg: string; bg: string; what: string; wh
     whatAr: 'النص على اللون الثانوي',
   },
 ];
-/** WCAG contrast: below 3 the text is hard to read, below 4.5 it may be from a distance. */
-const CONTRAST_HARD = 3,
+/** WCAG contrast: below 3 the text is hard to read (an error), below 4.5 it may be from a distance (a warning). */
+export const CONTRAST_HARD = 3,
   CONTRAST_FAR = 4.5;
 
 const str = (c: KfObject, path: string) => {
@@ -349,7 +350,6 @@ const str = (c: KfObject, path: string) => {
   return typeof v === 'string' ? v : null;
 };
 const on = (c: KfObject, path: string) => getPath(c, path) === true;
-const isTaxInvoice = (c: KfObject) => str(c, 'receipts.documentType') === 'simplified-tax-invoice';
 
 /** The rules across settings, in the order their issues are listed. */
 const CROSS_RULES: readonly ((c: Check) => void)[] = [
@@ -407,7 +407,7 @@ function checkPrinting({ config, err, warn }: Check) {
       'Automatic printing needs the printer to be enabled.',
       'الطباعة التلقائية تحتاج تفعيل الطابعة.',
     );
-  if (isTaxInvoice(config) && !on(config, 'hardware.printer.enabled'))
+  if (wantsTaxInvoice(config) && !on(config, 'hardware.printer.enabled'))
     warn(
       'receipts.documentType',
       'receipt',
@@ -419,7 +419,7 @@ function checkPrinting({ config, err, warn }: Check) {
 /** Only a tax invoice carries the VAT number; an order receipt leaves it out. */
 function checkVat({ config, err }: Check) {
   const vat = str(config, 'receipts.seller.vatNumber');
-  if (isTaxInvoice(config) && vat && !isSaudiVat(vat))
+  if (wantsTaxInvoice(config) && vat && !isSaudiVat(vat))
     err(
       'receipts.seller.vatNumber',
       'vat',
@@ -434,14 +434,11 @@ function checkVat({ config, err }: Check) {
  * field (not on the group, which would show it under the first field).
  */
 function checkTaxInvoice({ config, warn }: Check) {
-  if (!isTaxInvoice(config)) return;
-  const blank = (k: string) => !(str(config, k) ?? '').trim();
+  if (!wantsTaxInvoice(config)) return;
   const missing: [string, string, string][] = [];
-  if (blank('receipts.seller.name.ar') && blank('receipts.seller.name.en'))
-    missing.push(['receipts.seller.name', "seller's name", 'اسم البائع']);
-  if (blank('receipts.seller.address.ar') && blank('receipts.seller.address.en'))
-    missing.push(['receipts.seller.address', 'address', 'العنوان']);
-  if (blank('receipts.seller.vatNumber')) missing.push(['receipts.seller.vatNumber', 'VAT number', 'الرقم الضريبي']);
+  if (!hasSellerWords(config, 'name')) missing.push(['receipts.seller.name', "seller's name", 'اسم البائع']);
+  if (!hasSellerWords(config, 'address')) missing.push(['receipts.seller.address', 'address', 'العنوان']);
+  if (!hasVatNumber(config)) missing.push(['receipts.seller.vatNumber', 'VAT number', 'الرقم الضريبي']);
   for (const [path, en, ar] of missing)
     warn(
       path,

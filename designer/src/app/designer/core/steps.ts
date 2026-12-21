@@ -1,5 +1,6 @@
-import { getPath, isVisible, issueOwner } from './catalog';
+import { isVisible, issueOwner } from './catalog';
 import { KfCatalog, KfIssue, KfProperty, KfWords } from './models';
+import { wantsTaxInvoice } from './receipt-kind';
 
 // ── The guided editor's steps ──────────────────────────────────────────────
 
@@ -190,14 +191,9 @@ export function isTaxInvoiceOnly(path: string): boolean {
   return TAX_INVOICE_ONLY.includes(path);
 }
 
-/** Whether the design prints a simplified tax invoice (else an order receipt). */
-export function isTaxInvoice(draft: unknown): boolean {
-  return getPath(draft, 'receipts.documentType') === 'simplified-tax-invoice';
-}
-
 /** Whether a step shows a setting now, as the design stands. */
 export function shownInStep(draft: unknown, p: KfProperty): boolean {
-  if (isTaxInvoiceOnly(p.path) && !isTaxInvoice(draft)) return false;
+  if (isTaxInvoiceOnly(p.path) && !wantsTaxInvoice(draft)) return false;
   return isVisible(draft, p);
 }
 

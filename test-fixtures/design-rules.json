@@ -74,5 +74,43 @@
       "draft": { "branding": { "fonts": { "latin": "Comic Sans", "arabic": "cairo" } } },
       "expect": { "branding.fonts.latin": "Outfit", "branding.fonts.arabic": "cairo" }
     }
+  ],
+  "receipt": [
+    {
+      "name": "asked for, with name, address and VAT number",
+      "config": { "receipts": { "documentType": "simplified-tax-invoice", "seller": { "name": { "ar": "المطعم", "en": "" }, "address": { "ar": "", "en": "Main street" }, "vatNumber": "300000000000003" } } },
+      "wants": true,
+      "taxInvoice": true
+    },
+    {
+      "name": "no document type: a tax invoice is asked for",
+      "config": { "receipts": { "seller": { "name": { "ar": "المطعم", "en": "" }, "address": { "ar": "", "en": "Main street" }, "vatNumber": "300000000000003" } } },
+      "wants": true,
+      "taxInvoice": true
+    },
+    {
+      "name": "an order receipt asked for",
+      "config": { "receipts": { "documentType": "order-receipt", "seller": { "name": { "ar": "المطعم", "en": "" }, "address": { "ar": "", "en": "Main street" }, "vatNumber": "300000000000003" } } },
+      "wants": false,
+      "taxInvoice": false
+    },
+    {
+      "name": "the address only spaces: an order receipt",
+      "config": { "receipts": { "documentType": "simplified-tax-invoice", "seller": { "name": { "ar": "المطعم", "en": "" }, "address": { "ar": " ", "en": "" }, "vatNumber": "300000000000003" } } },
+      "wants": true,
+      "taxInvoice": false
+    },
+    {
+      "name": "no VAT number: an order receipt",
+      "config": { "receipts": { "documentType": "simplified-tax-invoice", "seller": { "name": { "ar": "المطعم", "en": "" }, "address": { "ar": "", "en": "Main street" }, "vatNumber": "  " } } },
+      "wants": true,
+      "taxInvoice": false
+    },
+    {
+      "name": "no seller at all: an order receipt",
+      "config": {},
+      "wants": true,
+      "taxInvoice": false
+    }
   ]
 }
