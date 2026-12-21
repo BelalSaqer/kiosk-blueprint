@@ -24,6 +24,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Kiosk: a card reader that fails, or does not answer within 60 seconds of the card, ends the payment as "not completed" (try again, or pay at the cashier) instead of leaving the kiosk on "processing".
 - Kiosk: when the settings file cannot be written, a design chosen by staff (built-in or from the server) still shows, and the log says the settings were not saved. Before, the switch silently did nothing, or the server list showed a wrong server error.
 - Kiosk: "The PIN is changed" shows only once the new PIN is saved. When the settings cannot be written, the old PIN stays and the screen says so.
+- Kiosk: leaving the welcome screen, or a slide change, while a welcome video is getting ready no longer leaves a video player or a slide timer running in the background.
 
 ### Dependencies
 
