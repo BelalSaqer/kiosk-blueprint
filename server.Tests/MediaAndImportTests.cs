@@ -16,6 +16,16 @@ public sealed class MediaTests : IDisposable
     public void Dispose() => server.Dispose();
 
     [Fact]
+    public void The_allowed_types_are_the_list_shared_with_the_designer()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(dir.FullName, "test-fixtures", "media-types.json"))) dir = dir.Parent!;
+        var shared = JsonNode.Parse(File.ReadAllText(Path.Combine(dir.FullName, "test-fixtures", "media-types.json")))!["types"]!.AsArray()
+            .Select(t => (t!["type"]!.GetValue<string>(), t["kind"]!.GetValue<string>()));
+        Assert.Equal(shared.Order(), MediaTypes.All.Order());
+    }
+
+    [Fact]
     public async Task A_picture_is_kept_with_the_size_the_designer_measured_and_comes_back_byte_for_byte()
     {
         var png = Bytes.Png(200);

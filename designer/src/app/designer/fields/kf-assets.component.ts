@@ -1,7 +1,7 @@
 import { Component, DestroyRef, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Lang, errorText } from '../state/lang';
 import { getPath, setPath } from '../core/catalog';
-import { KfMediaBook, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uniqueWords, uploadLimits } from '../core/media';
+import { KfMediaBook, IMAGE_ACCEPT, VIDEO_ACCEPT, checkUpload, mediaIdOf, recommendedLine, uniqueWords, uploadLimits } from '../core/media';
 import { KfJson, KfObject, KfProperty } from '../core/models';
 import { localDigits, localNumber } from '../core/numbers';
 import { DesignStore } from '../state/store';
@@ -89,15 +89,15 @@ export class KfAssetsComponent implements KfAssetsHandle {
   }
 
   accept() {
-    if (this.only === 'image') return 'image/png,image/jpeg,image/webp';
+    if (this.only === 'image') return IMAGE_ACCEPT;
     if (this.only === 'video') return VIDEO_ACCEPT;
     switch (this.prop.asset?.kind) {
       case 'video':
         return VIDEO_ACCEPT;
       case 'media':
-        return 'image/png,image/jpeg,image/webp,' + VIDEO_ACCEPT;
+        return IMAGE_ACCEPT + ',' + VIDEO_ACCEPT;
       default:
-        return 'image/png,image/jpeg,image/webp';
+        return IMAGE_ACCEPT;
     }
   }
 

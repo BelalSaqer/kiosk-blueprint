@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   DEMO_MEDIA_LIMITS,
@@ -9,6 +10,7 @@ import {
   mediaBoxesFor,
   mediaLeftOut,
   mediaLeftOutNote,
+  mediaTypeList,
   mediaTypeOf,
   recommendedLine,
   sniffMedia,
@@ -17,6 +19,16 @@ import {
   welcomeMediaNote,
   welcomePlays,
 } from './media';
+
+describe('the allowed types (test-fixtures/media-types.json, shared with the server)', () => {
+  it('are the same list, with the same kinds', () => {
+    const shared = JSON.parse(readFileSync(new URL('../../../../../test-fixtures/media-types.json', import.meta.url), 'utf8')) as {
+      types: { type: string; kind: string }[];
+    };
+    const key = (t: { type: string; kind: string }) => t.type + ' ' + t.kind;
+    expect(mediaTypeList().map(key).sort()).toEqual(shared.types.map(key).sort());
+  });
+});
 
 const kinds: Record<string, 'image' | 'video'> = { i1: 'image', i2: 'image', v1: 'video', v2: 'video' };
 const kindOf = (id: string) => kinds[id];

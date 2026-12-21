@@ -1,0 +1,15 @@
+{
+  "about": "The kinds of file a design may use. The server (server/MediaTypes.cs) and the designer (designer/src/app/designer/core/media.ts) each keep the list in code; their tests check it against this file, so the two cannot drift apart.",
+  "types": [
+    { "type": "image/png", "kind": "image" },
+    { "type": "image/jpeg", "kind": "image" },
+    { "type": "image/gif", "kind": "image" },
+    { "type": "image/webp", "kind": "image" },
+    { "type": "video/mp4", "kind": "video" },
+    { "type": "video/quicktime", "kind": "video" },
+    { "type": "video/x-m4v", "kind": "video" },
+    { "type": "video/webm", "kind": "video" },
+    { "type": "video/x-matroska", "kind": "video" },
+    { "type": "video/x-msvideo", "kind": "video" }
+  ]
+}

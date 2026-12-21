@@ -5,7 +5,7 @@ import { cutText } from './text';
 
 /**
  * The pictures and videos of the demo build, kept in the browser. The same
- * checks as server/DesignStore.cs (the type list, the first bytes, the clean
+ * checks as the server (the type list and first bytes of server/MediaTypes.cs, the clean
  * file name and sizes) plus the demo's smaller size limit. Pure logic: the
  * store comes in from outside (IndexedDB in the browser, memory in tests).
  */

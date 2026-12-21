@@ -78,3 +78,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - No folder cycles in the kiosk app: the em unit moved to design/em_units.dart (widgets re-exports it) and the café brand to screens/common/cafe_brand.dart, so design no longer imports widgets and the phone no longer imports the café (L4).
 - The kiosk shell sets table ordering when the window's size changes (didChangeDependencies), no longer inside build; a test turns a kiosk into a phone and back (L5).
 - Small logic out of the kiosk's widgets, with tests: a café drink's count in the cart (Cart.drinkCount) and the invoice's number and issue time (receipt_kind.dart) (L7).
+- The media types live in one table in the designer, and the designer and the server check their lists against `test-fixtures/media-types.json`; comments now name `server/MediaTypes.cs` (L9).

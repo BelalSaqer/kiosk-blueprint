@@ -23,6 +23,9 @@ internal static class MediaTypes
     /// <summary>The kind ("image" or "video") and the start check for a content type, or false when it is not allowed.</summary>
     public static bool TryGet(string contentType, out (string Kind, Func<byte[], bool> Looks) type) => Types.TryGetValue(contentType, out type);
 
+    /// <summary>Every allowed content type with its kind, for the test that checks it against test-fixtures/media-types.json.</summary>
+    internal static IEnumerable<(string Type, string Kind)> All => Types.Select(t => (t.Key, t.Value.Kind));
+
     /// <summary>MP4, M4V and most MOV files: an "ftyp" box first.</summary>
     private static bool IsIsoMedia(byte[] b) => b.Length > 12 && b[4] == 'f' && b[5] == 't' && b[6] == 'y' && b[7] == 'p';
     /// <summary>Older MOV files start with another QuickTime box.</summary>
