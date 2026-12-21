@@ -222,7 +222,7 @@ The designer is split into layers, and each layer may import only the layers bel
 | `simulator/` | `core`, `state` (the language service only), `shared` |
 | `pages/` | everything |
 
-**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 588 tests are on `core/`.
+**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 616 logic tests are on `core/`.
 
 ### 3.3 The guided seven steps
 
@@ -453,7 +453,7 @@ const ONLY = { simulator: { state: ['state/lang.ts'] } };
 
 ```
 $ npm run check:layers
-77 files | crossing imports: 0 | cycles: 0
+78 files | crossing imports: 0 | cycles: 0
 ```
 
 It exits with 1 on any finding, so it can run in CI. A source file outside the six layers (a new folder, or a file at the top) is a finding too, so a new folder must be given its place first. **Why it exists:** the layering is what keeps `core/` testable and the components thin, and a rule nobody checks erodes one convenient import at a time.
@@ -681,7 +681,7 @@ kiosk_app/
 │   └── widgets/kiosk_widgets.dart
 ├── web/    index.html (title, loading screen), manifest.json, icons
 ├── firebase.json, .firebaserc      Firebase Hosting for the web demo (target kiosk)
-└── test/   24 test files (with order/), goldens/ (section 6), and support/flow_harness.dart
+└── test/   25 test files (with order/), goldens/ (section 6), and support/flow_harness.dart
 ```
 
 ### 5.2 How it gets a design
@@ -945,14 +945,14 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer logic (Vitest, Node) | 588 in 24 files | `cd designer && npm run test:node` |
-| Designer components (Angular's Vitest runner, TestBed in jsdom) | 209 in 23 files | `cd designer && npm run test:ui` (`npm test` runs both) |
-| Designer layers | 74 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
+| Designer logic (Vitest, Node) | 616 in 29 files | `cd designer && npm run test:node` |
+| Designer components (Angular's Vitest runner, TestBed in jsdom) | 215 in 23 files | `cd designer && npm run test:ui` (`npm test` runs both) |
+| Designer layers | 78 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 338 in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 376 in 25 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
-| Server (xUnit) | 68 in 3 files | `dotnet test server.Tests` |
+| Server (xUnit) | 75 in 3 files | `dotnet test server.Tests` |
 | Server (format) | formatted, no analyzer warnings | `dotnet format server/KioskDesigner.Server.csproj --verify-no-changes` (and the tests' project) |
 
 CI runs all of these but the goldens on every push and pull request to `main` (section 7).
@@ -961,15 +961,17 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `core/steps.spec.ts` | 80 | What each step shows, step status from issues, visited steps, the phone's steps sheet |
-| `core/numbers.spec.ts`, `core/media.spec.ts` | 53 + 52 | Arabic-Indic digits, bounds in words, seconds, steppers, dates, a design card's spoken name; media rules per welcome mode, upload checks |
+| `core/steps.spec.ts` | 79 | What each step shows, step status from issues, visited steps, the phone's steps sheet |
+| `core/numbers.spec.ts`, `core/media.spec.ts` | 54 + 53 | Arabic-Indic digits, bounds in words, seconds, steppers, dates, a design card's spoken name; media rules per welcome mode, upload checks, the allowed types against `test-fixtures/media-types.json` (the server checks the same file) |
 | `core/all-settings.spec.ts` | 50 | The All settings pages and their order, against the real catalog |
-| `core/validator.spec.ts` | 49 | Every validator rule (explicit expectations; snapshots only for catalog-wide sweeps), and no Latin digit in an Arabic message |
+| `core/validator.spec.ts` | 50 | Every validator rule (explicit expectations; snapshots only for catalog-wide sweeps), and no Latin digit in an Arabic message |
 | `core/palettes.spec.ts` | 42 | The four colours, derived shades, hand-set colours kept, contrast fixes |
 | `core/local-designs.spec.ts`, `core/local-media.spec.ts`, `state/idb-blob-store.spec.ts` | 33 + 27 + 19 | The demo build's in-browser designs and media |
 | `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts`, `simulator/sim-numbers.spec.ts` | 33 + 14 + 4 | The test-order state machine and cart arithmetic in whole halalas, the VAT; preview states; the preview's seconds and numbers read as the kiosk does |
 | `core/check.spec.ts`, `state/session.spec.ts` | 22 + 21 | The check panel's lists; save states and the leave dialog; the preview's starting language |
 | `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 13 + 13 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds` |
+| `core/design-rules.spec.ts`, `simulator/demo-menu.spec.ts` | 12 + 3 | The rules shared with the kiosk (`test-fixtures/design-rules.json`: the palette, `normalize`, the receipt kind) and the demo menus (`test-fixtures/demo-menu.json`) |
+| `simulator/sim-screens.spec.ts`, `core/field-check.spec.ts`, `core/text.spec.ts` | 6 + 4 + 2 | The preview's welcome media, printing step and test cart; a field's own mistake; cutting text without splitting an emoji |
 | `core/start-lang.spec.ts` | 11 | The language the designer opens in: `?lang`, the saved choice, the browser's language; the device language |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
 | `shared/kf-media.spec.ts`, `shared/kf-sheet.component.spec.ts`, `core/phone-tab.spec.ts` | 6 + 4 + 3 | The media queries match the breakpoints and the landscape partial loads last; Tab and Shift+Tab wrapping inside a sheet; the phone's Edit · Preview tab going back to Edit on a new step |
@@ -979,10 +981,10 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | File | Tests | Covers |
 | --- | --- | --- |
 | `simulator/kf-simulator.component.ui.spec.ts` | 41 | Every screen of both layouts, each part opening a real catalog setting; the pretended states, printer and media modes; Review's walk through a whole order in both designs |
-| `fields/kf-field.component.ui.spec.ts` | 25 | Each kind of setting field shows its value and writes it to the design; its messages; the advanced colours' automatic state and ↺ |
-| `pages/designs/kf-designs.page.ui.spec.ts` | 17 | The designs list: open, create, duplicate, rename, delete, design files in and out, the first visit, a failed load |
-| `state/session.ui.spec.ts`, `state/server-store.ui.spec.ts`, `state/demo-store.ui.spec.ts` | 14 + 14 + 11 | The editor session (load, save, failed saves, the checks, the live check, the steps opened); the server store's calls and refusals over a stubbed `fetch`; the demo store on fake-indexeddb. They need Angular's injector, so they run here rather than in Node |
-| `pages/guided/kf-guided.page.ui.spec.ts` | 14 | The guided editor through the app's routes: the steps, saving, leaving with unsaved changes, publishing, Review with problems, the step count in Arabic digits |
+| `fields/kf-field.component.ui.spec.ts` | 26 | Each kind of setting field shows its value and writes it to the design; its messages; the advanced colours' automatic state and ↺ |
+| `pages/designs/kf-designs.page.ui.spec.ts` | 18 | The designs list: open, create, duplicate, rename, delete, design files in and out, the first visit, a failed load and trying again |
+| `state/session.ui.spec.ts`, `state/server-store.ui.spec.ts`, `state/demo-store.ui.spec.ts` | 14 + 16 + 12 | The editor session (load, save, failed saves, the checks, the live check, the steps opened); the server store's calls and refusals over a stubbed `fetch`; the demo store on fake-indexeddb. They need Angular's injector, so they run here rather than in Node |
+| `pages/guided/kf-guided.page.ui.spec.ts` | 15 | The guided editor through the app's routes: the steps, saving, leaving with unsaved changes, publishing, Review with problems, the step count in Arabic digits |
 | `fields/kf-assets.component.ui.spec.ts` | 11 | Picture and video uploads: the rules shown, refusals, the saved media, removing; an upload finishing after its field is gone |
 | `pages/guided/kf-guided-preview.component.ui.spec.ts`, `pages/all-settings/kf-all-settings.component.ui.spec.ts` | 8 + 7 | The live preview's controls (language, zoom, states, enlarge, a part picked); All settings' pages, the language settings, the phone sheet, a picked part opening and outlining its setting |
 | `pages/guided/kf-guided-{colors,device,steps,leave,check}.component.ui.spec.ts` | 5 + 5 + 4 + 4 + 4 | The guided steps' own parts: colours, the device step, the steps bar, the unsaved-changes dialog, the check |
@@ -993,25 +995,27 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `flow_timers_test.dart` | 26 | Every countdown to the second: "Still there?", the language reset (at once for each new customer, after 45 seconds on the welcome screen, to the device's language as it is then), add-ons, the card's 60 seconds, the confirmation, the staff screens' 120 seconds, the PIN lock (30 seconds, doubling), the log's 40 lines |
+| `flow_timers_test.dart` | 28 | Every countdown to the second: "Still there?", the language reset (at once for each new customer, after 45 seconds on the welcome screen, to the device's language as it is then), add-ons, the card's 60 seconds, the confirmation, the staff screens' 120 seconds, the PIN lock (30 seconds, doubling), the log's 40 lines |
 | `kiosk_text_test.dart` | 18 | The currency per place (the sign left of the number, checked from the drawn geometry, in English and in Arabic); Arabic-Indic numbers; the cart bar never overflows |
-| `design_test.dart` | 18 | Normalising against the catalog, presets (a design's own starting language kept), design files, the cache, the server list, the palette |
+| `design_test.dart` | 17 | Normalising against the catalog, presets (a design's own starting language kept), design files, the cache, the server list, the palette |
 | `kiosk_flow_test.dart` | 15 | Both flows through the screens, payment cases, idle, printer modes, device settings, staff, the PIN lock's countdown on screen |
-| `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 12 + 12 + 13 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design, the device language included |
+| `flow_payment_test.dart`, `flow_customise_test.dart`, `flow_reading_test.dart` | 15 + 12 + 14 | The payment's stages and late answers; the café steps and cart lines; how the flow reads the design, the device language included |
 | `flow_limits_test.dart` | 10 | The catalog's default, min and max for every seconds setting, in the flow and on the screens |
 | `platform_host_test.dart` | 9 | On a device the host keeps files and reaches the design server, and never shows the PIN; `?lang=` on the web, over the device and the design, but only for a language the design offers; with a browser-like host, "Load a design" says there is no server and leads to the built-in designs, and the staff menu has no "Close the app"; the web demo's sign-in shows the PIN while it is the default, and its staff menu switches between the café and the restaurant (a device has no such button) |
+| `staff_screens_test.dart` | 8 | Load a design against a pretend server (the list and a download, an empty server, a server error, an address that is not one, a failed download); the status's sections; changing the PIN, and a PIN that cannot be saved |
+| `design_rules_test.dart`, `demo_menu_test.dart` | 12 + 3 | The rules and demo menus shared with the designer (`test-fixtures/`, see below) |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
 | `responsive_screens_test.dart` | 84 | Every screen of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: the menu, add-ons, the café's drink steps, cart and "Still there?" (on a phone: that it never shows, the menu scrolled, the cancel-order sheet, a café drink edited from the cart); the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs, and on a phone the status opened from the logo. No overflow, the welcome's order-type cards never cut their words ("Take a…" at 1024×768), and no tappable under 48 real pixels, on the kiosk layout too |
-| `phone_ordering_test.dart` | 52 | Table ordering on a phone: no timers (and the kiosk keeps them; the add-ons sheet waits for the guest); switching design keeps the guest's language; sheets take no taps until they are open; the back button from every state; the welcome's switch centred and the staff link; the menu's category taps, scroll-spy (one change per tap, the cards not rebuilt), header (the language pill and "Cancel order" one matching pair on the brand's line, both designs, 390 and 360, EN/AR), cart bar and language switch keeping the cart; the add-ons sheet; the cart (rows packed, the total band on the panel bottom, a compact stepper), payment (card, cashier, declined) and confirmation by taps; the café's chips, bar, cart, edit, a whole order and "Table order" on its receipt (the kiosk's still says "Self-order kiosk"); the café's drink steps ("Continue" inactive until a size is picked, the card button while paying); the status at 360 in both languages |
+| `phone_ordering_test.dart` | 56 | Table ordering on a phone: no timers (and the kiosk keeps them; the add-ons sheet waits for the guest); switching design keeps the guest's language; sheets take no taps until they are open; the back button from every state; the welcome's switch centred and the staff link; the menu's category taps, scroll-spy (one change per tap, the cards not rebuilt), header (the language pill and "Cancel order" one matching pair on the brand's line, both designs, 390 and 360, EN/AR), cart bar and language switch keeping the cart; the add-ons sheet; the cart (rows packed, the total band on the panel bottom, a compact stepper), payment (card, cashier, declined) and confirmation by taps; the café's chips, bar, cart, edit, a whole order and "Table order" on its receipt (the kiosk's still says "Self-order kiosk"); the café's drink steps ("Continue" inactive until a size is picked, the card button while paying); the status at 360 in both languages |
 | `responsive_flow_test.dart` | 8 | A whole order by taps on a 390×844 phone, a 360×780 phone in Arabic (with the + buttons) and at 1440×900, both designs, from the welcome to the confirmation and back; a tablet turned between 768×1024 and 1024×768 mid-order keeps the cart, the screen (the open cart, the café's drink step) and the language |
 | `phone_landscape_test.dart` | 16 | A phone on its side (844×390, 740×360, 932×430), both designs, English and Arabic: a whole order by touch only, every target reached by dragging its list (no `ensureVisible`) and tapped only when fully on screen and hit-testable (`tapVisible`), each sheet's main button on screen without scrolling, the welcome's language switch and staff link reachable; the staff screens at 740×360 without overflow |
 | `sheet_semantics_test.dart`, `file_store_test.dart` | 4 + 5 | A screen reader cannot reach the menu under an open sheet or the welcome under the staff screens (kiosk and phone); the device's file store replaces a file in one step and keeps the old one when a write fails, and a failed video write is retried |
 | `kiosk_layout_test.dart` | 18 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; `menuColumns`, `opsColumns`, `tapSize` and `KType.fit`; the shell hands its frame to the screens |
-| `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart` | 4 + 3 + 5 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00 |
+| `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart`, `order/cart_test.dart` | 7 + 3 + 5 + 3 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00; the receipt kind, the invoice number and time; a drink's count in the cart |
 | `goldens/kiosk_goldens_test.dart` (tag `golden`, local only) | 8 | The portrait kiosk at 1080×1920 pixel for pixel: restaurant welcome and menu (English and Arabic), add-ons, cart, payment, confirmation; café menu and size step; staff status. Real faces from `goldens/fonts/` (OFL); the clock is held still |
 | `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 25 | On an 844×390 phone on its side: the restaurant menu and cart. On a 390×844 phone: the restaurant menu and welcome (English and Arabic), the menu scrolled, the add-ons sheet, the cancel-order sheet, the café welcome without media, the café menu, the cart, the café cart, the restaurant payment and confirmation, the café's size step, the staff status; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog, the restaurant welcome, payment and confirmation, the café's size step and the staff status |
 
-**Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file; a save, rename or duplicate reads and writes under one hold; corrupt media details; an unreadable design file keeping every media file), `MediaAndImportTests.cs` (type and first-byte checks, design files, the 404 for a missing media file or unreadable details), `WriteRuleTests.cs` (the three write checks, the security headers on every response, the 4 MB limit on settings calls and its absence on design files). The media tests also cover a refused design file leaving no media, a deleted bytes file as a 404, a ranged read as a 206, a download name valid on Windows, and an Arabic, accented or long name downloaded under that name (`filename*`, on one header line); the store tests, a long name cut without splitting an emoji.
+**Server** (`server.Tests/`): `DesignStoreTests.cs` (saves, the read gate, deleting media and the grace period, a media file kept by its id while it is served, size limits, and the races: a save cannot land inside a delete, a delete while a design file is read, a missing media file; a save, rename or duplicate reads and writes under one hold; corrupt media details; an unreadable design file keeping every media file), `MediaAndImportTests.cs` (type and first-byte checks, the allowed types against `test-fixtures/media-types.json`, design files, the 404 for a missing media file or unreadable details), `WriteRuleTests.cs` (the three write checks, the security headers on every response, the 4 MB limit on settings calls and its absence on design files). The media tests also cover a refused design file leaving no media, a deleted bytes file as a 404, a ranged read as a 206, a download name valid on Windows, and an Arabic, accented or long name downloaded under that name (`filename*`, on one header line); the store tests, a long name cut without splitting an emoji.
 
 **Deliberate breaks.** The kiosk tests were checked by breaking the code on purpose (the 120 seconds, the log's 40 lines, the catalog's min, the card's 60 seconds, a late payment answer counting, a tax invoice without an address, "SR" in the log, Latin digits in Arabic, ice for a hot drink, a flow left undisposed, the VAT truncated instead of rounded): each break fails at least one test. The server's race tests fail on the old code with two holds of the gate, and the corrupt-details tests on the old reader. ESLint was checked with a file breaking one TypeScript rule and one rule in an inline template: both are reported.
 
@@ -1099,7 +1103,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
    - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
    - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
 5. **A pure core layer, checked by a script.**
-   - **Why:** logic in plain functions is fast to test (the designer's 588 tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Why:** logic in plain functions is fast to test (the designer's 616 logic tests run in seconds), and the components stay thin. The layer check keeps it that way.
    - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
 6. **One mutable draft per open design.**
    - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.
