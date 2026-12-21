@@ -252,7 +252,7 @@ export const STEPS: readonly KfStep[] = [
 ];
 ```
 
-The steps are **Brand**, **Colours**, **Welcome**, **Menu**, **Payment & receipt**, **Kiosk device** and **Review & publish**. A step's mark in the step bar comes from the validator: a tick when it has no issues, a number or a warning sign when it has. Settings for staff and hardware details stay in **All settings**, which shows the whole catalog on nine pages. Its Brand page keeps the languages in their own «اللغات» card (`OWN_CARD` in `core/all-settings.ts`), although the guided Brand step shows them with the logo and name.
+The steps are **Brand**, **Colours**, **Welcome**, **Menu**, **Payment & receipt**, **Kiosk device** and **Review & publish**. A step's mark in the step bar comes from the validator: a tick when it has no issues, a number or a warning sign when it has. Settings for staff and hardware details stay in **All settings**, which shows the whole catalog on nine pages. Its Brand page keeps the languages in their own «اللغات» card (`OWN_CARD` in `core/all-settings.ts`), although the guided Brand step shows them with the logo and name. Two kinds of setting are offered nowhere, and their saved values are kept: the fonts (`HIDDEN_GROUPS`), and the delivery card's line (`HIDDEN_SETTINGS` in `core/steps.ts`), because the kiosk takes only dine-in and take-away orders, so no screen shows it.
 
 ![The new-design dialog: Neutral, Restaurant and Café presets](images/designer-presets.png)
 

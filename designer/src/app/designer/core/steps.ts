@@ -114,6 +114,12 @@ export const STEPS: readonly KfStep[] = [
 
 /** Not offered in the editor; the values stay in saved designs and the kiosk still uses them. */
 export const HIDDEN_GROUPS: readonly string[] = ['userScreens.fonts'];
+/**
+ * Single settings not offered either. The delivery card's line: the kiosk takes only dine-in
+ * and take-away orders, so no screen shows it. It stays in the catalog and in saved designs,
+ * ready for a delivery order.
+ */
+export const HIDDEN_SETTINGS: readonly string[] = ['userScreens.welcome.deliveryLine'];
 
 /** Settings shown only in "All settings"; "section.*" takes a whole section. */
 const STAFF_GROUPS: readonly string[] = ['userScreens.behavior', 'userScreens.idle', 'supervisorScreens.*', 'hardware.*'];
@@ -133,7 +139,7 @@ function inGroups(p: KfProperty, groups: readonly string[]): boolean {
 
 /** Whether a setting is one BC never shows. */
 export function isHiddenSetting(p: KfProperty): boolean {
-  return inGroups(p, HIDDEN_GROUPS);
+  return inGroups(p, HIDDEN_GROUPS) || HIDDEN_SETTINGS.includes(p.path);
 }
 
 function stepById(id: KfStepId): KfStep {
@@ -142,7 +148,7 @@ function stepById(id: KfStepId): KfStep {
 
 /** A step's settings in catalog order, its texts included. */
 export function propsOfStep(catalog: KfCatalog, stepId: KfStepId): KfProperty[] {
-  return catalog.properties.filter((p) => inGroups(p, stepById(stepId).groups));
+  return catalog.properties.filter((p) => inGroups(p, stepById(stepId).groups) && !isHiddenSetting(p));
 }
 
 /** The settings a step shows first. */
@@ -154,6 +160,7 @@ export function mainOfStep(catalog: KfCatalog, stepId: KfStepId): KfProperty[] {
 
 /** Where a setting lives: its step, 'staff', or null. */
 function placeOf(p: KfProperty): KfStepId | 'staff' | null {
+  if (isHiddenSetting(p)) return null;
   const step = STEPS.find((s) => inGroups(p, s.groups));
   return step ? step.id : inGroups(p, STAFF_GROUPS) ? 'staff' : null;
 }

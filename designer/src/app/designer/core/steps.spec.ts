@@ -43,9 +43,14 @@ describe('where every setting lives', () => {
     expect(unassigned(catalog)).toEqual([]);
   });
 
-  it('hides the fonts, and only them, from every step', () => {
+  it('hides the fonts and the delivery line, and only them, from every step', () => {
     expect(HIDDEN_GROUPS).toEqual(['userScreens.fonts']);
-    expect(catalog.properties.filter(isHiddenSetting).map((p) => p.path)).toEqual(['branding.fonts.latin', 'branding.fonts.arabic']);
+    expect(catalog.properties.filter(isHiddenSetting).map((p) => p.path)).toEqual([
+      'branding.fonts.latin',
+      'branding.fonts.arabic',
+      'userScreens.welcome.deliveryLine',
+    ]);
+    expect(stepOfPath(catalog, 'userScreens.welcome.deliveryLine')).toBeNull();
     expect(stepOfPath(catalog, 'branding.fonts.latin')).toBeNull();
     expect(stepOfPath(catalog, 'branding.fonts.arabic')).toBeNull();
   });
