@@ -127,7 +127,8 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('٣'), findsWidgets, reason: 'the cart badge');
-      expect(find.text('${arabicDigits('${productById('classic').kcal}')} kcal'), findsOneWidget);
+      expect(find.text('${arabicDigits('${productById('classic').kcal}')} سعرة'), findsOneWidget, reason: 'the phone\'s word');
+      expect(find.textContaining('kcal'), findsNothing);
       flow.openCart();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('٣ أصناف'), findsOneWidget);
@@ -148,6 +149,9 @@ void main() {
       flow.openCart();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('3 items'), findsOneWidget);
+      flow.backToMenu();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('${productById('classic').kcal} kcal'), findsOneWidget);
     });
 
     testWidgets('the countdowns: "Still there?" and the card\'s ring', (tester) async {
@@ -207,6 +211,8 @@ void main() {
       flow.start(OrderType.takeAway);
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('${arabicDigits('${drinksIn(0).length}')} مشروبات'), findsOneWidget);
+      expect(find.text('${arabicDigits('${drinksIn(0).first.kcal}')} سعرة'), findsWidgets, reason: 'the calories in the phone\'s word');
+      expect(find.textContaining('kcal'), findsNothing);
       flow.openDrink(cafeDrinks[0]);
       await tester.pump(const Duration(milliseconds: 500));
       final stepOf = flow.catalog.prop('userScreens.customise.stepOf')!.defaultValue as Map;

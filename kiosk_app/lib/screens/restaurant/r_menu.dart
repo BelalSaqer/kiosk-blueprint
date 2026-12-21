@@ -9,6 +9,7 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_menu.dart';
 import 'r_cart_sheet.dart' show RCartPanel;
@@ -607,8 +608,7 @@ class RTile extends StatelessWidget {
                             padding: EdgeInsets.symmetric(horizontal: .32.em * .7, vertical: .32.em * .2),
                             decoration: BoxDecoration(color: p.surface2, borderRadius: BorderRadius.circular(999)),
                             child: Text(
-                              '${kx.number(product.kcal)} kcal',
-                              textDirection: TextDirection.ltr,
+                              kcalText(kx, product.kcal),
                               style: kx.f(KType.micro.em, c: p.textFaint, font: KFont.latin),
                             ),
                           ),

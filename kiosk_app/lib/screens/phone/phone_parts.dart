@@ -176,7 +176,7 @@ class KcalChip extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: .25.em, vertical: .04.em),
       decoration: BoxDecoration(color: kx.p.surface, borderRadius: BorderRadius.circular(.2.em)),
       child: Text(
-        '${kx.number(kcal)} ${kx.L('سعرة', 'kcal')}',
+        kcalText(kx, kcal),
         maxLines: 1,
         style: pf(kx, .32.em, w: FontWeight.w700, c: kx.p.textMuted, height: 1.25),
       ),

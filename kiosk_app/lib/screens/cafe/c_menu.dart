@@ -410,8 +410,7 @@ class _Tile extends StatelessWidget {
                     ),
                     if (kx.b('userScreens.menu.showCalories'))
                       Text(
-                        '${kx.number(drink.kcal)} kcal',
-                        textDirection: TextDirection.ltr,
+                        kcalText(kx, drink.kcal),
                         style: kx.f(KType.micro.em, c: p.textFaint, font: KFont.latin, height: 1.25),
                       ),
                     const Spacer(),
