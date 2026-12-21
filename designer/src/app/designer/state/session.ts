@@ -219,7 +219,7 @@ export class KfEditorSession {
       if (e instanceof KfHttpError) {
         this.error.set(saveErrorText(e.status, e.serverMessage, this.s.arabic()));
         this.errorCode.set(e.status);
-      } else this.error.set(errorText(e));
+      } else this.error.set(errorText(e, this.s.t('حدث خطأ.', 'Something went wrong.')));
       this.failedDraft.set(JSON.stringify(this.draft));
       return false;
     } finally {
@@ -235,7 +235,7 @@ export class KfEditorSession {
     try {
       this.setIssues(validateDesign(c, this.draft, await this.store.mediaInfo(this.draft)));
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.s.t('حدث خطأ.', 'Something went wrong.')));
     } finally {
       this.validating.set(false);
     }
@@ -268,7 +268,7 @@ export class KfEditorSession {
       }
       this.setIssues(validateDesign(c, this.draft, this.liveMedia));
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.s.t('حدث خطأ.', 'Something went wrong.')));
     }
   }
 

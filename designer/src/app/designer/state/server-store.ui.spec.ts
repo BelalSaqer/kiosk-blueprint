@@ -136,6 +136,14 @@ describe('ServerDesignStore (the designer server, over a stubbed fetch)', () => 
     expect(calls).toEqual([]);
   });
 
+  it('says why it refuses a file in Arabic when the designer is in Arabic', async () => {
+    const calls = stubFetch(() => undefined);
+    const s = store('ar');
+    expect((await failure(s.open(new File(['not json'], 'x.txt')))).message).toBe('هذا الملف ليس تصميم كشك.');
+    expect((await failure(s.uploadMedia(testFile('notes.txt', 'text/plain')))).message).toBe('اختر صورة أو فيديو.');
+    expect(calls).toEqual([]);
+  });
+
   it('gives each media file of a design its address', async () => {
     const draft = { branding: { logo: { mediaId: 'm1' } }, welcome: { slides: [{ mediaId: 'm 2' }] } };
     expect(await store().mediaUrls(draft)).toEqual({ m1: 'media/m1', 'm 2': 'media/m%202' });

@@ -122,6 +122,8 @@ type Dialog =
 })
 export class KfDesignsPage implements OnInit {
   readonly s = inject(Lang);
+  /** What a failure without its own words says. */
+  private oops = () => this.s.t('حدث خطأ.', 'Something went wrong.');
   private readonly store = inject(DesignStore);
   private readonly router = inject(Router);
 
@@ -189,7 +191,7 @@ export class KfDesignsPage implements OnInit {
     try {
       this.rows.set(await this.store.rows());
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
     }
     this.loading.set(false);
   }
@@ -242,7 +244,7 @@ export class KfDesignsPage implements OnInit {
       this.dialog.set(null);
       await this.load();
     } catch (e) {
-      this.modalError.set(errorText(e));
+      this.modalError.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }
@@ -254,7 +256,7 @@ export class KfDesignsPage implements OnInit {
     try {
       await this.store.download(r.id);
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }
@@ -271,7 +273,7 @@ export class KfDesignsPage implements OnInit {
       const id = await this.store.open(file);
       this.router.navigate(['/designs', id]);
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }
@@ -285,7 +287,7 @@ export class KfDesignsPage implements OnInit {
       this.done.set(this.s.t('تم الحذف.', 'Deleted.'));
       this.load();
     } catch (e) {
-      this.error.set(errorText(e));
+      this.error.set(errorText(e, this.oops()));
     } finally {
       this.busy.set(false);
     }

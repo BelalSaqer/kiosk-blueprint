@@ -211,6 +211,13 @@ describe('KfDesignsPage (the designs)', () => {
     expect(textOf(el.querySelector('.ui-alert-error'))).toBe('This file is not a kiosk design.');
   });
 
+  it("a failure that brings no words of its own is said in the designer's language", async () => {
+    const { f, el, store } = await page({ lang: 'ar' });
+    store.failNext('open', new Error(''));
+    await pick(f, el, testFile('x.json', 'application/json'));
+    expect(textOf(el.querySelector('.ui-alert-error'))).toBe('حدث خطأ.');
+  });
+
   it('says when each design was last edited, in the card and its spoken name', async () => {
     const { el } = await page();
     const card = el.querySelector('.kd-card-open')!;

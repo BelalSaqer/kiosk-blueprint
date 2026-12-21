@@ -69,7 +69,7 @@ export class ServerDesignStore extends DesignStore {
     try {
       body = JSON.parse(await file.text());
     } catch {
-      throw new Error('This file is not a kiosk design.');
+      throw new Error(this.s.t('هذا الملف ليس تصميم كشك.', 'This file is not a kiosk design.'));
     }
     return (await this.call<{ id: string }>('POST', 'api/designs/file', body)).id;
   }
@@ -81,7 +81,7 @@ export class ServerDesignStore extends DesignStore {
     // AVI and MKV often come without a type, or with another spelling: the server takes the one their name gives.
     const type = mediaTypeOf(file.name, file.type || '');
     const kind = type.startsWith('video/') ? 'video' : type.startsWith('image/') ? 'image' : null;
-    if (!kind) throw new Error('Choose a picture or a video.');
+    if (!kind) throw new Error(this.s.t('اختر صورة أو فيديو.', 'Choose a picture or a video.'));
     const size = kind === 'image' ? await imageSize(file) : await videoSize(file);
     const form = new FormData();
     form.append('file', type === file.type ? file : new Blob([file], { type }), file.name);
