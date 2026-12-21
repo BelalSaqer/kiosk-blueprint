@@ -190,6 +190,7 @@ designer/            Angular designer
     fields/          the editor for each kind of setting
     simulator/       the live kiosk preview and its test order
     shared/          sheets, menus, icons
+    styles/          the designer's style sheets
   scripts/           the layer check
 server/              ASP.NET Core server; wwwroot is the built designer
 server.Tests/        xUnit tests (in-memory server)
@@ -201,6 +202,7 @@ kiosk_app/           Flutter kiosk app
   lib/screens/       restaurant, café, phone and staff screens
   lib/platform/      device and web hosts
   lib/demo/          the demo menu
+  lib/widgets/       em units, the riyal sign, shapes, buttons
   test/              flow, responsive and golden tests
 test-fixtures/       test cases the designer and the kiosk both answer (palette, normalize, demo menus)
 docs/                technical documentation, images

@@ -93,13 +93,18 @@ lib/
   app.dart, main.dart       start-up: catalog, settings, design
   design/                   catalog, normalize, palette, design files, server, cache, fonts
   demo/menu_data.dart       the demo menus (emoji art, prices in SAR)
-  order/cart.dart           the cart and VAT
-  screens/kiosk_flow.dart   screens, timers, demo payment
-  screens/kiosk_shell.dart  the scaled 1080×1920 canvas
+  flow/                     KioskFlow (screens, language, cart), timers, payment, café customising
+  order/                    the cart and VAT, how amounts are written, the receipt kind
+  payment/                  the payment plug-in point (demo reader)
+  platform/                 a device or a browser: files, closing the app, the design server
+  screens/kiosk_shell.dart  the scaled canvas (1080×1920 on the kiosk)
+  screens/kiosk_layout.dart the layout for the window (kiosk, medium, wide, phone)
   screens/restaurant/       welcome, menu, add-ons, cart, payment, confirmation, idle
   screens/cafe/             welcome, menu, customise, cart, payment, confirmation, idle
+  screens/phone/            QR table ordering on a phone
   screens/common/           welcome media (pictures, videos), receipt preview
-  screens/staff/            PIN, staff menu, kiosk status, load design, change PIN
+  screens/staff/            PIN, staff menu, kiosk status, load design, built-ins, change PIN
   widgets/                  em units, riyal sign, shapes, buttons
 assets/catalog.json         every setting a design may have (copied from the designer)
+web/                        the web demo's page: index.html (title, loading screen), manifest, icons
 ```

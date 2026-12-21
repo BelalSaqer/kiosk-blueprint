@@ -453,7 +453,7 @@ const ONLY = { simulator: { state: ['state/lang.ts'] } };
 
 ```
 $ npm run check:layers
-58 files | crossing imports: 0 | cycles: 0
+74 files | crossing imports: 0 | cycles: 0
 ```
 
 It exits with 1 on any finding, so it can run in CI. **Why it exists:** the layering is what keeps `core/` testable and the components thin, and a rule nobody checks erodes one convenient import at a time.
@@ -681,7 +681,7 @@ kiosk_app/
 │   └── widgets/kiosk_widgets.dart
 ├── web/    index.html (title, loading screen), manifest.json, icons
 ├── firebase.json, .firebaserc      Firebase Hosting for the web demo (target kiosk)
-└── test/   18 files and goldens/ (section 6), with support/flow_harness.dart
+└── test/   24 test files (with order/), goldens/ (section 6), and support/flow_harness.dart
 ```
 
 ### 5.2 How it gets a design
@@ -761,7 +761,7 @@ Every tappable is at least `kTap` (48 real pixels), on the kiosk layout too, and
 
 **Table ordering on a phone.** On a phone the app is not a kiosk but QR table ordering: a guest scans the table's code and orders from their own phone. `KioskShell` sets `KioskFlow.tableOrdering` from the frame (`frame.compact`; a phone on its side is still compact). It is inferred from the window, not set by the design: a kiosk screen under 600 px wide would be treated as a phone (section 9). It is a plain field read by the flow; with it false (the kiosk, a countertop tablet, a landscape screen) every path is the kiosk's.
 
-- **Nothing runs out on its own.** No "Still there?", no return to the welcome when idle, no language reset (the guest keeps their language from order to order), and the confirmation stays until "New order". The add-ons countdown (it only skips the suggestion) and the card's wait still run, and so does the staff screens' timeout.
+- **Nothing runs out on its own.** No "Still there?", no return to the welcome when idle, no language reset (the guest keeps their language from order to order), and the confirmation stays until "New order". The add-ons suggestion waits for the guest too (no countdown). Only the card's wait and the staff screens' timeout still run.
 - **The receipt only when asked.** The confirmation offers "View receipt" (`showReceipt()`) instead of opening it. The paper says "Table order" / "طلب من الطاولة" where the kiosk's says "Cashier: Self-order kiosk" (`ReceiptPaper.tableOrder`); the kiosk's receipt is unchanged.
 - **The back button.** On compact only, the shell wraps the screens in `PopScope(canPop: false)` and calls `flow.backPressed()`: a sheet closes (add-ons are skipped, the card wait is cancelled, the cancel question is answered "keep ordering"), the cart goes back to the menu, the payment page back to the cart, a drink step back one step, and the menu asks "Cancel this order?" when the cart has items. It never leaves the app and never empties the cart without asking. On the web the browser's back button arrives as the same pop.
 - **"Cancel order"** (`askCancel()`) replaces "Start over": with items it asks in a sheet ("Keep ordering" / "Cancel order"), with an empty cart it goes straight back.
@@ -888,7 +888,7 @@ Letter spacing is applied only when `latin` is true: spacing Arabic breaks its j
 
 One tick a second (`_tick`) drives every countdown in a fixed order. While "Still there?" shows, the other countdowns wait. The design's seconds come from `catalogSeconds`, so the catalog's default, min and max apply (section 8).
 
-**Why KioskFlow is still 587 lines.** It was 657 before the split; the three parts took 261 lines, leaving 547. Making its state private (a getter and a private field for each) and formatting at 140 columns brought it to 587. What remains is the state every screen reads from one object (the screen, the language, the cart, the menu and add-ons, the confirmation, the staff PIN), with the same 98 public members the screens and tests use; the parts' public members are passed through with the same names so the screens kept one object to listen to. By section: the state and its getters 140 lines, the tick 98, the payment device 79 (mostly documented one-line passes to `PaymentFlow`), staff and PIN 66, menu and add-ons 46, café 40, reading the design 39, the rest smaller; 49 lines are comments and 93 are blank. Splitting further (a `StaffFlow`, a `MenuFlow`) would mean more notifiers for the screens or more passes with no gain for the customer today; it is listed under next steps.
+**Why KioskFlow is still about 730 lines.** It was 657 before the split; the three parts took 261 lines. Making its state private (a getter and a private field for each) and formatting at 140 columns brought it to 587, and the rules added since (the starting language for each new customer, Start over keeping the guest's language, the staff PIN kept only once it is saved, the notes when the settings cannot be saved) bring it to 727, of which 84 lines are comments and 105 are blank. What remains is the state every screen reads from one object (the screen, the language, the cart, the menu and add-ons, the confirmation, the staff PIN); the parts' public members are passed through with the same names so the screens kept one object to listen to. Splitting further (a `StaffFlow`, a `MenuFlow`) would mean more notifiers for the screens or more passes with no gain for the customer today; it is listed under next steps.
 
 On a phone, a tablet and landscape, a café welcome with nothing in its media box (no posters, pictures or videos: the Café preset's default) drops the box and shows the brand larger in its place. On the kiosk the box stays.
 
