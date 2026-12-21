@@ -1,8 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { mediaIdOf, welcomePlays } from '../core/media';
 import { SimCtx } from './sim-context';
-import { DEMO_PRODUCTS, DemoLine, FIXED_RESTAURANT_CART, cartCount, cartTotal, demoMenu } from './sim-demo';
+import { DEMO_ADDONS, DEMO_PRODUCTS, DemoLine, FIXED_RESTAURANT_CART, cartCount, cartTotal, demoItem, demoMenu } from './sim-demo';
+import {
+  previewCart,
+  previewCategory,
+  printKey,
+  printStep,
+  welcomeMediaIds,
+  welcomeMediaKey,
+  welcomeMediaNow,
+  welcomeSlide,
+} from './sim-screens';
 
 /** The fixed screens' items: the kiosk's first six. */
 const PRODUCTS = DEMO_PRODUCTS.slice(0, 6);
@@ -42,12 +51,10 @@ const CATEGORIES = [
           <i class="kb-flame">🔥</i>
           <h3 [class.kf-part]="c.can('userScreens.addOns.title')" [class.kf-still]="!c.can('userScreens.addOns.title')" [class.kf-hl]="c.on('userScreens.addOns.title')" (click)="c.go($event, 'userScreens.addOns.title')">{{ c.t('userScreens.addOns.title') }}</h3>
           <div class="kb-upsell-row">
-            @for (p of products.slice(4, 6); track p.en) {
+            @for (p of addOns; track p.id) {
               <div class="kb-tile" [class.kb-tile-on]="c.play && c.demo.picked.includes(p.id)" (click)="c.act($event, 'pick:' + p.id)"><i class="kb-tile-img"><span>{{ p.art }}</span></i><b>{{ c.L(p.ar, p.en) }}</b>
                 <div class="kb-tile-foot"><span class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(p.price, '+') }}</span></span><span class="kb-plus">+</span></div></div>
             }
-            <div class="kb-tile" [class.kb-tile-on]="c.play && c.demo.picked.includes('sundae')" (click)="c.act($event, 'pick:sundae')"><i class="kb-tile-img"><span>🍦</span></i><b>{{ c.L('صنداي', 'Sundae') }}</b>
-              <div class="kb-tile-foot"><span class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(600, '+') }}</span></span><span class="kb-plus">+</span></div></div>
           </div>
           <div class="kb-btns">
             <span class="kb-btn kb-btn-red" [class.kf-part]="c.can('userScreens.addOns.addButton')" [class.kf-still]="!c.can('userScreens.addOns.addButton')" [class.kf-hl]="c.on('userScreens.addOns.addButton', 'branding.colors.primary')" (click)="c.go($event, 'userScreens.addOns.addButton', 'addons:add')">
@@ -249,7 +256,7 @@ const CATEGORIES = [
             <b [class.kf-part]="c.can('userScreens.menu.sloganPrimary')" [class.kf-still]="!c.can('userScreens.menu.sloganPrimary')" [class.kf-hl]="c.on('userScreens.menu.sloganPrimary')" (click)="c.go($event, 'userScreens.menu.sloganPrimary')">{{ c.t('userScreens.menu.sloganPrimary') }}</b>
             <small [class.kf-part]="c.can('userScreens.menu.sloganSecondary')" [class.kf-still]="!c.can('userScreens.menu.sloganSecondary')" [class.kf-hl]="c.on('userScreens.menu.sloganSecondary', 'branding.advancedColors.accentSoft')" (click)="c.go($event, 'userScreens.menu.sloganSecondary')">{{ c.t('userScreens.menu.sloganSecondary') }}</small>
             <span class="kb-pricepill">
-              <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(2400) }}</span></b>
+              <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(products[0].price) }}</span></b>
               <span class="kb-order" [class.kf-part]="c.can('userScreens.menu.orderButton')" [class.kf-still]="!c.can('userScreens.menu.orderButton')" [class.kf-hl]="c.on('userScreens.menu.orderButton')" (click)="c.go($event, 'userScreens.menu.orderButton', 'add:' + products[0].id)">{{ c.t('userScreens.menu.orderButton') }} {{ c.en ? '→' : '←' }}</span>
             </span>
             <span class="kb-dots kb-dots-top"><i class="on"></i><i></i><i></i><i></i></span>
@@ -350,46 +357,40 @@ export class KfSimCustomerComponent {
 
   // ── Play mode reads the demo; pick mode shows the fixed screens ──
   cat() {
-    return this.c.play ? this.c.demo.category : 0;
+    return previewCategory(this.c);
   }
   grid() {
     return this.c.play ? demoMenu('restaurant', this.c.demo.category) : this.products.slice(0, 4);
   }
   cartLines(): DemoLine[] {
-    return this.c.play ? this.c.demo.cart : FIXED_CART;
+    return previewCart(this.c, FIXED_CART);
   }
   payLines(): DemoLine[] {
-    return this.c.play ? this.c.demo.cart : FIXED_CART;
+    return previewCart(this.c, FIXED_CART);
   }
   readonly fixedTotal = FIXED_TOTAL;
   readonly fixedCount = FIXED_COUNT;
+  /** The add-ons the pop-up suggests, as the kiosk does. */
+  readonly addOns = DEMO_ADDONS.map((id) => demoItem('restaurant', id)!);
 
   mediaMode() {
     return this.c.s('userScreens.welcome.mediaMode', 'posters');
   }
   mediaKey() {
-    return ['images', 'video', 'mixed'].includes(this.mediaMode()) ? 'userScreens.welcome.media' : 'userScreens.welcome.mediaMode';
+    return welcomeMediaKey(this.mediaMode());
   }
   mediaIds(): string[] {
-    // As the kiosk picks them: in English the English list when it has media.
-    const en = this.c.en ? this.c.v('userScreens.welcome.mediaEn') : null;
-    const v = Array.isArray(en) && en.length ? en : this.c.v('userScreens.welcome.media');
-    const ids = Array.isArray(v) ? v.map((x) => mediaIdOf(x)).filter((x): x is string => !!x) : [];
-    // Only what the kiosk itself would play in this mode.
-    return welcomePlays(this.mediaMode(), ids, (id) => this.c.media.kind(id));
+    return welcomeMediaIds(this.c, this.mediaMode());
   }
   slides() {
-    const m = this.mediaMode();
-    return m === 'posters' ? 2 : this.mediaIds().length;
+    return this.mediaMode() === 'posters' ? 2 : this.mediaIds().length;
   }
-  /** The slide showing now: each stays its seconds (a video at most its longest). */
+  /** The slide showing now: each stays its seconds. */
   slide() {
-    const each = this.c.seconds('userScreens.welcome.slideSeconds', 6);
-    return Math.floor(this.c.tick / each);
+    return welcomeSlide(this.c);
   }
   currentMedia(): string | null {
-    const ids = this.mediaIds();
-    return ids.length ? ids[this.slide() % ids.length] : null;
+    return welcomeMediaNow(this.c, this.mediaMode());
   }
   dots(): number[] {
     const n = Math.min(this.slides(), 8);
@@ -401,14 +402,11 @@ export class KfSimCustomerComponent {
     return this.c.logoUrl();
   }
 
-  /** The receipt steps as the confirmation shows them in the simulated state. */
-  printStep(): 'none' | 'ask' | 'failed' | 'printed' {
-    if (!this.c.b('hardware.printer.enabled')) return 'none';
-    if (this.c.state.paperOut || this.c.state.printerError) return 'failed';
-    if (this.c.s('hardware.printer.autoPrint', 'always') === 'onRequest') return 'ask';
-    return 'printed';
+  /** The receipt step as the confirmation shows it in the simulated state. */
+  printStep() {
+    return printStep(this.c);
   }
   printKey() {
-    return this.printStep() === 'ask' ? 'hardware.printer.autoPrint' : 'hardware.printer.enabled';
+    return printKey(this.c);
   }
 }
