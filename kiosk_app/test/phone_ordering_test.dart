@@ -320,6 +320,22 @@ void main() {
       expect(activeCategory(tester), restaurantCategories.length - 1);
     });
 
+    testWidgets('a second category tap while the list still scrolls is ignored, and nothing flickers', (tester) async {
+      await phoneKiosk(tester);
+      await tapKey(tester, 'type-dineIn');
+      await tester.tap(find.byKey(const ValueKey('cat-1')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      // A list that scrolls by itself takes no taps until it stops (Flutter's own rule).
+      await tester.tap(find.byKey(const ValueKey('cat-3')), warnIfMissed: false);
+      final seen = <int>[];
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add(activeCategory(tester));
+      }
+      expect(seen.toSet(), {1}, reason: 'the category of the first tap, every frame');
+    });
+
     testWidgets('the header shrinks to a bar as the list scrolls', (tester) async {
       await phoneKiosk(tester);
       await tapKey(tester, 'type-dineIn');

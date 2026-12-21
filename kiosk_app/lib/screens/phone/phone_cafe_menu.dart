@@ -38,6 +38,7 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
   final _active = ValueNotifier<int>(0);
   final _chipKeys = [for (var i = 0; i < cafeCategories.length; i++) GlobalKey()];
   bool _jumping = false;
+  int _jumpRun = 0;
   double _pinned = 0;
   List<double> _starts = const [];
 
@@ -92,11 +93,14 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> {
     if (!_scroll.hasClients || i >= _starts.length) return;
     final pos = _scroll.position;
     final target = i == 0 ? 0.0 : (_starts[i] - _pinned).clamp(0.0, pos.maxScrollExtent);
+    // Only the latest jump ends the wait: one that another jump cut short must not wake the
+    // scroll-spy while the other still scrolls.
+    final run = ++_jumpRun;
     _jumping = true;
     try {
       await _scroll.animateTo(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
     } finally {
-      _jumping = false;
+      if (run == _jumpRun) _jumping = false;
     }
   }
 

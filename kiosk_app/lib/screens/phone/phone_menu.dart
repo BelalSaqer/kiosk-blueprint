@@ -40,6 +40,7 @@ class _PhoneMenuState extends State<PhoneMenu> {
 
   /// A category tap is scrolling the list: the scroll-spy waits.
   bool _jumping = false;
+  int _jumpRun = 0;
 
   /// What stays on top while the list scrolls (the collapsed header and the
   /// category row), in design pixels; set by build.
@@ -85,11 +86,14 @@ class _PhoneMenuState extends State<PhoneMenu> {
     final pos = _scroll.position;
     // The first category is the top of the list (the header open again).
     final target = i == 0 ? 0.0 : (_starts[i] - _pinned).clamp(0.0, pos.maxScrollExtent);
+    // Only the latest jump ends the wait: one that another jump cut short must not wake the
+    // scroll-spy while the other still scrolls.
+    final run = ++_jumpRun;
     _jumping = true;
     try {
       await _scroll.animateTo(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
     } finally {
-      _jumping = false;
+      if (run == _jumpRun) _jumping = false;
     }
   }
 
