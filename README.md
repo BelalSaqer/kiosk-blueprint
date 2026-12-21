@@ -158,13 +158,15 @@ The build registers no service worker (`web/flutter_bootstrap.js`), so a browser
 
 | Suite | Count | Run |
 | --- | --- | --- |
-| Designer (Vitest) | 588 tests in 24 files | `cd designer && npm test` |
-| Designer layer check | 74 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
+| Designer logic (Vitest, Node) | 616 tests in 29 files | `cd designer && npm run test:node` |
+| Designer components (Angular, TestBed in jsdom) | 215 tests in 23 files | `npm run test:ui` (`npm test` runs both) |
+| Designer layer check | 78 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
 | Designer format, lint, types | Prettier, ESLint, `tsc` on the app and the specs | `npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 338 tests in 21 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 378 tests in 25 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `flutter test --tags golden` (local only) |
 | Kiosk app format and analyzer | `dart format`, `flutter analyze`: no issues | |
-| Server (xUnit) | 68 tests in 3 files | `dotnet test server.Tests` (from the repository root) |
+| Server (xUnit) | 75 tests in 3 files | `dotnet test server.Tests` (from the repository root) |
+| **All parts** | **1,317 tests** (831 designer, 378 kiosk, 33 goldens, 75 server) | |
 
 **What the tests cover:**
 
@@ -246,7 +248,7 @@ This is my project from a one-month internship at a POS company. The company all
 - **Designer (Angular, TypeScript): most of my internship work.** I redesigned the whole UI: the seven guided steps, the live preview you can order on, All settings and the kiosk device step.
 - **Kiosk app (Flutter): extended.** The app already existed. During the internship I extended it, for example to apply the device step's settings and to add the demo menu. After the internship I added QR table ordering on phones, the landscape layouts and the Android build.
 - **Server (ASP.NET Core): not mine.** It is the company's existing backend, which the designer and the kiosk app talk to. I used its API and made fixes and small changes to it.
-- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 191 designer tests, 336 kiosk tests and all 68 server tests, plus the CI workflow.
+- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 434 designer tests, 376 kiosk tests (goldens included) and all 75 server tests: 885 of today's 1,317, plus the CI workflow.
 
 ---
 

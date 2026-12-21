@@ -18,6 +18,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - The designer keeps the tax-invoice rule in one file (core/receipt-kind.ts, the kiosk's rule: a missing document type asks for a tax invoice) and the contrast limits in one place; the designer and the kiosk answer the same receipt cases from test-fixtures/design-rules.json. A design with no document type now also lists the missing seller details, as the kiosk would ask for them; the validator snapshot gains those three lines (D12).
 - The designer no longer offers the delivery card's line, which no kiosk screen shows (the kiosk takes dine-in and take-away orders only); like the fonts, it stays in the catalog and saved designs keep its value (L3).
 - TECHNICAL.md's test tables list the new test files and today's counts (616 + 215 designer, 376 kiosk, 75 server; 78 layer files).
+- README: today's test counts in every part (1,317 in all, 885 of them added after the internship), with the designer's component tests on their own row.
 
 ### Fixed
 
