@@ -84,3 +84,4 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Small logic out of the kiosk's widgets, with tests: a café drink's count in the cart (Cart.drinkCount) and the invoice's number and issue time (receipt_kind.dart) (L7).
 - The media types live in one table in the designer, and the designer and the server check their lists against `test-fixtures/media-types.json`; comments now name `server/MediaTypes.cs` (L9).
 - `.vscode/` is ignored, and two screenshots no page used are gone (L10).
+- A manual test checklist of about 40 minutes, `docs/MANUAL-TESTS.md`, for what the automated tests cannot see: a real browser, window and touch, and the designer, server and kiosk together.

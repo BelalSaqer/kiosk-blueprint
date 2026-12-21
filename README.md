@@ -168,6 +168,8 @@ The build registers no service worker (`web/flutter_bootstrap.js`), so a browser
 | Server (xUnit) | 75 tests in 3 files | `dotnet test server.Tests` (from the repository root) |
 | **All parts** | **1,317 tests** (831 designer, 378 kiosk, 33 goldens, 75 server) | |
 
+Before a release, [docs/MANUAL-TESTS.md](docs/MANUAL-TESTS.md) is a check by hand of about 40 minutes: a real browser, window and touch, and the three parts together.
+
 **What the tests cover:**
 
 - **The kiosk's flow tests** run on a fake clock, so every countdown is checked to the second.
