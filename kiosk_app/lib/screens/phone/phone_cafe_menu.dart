@@ -311,7 +311,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                   ),
                 ),
               ),
-              if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+              if (flow.showsLanguageSwitch) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
               cancel,
             ],
           ),
@@ -386,7 +386,7 @@ class _ChipsDelegate extends SliverPersistentHeaderDelegate {
                 children: [
                   Expanded(child: _chips(.15.em)),
                   SizedBox(width: .3.em),
-                  if (flow.canSwitchLanguage) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
+                  if (flow.showsLanguageSwitch) ...[PhoneLangSwitch(flow: flow, short: true), SizedBox(width: .3.em)],
                   PhoneHeaderPill(key: const ValueKey('cancel-order'), label: kx.L('إلغاء الطلب', 'Cancel order'), onTap: flow.askCancel),
                 ],
               ),

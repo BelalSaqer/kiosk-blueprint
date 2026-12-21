@@ -27,6 +27,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Kiosk: leaving the welcome screen, or a slide change, while a welcome video is getting ready no longer leaves a video player or a slide timer running in the background.
 - Server and designer demo: a design file without a name is refused before any of its pictures and videos are kept. They used to stay behind, unused.
 - Kiosk: a design whose saved font the catalog no longer offers shows the preset's font, as the designer's preview does. The kiosk used to keep the unknown name.
+- Kiosk on a phone: the menus follow the design's "show language switch", as the welcome screens and the kiosk's menus already did. A design that hides the switch no longer shows it in the phone's menu header.
 
 ### Dependencies
 

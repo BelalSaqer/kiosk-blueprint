@@ -199,6 +199,10 @@ class KioskFlow extends ChangeNotifier {
   );
 
   bool get canSwitchLanguage => languages.length > 1;
+
+  /// Whether a screen shows the language switch: the design shows one and there are two languages.
+  /// Every screen with a switch asks this (the welcome screens, the café's menu, the phone's menus).
+  bool get showsLanguageSwitch => canSwitchLanguage && _isOn('userScreens.welcome.showLanguageSwitch');
   bool get isCafe => _design.isCafe;
   int get idleSeconds => _seconds('kioskBehavior.idleSeconds');
   int get idleWarningSeconds => _seconds('kioskBehavior.idleWarningSeconds');

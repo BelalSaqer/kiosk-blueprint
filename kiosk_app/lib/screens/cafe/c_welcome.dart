@@ -131,7 +131,7 @@ class CWelcome extends StatelessWidget {
             ],
           ),
         ),
-        if (kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage)
+        if (flow.showsLanguageSwitch)
           Positioned(
             bottom: 2.6.em,
             left: 0,
@@ -353,7 +353,7 @@ class _CWelcomeFlex extends StatelessWidget {
     );
     // Each half keeps a whole tap target inside the pill's padding and border.
     final langH = math.max(1.65.em, tap + .2.em + 3);
-    final Widget? langSwitch = kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage
+    final Widget? langSwitch = flow.showsLanguageSwitch
         ? Container(
             width: math.max(6.75.em, 2 * tap + .2.em + 3),
             height: langH,

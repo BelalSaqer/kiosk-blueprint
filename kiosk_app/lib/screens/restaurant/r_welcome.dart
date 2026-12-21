@@ -170,7 +170,7 @@ class RWelcome extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                if (kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage) _LangSwitch(flow: flow, tap: kTap(context)),
+                if (flow.showsLanguageSwitch) _LangSwitch(flow: flow, tap: kTap(context)),
                 PositionedDirectional(
                   end: .8 * .75.em,
                   child: Container(
@@ -319,7 +319,7 @@ class _RWelcomeFlex extends StatelessWidget {
         ],
       ),
     );
-    final langSwitch = kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage ? _LangSwitch(flow: flow, tap: tap) : null;
+    final langSwitch = flow.showsLanguageSwitch ? _LangSwitch(flow: flow, tap: tap) : null;
     final access = Container(
       width: 1.55 * .75.em,
       height: 1.55 * .75.em,

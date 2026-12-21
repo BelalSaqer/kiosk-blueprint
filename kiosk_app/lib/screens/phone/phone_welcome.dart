@@ -105,7 +105,7 @@ class PhoneWelcome extends StatelessWidget {
       ),
     );
 
-    final langSwitch = kx.b('userScreens.welcome.showLanguageSwitch') && flow.canSwitchLanguage ? PhoneLangSwitch(flow: flow) : null;
+    final langSwitch = flow.showsLanguageSwitch ? PhoneLangSwitch(flow: flow) : null;
     final staff = kx.b('supervisorScreens.staffButton')
         ? PhoneLink(
             key: const ValueKey('staff-button'),

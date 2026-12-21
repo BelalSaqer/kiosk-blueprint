@@ -12,6 +12,7 @@ import 'package:kiosk_app/payment/payment_device.dart';
 import 'package:kiosk_app/screens/kiosk_shell.dart';
 import 'package:kiosk_app/screens/phone/phone_cafe_menu.dart';
 import 'package:kiosk_app/screens/phone/phone_menu.dart';
+import 'package:kiosk_app/screens/phone/phone_parts.dart';
 
 import 'goldens/golden_fonts.dart';
 import 'support/flow_harness.dart';
@@ -124,6 +125,24 @@ void main() {
       await seconds(tester, KioskFlow.staffTimeoutSeconds + 1);
       expect(flow.screen, KScreen.welcome);
     });
+  });
+
+  group('"show language switch"', () {
+    for (final preset in [Preset.restaurant, Preset.cafe]) {
+      testWidgets('$preset: the welcome and the menu follow it, as on the kiosk', (tester) async {
+        var flow = await phoneKiosk(tester, preset: preset);
+        expect(find.byType(PhoneLangSwitch), findsWidgets, reason: 'the welcome');
+        flow.start(OrderType.dineIn);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(PhoneLangSwitch), findsWidgets, reason: 'the menu');
+
+        flow = await phoneKiosk(tester, preset: preset, edits: {'userScreens.welcome.showLanguageSwitch': false});
+        expect(find.byType(PhoneLangSwitch), findsNothing, reason: 'the welcome');
+        flow.start(OrderType.dineIn);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(PhoneLangSwitch), findsNothing, reason: 'the menu');
+      });
+    }
   });
 
   group('switching design', () {

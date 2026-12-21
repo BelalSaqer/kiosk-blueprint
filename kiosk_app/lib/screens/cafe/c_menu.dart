@@ -302,7 +302,7 @@ class _Head extends StatelessWidget {
         ),
       ),
     );
-    final canSwitch = flow.canSwitchLanguage && kx.b('userScreens.welcome.showLanguageSwitch');
+    final canSwitch = flow.showsLanguageSwitch;
     final startOver = Tap(
       key: const ValueKey('start-over'),
       onTap: flow.startOver,
