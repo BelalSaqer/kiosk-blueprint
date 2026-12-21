@@ -60,7 +60,7 @@ type Dialog =
       <section class="kd-first">
         <span class="kd-first-ic" aria-hidden="true"><kf-ic name="userScreens" /></span>
         <h2>{{ s.t('لا توجد تصاميم بعد', 'No designs yet') }}</h2>
-        <p>{{ s.t('ست خطوات: العلامة، الألوان، الترحيب، المنيو، الفاتورة، ثم النشر.', 'Six steps: brand, colours, welcome, menu, receipt, then publish.') }}</p>
+        <p>{{ s.t('سبع خطوات: العلامة، الألوان، الترحيب، المنيو، الدفع والفاتورة، جهاز الكشك، ثم النشر.', 'Seven steps: brand, colours, welcome, menu, payment and receipt, the kiosk device, then publish.') }}</p>
         <button type="button" class="ui-btn ui-btn-primary kd-first-go" (click)="openCreate()">+ {{ s.t('تصميم جديد', 'New design') }}</button>
       </section>
     } @else {

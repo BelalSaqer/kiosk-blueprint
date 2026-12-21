@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KfDesignsPage } from './kf-designs.page';
+import { STEPS } from '../../core/steps';
 import {
   MemoryStore,
   allByText,
@@ -87,16 +88,19 @@ describe('KfDesignsPage (the designs)', () => {
   it('invites a first design when there is none', async () => {
     const { f, el } = await page({ store: new MemoryStore() });
     expect(textOf(el.querySelector('.kd-first h2'))).toBe('No designs yet');
-    // D6: the first visit counts six steps; the guided editor has seven.
-    expect(textOf(el.querySelector('.kd-first p'))).toBe('Six steps: brand, colours, welcome, menu, receipt, then publish.');
+    // As many steps as the guided editor has, each named.
+    const steps = textOf(el.querySelector('.kd-first p'));
+    expect(steps).toBe('Seven steps: brand, colours, welcome, menu, payment and receipt, the kiosk device, then publish.');
+    expect(steps.split(': ')[1].split(/, (?:then )?/)).toHaveLength(STEPS.length);
     await click(f, byText(el, 'button', 'New design'));
     expect(el.querySelector('.ui-modal')).not.toBeNull();
   });
 
   it('says the first-visit steps in Arabic too', async () => {
     const { el } = await page({ lang: 'ar', store: new MemoryStore() });
-    // D6: «ست خطوات» (six steps), in Arabic as in English.
-    expect(textOf(el.querySelector('.kd-first p'))).toBe('ست خطوات: العلامة، الألوان، الترحيب، المنيو، الفاتورة، ثم النشر.');
+    const steps = textOf(el.querySelector('.kd-first p'));
+    expect(steps).toBe('سبع خطوات: العلامة، الألوان، الترحيب، المنيو، الدفع والفاتورة، جهاز الكشك، ثم النشر.');
+    expect(steps.split(': ')[1].split(/، (?:ثم )?/)).toHaveLength(STEPS.length);
   });
 
   it('says why the list could not be read, never "No designs yet", and reads it again on request', async () => {
