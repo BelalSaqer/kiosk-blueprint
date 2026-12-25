@@ -131,6 +131,20 @@ describe('KfDesignsPage (the designs)', () => {
     expect(el.querySelector('.ui-modal')).toBeNull();
   });
 
+  it('names its window, starts on the name, and gives the focus back', async () => {
+    const { f, el } = await page();
+    document.body.appendChild(f.nativeElement);
+    const opener = byText<HTMLElement>(el, '.kf-dcard-new', 'New design');
+    opener.focus();
+    await click(f, opener);
+    const window = el.querySelector('[role="dialog"]')!;
+    expect(textOf(el.querySelector('#' + window.getAttribute('aria-labelledby')))).toBe('New design');
+    expect(document.activeElement).toBe(window.querySelector('input.ui-input'));
+    await click(f, byLabel(el, 'Close'));
+    expect(el.querySelector('.ui-modal')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('creates on Enter in the name, and starts from neutral', async () => {
     const { f, el, store } = await page();
     await click(f, byText(el, '.kf-dcard-new', 'New design'));

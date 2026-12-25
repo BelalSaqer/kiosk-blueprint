@@ -100,7 +100,8 @@ export class KfSheetComponent implements AfterViewInit, OnDestroy {
   }
 }
 
-const FOCUSABLE =
+/** What Tab stops at. */
+export const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**

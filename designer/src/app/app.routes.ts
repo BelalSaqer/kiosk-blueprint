@@ -16,8 +16,8 @@ function designModes(segs: UrlSegment[]): UrlMatchResult | null {
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'designs' },
-  { path: 'designs', component: KfDesignsPage, title: 'Kiosk designer' },
+  { path: 'designs', component: KfDesignsPage },
   { path: 'designs/:id', pathMatch: 'full', redirectTo: DEFAULT_MODE === 'guided' ? 'designs/:id/guided/brand' : 'designs/:id/all/brand' },
-  { matcher: designModes, component: KfGuidedPage, title: 'Kiosk designer', canDeactivate: [kfUnsavedGuard] },
+  { matcher: designModes, component: KfGuidedPage, canDeactivate: [kfUnsavedGuard] },
   { path: '**', redirectTo: 'designs' },
 ];

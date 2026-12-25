@@ -26,6 +26,9 @@ describe('Lang (the designer’s language)', () => {
     expect([document.documentElement.lang, document.documentElement.dir]).toEqual(['ar', 'rtl']);
     expect(lang().arabic()).toBe(true);
     expect(lang().t('عربي', 'English')).toBe('عربي');
+    expect(document.title).toBe('مصمم الكشك');
+    lang().setArabic(false);
+    expect(document.title).toBe('Kiosk designer');
   });
 
   it('takes ?lang for this visit, also after a reload without it, until the switch is used', () => {

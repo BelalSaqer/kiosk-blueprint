@@ -51,6 +51,7 @@ export class Lang {
   private apply() {
     document.documentElement.lang = this.arabic() ? 'ar' : 'en';
     document.documentElement.dir = this.arabic() ? 'rtl' : 'ltr';
+    document.title = this.t('مصمم الكشك', 'Kiosk designer');
   }
 }
 

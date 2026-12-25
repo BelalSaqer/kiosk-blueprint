@@ -100,6 +100,10 @@ html[dir='rtl'] {
   p {
     margin: 0;
   }
+  // The browser gives these its own font; no weight here, so any class can still set one.
+  :where(button, input, select, textarea) {
+    font-family: inherit;
+  }
   a {
     color: var(--ui-primary);
     text-decoration: none;

@@ -6,6 +6,7 @@ import { Lang, errorText } from '../../state/lang';
 import { KfDesignRow, KfPreset } from '../../core/models';
 import { lastEdited, localNumber, openDesignLabel } from '../../core/numbers';
 import { DesignStore } from '../../state/store';
+import { KfDialogDirective } from '../../shared/kf-dialog.directive';
 import { KfIconComponent } from '../../shared/kf-icon.component';
 import { KfMenuDirective } from '../../shared/kf-menu.directive';
 
@@ -25,7 +26,7 @@ type Dialog =
 /** The kiosk designs on the designer's server: make, open, copy, rename, download, delete. */
 @Component({
   selector: 'kf-designs',
-  imports: [FormsModule, KfIconComponent, KfMenuDirective],
+  imports: [FormsModule, KfDialogDirective, KfIconComponent, KfMenuDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kf-page-head">
@@ -91,10 +92,10 @@ type Dialog =
 
     @if (dialog(); as d) {
       <div class="ui-modal-backdrop" (click)="backdrop(d)">
-        <div class="ui-modal" (click)="$event.stopPropagation()">
+        <div class="ui-modal" kfDialog aria-labelledby="kd-dialog-title" (click)="$event.stopPropagation()">
           <div class="ui-modal-head">
-            <h2>{{ d.kind === 'create' ? s.t('تصميم جديد', 'New design') : d.kind === 'duplicate' ? s.t('نسخ التصميم', 'Duplicate the design') : s.t('إعادة تسمية', 'Rename') }}</h2>
-            <button class="ui-btn ui-btn-light ui-btn-sm" type="button" (click)="dialog.set(null)">✕</button>
+            <h2 id="kd-dialog-title">{{ d.kind === 'create' ? s.t('تصميم جديد', 'New design') : d.kind === 'duplicate' ? s.t('نسخ التصميم', 'Duplicate the design') : s.t('إعادة تسمية', 'Rename') }}</h2>
+            <button class="ui-btn ui-btn-light ui-btn-sm" type="button" (click)="dialog.set(null)" [attr.aria-label]="s.t('إغلاق', 'Close')">✕</button>
           </div>
           <div class="ui-modal-body">
             @if (modalError()) { <div class="ui-alert ui-alert-error">{{ modalError() }}</div> }
