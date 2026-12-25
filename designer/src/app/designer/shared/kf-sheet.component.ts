@@ -4,19 +4,21 @@ import {
   ElementRef,
   HostListener,
   OnDestroy,
+  effect,
   inject,
   input,
   output,
   viewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { PHONE_LANDSCAPE_QUERY, PHONE_QUERY, mediaSignal } from './kf-media';
 
 /**
  * A bottom sheet on a phone: a dimmed backdrop, the panel rising from the bottom
  * edge, focus on its first control and kept inside it (Tab wraps around), closed
  * by Escape, the backdrop or ✕. With `anchored`, away from a phone (upright or on
  * its side) it is a popover instead, placed under its nearest positioned ancestor
- * (the button's row), with no dimming.
+ * (the button's row), with no dimming. Without it, it belongs to a phone, and closes when the window stops being one.
  *
  *   @if (open()) { <kf-sheet [label]="…" [closeLabel]="…" (closed)="open.set(false)">…</kf-sheet> }
  */
@@ -48,6 +50,18 @@ export class KfSheetComponent implements AfterViewInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   /** Where focus was: it goes back there when the sheet closes. */
   private readonly opener = typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
+
+  /** One query for a phone either way up, so turning it is no change. */
+  private readonly onPhone = mediaSignal(`${PHONE_QUERY}, ${PHONE_LANDSCAPE_QUERY}`);
+
+  constructor() {
+    let before = false;
+    effect(() => {
+      const now = this.onPhone();
+      if (before && !now && !this.anchored()) this.closed.emit();
+      before = now;
+    });
+  }
 
   ngAfterViewInit() {
     const el = this.panel().nativeElement;

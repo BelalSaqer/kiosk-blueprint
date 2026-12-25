@@ -375,9 +375,14 @@ export class KfGuidedPage {
         this.unseen.add(screens);
         if (!this.phone() || this.isAll() || this.phoneTab() !== 'edit') return;
         clearTimeout(this.seeTimer);
+        this.session.info.set('');
         this.seeHint.set(true);
         this.seeTimer = setTimeout(() => this.seeHint.set(false), 4000);
       });
+    });
+    // One message at a time: "Saved" takes the place of "Change made".
+    effect(() => {
+      if (this.session.info()) untracked(() => this.hideSeeHint());
     });
     // On the phone's Edit tab the preview is hidden. On a phone on its side one kiosk screen is in view (All settings
     // follows its own), and the device step's drawing shows every part. Anywhere else the preview has its tools at hand.

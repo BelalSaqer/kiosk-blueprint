@@ -82,4 +82,27 @@ describe('KfSheetComponent', () => {
     await click(f, el.querySelector('.elsewhere')!);
     expect(sheet()).not.toBeNull();
   });
+
+  it('closes when the window stops being a phone, but not as a popover', async () => {
+    const plain = window.matchMedia;
+    let change: ((e: { matches: boolean }) => void)[] = [];
+    window.matchMedia = ((q: string) => ({
+      ...plain(q),
+      matches: true,
+      addEventListener: (_: string, fn: (e: { matches: boolean }) => void) => change.push(fn),
+    })) as unknown as typeof window.matchMedia;
+    try {
+      for (const anchored of [false, true]) {
+        change = [];
+        const { f, sheet } = await openSheet(anchored);
+        expect(sheet()).not.toBeNull();
+        change.forEach((fn) => fn({ matches: false }));
+        await settle(f);
+        expect(sheet() === null).toBe(!anchored);
+        TestBed.resetTestingModule();
+      }
+    } finally {
+      window.matchMedia = plain;
+    }
+  });
 });

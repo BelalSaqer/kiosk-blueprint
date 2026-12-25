@@ -217,12 +217,15 @@ describe('KfGuidedPage (the guided editor)', () => {
     it('sees the first change after a save too, with its toast', async () => {
       const { el, clickOn, harness } = await app('/designs/d1/guided/brand', { width: 390 });
       await type(harness.fixture, byLabel(el(), 'Restaurant name in English'), 'One');
+      expect(el().querySelectorAll('.kf-toast')).toHaveLength(1);
       await clickOn(byText(el(), 'button.kg-save', 'Save'));
+      expect(allByText(el(), '.kf-toast', /./).map(textOf)).toEqual([expect.stringContaining('Saved.')]);
       await clickOn(tab(el()));
       await clickOn(el().querySelector('#kg-tab-edit')!);
       await type(harness.fixture, byLabel(el(), 'Restaurant name in English'), 'Two');
       expect(dot(el())).not.toBeNull();
       expect(el().querySelector('.kg-see-hint')).not.toBeNull();
+      expect(el().querySelectorAll('.kf-toast')).toHaveLength(1);
     });
 
     it('is named in Arabic, and never set by opening a design or on a wide screen', async () => {
