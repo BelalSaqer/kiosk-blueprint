@@ -52,7 +52,8 @@ class _KioskShellState extends State<KioskShell> {
           color: kx.p.primary,
           child: ColoredBox(
             color: const Color(0xFF000000),
-            child: Center(
+            // The whole window: without expand the canvas would stay at its own size on a bigger one.
+            child: SizedBox.expand(
               child: FittedBox(
                 child: SizedBox.fromSize(
                   size: canvas,

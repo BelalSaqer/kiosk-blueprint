@@ -152,4 +152,15 @@ void main() {
     expect(KFrameScope.of(inside), const KFrame(KLayout.kiosk, Size(1080, 1920)));
     expect(tester.getSize(find.byType(KioskShell)), const Size(1080, 1920));
   });
+
+  testWidgets('the screens fill a window bigger than their canvas', (tester) async {
+    await showKiosk(tester, Preset.restaurant);
+    for (final window in const [Size(1024, 1366), Size(3840, 2160)]) {
+      tester.view.physicalSize = window;
+      await tester.pump();
+      final drawn = tester.getRect(find.byType(KFrameScope));
+      expect(drawn.width, closeTo(window.width, 1), reason: '$window');
+      expect(drawn.height, closeTo(window.height, 1), reason: '$window');
+    }
+  });
 }

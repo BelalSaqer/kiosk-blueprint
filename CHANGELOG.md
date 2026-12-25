@@ -4,7 +4,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 ## Unreleased
 
-1,350 tests in all parts (618 + 224 designer, 400 kiosk and 33 goldens, 75 server).
+1,351 tests in all parts (618 + 224 designer, 401 kiosk and 33 goldens, 75 server).
 
 ### Added
 
@@ -27,6 +27,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 - Kiosk: on a large tablet held upright (1024×1366) the order types were missing or cut, so no order could start. Such windows now use the tablet layout.
 - Kiosk: in small or nearly square windows nothing covers the order types any more, and "Take away" is not cut.
+- Kiosk: the screens fill large windows (1024×1366, 3840×2160) instead of leaving a black border.
 - Kiosk: the icons are in colour on the web. Some were black.
 - Designer: an enlarged preview always has its "Back" button, also after the window gets smaller.
 - Designer: colour names, design cards and buttons stay readable on phones from 280 px wide and with text at 200%, and the form keeps at least 160 px. Fields use 16 px text on phones, so an iPhone should no longer zoom in on them.
