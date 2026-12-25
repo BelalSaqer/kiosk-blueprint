@@ -420,7 +420,7 @@ export class KfGuidedPage {
   async publish() {
     if (await this.session.save())
       this.session.info.set(
-        this.s.t('تم الحفظ. يمكن تنزيله على الكشك من شاشة المشرف.', 'Saved. Staff can load it on the kiosk from the supervisor screen.'),
+        this.s.t('تم الحفظ. يمكن تحميله على الكشك من قائمة الموظف.', 'Saved. Staff can load it on the kiosk from the staff menu.'),
       );
   }
 

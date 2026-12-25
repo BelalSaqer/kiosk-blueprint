@@ -91,20 +91,33 @@ export function checkRows(
   return [...out.values()];
 }
 
-/** The Published screen's words: the design's name, and how staff put it on the kiosk. */
-export function publishedTexts(name: string, arabic: boolean): { title: string; lead: string; steps: string[] } {
+/**
+ * The Published screen's words: the design's name, and how staff put it on the kiosk (in the kiosk's own words).
+ * The demo keeps designs in the browser, so there the steps are what the project's own server makes possible.
+ */
+export function publishedTexts(name: string, arabic: boolean, demo = false): { title: string; lead: string; steps: string[] } {
   // Isolated, so a name in the other language keeps its quotes around it.
   const n = '⁨' + (name.trim() || (arabic ? 'بلا اسم' : 'Untitled')) + '⁩';
   return arabic
     ? {
         title: `تم حفظ «${n}»`,
-        lead: 'لعرضه على الكشك:',
-        steps: ['افتح شاشة المشرف في الكشك', `اختر «تنزيل تصميم» ثم «${n}»`, 'يتحدّث الكشك خلال ثوانٍ'],
+        lead: demo ? 'يحفظ هذا العرض التجريبي التصميم في هذا المتصفح. ومع خادم المشروع يصل إلى الكشك هكذا:' : 'لعرضه على الكشك:',
+        steps: [
+          'افتح قائمة الموظف في الكشك (زر الموظف ثم الرقم السري)',
+          'اختر «تحميل تصميم من الخادم» ثم «عرض التصاميم»',
+          `المس «${n}» ليظهر على الكشك فورًا`,
+        ],
       }
     : {
         title: `"${n}" is saved`,
-        lead: 'To show it on the kiosk:',
-        steps: ['Open the supervisor screen on the kiosk', `Choose "Download design", then "${n}"`, 'The kiosk updates within seconds'],
+        lead: demo
+          ? "This demo keeps the design in this browser. With the project's own server, it goes on a kiosk like this:"
+          : 'To show it on the kiosk:',
+        steps: [
+          'On the kiosk, open the staff menu (staff button, then the PIN)',
+          'Choose "Load a design from the server", then "Show designs"',
+          `Touch "${n}": the kiosk shows it at once`,
+        ],
       };
 }
 

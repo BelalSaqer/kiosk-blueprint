@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { KF_DEMO } from '../../state/demo';
 import { Lang } from '../../state/lang';
 import { publishedTexts } from '../../core/check';
 import { localNumber } from '../../core/numbers';
@@ -24,10 +25,11 @@ import { localNumber } from '../../core/numbers';
 })
 export class KfGuidedPublishedComponent {
   readonly s = inject(Lang);
+  private readonly demo = inject(KF_DEMO) !== null;
   readonly name = input.required<string>();
   readonly back = output<void>();
   readonly again = output<void>();
-  readonly t = computed(() => publishedTexts(this.name(), this.s.arabic()));
+  readonly t = computed(() => publishedTexts(this.name(), this.s.arabic(), this.demo));
   number(n: number) {
     return localNumber(n, this.s.arabic());
   }

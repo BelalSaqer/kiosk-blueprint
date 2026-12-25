@@ -31,7 +31,7 @@ import { KfStepId, STEPS, okSteps } from '../../core/steps';
         <button type="button" class="kg-link" (click)="edit.emit(st.id)">{{ s.t('عدّل', 'Edit') }}</button>
       </div>
     }
-    <p class="kg-review-note">{{ s.t('بعد النشر، يُنزَّل التصميم على الكشك من شاشة المشرف.', 'After publishing, the design is loaded on the kiosk from the supervisor screen.') }}</p>
+    <p class="kg-review-note">{{ s.t('بعد النشر، يُحمَّل التصميم على الكشك من قائمة الموظف.', 'After publishing, the design is loaded on the kiosk from the staff menu.') }}</p>
   `,
 })
 export class KfGuidedReviewComponent {

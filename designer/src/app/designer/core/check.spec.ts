@@ -75,16 +75,30 @@ describe('publishedTexts', () => {
     title: x.title.replace(/[⁨⁩]/g, ''),
     steps: x.steps.map((s) => s.replace(/[⁨⁩]/g, '')),
   });
-  it('names the design in the title and the second step', () => {
+  it('names the design in the title and the last step', () => {
     const t = plain(publishedTexts('مطعم الحي', true));
     expect(t.title).toBe('تم حفظ «مطعم الحي»');
-    expect(t.steps).toEqual(['افتح شاشة المشرف في الكشك', 'اختر «تنزيل تصميم» ثم «مطعم الحي»', 'يتحدّث الكشك خلال ثوانٍ']);
+    expect(t.steps).toEqual([
+      'افتح قائمة الموظف في الكشك (زر الموظف ثم الرقم السري)',
+      'اختر «تحميل تصميم من الخادم» ثم «عرض التصاميم»',
+      'المس «مطعم الحي» ليظهر على الكشك فورًا',
+    ]);
   });
   it('isolates the name, so a Latin name keeps its quotes in Arabic', () =>
     expect(publishedTexts('test 2', true).title).toBe('تم حفظ «⁨test 2⁩»'));
   it('in English too, and never with an empty name', () => {
-    expect(plain(publishedTexts('Al Hay', false)).steps[1]).toBe('Choose "Download design", then "Al Hay"');
+    expect(plain(publishedTexts('Al Hay', false)).steps).toEqual([
+      'On the kiosk, open the staff menu (staff button, then the PIN)',
+      'Choose "Load a design from the server", then "Show designs"',
+      'Touch "Al Hay": the kiosk shows it at once',
+    ]);
     expect(plain(publishedTexts('  ', true)).title).toBe('تم حفظ «بلا اسم»');
+  });
+  it('says in the demo that the design stays in this browser', () => {
+    expect(publishedTexts('A', false).lead).toBe('To show it on the kiosk:');
+    expect(publishedTexts('A', false, true).lead).toContain('This demo keeps the design in this browser.');
+    expect(publishedTexts('A', true, true).lead).toContain('في هذا المتصفح');
+    expect(publishedTexts('A', true, true).steps).toEqual(publishedTexts('A', true).steps);
   });
 });
 

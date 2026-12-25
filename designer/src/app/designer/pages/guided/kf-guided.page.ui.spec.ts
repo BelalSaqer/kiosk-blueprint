@@ -175,7 +175,7 @@ describe('KfGuidedPage (the guided editor)', () => {
     const { el, clickOn, router } = await app('/designs/d1/guided/review', { store });
     expect(allByText(el(), 'footer button', 'Save and publish')).toEqual([]);
     await clickOn(byText(el(), 'footer button', 'Save anyway'));
-    expect(textOf(el().querySelector('.kf-toast'))).toContain('Saved. Staff can load it on the kiosk from the supervisor screen.');
+    expect(textOf(el().querySelector('.kf-toast'))).toContain('Saved. Staff can load it on the kiosk from the staff menu.');
     await clickOn(byText(el(), 'footer button', 'Fix the problem and continue'));
     expect(router.url).toBe('/designs/d1/guided/brand');
   });
