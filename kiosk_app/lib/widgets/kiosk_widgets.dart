@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../design/digits.dart';
+import '../design/em_units.dart';
 import '../design/kiosk_design.dart';
 import '../order/cart.dart';
 
@@ -32,6 +33,8 @@ BoxDecoration ring(double width, Color color, {BorderRadiusGeometry? radius, Box
 );
 
 /// Something to tap: it dips a little while pressed and plays the tap sound.
+/// With a keyboard, Tab reaches it, Enter or Space presses it, and a ring shows
+/// where the focus is; a mouse pointer over it becomes a hand.
 class Tap extends StatefulWidget {
   const Tap({super.key, required this.child, this.onTap, this.onLongPress});
 
@@ -48,29 +51,69 @@ class Tap extends StatefulWidget {
 
 class _TapState extends State<Tap> {
   bool _down = false;
+  bool _focused = false;
 
   void _set(bool v) {
     if (_down != v && mounted) setState(() => _down = v);
   }
 
+  void _tap() {
+    Tap.sound?.call();
+    widget.onTap?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final active = widget.onTap != null || widget.onLongPress != null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: active ? (_) => _set(true) : null,
-      onTapUp: active ? (_) => _set(false) : null,
-      onTapCancel: active ? () => _set(false) : null,
-      onTap: widget.onTap == null
-          ? null
-          : () {
-              Tap.sound?.call();
-              widget.onTap!();
-            },
-      onLongPress: widget.onLongPress,
-      child: AnimatedScale(scale: _down ? 0.97 : 1, duration: const Duration(milliseconds: 90), child: widget.child),
+    return FocusableActionDetector(
+      enabled: widget.onTap != null,
+      mouseCursor: active ? SystemMouseCursors.click : MouseCursor.defer,
+      onShowFocusHighlight: (on) => setState(() => _focused = on),
+      actions: {
+        // Enter and Space send one or the other, by platform.
+        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _tap()),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => _tap()),
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: active ? (_) => _set(true) : null,
+        onTapUp: active ? (_) => _set(false) : null,
+        onTapCancel: active ? () => _set(false) : null,
+        onTap: widget.onTap == null ? null : _tap,
+        onLongPress: widget.onLongPress,
+        child: CustomPaint(
+          foregroundPainter: _focused ? const _FocusRing() : null,
+          child: AnimatedScale(scale: _down ? 0.97 : 1, duration: const Duration(milliseconds: 90), child: widget.child),
+        ),
+      ),
     );
   }
+}
+
+/// Where the keyboard is: dark on white, so it shows on any colour.
+class _FocusRing extends CustomPainter {
+  const _FocusRing();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(.3.em));
+    final line = Paint()..style = PaintingStyle.stroke;
+    canvas.drawRRect(
+      box,
+      line
+        ..color = const Color(0xFFFFFFFF)
+        ..strokeWidth = .2.em,
+    );
+    canvas.drawRRect(
+      box,
+      line
+        ..color = const Color(0xFF0B57D0)
+        ..strokeWidth = .1.em,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_FocusRing old) => false;
 }
 
 /// Its child, or the same room left empty: what is around it stays where it is.

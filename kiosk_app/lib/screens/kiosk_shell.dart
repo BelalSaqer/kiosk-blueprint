@@ -69,18 +69,22 @@ class _KioskShellState extends State<KioskShell> {
                             type: MaterialType.transparency,
                             child: DefaultTextStyle(
                               style: kx.f(KType.body.em),
-                              child: Listener(
-                                behavior: HitTestBehavior.translucent,
-                                onPointerDown: (_) => flow.touch(),
+                              child: KioskActivity(
+                                onActivity: flow.touch,
                                 child: ClipRect(
                                   child: ColoredBox(
                                     color: kx.p.background,
                                     child: Stack(
                                       children: [
                                         Positioned.fill(
-                                          child: kx.isCafe ? CafeScreens(flow: flow) : RestaurantScreens(flow: flow),
+                                          child: ExcludeFocus(
+                                            excluding:
+                                                staffScreens.contains(flow.screen) ||
+                                                (flow.screen == KScreen.confirmation && flow.receiptOpen),
+                                            child: kx.isCafe ? CafeScreens(flow: flow) : RestaurantScreens(flow: flow),
+                                          ),
                                         ),
-                                        // The customer screen stays under these two: hidden from screen readers too (BlockSemantics).
+                                        // The customer screen stays under these two: hidden from screen readers (BlockSemantics) and the keyboard (ExcludeFocus) too.
                                         if (staffScreens.contains(flow.screen))
                                           Positioned.fill(
                                             child: BlockSemantics(child: StaffScreens(flow: flow)),
@@ -118,4 +122,23 @@ class _KioskShellState extends State<KioskShell> {
       },
     );
   }
+}
+
+/// Tells when someone uses the kiosk, by touch, mouse or keyboard (it goes back to the start when nobody does).
+class KioskActivity extends StatelessWidget {
+  const KioskActivity({super.key, required this.onActivity, required this.child});
+  final VoidCallback onActivity;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onKeyEvent: (_, _) {
+      onActivity();
+      return KeyEventResult.ignored;
+    },
+    child: Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => onActivity(), child: child),
+  );
 }
