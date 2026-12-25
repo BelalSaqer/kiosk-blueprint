@@ -194,4 +194,47 @@ describe('KfGuidedPage (the guided editor)', () => {
     expect(textOf(el().querySelector('.kg-count'))).toBe('الخطوة ٢ من ٧');
     expect(textOf(el().querySelector('a.kg-square'))).toBe('→');
   });
+
+  describe("the phone's dot on Preview", () => {
+    const tab = (el: HTMLElement) => el.querySelector('#kg-tab-preview')!;
+    const dot = (el: HTMLElement) => tab(el).querySelector('.kg-dot');
+
+    it('shows after a change, stays from step to step, and goes when the tab is opened', async () => {
+      const { el, clickOn, harness } = await app('/designs/d1/guided/brand', { width: 390 });
+      expect(dot(el())).toBeNull();
+      expect(tab(el()).getAttribute('aria-label')).toBeNull();
+      await type(harness.fixture, byLabel(el(), 'Restaurant name in English'), 'Dotted');
+      expect(dot(el())).not.toBeNull();
+      expect(tab(el()).getAttribute('aria-label')).toBe('Preview, new change');
+      await clickOn(byText(el(), 'a.kg-go', 'Next:'));
+      expect(dot(el())).not.toBeNull();
+      await clickOn(tab(el()));
+      expect(dot(el())).toBeNull();
+      await clickOn(el().querySelector('#kg-tab-edit')!);
+      expect(dot(el())).toBeNull();
+    });
+
+    it('sees the first change after a save too, with its toast', async () => {
+      const { el, clickOn, harness } = await app('/designs/d1/guided/brand', { width: 390 });
+      await type(harness.fixture, byLabel(el(), 'Restaurant name in English'), 'One');
+      await clickOn(byText(el(), 'button.kg-save', 'Save'));
+      await clickOn(tab(el()));
+      await clickOn(el().querySelector('#kg-tab-edit')!);
+      await type(harness.fixture, byLabel(el(), 'Restaurant name in English'), 'Two');
+      expect(dot(el())).not.toBeNull();
+      expect(el().querySelector('.kg-see-hint')).not.toBeNull();
+    });
+
+    it('is named in Arabic, and never set by opening a design or on a wide screen', async () => {
+      const { el, harness } = await app('/designs/d1/guided/brand', { width: 390, lang: 'ar' });
+      expect(dot(el())).toBeNull();
+      const name = el().querySelector<HTMLInputElement>('.kg-form [data-k="branding.brandName"] input')!;
+      await type(harness.fixture, name, 'مقهى');
+      expect(tab(el()).getAttribute('aria-label')).toBe('معاينة، فيها تغيير جديد');
+      TestBed.resetTestingModule();
+      const wide = await app('/designs/d1/guided/brand');
+      await type(wide.harness.fixture, byLabel(wide.el(), 'Restaurant name in English'), 'Wide');
+      expect(dot(wide.el())).toBeNull();
+    });
+  });
 });

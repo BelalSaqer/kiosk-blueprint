@@ -14,7 +14,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Lang } from '../../state/lang';
 import { allPage, allPageOf, guidedTap, pageOfStep, tapMovedText } from '../../core/all-settings';
 import { isVisible, propertyOf } from '../../core/catalog';
-import { KfProperty } from '../../core/models';
+import { KfObject, KfProperty } from '../../core/models';
 import { FOUR_PATHS, fourKeyOf } from '../../core/palettes';
 import { KfEditorSession, KfLeaveChoice, leavesAfter, needsLeaveDialog, saveStateText } from '../../state/session';
 import { movedLine, movedSettings, reviewItems } from '../../core/check';
@@ -24,6 +24,7 @@ import { CATALOG_LATER, KfStepId, STEPS, inStepMain, mainOfStep, shownInStep, st
 import { stepTips } from '../../core/tips';
 import { KfTapBar } from '../../state/tap-bar';
 import { KfTipsChoice } from '../../state/tips-choice';
+import { KfUnseen } from '../../state/unseen';
 import { KfPreviewLink, flashField } from '../../fields/field-dom';
 import { KgKeyboardSafeDirective } from '../../shared/kg-keyboard-safe.directive';
 import { KfAllSettingsComponent } from '../all-settings/kf-all-settings.component';
@@ -40,7 +41,7 @@ import { KfGuidedReviewComponent } from './kf-guided-review.component';
 import { KfGuidedStepsComponent } from './kf-guided-steps.component';
 import { KfIconComponent } from '../../shared/kf-icon.component';
 import { PHONE_QUERY, mediaSignal } from '../../shared/kf-media';
-import { KfPhoneTab, phoneTabOnStep } from '../../core/phone-tab';
+import { KfPhoneTab, changedScreens, phoneTabOnStep } from '../../core/phone-tab';
 
 /**
  * The guided editor: one design, seven steps, the live preview beside them.
@@ -65,7 +66,7 @@ import { KfPhoneTab, phoneTabOnStep } from '../../core/phone-tab';
     KfGuidedStepsComponent,
     KfIconComponent,
   ],
-  providers: [KfEditorSession, KfTipsChoice, KfTapBar, KfDeviceView],
+  providers: [KfEditorSession, KfTipsChoice, KfTapBar, KfDeviceView, KfUnseen],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (session.loadError(); as e) {
@@ -113,7 +114,8 @@ import { KfPhoneTab, phoneTabOnStep } from '../../core/phone-tab';
             <button type="button" role="tab" id="kg-tab-edit" aria-controls="kg-pane-edit" [attr.aria-selected]="phoneTab() === 'edit'" [attr.tabindex]="phoneTab() === 'edit' ? 0 : -1"
               (click)="showTab('edit')" (keydown.arrowleft)="showTab('preview', true)" (keydown.arrowright)="showTab('preview', true)">{{ s.t('تعديل', 'Edit') }}</button>
             <button type="button" role="tab" id="kg-tab-preview" aria-controls="kg-pane-preview" [attr.aria-selected]="phoneTab() === 'preview'" [attr.tabindex]="phoneTab() === 'preview' ? 0 : -1"
-              (click)="showTab('preview')" (keydown.arrowleft)="showTab('edit', true)" (keydown.arrowright)="showTab('edit', true)">{{ s.t('معاينة', 'Preview') }}</button>
+              (click)="showTab('preview')" (keydown.arrowleft)="showTab('edit', true)" (keydown.arrowright)="showTab('edit', true)"
+              [attr.aria-label]="unseen.any() ? s.t('معاينة، فيها تغيير جديد', 'Preview, new change') : null">{{ s.t('معاينة', 'Preview') }}@if (unseen.any()) {<i class="kg-dot"></i>}</button>
           </div>
         }
 
@@ -291,6 +293,7 @@ export class KfGuidedPage {
   /** The pane a phone shows; a new step opens on its fields. */
   readonly phoneTab = signal<KfPhoneTab>('edit');
   readonly stepsSheet = signal(false);
+  readonly unseen = inject(KfUnseen);
   /** After a change on the Edit tab: a short toast with a way to the preview (one at a time, 4 s). */
   readonly seeHint = signal(false);
   private seeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -354,24 +357,30 @@ export class KfGuidedPage {
         this.focus.set(null);
       });
     });
-    // A change made on the phone's Edit tab: offer the preview, where it shows.
-    // (A load bumps the same tick: a new or reloaded design object is not a change.)
-    let lastTick: number | null = null;
-    let lastDesign: unknown = null;
+    // A change: remembered until the preview shows it (the dot), and on the phone's Edit tab offered in a toast.
+    // (A load bumps the same tick: a new draft object is not a change. A save keeps the draft.)
+    let lastDraft: KfObject | null = null;
+    let before: KfObject = {};
     effect(() => {
-      const tick = this.session.tick();
-      const design = untracked(() => this.session.design());
-      const loaded = design !== lastDesign;
-      const was = lastTick;
-      lastTick = tick;
-      lastDesign = design;
-      if (was === null || tick === was || loaded) return;
+      this.session.tick();
       untracked(() => {
+        const draft = this.session.draft;
+        const c = this.session.catalog();
+        const loaded = draft !== lastDraft;
+        const screens = loaded || !c ? [] : changedScreens(c, before, draft);
+        lastDraft = draft;
+        before = structuredClone(draft);
+        if (loaded) return this.unseen.clear();
+        this.unseen.add(screens);
         if (!this.phone() || this.isAll() || this.phoneTab() !== 'edit') return;
         clearTimeout(this.seeTimer);
         this.seeHint.set(true);
         this.seeTimer = setTimeout(() => this.seeHint.set(false), 4000);
       });
+    });
+    // Everywhere but on the phone's Edit tab the preview is in view.
+    effect(() => {
+      if (!this.phone() || this.isAll() || this.phoneTab() === 'preview') this.unseen.clear();
     });
   }
 
