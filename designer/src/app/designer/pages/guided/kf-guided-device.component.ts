@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
-import { getPath, setPath } from '../../core/catalog';
+import { getPath, setPath, safeColor } from '../../core/catalog';
 import { DEVICE_PARTS, KfDevicePart, KfDevicePartId, LED_CHIPS, PAYMENT_PROVIDER, PRINT_WHEN, partOn, partStatus } from '../../core/device';
 import { KfWords } from '../../core/models';
 import { localNumber } from '../../core/numbers';
@@ -90,8 +90,7 @@ export class KfGuidedDeviceComponent {
     return p.id === 'light' || p.id === 'printer' || p.id === 'payment';
   }
   ledDot(id: string) {
-    const c = getPath(this.draft(), `ledStates.signals.${id}.color`);
-    return typeof c === 'string' ? c : '#9ca3af';
+    return safeColor(getPath(this.draft(), `ledStates.signals.${id}.color`), '#9ca3af');
   }
   words(w: KfWords) {
     return this.s.t(w.ar, w.en);

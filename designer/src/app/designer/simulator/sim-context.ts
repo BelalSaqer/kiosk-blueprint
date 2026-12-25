@@ -1,4 +1,4 @@
-import { catalogSeconds, fontFamily, getPath, paletteOf, pickWords } from '../core/catalog';
+import { catalogSeconds, fontFamily, getPath, paletteOf, pickWords, safeColor } from '../core/catalog';
 import { KfMediaBook, mediaIdOf } from '../core/media';
 import { KfCatalog, KfJson, KfObject, KfProperty } from '../core/models';
 import { arabicDigits } from '../core/numbers';
@@ -231,7 +231,7 @@ export class SimCtx {
     const v = this.v(`ledStates.signals.${cond}`);
     const o = (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as KfObject;
     return {
-      color: typeof o['color'] === 'string' ? o['color'] : '#00FF00',
+      color: o['color'] === 'off' ? 'off' : safeColor(o['color'], '#00FF00'),
       pattern: typeof o['pattern'] === 'string' ? o['pattern'] : 'solid',
     };
   }

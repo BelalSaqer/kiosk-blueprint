@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { safeColor } from '../../core/catalog';
 import { Lang, errorText } from '../../state/lang';
 import { KfDesignRow, KfPreset } from '../../core/models';
 import { lastEdited, localNumber, openDesignLabel } from '../../core/numbers';
@@ -312,6 +313,6 @@ export class KfDesignsPage implements OnInit {
 
   /** The card's picture: the design's own colour. */
   art(r: KfDesignRow) {
-    return r.colors[0] || 'var(--ui-line)';
+    return safeColor(r.colors[0], 'var(--ui-line)');
   }
 }

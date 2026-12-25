@@ -25,7 +25,7 @@ const PATTERN_CHIPS: readonly { value: string; label: KfWords }[] = [
       <button type="button" class="kg-ring" [class.on]="ring() === r.c" [style.background]="r.c" [disabled]="f.disabled" (click)="f.setLed('color', r.c)"
         [attr.aria-pressed]="ring() === r.c" [attr.aria-label]="s.t(r.name.ar, r.name.en)" [attr.title]="s.t(r.name.ar, r.name.en)"></button>
     }
-    <label class="kg-ring kg-ring-free" [class.on]="!ring()" [style.background]="ring() ? null : f.led().color" [attr.title]="s.t('لون آخر', 'Another colour')">
+    <label class="kg-ring kg-ring-free" [class.on]="!ring()" [style.background]="ring() ? null : f.ledColorOr()" [attr.title]="s.t('لون آخر', 'Another colour')">
       <input type="color" [disabled]="f.disabled" [value]="f.ledColorOr()" (input)="f.setLed('color', $any($event.target).value)" [attr.aria-label]="s.t('لون آخر', 'Another colour')" /></label>
     <i class="kg-led-sep" aria-hidden="true"></i>
     <span class="kf-seg kg-optchips" role="radiogroup" [attr.aria-label]="s.t('طريقة الإضاءة', 'How it shines')" kgChips

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { catalogSeconds, getPath, isVisible, setPath } from './catalog';
+import { catalogSeconds, getPath, isVisible, safeColor, setPath } from './catalog';
 import { KfCatalog, KfObject, KfProperty } from './models';
 
 /** A setting with only what isVisible reads. */
@@ -88,5 +88,13 @@ describe("catalogSeconds (the kiosk's rule, for the simulator)", () => {
     const idle = catalogSeconds(catalog, { kioskBehavior: { idleSeconds: 5 } }, 'kioskBehavior.idleSeconds');
     expect(idle).toBe(15);
     expect(() => catalogSeconds(catalog, {}, 'no.such.setting')).toThrow();
+  });
+});
+
+describe('a colour from a design file, before it becomes a style', () => {
+  it('passes a real colour, and gives the fallback for anything else', () => {
+    expect(safeColor(' #0aF9c2 ', 'grey')).toBe('#0aF9c2');
+    for (const v of ['url(https://example.com/x)', '#FFFFFF url(//example.com)', 'red', '#FFF', '', null, 7])
+      expect(safeColor(v, 'grey')).toBe('grey');
   });
 });

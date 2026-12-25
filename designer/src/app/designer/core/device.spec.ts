@@ -43,6 +43,8 @@ describe('the kiosk device step', () => {
     const d = normalize(catalog, {}, 'demo');
     expect(ledColor(d, 'paperOut')).toBe('#FF0000');
     expect(ledColor(d, 'ready')).toBe('#00FF00');
+    (d['ledStates'] as { signals: Record<string, { color: string }> }).signals['ready'].color = 'url(https://example.com/x)';
+    expect(ledColor(d, 'ready')).toBeNull();
     (d['hardware'] as { statusLed: Record<string, unknown> }).statusLed['enabled'] = false;
     expect(ledColor(d, 'ready')).toBeNull();
   });

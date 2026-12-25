@@ -146,6 +146,14 @@ export function parseHex(v: unknown): Rgb | null {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
+/**
+ * A design's colour for the page's own styles, or `fallback`. A design comes from a file anyone can write, and
+ * a style that isn't a colour can make the browser call an address (url(…)).
+ */
+export function safeColor<T>(v: unknown, fallback: T): string | T {
+  return typeof v === 'string' && parseHex(v) ? v.trim() : fallback;
+}
+
 function toHex(c: Rgb): string {
   const h = (x: number) =>
     Math.round(Math.max(0, Math.min(255, x)))

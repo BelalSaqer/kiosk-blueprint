@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Lang } from '../state/lang';
-import { derivedColor, getPath, parseHex, setPath } from '../core/catalog';
+import { derivedColor, getPath, parseHex, setPath, safeColor } from '../core/catalog';
 import { KfMediaBook } from '../core/media';
 import { KfCatalog, KfIssue, KfJson, KfObject, KfOption, KfProperty, KfWords } from '../core/models';
 import { dropdownOptions, guidedField, isRadioCards, noBrackets } from '../core/fields';
@@ -324,8 +324,7 @@ export class KfFieldComponent implements KfFieldHandle {
     return p ? this.s.t(p.label.ar, p.label.en) : c;
   }
   signalColor(c: string) {
-    const v = getPath(this.model, `ledStates.signals.${c}.color`);
-    return typeof v === 'string' ? v : '#888';
+    return safeColor(getPath(this.model, `ledStates.signals.${c}.color`), '#888');
   }
 
   /** A mistake seen at once, before the design is checked; none while the check already reports an error here. */

@@ -1,6 +1,6 @@
 // The «جهاز الكشك» step: the kiosk's parts, each bound to a saved setting, and what the step says about them.
 
-import { getPath } from './catalog';
+import { getPath, safeColor } from './catalog';
 import { KfWords } from './models';
 
 export type KfDevicePartId = 'sensor' | 'camera' | 'light' | 'printer' | 'scanner' | 'payment';
@@ -129,8 +129,7 @@ export function partStatus(draft: unknown, part: KfDevicePart, led: KfLedPreview
 /** The colour the drawing's light shows: the state's colour from the design, or grey while the light is off. */
 export function ledColor(draft: unknown, led: KfLedPreview): string | null {
   if (getPath(draft, 'hardware.statusLed.enabled') !== true) return null;
-  const c = getPath(draft, `ledStates.signals.${led}.color`);
-  return typeof c === 'string' ? c : null;
+  return safeColor(getPath(draft, `ledStates.signals.${led}.color`), null);
 }
 
 /** Whether the receipt comes out of the drawing's printer slot: printer on, printing automatically, on the screens after payment. */
