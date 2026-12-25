@@ -58,7 +58,16 @@ void main() {
     });
 
     test('a square window counts as portrait', () {
-      expect(kFrameFor(const Size(1000, 1000)), const KFrame(KLayout.kiosk, Size(1080, 1080)));
+      expect(kFrameFor(const Size(1000, 1000)), const KFrame(KLayout.medium, Size(860, 860)));
+    });
+
+    test('a large tablet in portrait is not as tall as a kiosk: medium', () {
+      for (final s in const [Size(1024, 1366), Size(900, 1500), Size(1200, 1920)]) {
+        final f = kFrameFor(s);
+        expect((f.layout, f.canvas.width), (KLayout.medium, 860), reason: '$s');
+        expect(f.canvas.height, closeTo(860 * s.height / s.width, 1e-9), reason: '$s');
+      }
+      expect(kFrameFor(const Size(2160, 3840)).layout, KLayout.kiosk);
     });
   });
 

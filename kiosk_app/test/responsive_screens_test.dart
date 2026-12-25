@@ -24,7 +24,16 @@ import 'package:kiosk_app/widgets/kiosk_widgets.dart' show Tap;
 import 'goldens/golden_fonts.dart';
 import 'support/flow_harness.dart';
 
-const windows = [Size(390, 844), Size(360, 780), Size(768, 1024), Size(1024, 768), Size(1440, 900), Size(1920, 1080), Size(1080, 1920)];
+const windows = [
+  Size(390, 844),
+  Size(360, 780),
+  Size(768, 1024),
+  Size(1024, 1366),
+  Size(1024, 768),
+  Size(1440, 900),
+  Size(1920, 1080),
+  Size(1080, 1920),
+];
 
 /// A tappable smaller than 48 real pixels: what it says, and its size in real pixels.
 typedef SmallTap = ({String label, Size real});

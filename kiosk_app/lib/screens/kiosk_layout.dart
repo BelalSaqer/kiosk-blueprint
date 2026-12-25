@@ -7,8 +7,8 @@ import '../widgets/kiosk_widgets.dart' show kEm, EmUnits;
 /// The kiosk's layouts, picked from the window's size and shape.
 ///
 /// - [compact]: a phone (portrait under 600 wide, or any phone on its side).
-/// - [medium]: a small tablet in portrait (600–899 wide).
-/// - [kiosk]: the 1080×1920 portrait kiosk, and anything portrait from 900 wide.
+/// - [medium]: a tablet in portrait (600–899 wide, or wider but not as tall as a kiosk).
+/// - [kiosk]: the 1080×1920 portrait kiosk, and any portrait window from 900 wide with its shape.
 /// - [wide]: a landscape screen whose short side is 600 or more.
 enum KLayout { compact, medium, kiosk, wide }
 
@@ -38,7 +38,8 @@ class KFrame {
 /// The frame for a window of [s] logical pixels.
 ///
 /// Portrait keeps the window's shape on a canvas 600, 860 or 1080 wide (so a
-/// 1080×1920 kiosk gets exactly 1080×1920). Landscape from 600 tall is 1080
+/// 1080×1920 kiosk gets exactly 1080×1920; the 1080 canvas needs about that
+/// height, see [_kioskShape]). Landscape from 600 tall is 1080
 /// tall and 1440–2560 wide. A phone on its side (landscape under 600 tall) is
 /// compact on a landscape canvas 600 tall: the density of the same phone held
 /// upright (600 across its short side), so text keeps its size; the phone
@@ -50,10 +51,17 @@ KFrame kFrameFor(Size s) {
     return KFrame(KLayout.wide, Size(w, 1080));
   }
   if (!portrait) return KFrame(KLayout.compact, Size(s.width * 600 / s.height, 600));
-  final cw = s.width < 600 ? 600.0 : (s.width < 900 ? 860.0 : 1080.0);
-  final layout = s.width < 600 ? KLayout.compact : (s.width < 900 ? KLayout.medium : KLayout.kiosk);
+  final (layout, cw) = s.width < 600
+      ? (KLayout.compact, 600.0)
+      : s.width < 900 || s.height < s.width * _kioskShape
+      ? (KLayout.medium, 860.0)
+      : (KLayout.kiosk, 1080.0);
   return KFrame(layout, Size(cw, cw * s.height / s.width));
 }
+
+/// How tall the kiosk layout must be for its width: its welcome places the order
+/// buttons from the top of 1920, so a shorter window would cut them off.
+const _kioskShape = 1.74;
 
 /// The portrait kiosk's frame: what a screen gets when no shell is above it (a test drawing one widget).
 const kKioskFrame = KFrame(KLayout.kiosk, Size(1080, 1920));
