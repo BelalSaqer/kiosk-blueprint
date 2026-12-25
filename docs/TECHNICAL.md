@@ -222,7 +222,7 @@ The designer is split into layers, and each layer may import only the layers bel
 | `simulator/` | `core`, `state` (the language service only), `shared` |
 | `pages/` | everything |
 
-**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 616 logic tests are on `core/`.
+**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 618 logic tests are on `core/`.
 
 ### 3.3 The guided seven steps
 
@@ -453,7 +453,7 @@ const ONLY = { simulator: { state: ['state/lang.ts'] } };
 
 ```
 $ npm run check:layers
-78 files | crossing imports: 0 | cycles: 0
+80 files | crossing imports: 0 | cycles: 0
 ```
 
 It exits with 1 on any finding, so it can run in CI. A source file outside the six layers (a new folder, or a file at the top) is a finding too, so a new folder must be given its place first. **Why it exists:** the layering is what keeps `core/` testable and the components thin, and a rule nobody checks erodes one convenient import at a time.
@@ -499,30 +499,33 @@ Letter spacing in the preview is written as `calc(<value> * var(--kt-latin))`, s
 
 ### 3.11 Responsive layout
 
-The designer works from a 360 px phone to a desktop, and on the kiosk screen itself. Every media query comes from one partial, `styles/designer/_breakpoints.scss`, as mixins (`@use 'breakpoints' as *; @include phone { … }`), because CSS variables cannot go in a media query.
+The designer works from a 280 px phone to a desktop, and on the kiosk screen itself. Every media query comes from one partial, `styles/designer/_breakpoints.scss`, as mixins (`@use 'breakpoints' as *; @include phone { … }`), because CSS variables cannot go in a media query.
 
 | Mixin | When | Layout |
 | --- | --- | --- |
 | `phone` | width 0–599 | Edit · Preview tabs, compact stepper, bottom sheets |
+| `phone-narrow` | width 0–374 | The same, tighter |
 | `stacked` | 600–1023, or any portrait ≥ 600 | One column: steps, a preview strip that opens full screen, the fields |
 | `two-pane` | 1024–1279, landscape | Two panes, preview 40 %, short step names, no zoom |
 | `desktop` | 1280+, landscape | Two panes, 41 / 59 |
 | `kiosk-size` | portrait, ≥ 1600 tall | The kiosk screen itself: bigger targets and type |
-| `phone-landscape` | landscape, 600–1023 wide, under 500 tall (a phone on its side: 740×360, 844×390, 932×430) | The preview beside the editor at the full height, the phone's bars and sheets |
+| `phone-landscape` | landscape, 600–1023 wide, under 760 tall (a phone on its side: 740×360, 844×390, 932×430; and the short windows of an open foldable or a split screen) | A small live preview beside the editor, the phone's bars and sheets |
 
-Helpers built from the same numbers: `one-column` (phone or stacked), `touch` (everything below desktop: 48 px targets on a tablet; on a phone either way up 44 px, below), `not-phone` (popovers instead of sheets), `stacked-narrow` (600–699, one-column field grids) and `phone-sheets` (phone or phone-landscape: a phone either way up). Phone-only rules live in `_phone.scss`, loaded after the tablet rules so they win; the rules a phone has either way up are in its `phone-sheets` blocks. `_phone-landscape.scss` is loaded last of all, because a phone on its side also matches `stacked`. `shared/kf-media.spec.ts` checks that `PHONE_QUERY` is the `phone` mixin, that `phone-sheets` is exactly `phone` or `phone-landscape`, and that the landscape partial is loaded last.
+Helpers built from the same numbers: `one-column` (phone or stacked), `touch` (everything below desktop: 48 px targets on a tablet; on a phone either way up 44 px, below), `not-phone` (popovers instead of sheets), `stacked-narrow` (600–699, one-column field grids) and `phone-sheets` (phone or phone-landscape: a phone either way up). Phone-only rules live in `_phone.scss`, loaded after the tablet rules so they win; the rules a phone has either way up are in its `phone-sheets` blocks. `_phone-landscape.scss` is loaded last of all, because a phone on its side also matches `stacked`. `shared/kf-media.spec.ts` checks that `PHONE_QUERY` and `PHONE_LANDSCAPE_QUERY` are the `phone` and `phone-landscape` mixins, that `phone-sheets` is exactly `phone` or `phone-landscape`, and that the landscape partial is loaded last.
 
 **On a phone** the guided editor shows one pane at a time:
 
 - **Edit · Preview tabs** under the stepper. `KfGuidedPage.phoneTab` holds the open one, and `phoneTabOnStep` (`core/phone-tab.ts`) sends it back to Edit when the step changes. A tap on a kiosk part also opens Edit, at its field.
 - **The stepper** is one line: "Step n of 7", the step's name, a Steps button and a seven-part bar. Steps (or ⋯ in the app bar) opens a bottom sheet with every step, its dot and its status line (`stepSheetRows` and `stepSheetText` in `core/steps.ts`). The mode switch and the tips lamp sit at the bottom of that sheet.
-- **After a change** on the Edit tab, a toast says "Change made · See it in Preview" for 4 s; its button opens the Preview tab.
+- **After a change** on the Edit tab, a toast says "Change made · See it in Preview" for 4 s; its button opens the Preview tab. If the change shows on a kiosk screen, a small dot also stays on the Preview tab until it is opened (`state/unseen.ts`, with `changedScreens` in `core/phone-tab.ts`); a screen reader hears "Preview, new change".
 - **The preview** keeps the portrait kiosk, scaled to the height left. Its header has Screen ▾ (a sheet), EN / ع and "Preview a state" as an icon (a sheet).
-- **Previous / Next** stay at the bottom, 48 px tall; Next is the wider one.
+- **Previous / Next** stay at the bottom, 48 px tall; Next is the wider one. With large text they go one above the other.
+- **Small phones and large text.** Colour names and the names on the design cards take a second line, the form keeps at least 160 px and the page scrolls. Fields use 16 px text, because an iPhone zooms the page on a smaller one.
 
 **On a phone on its side** (`phone-landscape`) both panes stay on screen, so there are no Edit · Preview tabs and no "See it in Preview" toast:
 
-- **The preview** takes the start column (36 %) at the full height under the app bar, so the kiosk is drawn several times taller than in the stacked layout's strip (at 844×390 about 228 px tall, where the strip left about 65). Its tools row keeps Screen ▾ (shortened with an ellipsis, never under 44 px; its popover opens towards the editor), EN / ع and "Preview a state"; there is no Enlarge.
+- **The preview** is a 156 px column at the start with only the live kiosk, so the form gets the rest (688 px at 844×390). A tap opens it over the whole window, with the screen, language and state choices and "Back"; Escape closes it too (`shared/kf-large.directive.ts`, which the device step uses as well).
+- **A dot** shows on the small preview only when a change is on another kiosk screen than the one showing. A tap opens that screen and clears the dot. The device step never needs one: its drawing shows every part.
 - **The end column** holds the stepper on one row (the step's name, the seven-part bar, Steps), the step's fields in one column, and Previous / Next at 44 px in a 56 px footer that hides while typing.
 - **The app bar** is one 48 px row of 44 px buttons; the mode switch and the tips lamp are in the Steps sheet, as on a phone.
 - **Sheets and dialogs** rise from the bottom, no wider than 560 px; the Check panel opens under the app bar and scrolls.
@@ -732,12 +735,12 @@ The screens never read the configuration directly. They read `Kx` (`kiosk_look.d
 - the logo and media, and the Latin and Arabic font faces (Google Fonts, cached on the device);
 - text styles with `kx.f(KType.<size>.em, …)`, which chooses the line height and letter spacing by script (section 5.8).
 
-`kiosk_shell.dart` draws the frame's canvas scaled to the window. `kFrameFor` in `kiosk_layout.dart` picks the layout (compact, medium, kiosk or wide) and a canvas in design pixels, exactly 1080×1920 on the portrait kiosk, so that layout matches the designer's preview; `KFrameScope` hands the frame and the scale to the screens. The kiosk layout is the design as drawn, pinned by the goldens. Every screen has its own arrangement for the other layouts:
+`kiosk_shell.dart` draws the frame's canvas scaled to the window. `kFrameFor` in `kiosk_layout.dart` picks the layout (compact, medium, kiosk or wide) and a canvas in design pixels, exactly 1080×1920 on the portrait kiosk, so that layout matches the designer's preview; `KFrameScope` hands the frame and the scale to the screens. The kiosk layout is the design as drawn, pinned by the goldens. It needs a window at least 900 px wide and about 1.74 times as tall as wide; a shorter upright window (a large tablet, 1024×1366) gets the medium layout, because the order buttons would not fit. Every screen has its own arrangement for the other layouts:
 
 | Layout | Menu | Add-ons, cart, "Still there?" |
 | --- | --- | --- |
 | compact (a phone: table ordering) | One scrolling list of every category under a header that shrinks to a bar; the categories pinned (a 4-column grid, or one sideways row of chips in the café); tapping one scrolls to it; cards with name, calories, price and +; a plain cart bar under the list | The add-ons as a sheet from the top 6 %; the cart as a page under a band with a close chevron; "Cancel order" asks in a sheet; no "Still there?" |
-| medium (a portrait tablet) | The kiosk's rail, scrolling; 2 columns | The add-ons as a sheet; the cart and "Still there?" as on the kiosk |
+| medium (a portrait tablet, small or large) | The kiosk's rail, scrolling; 2 columns | The add-ons as a sheet; the cart and "Still there?" as on the kiosk |
 | wide (landscape) | A short band, the rail, 3 to 5 columns (`menuColumns`), and the cart in a side panel in place of the bar | Dialogs in the middle; the cart in two columns |
 
 | Layout | Welcome | Payment | Confirmation | Café drink steps |
@@ -747,6 +750,8 @@ The screens never read the configuration directly. They read `Kx` (`kiosk_look.d
 | wide | The promotion at the start (56 %), a panel at the end with the logo, the question, the order types and the tools | The receipt card at the start, the method and Pay now at the end; the pop-ups as dialogs | The medal and the title at the start, the ticket and the receipt at the end | The drink, its gauge and the progress at the start (40 %), the step at the end, up to 4 options across |
 
 The staff pages lay their cards out in `opsColumns` columns (1 on a phone or a portrait tablet, 2 on the kiosk and in landscape, 3 from 40 em across); the PIN card is the canvas width on a phone and 14 em elsewhere. The receipt preview fills a phone's width with the paper laid out at that width (no scaling, so its smallest text is 12.2 real pixels on a 390×844 phone); on a tablet and in landscape the 20 em paper is scaled down to fit (15.4 real pixels at 1440×900).
+
+**Keyboard and mouse.** Every button is the shared `Tap` widget (`widgets/kiosk_widgets.dart`): Tab reaches it, Enter or Space presses it, a ring shows the focus and the mouse pointer is a hand. A key press counts as activity, so "Still there?" doesn't come while someone types, and the keyboard can't reach what lies under an open sheet.
 
 Every tappable is at least `kTap` (48 real pixels), on the kiosk layout too, and on compact no text is under 0.46 em (`KType.fit`, through `Kx`).
 
@@ -765,9 +770,9 @@ Every tappable is at least `kTap` (48 real pixels), on the kiosk layout too, and
 - **The receipt only when asked.** The confirmation offers "View receipt" (`showReceipt()`) instead of opening it. The paper says "Table order" / "طلب من الطاولة" where the kiosk's says "Cashier: Self-order kiosk" (`ReceiptPaper.tableOrder`); the kiosk's receipt is unchanged.
 - **The back button.** On compact only, the shell wraps the screens in `PopScope(canPop: false)` and calls `flow.backPressed()`: a sheet closes (add-ons are skipped, the card wait is cancelled, the cancel question is answered "keep ordering"), the cart goes back to the menu, the payment page back to the cart, a drink step back one step, and the menu asks "Cancel this order?" when the cart has items. It never leaves the app and never empties the cart without asking. On the web the browser's back button arrives as the same pop.
 - **"Cancel order"** (`askCancel()`) replaces "Start over": with items it asks in a sheet ("Keep ordering" / "Cancel order"), with an empty cart it goes straight back.
-- **No kiosk tools.** No coupon scanner, presence sensor, accessibility or sound buttons on the phone, and no corner staff button: staff open the status with a long press on the logo, as on the kiosk, or the PIN from a quiet "Staff (demo)" link on the welcome.
+- **No kiosk tools.** No coupon scanner, presence sensor or sound button on the phone, and no staff button in the corner: staff open the status with a long press on the logo, as on the kiosk, or the PIN from a quiet "Staff (demo)" link on the welcome.
 
-The phone's screens are in `lib/screens/phone/`; each compact branch of a kiosk screen returns one of them (`PhoneWelcome`, `PhoneMenu`, `PhoneCafeMenu`, `PhoneAddOns`, `PhoneCart`, `PhonePayment` with its sheets, `PhoneConfirmation`, `PhoneCafeCustomise`, `PhoneStatus`). Their sizes are the design mockups' em values (the phone canvas is 15 em wide, 26 px to the em at 390 px), their colours the design's palette roles, so any design recolours them. `phone_parts.dart` holds the shared buttons, links, sheets and cart bars; `phone_icons.dart` the line icons (bag, plus, minus, arrows, chevrons, close, check), drawn with a `CustomPainter` from the mockups' SVG paths, because the phone's interface uses no emoji as icons. Food art stays emoji. The café's drinks have no art in the demo menu or the design file, so `phone_art.dart` maps drink ids to emoji, with one per category for any other drink; the design format and the kiosk's drawn cups are unchanged. The menus' scroll-spy keeps the active category in a `ValueNotifier` that only the pinned row listens to, so scrolling never rebuilds the cards, and it is held still while a tapped category's scroll runs. That scroll is `list_jump.dart`'s `ListJump`, not `animateTo`: a list that scrolls by itself takes no taps, and the category row is pinned inside it, so a second tap was lost. `ListJump` moves the list with `jumpTo` on the same curve and time; a new tap stops it and goes to its own category (the latest tap wins), and a finger dragging the list stops it where it is. The café's chip row scrolls to its active chip the same way.
+The phone's screens are in `lib/screens/phone/`; each compact branch of a kiosk screen returns one of them (`PhoneWelcome`, `PhoneMenu`, `PhoneCafeMenu`, `PhoneAddOns`, `PhoneCart`, `PhonePayment` with its sheets, `PhoneConfirmation`, `PhoneCafeCustomise`, `PhoneStatus`). Their sizes are em values (the phone canvas is 15 em wide, 26 px to the em at 390 px), their colours the design's palette roles, so any design recolours them. `phone_parts.dart` holds the shared buttons, links, sheets and cart bars; `phone_icons.dart` the line icons (bag, plus, minus, arrows, chevrons, close, check), drawn with a `CustomPainter` from the mockups' SVG paths, because the phone's interface uses no emoji as icons. Food art stays emoji. The café's drinks have no art in the demo menu or the design file, so `phone_art.dart` maps drink ids to emoji, with one per category for any other drink; the design format and the kiosk's drawn cups are unchanged. The menus' scroll-spy keeps the active category in a `ValueNotifier` that only the pinned row listens to, so scrolling never rebuilds the cards, and it is held still while a tapped category's scroll runs. That scroll is `list_jump.dart`'s `ListJump`, not `animateTo`: a list that scrolls by itself takes no taps, and the category row is pinned inside it, so a second tap was lost. `ListJump` moves the list with `jumpTo` on the same curve and time; a new tap stops it and goes to its own category (the latest tap wins), and a finger dragging the list stops it where it is. The café's chip row scrolls to its active chip the same way.
 
 ### 5.4 The customer flow
 
@@ -793,7 +798,7 @@ After the payment, the receipt is shown on the screen instead of being printed (
 
 ### 5.5 Staff screens and the PIN
 
-A long press on the logo opens **Kiosk status** (on a phone, in the phone's look: a row per section with a state pill): what the design shows and where it came from, plus the status light, printer, presence sensor, scanner, camera, card reader and a short log. The design decides which sections appear. A **Staff** button on the welcome screen, when the design shows one, or *Staff sign-in* from the status screen asks for the PIN.
+A long press on the logo opens **Kiosk status** (on a phone, in the phone's look: a row per section with a state pill): what the design shows and where it came from, plus the status light, printer, presence sensor, scanner, camera, card reader and a short log. The design decides which sections appear. A **Staff (demo)** button on the welcome screen, when the design shows one, or *Staff sign-in* from the status screen asks for the PIN.
 
 The staff menu offers:
 - **Kiosk status**;
@@ -821,7 +826,7 @@ PaymentDevice? paymentDeviceFor(String provider, {required bool android}) => swi
 };
 ```
 
-The demo reader approves a short time after the card picture is touched; no card is read and nothing is charged. When no reader can run (the built-in reader off Android), customers are sent to the cashier, and the status screen says why. A reader that throws ends the payment as `PaymentResult.error`, and one that has not answered 60 seconds after the card (`PaymentFlow.answerSeconds`) as `timeout`; both show "payment not completed", where the guest can try again or pay at the cashier, so a faulty reader never leaves the kiosk on "processing".
+The demo reader approves about two seconds after "Pay with the demo card" is pressed ("Cancel" goes back); no card is read and nothing is charged. When no reader can run (the built-in reader off Android), customers are sent to the cashier, and the status screen says why. A reader that throws ends the payment as `PaymentResult.error`, and one that has not answered 60 seconds after the card (`PaymentFlow.answerSeconds`) as `timeout`; both show "payment not completed", where the guest can try again or pay at the cashier, so a faulty reader never leaves the kiosk on "processing".
 
 ### 5.7 Settings on the device
 
@@ -945,11 +950,11 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer logic (Vitest, Node) | 616 in 29 files | `cd designer && npm run test:node` |
-| Designer components (Angular's Vitest runner, TestBed in jsdom) | 215 in 23 files | `cd designer && npm run test:ui` (`npm test` runs both) |
-| Designer layers | 78 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
+| Designer logic (Vitest, Node) | 618 in 29 files | `cd designer && npm run test:node` |
+| Designer components (Angular's Vitest runner, TestBed in jsdom) | 224 in 22 files | `cd designer && npm run test:ui` (`npm test` runs both) |
+| Designer layers | 80 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 378 in 25 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 400 in 26 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
 | Server (xUnit) | 75 in 3 files | `dotnet test server.Tests` |
@@ -961,35 +966,35 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `core/steps.spec.ts` | 79 | What each step shows, step status from issues, visited steps, the phone's steps sheet |
+| `core/steps.spec.ts` | 78 | What each step shows, step status from issues, visited steps, the phone's steps sheet |
 | `core/numbers.spec.ts`, `core/media.spec.ts` | 54 + 53 | Arabic-Indic digits, bounds in words, seconds, steppers, dates, a design card's spoken name; media rules per welcome mode, upload checks, the allowed types against `test-fixtures/media-types.json` (the server checks the same file) |
 | `core/all-settings.spec.ts` | 50 | The All settings pages and their order, against the real catalog |
 | `core/validator.spec.ts` | 50 | Every validator rule (explicit expectations; snapshots only for catalog-wide sweeps), and no Latin digit in an Arabic message |
 | `core/palettes.spec.ts` | 42 | The four colours, derived shades, hand-set colours kept, contrast fixes |
 | `core/local-designs.spec.ts`, `core/local-media.spec.ts`, `state/idb-blob-store.spec.ts` | 33 + 27 + 19 | The demo build's in-browser designs and media |
 | `simulator/sim-demo.spec.ts`, `simulator/sim-states.spec.ts`, `simulator/sim-numbers.spec.ts` | 33 + 14 + 4 | The test-order state machine and cart arithmetic in whole halalas, the VAT; preview states; the preview's seconds and numbers read as the kiosk does |
-| `core/check.spec.ts`, `state/session.spec.ts` | 22 + 21 | The check panel's lists; save states and the leave dialog; the preview's starting language |
-| `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 13 + 13 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds` |
+| `core/check.spec.ts`, `state/session.spec.ts` | 23 + 21 | The check panel's lists; save states and the leave dialog; the preview's starting language |
+| `core/fields.spec.ts`, `core/tips.spec.ts`, `core/catalog.spec.ts` | 15 + 12 + 14 | Guided field wording; tips; paths, the three catalog copies, `catalogSeconds`, only real colours used as styles (`safeColor`) |
 | `core/design-rules.spec.ts`, `simulator/demo-menu.spec.ts` | 12 + 3 | The rules shared with the kiosk (`test-fixtures/design-rules.json`: the palette, `normalize`, the receipt kind) and the demo menus (`test-fixtures/demo-menu.json`) |
 | `simulator/sim-screens.spec.ts`, `core/field-check.spec.ts`, `core/text.spec.ts` | 6 + 4 + 2 | The preview's welcome media, printing step and test cart; a field's own mistake; cutting text without splitting an emoji |
 | `core/start-lang.spec.ts` | 11 | The language the designer opens in: `?lang`, the saved choice, the browser's language; the device language |
 | `shared/kg-keyboard-safe.directive.spec.ts`, `core/design-file.spec.ts`, `core/device.spec.ts` | 11 + 7 + 5 | The on-screen keyboard; design files; the device step |
-| `shared/kf-media.spec.ts`, `shared/kf-sheet.component.spec.ts`, `core/phone-tab.spec.ts` | 6 + 4 + 3 | The media queries match the breakpoints and the landscape partial loads last; Tab and Shift+Tab wrapping inside a sheet; the phone's Edit · Preview tab going back to Edit on a new step |
+| `shared/kf-media.spec.ts`, `shared/kf-sheet.component.spec.ts`, `core/phone-tab.spec.ts` | 6 + 4 + 5 | The media queries match the breakpoints and the landscape partial loads last; Tab and Shift+Tab wrapping inside a sheet; the phone's Edit · Preview tab going back to Edit on a new step, and the kiosk screens a change shows on (`changedScreens`) |
 
-**Designer components** (`designer/src/app/designer/**/*.ui.spec.ts`; TestBed in jsdom, with the real catalog and an in-memory store from `src/testing/`). They check what the user sees, in English and in Arabic where the words matter, and what ends up in the design. A comment names each known problem a test still describes as it is (D1, D2, D5, D6, D7, D10, U-b).
+**Designer components** (`designer/src/app/designer/**/*.ui.spec.ts`; TestBed in jsdom, with the real catalog and an in-memory store from `src/testing/`). They check what the user sees, in English and in Arabic where the words matter, and what ends up in the design.
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `simulator/kf-simulator.component.ui.spec.ts` | 41 | Every screen of both layouts, each part opening a real catalog setting; the pretended states, printer and media modes; Review's walk through a whole order in both designs |
+| `simulator/kf-simulator.component.ui.spec.ts` | 42 | Every screen of both layouts, each part opening a real catalog setting; the pretended states, printer and media modes; Review's walk through a whole order in both designs |
 | `fields/kf-field.component.ui.spec.ts` | 26 | Each kind of setting field shows its value and writes it to the design; its messages; the advanced colours' automatic state and ↺ |
-| `pages/designs/kf-designs.page.ui.spec.ts` | 18 | The designs list: open, create, duplicate, rename, delete, design files in and out, the first visit, a failed load and trying again |
-| `state/session.ui.spec.ts`, `state/server-store.ui.spec.ts`, `state/demo-store.ui.spec.ts` | 14 + 16 + 12 | The editor session (load, save, failed saves, the checks, the live check, the steps opened); the server store's calls and refusals over a stubbed `fetch`; the demo store on fake-indexeddb. They need Angular's injector, so they run here rather than in Node |
-| `pages/guided/kf-guided.page.ui.spec.ts` | 15 | The guided editor through the app's routes: the steps, saving, leaving with unsaved changes, publishing, Review with problems, the step count in Arabic digits |
+| `pages/designs/kf-designs.page.ui.spec.ts` | 19 | The designs list: open, create, duplicate, rename, delete, design files in and out, the first visit, a failed load and trying again |
+| `state/session.ui.spec.ts`, `state/server-store.ui.spec.ts`, `state/demo-store.ui.spec.ts` | 14 + 16 + 13 | The editor session (load, save, failed saves, the checks, the live check, the steps opened); the server store's calls and refusals over a stubbed `fetch`; the demo store on fake-indexeddb. They need Angular's injector, so they run here rather than in Node |
+| `pages/guided/kf-guided.page.ui.spec.ts` | 18 | The guided editor through the app's routes: the steps, the dot on the phone's Preview tab, saving, leaving with unsaved changes, publishing, Review with problems, the step count in Arabic digits |
 | `fields/kf-assets.component.ui.spec.ts` | 11 | Picture and video uploads: the rules shown, refusals, the saved media, removing; an upload finishing after its field is gone |
-| `pages/guided/kf-guided-preview.component.ui.spec.ts`, `pages/all-settings/kf-all-settings.component.ui.spec.ts` | 8 + 7 | The live preview's controls (language, zoom, states, enlarge, a part picked); All settings' pages, the language settings, the phone sheet, a picked part opening and outlining its setting |
+| `pages/guided/kf-guided-preview.component.ui.spec.ts`, `pages/all-settings/kf-all-settings.component.ui.spec.ts` | 12 + 7 | The live preview's controls (language, zoom, states, enlarge, a part picked), the small preview on a phone on its side and its dot; All settings' pages, the language settings, the phone sheet, a picked part opening and outlining its setting |
 | `pages/guided/kf-guided-{colors,device,steps,leave,check}.component.ui.spec.ts` | 5 + 5 + 4 + 4 + 4 | The guided steps' own parts: colours, the device step, the steps bar, the unsaved-changes dialog, the check |
 | `state/lang.ui.spec.ts`, `state/media-measure.ui.spec.ts`, `state/tips-choice.ui.spec.ts`, `state/tap-bar.ui.spec.ts` | 5 + 3 + 2 + 2 | The language service; the browser's picture and video measuring; the tips choice; the kiosk-tap bar |
-| `pages/kf-demo-bar.component.demo.ui.spec.ts`, `shared/kf-sheet.component.ui.spec.ts`, `shared/kf-menu.directive.ui.spec.ts`, `fields/kf-guided-later.component.ui.spec.ts` | 5 + 4 + 2 + 2 | The demo build's notice and reset (imported directly: only the demo build swaps it in); the sheet's focus, Escape and closing; the ⋯ menus; the ways-to-order cards not yet in the catalog |
+| `pages/kf-demo-bar.component.demo.ui.spec.ts`, `shared/kf-sheet.component.ui.spec.ts`, `shared/kf-menu.directive.ui.spec.ts` | 5 + 5 + 2 | The demo build's notice and reset (imported directly: only the demo build swaps it in); the sheet's focus, Escape and closing, also when the window widens; the ⋯ menus |
 
 **Kiosk app** (`kiosk_app/test/`). The flow tests build a `KioskFlow` without the screens inside `testWidgets`, so its one-second timer runs on the test's fake clock and `tester.pump(Duration(seconds: n))` moves it on exactly. `support/flow_harness.dart` disposes every flow with `addTearDown`, so no periodic timer outlives its test.
 
@@ -1004,13 +1009,14 @@ CI runs all of these but the goldens on every push and pull request to `main` (s
 | `platform_host_test.dart` | 9 | On a device the host keeps files and reaches the design server, and never shows the PIN; `?lang=` on the web, over the device and the design, but only for a language the design offers; with a browser-like host, "Load a design" says there is no server and leads to the built-in designs, and the staff menu has no "Close the app"; the web demo's sign-in shows the PIN while it is the default, and its staff menu switches between the café and the restaurant (a device has no such button) |
 | `staff_screens_test.dart` | 8 | Load a design against a pretend server (the list and a download, an empty server, a server error, an address that is not one, a failed download); the status's sections; changing the PIN, and a PIN that cannot be saved |
 | `design_rules_test.dart`, `demo_menu_test.dart` | 12 + 3 | The rules and demo menus shared with the designer (`test-fixtures/`, see below) |
+| `keyboard_mouse_test.dart` | 5 | Tab, Enter and Space, the ring, the mouse pointer, keys keeping the kiosk awake, and nothing reached under an open sheet |
 | `catalog_labels_test.dart` | 5 | The kiosk decides the same whichever digits the catalog's Arabic texts use: it only shows them |
-| `responsive_screens_test.dart` | 84 | Every screen of both designs, in English and Arabic, on seven windows from 360×780 to 1920×1080 and the kiosk: the menu, add-ons, the café's drink steps, cart and "Still there?" (on a phone: that it never shows, the menu scrolled, the cancel-order sheet, a café drink edited from the cart); the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs, and on a phone the status opened from the logo. No overflow, the welcome's order-type cards never cut their words ("Take a…" at 1024×768), and no tappable under 48 real pixels, on the kiosk layout too |
+| `responsive_screens_test.dart` | 100 | Every screen of both designs, in English and Arabic, on eight windows from 360×780 to 1920×1080, the kiosk included, and the welcome alone in eight small or nearly square ones: the menu, add-ons, the café's drink steps, cart and "Still there?" (on a phone: that it never shows, the menu scrolled, the cancel-order sheet, a café drink edited from the cart); the welcome, payment at the cashier and by card (the pop-up, processing, approved, declined), the receipt preview and the confirmation; the staff PIN (empty and wrong), menu, status, change PIN, load design and built-in designs, and on a phone the status opened from the logo. No overflow, the welcome's order-type cards never cut their words ("Take a…" at 1024×768), and no tappable under 48 real pixels, on the kiosk layout too |
 | `phone_ordering_test.dart` | 58 | Table ordering on a phone: no timers (and the kiosk keeps them; the add-ons sheet waits for the guest); switching design keeps the guest's language; sheets take no taps until they are open; the back button from every state; the welcome's switch centred and the staff link; the menu's category taps, scroll-spy (one change per tap, the cards not rebuilt, a second tap mid-scroll wins on both menus, a finger stops the scroll), header (the language pill and "Cancel order" one matching pair on the brand's line, both designs, 390 and 360, EN/AR), cart bar and language switch keeping the cart; the add-ons sheet; the cart (rows packed, the total band on the panel bottom, a compact stepper), payment (card, cashier, declined) and confirmation by taps; the café's chips, bar, cart, edit, a whole order and "Table order" on its receipt (the kiosk's still says "Self-order kiosk"); the café's drink steps ("Continue" inactive until a size is picked, the card button while paying); the status at 360 in both languages |
 | `responsive_flow_test.dart` | 8 | A whole order by taps on a 390×844 phone, a 360×780 phone in Arabic (with the + buttons) and at 1440×900, both designs, from the welcome to the confirmation and back; a tablet turned between 768×1024 and 1024×768 mid-order keeps the cart, the screen (the open cart, the café's drink step) and the language |
 | `phone_landscape_test.dart` | 16 | A phone on its side (844×390, 740×360, 932×430), both designs, English and Arabic: a whole order by touch only, every target reached by dragging its list (no `ensureVisible`) and tapped only when fully on screen and hit-testable (`tapVisible`), each sheet's main button on screen without scrolling, the welcome's language switch and staff link reachable; the staff screens at 740×360 without overflow |
 | `sheet_semantics_test.dart`, `file_store_test.dart` | 4 + 5 | A screen reader cannot reach the menu under an open sheet or the welcome under the staff screens (kiosk and phone); the device's file store replaces a file in one step and keeps the old one when a write fails, and a failed video write is retried |
-| `kiosk_layout_test.dart` | 18 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; `menuColumns`, `opsColumns`, `tapSize` and `KType.fit`; the shell hands its frame to the screens |
+| `kiosk_layout_test.dart` | 19 | `kFrameFor` for a kiosk, phone, tablet, landscape screens and a phone on its side; `menuColumns`, `opsColumns`, `tapSize` and `KType.fit`; the shell hands its frame to the screens |
 | `welcome_media_test.dart`, `receipt_paper_test.dart`, `order/money_test.dart`, `order/receipt_kind_test.dart`, `order/cart_test.dart` | 7 + 3 + 5 + 3 + 1 | The welcome player; which paper is printed; amounts' text, exact sums in halalas and the VAT of every total up to 2000.00; the receipt kind, the invoice number and time; a drink's count in the cart |
 | `goldens/kiosk_goldens_test.dart` (tag `golden`, local only) | 8 | The portrait kiosk at 1080×1920 pixel for pixel: restaurant welcome and menu (English and Arabic), add-ons, cart, payment, confirmation; café menu and size step; staff status. Real faces from `goldens/fonts/` (OFL); the clock is held still |
 | `goldens/kiosk_responsive_goldens_test.dart` (tag `golden`, local only) | 25 | On an 844×390 phone on its side: the restaurant menu and cart. On a 390×844 phone: the restaurant menu and welcome (English and Arabic), the menu scrolled, the add-ons sheet, the cancel-order sheet, the café welcome without media, the café menu, the cart, the café cart, the restaurant payment and confirmation, the café's size step, the staff status; at 1440×900 and 1920×1080 the restaurant menu with the cart panel; at 1440×900 the add-ons dialog, the restaurant welcome, payment and confirmation, the café's size step and the staff status |
@@ -1084,7 +1090,7 @@ The actions are pinned to exact versions (`actions/checkout` v7.0.1, `actions/se
 
 **Demo build.** The live demo is the same designer built with another store: `npm run build:demo` (`ng build --configuration demo`) swaps in, through `fileReplacements`, a store that keeps designs in the browser (localStorage) and media in IndexedDB, with smaller limits (5 MB per picture, 20 MB per video). It writes `designer/dist/demo`, which `designer/firebase.json` hosts on Firebase Hosting (`firebase deploy --only hosting`). `npm run build` is unchanged and writes into `server/wwwroot`.
 
-The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), scaled to the window. On Windows the window opens at 540×960; maximise it, or run the kiosk full screen, to see the real size.
+The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), scaled to the window. On Windows the window opens at 540×960, which is under 600 px wide, so it shows the **phone** layout. Maximised on a landscape screen it shows the wide layout; the 1080×1920 canvas needs a portrait screen.
 
 ---
 
@@ -1103,7 +1109,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
    - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
    - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
 5. **A pure core layer, checked by a script.**
-   - **Why:** logic in plain functions is fast to test (the designer's 616 logic tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Why:** logic in plain functions is fast to test (the designer's 618 logic tests run in seconds), and the components stay thin. The layer check keeps it that way.
    - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
 6. **One mutable draft per open design.**
    - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.

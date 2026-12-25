@@ -26,7 +26,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
-  // A portrait window, like the kiosk's 1080x1920 screen.
+  // The shape of the kiosk's 1080x1920 screen, but under 600 wide: it opens in the phone layout.
   Win32Window::Size size(540, 960);
   if (!window.Create(L"Kiosk", origin, size)) {
     return EXIT_FAILURE;

@@ -23,8 +23,9 @@ flutter build apk --debug
 The kiosk is drawn for its window: the 1080×1920 kiosk design on a portrait
 kiosk screen, and its own layouts for a phone, a portrait tablet and a
 landscape screen, each on a canvas scaled to fit (docs/TECHNICAL.md, section
-5.3). On Windows the window opens portrait at 540×960; maximise it, or run the
-kiosk full screen, for the real size.
+5.3). On Windows the window opens at 540×960, which is narrow enough for the
+**phone layout** (table ordering). Maximise it for the landscape layout; the
+1080×1920 kiosk design needs a portrait screen.
 
 ## Where designs come from
 
@@ -52,7 +53,7 @@ download; without a network on the first run the system fonts are used.
 
 ## Staff
 
-* **Staff button** on the welcome screen (when the design shows it), then the
+* **Staff (demo)** button on the welcome screen (when the design shows it), then the
   PIN. **The default PIN is `1234`.**
 * A **long press on the logo** opens *Kiosk status* (when the design allows
   it); from there, *Staff sign-in*.
@@ -72,8 +73,8 @@ default PIN.
   closing by itself; café: size, sugar, ice and extras one step at a time) →
   cart → payment → confirmation → welcome again.
 * Demo payment: *Pay now*, then "present your card" with a 60-second count;
-  touching the card picture approves after about two seconds; when the time
-  runs out: *Payment not completed* (try again, or back to the order).
+  *Pay with the demo card* approves after about two seconds, and *Cancel* goes
+  back; when the time runs out: *Payment not completed* (try again, or back to the order).
 * Order numbers A-001, A-002… go on across runs.
 * The receipt: with `hardware.printer.enabled` it is shown on the screen —
   at once with `autoPrint` = `always`, from the print button with

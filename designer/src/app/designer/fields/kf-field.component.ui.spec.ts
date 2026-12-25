@@ -115,7 +115,7 @@ describe('KfFieldComponent (one setting, drawn for its type)', () => {
       expect(errors(el)).toEqual(['A colour like #1A2B3C.']);
     });
 
-    // An advanced colour is automatic until set; ↺ goes back to automatic. The colour field is live: kept in D10.
+    // An advanced colour is automatic until set; ↺ goes back to automatic.
     it('shows an automatic advanced colour, and goes back to automatic', async () => {
       const path = testCatalog().properties.find((p) => p.type === 'color' && p.path.startsWith('branding.advancedColors.'))!.path;
       const draft = testDesign('d').draft;

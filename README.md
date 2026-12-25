@@ -35,7 +35,7 @@ The three parts:
 | ![Designs list](docs/images/designer-designs.png) | ![New design: three presets](docs/images/designer-presets.png) | ![A test order in the preview](docs/images/designer-test-order.png) |
 | Designer: your designs | New design: Restaurant, Café or Neutral | Review step: a test order in the preview |
 | ![Unsaved change](docs/images/designer-unsaved.png) | ![All settings](docs/images/designer-all-settings.png) | ![Designer on a phone](docs/images/designer-phone.png) |
-| An unsaved change, Save ready | All settings: every setting in the catalog | The designer on a phone |
+| An unsaved change, Save ready | All settings: every setting in the catalog | The designer on a phone: the dot marks a change in the preview |
 | ![Kiosk welcome](docs/images/kiosk-welcome.png) | ![Kiosk menu](docs/images/kiosk-menu.png) | ![Add-ons](docs/images/kiosk-add-ons.png) |
 | Kiosk: welcome | Menu | Suggested add-ons |
 | ![Cart](docs/images/kiosk-cart.png) | ![Card payment](docs/images/kiosk-card.png) | ![Receipt](docs/images/kiosk-receipt.png) |
@@ -110,7 +110,7 @@ flutter run -d windows        # or an Android device, or -d chrome
 
 To load a design on the kiosk:
 
-1. Long-press the logo, or touch the corner button.
+1. Long-press the logo, or touch **Staff (demo)**.
 2. Enter PIN **1234**.
 3. Choose **Load a design from the server**.
 4. Enter `http://localhost:5100` and choose **Show designs**.
@@ -124,6 +124,7 @@ The live designer is the designer on its own, built to run without the server:
 
 - **No server.** Designs are kept in the browser (localStorage), and pictures and videos in IndexedDB. Nothing leaves the visitor's browser. **Reset demo** in the top bar clears it.
 - **Smaller files.** Up to 5 MB per picture and 20 MB per video (the full version takes up to 100 MB).
+- **Not on a kiosk.** The live kiosk runs without a server, so it can't load a design from the demo. Run the server and the kiosk app yourself to see that ([Run it locally](#run-it-locally)).
 - **Same design files.** Download and **Open file** use the same `.kiosk-design.json` format, so a design moves between the demo and the full version.
 
 The designer opens in the language last chosen with the ع / EN switch. Without a choice it follows the browser: Arabic if that is its first language, otherwise English. `?lang=en` or `?lang=ar` in the address sets the language for that visit only.
@@ -140,7 +141,9 @@ npx http-server dist/demo -p 8080    # or any static file server
 
 The kiosk app also runs in a browser, with no server. It starts on the built-in Restaurant design. On a phone it is table ordering, and on a wide screen the kiosk.
 
-- **Switching to the Café.** Use the staff screens: long-press the logo, touch the corner button, or on a phone **Staff (demo)**. Enter PIN **1234**, then choose **Use a built-in starting design**. The web sign-in shows the PIN while it is unchanged.
+- **Switching to the Café.** Use the staff screens: touch **Staff (demo)** on the welcome screen, or long-press the logo. Enter PIN **1234**, then **Switch to café**. The web sign-in shows the PIN while it is unchanged.
+- **Paying.** Choose **Pay now**, then **Pay with the demo card**. No card is read.
+- **Keyboard.** Tab moves between the buttons, and Enter or Space presses them.
 - **Simulated.** The card payment, the printer (an on-screen receipt) and the sensors.
 - **Not on the web.** Loading a design from a server isn't offered, so its tile is hidden.
 - **Settings.** The design, the PIN and the order number are kept in the browser's localStorage.
@@ -158,15 +161,15 @@ The build registers no service worker (`web/flutter_bootstrap.js`), so a browser
 
 | Suite | Count | Run |
 | --- | --- | --- |
-| Designer logic (Vitest, Node) | 616 tests in 29 files | `cd designer && npm run test:node` |
-| Designer components (Angular, TestBed in jsdom) | 215 tests in 23 files | `npm run test:ui` (`npm test` runs both) |
-| Designer layer check | 78 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
+| Designer logic (Vitest, Node) | 618 tests in 29 files | `cd designer && npm run test:node` |
+| Designer components (Angular, TestBed in jsdom) | 224 tests in 22 files | `npm run test:ui` (`npm test` runs both) |
+| Designer layer check | 80 files, 0 crossing imports, 0 cycles | `npm run check:layers` |
 | Designer format, lint, types | Prettier, ESLint, `tsc` on the app and the specs | `npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 378 tests in 25 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 400 tests in 26 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `flutter test --tags golden` (local only) |
 | Kiosk app format and analyzer | `dart format`, `flutter analyze`: no issues | |
 | Server (xUnit) | 75 tests in 3 files | `dotnet test server.Tests` (from the repository root) |
-| **All parts** | **1,317 tests** (831 designer, 378 kiosk, 33 goldens, 75 server) | |
+| **All parts** | **1,350 tests** (842 designer, 400 kiosk, 33 goldens, 75 server) | |
 
 Before a release, [docs/MANUAL-TESTS.md](docs/MANUAL-TESTS.md) is a check by hand of about 40 minutes: a real browser, window and touch, and the three parts together.
 
@@ -250,7 +253,7 @@ This is my project from a one-month internship at a POS company. The company all
 - **Designer (Angular, TypeScript): most of my internship work.** I redesigned the whole UI: the seven guided steps, the live preview you can order on, All settings and the kiosk device step.
 - **Kiosk app (Flutter): extended.** The app already existed. During the internship I extended it, for example to apply the device step's settings and to add the demo menu. After the internship I added QR table ordering on phones, the landscape layouts and the Android build.
 - **Server (ASP.NET Core): not mine.** It is the company's existing backend, which the designer and the kiosk app talk to. I used its API and made fixes and small changes to it.
-- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 434 designer tests, 376 kiosk tests (goldens included) and all 75 server tests: 885 of today's 1,317, plus the CI workflow.
+- **Tests and CI: added after the internship.** The first commit (the published internship code) had 397 designer tests, 35 kiosk tests and no server tests. Since then I added 445 designer tests, 398 kiosk tests (goldens included) and all 75 server tests: 918 of today's 1,350, plus the CI workflow.
 
 ---
 
