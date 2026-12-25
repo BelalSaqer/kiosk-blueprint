@@ -4,6 +4,8 @@
 // "Staff (demo)" link. The restaurant and the café share it, each in its own
 // palette, brand and art.
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../demo/menu_data.dart';
@@ -26,7 +28,8 @@ class PhoneWelcome extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final f = KFrameScope.of(context);
-    final heroH = f.canvas.height * .46;
+    // The campaign gives way in a short window: the panel below it needs about 13 em.
+    final heroH = math.max(4.em, math.min(f.canvas.height * .46, f.canvas.height - 13.em));
     final panelTop = heroH - 1.em;
     final subtitle = kx.t('userScreens.welcome.subtitle');
     final cafe = kx.isCafe;
@@ -56,11 +59,14 @@ class PhoneWelcome extends StatelessWidget {
                 child: Emoji(dine ? (cafe ? '🏪' : '🍽️') : '🛍️', 1.em),
               ),
               SizedBox(height: .3.em),
-              Text(
-                kx.L(dine ? 'تناول هنا' : 'سفري', dine ? 'Dine in' : 'Take away'),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                style: pf(kx, .9.em, w: FontWeight.w900, c: p.text, height: 1.15),
+              // In a narrow card the words shrink rather than lose their end.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  kx.L(dine ? 'تناول هنا' : 'سفري', dine ? 'Dine in' : 'Take away'),
+                  maxLines: 1,
+                  style: pf(kx, .9.em, w: FontWeight.w900, c: p.text, height: 1.15),
+                ),
               ),
               if (line.isNotEmpty) ...[
                 SizedBox(height: .3.em),
@@ -228,12 +234,23 @@ class PhoneWelcome extends StatelessWidget {
               color: p.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(1.2.em)),
             ),
-            padding: EdgeInsets.fromLTRB(1.em, 1.1.em + .5.em, 1.em, 0),
+            // Still too short: the question and the cards scroll over the footer, which stays put.
             child: Column(
               children: [
-                ...heading,
-                SizedBox(height: .8.em),
-                cards,
+                Expanded(
+                  child: SingleChildScrollView(
+                    key: const ValueKey('welcome-scroll'),
+                    padding: EdgeInsets.fromLTRB(1.em, 1.1.em + .5.em, 1.em, .3.em),
+                    child: Column(
+                      children: [
+                        ...heading,
+                        SizedBox(height: .8.em),
+                        cards,
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(padding: EdgeInsets.fromLTRB(.6.em, 0, .6.em, .5.em), child: footer),
               ],
             ),
           ),
@@ -244,7 +261,6 @@ class PhoneWelcome extends StatelessWidget {
           right: 0,
           child: Center(child: badge),
         ),
-        Positioned(left: .6.em, right: .6.em, bottom: .5.em, child: footer),
       ],
     );
   }
@@ -305,20 +321,26 @@ class _Hero extends StatelessWidget {
       body = Center(
         child: Padding(
           padding: EdgeInsets.fromLTRB(1.2.em, 1.2.em, 1.2.em, 2.em),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              cBrand(kx, size: 1.6.em, maxLogoHeight: 3.em, maxLogoWidth: 11.em),
-              if (tag.isNotEmpty) ...[
-                SizedBox(height: .4.em),
-                Text(
-                  tag,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: kx.f(.55.em, c: const Color(0xD9FFFFFF), font: KFont.display, italic: true),
-                ),
-              ],
-            ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 12.6.em),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  cBrand(kx, size: 1.6.em, maxLogoHeight: 3.em, maxLogoWidth: 11.em),
+                  if (tag.isNotEmpty) ...[
+                    SizedBox(height: .4.em),
+                    Text(
+                      tag,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: kx.f(.55.em, c: const Color(0xD9FFFFFF), font: KFont.display, italic: true),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       );

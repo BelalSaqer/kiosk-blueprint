@@ -142,7 +142,7 @@ class RWelcome extends StatelessWidget {
 
 /// The welcome outside the portrait kiosk.
 ///
-/// - medium: the campaign on the top 46 %, the order-type sheet on its curve
+/// - medium: the campaign on the top 46 % (less in a short window), the order-type sheet on its curve
 ///   below it, the tools bar at the bottom (a phone has PhoneWelcome).
 /// - wide: the campaign on the start 56 %, and at the end a panel with the
 ///   question, the two cards, and the language switch and tools.
@@ -247,8 +247,9 @@ class _RWelcomeFlex extends StatelessWidget {
     }
 
     // medium
-    final heroH = f.canvas.height * .46;
     final barH = math.max(2.6.em, tap + .3.em);
+    // The campaign gives way in a short window: the sheet below it needs about 14.5 em over the bar.
+    final heroH = math.max(4.em, math.min(f.canvas.height * .46, f.canvas.height - barH - 14.5.em));
     return Stack(
       children: [
         Positioned.fill(child: ColoredBox(color: p.surface2)),

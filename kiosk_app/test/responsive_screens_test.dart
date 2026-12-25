@@ -5,6 +5,9 @@
 // pixels on each side, on the 1080×1920 kiosk layout too. KIOSK_TOUCH_REPORT=1
 // prints the ones under 48 pixels.
 //
+// Then the welcome alone in nearly square and short windows (a foldable, a split screen):
+// nothing lies on the two order types.
+//
 // Three tests per window: the menu (with the café's drink steps), the way from
 // the welcome through payment to the confirmation (the order-type cards' words
 // not cut off), and the staff screens.
@@ -97,6 +100,52 @@ void main() {
   final report = Platform.environment['KIOSK_TOUCH_REPORT'] != null;
   // The real faces: the test font draws every letter a full em wide, so text would overflow that fits on a kiosk.
   setUpAll(loadGoldenFonts);
+
+  const shapes = [
+    Size(1000, 1000),
+    Size(1024, 1200),
+    Size(620, 640),
+    Size(673, 841),
+    Size(717, 512),
+    Size(590, 640),
+    Size(400, 520),
+    Size(280, 653),
+  ];
+  for (final preset in const [Preset.restaurant, Preset.cafe]) {
+    for (final english in const [true, false]) {
+      testWidgets('$preset, ${english ? 'English' : 'Arabic'}: the order types are free in every window shape', (tester) async {
+        for (final window in shapes) {
+          final flow = await showKiosk(tester, preset, {'userScreens.welcome.slideSeconds': 30});
+          tester.view.physicalSize = window;
+          flow.setLanguage(english);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+          expect(tester.takeException(), isNull, reason: '$window');
+          for (final type in const ['type-dineIn', 'type-takeAway']) {
+            final card = find.byKey(ValueKey(type));
+            await tester.ensureVisible(card);
+            await tester.pump();
+            final box = tester.getRect(card);
+            expect(
+              box.overlaps(tester.getRect(find.byKey(const ValueKey('lang-en')))),
+              isFalse,
+              reason: '$window: $type under the languages',
+            );
+            expect(
+              (Offset.zero & window).contains(box.bottomCenter - const Offset(0, 2)),
+              isTrue,
+              reason: '$window: $type off the window, $box',
+            );
+            expect(
+              card.hitTestable(at: Alignment.bottomCenter.add(const Alignment(0, -.1)) as Alignment),
+              findsOneWidget,
+              reason: '$window: $type covered',
+            );
+          }
+        }
+      });
+    }
+  }
 
   for (final preset in const [Preset.restaurant, Preset.cafe]) {
     for (final english in const [true, false]) {

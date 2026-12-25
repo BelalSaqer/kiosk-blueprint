@@ -447,7 +447,17 @@ class _CWelcomeFlex extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(side, math.max(1.4.em, tap + .3.em), side, .8.em),
         child: Column(
           children: [
-            if (hasMedia) ...[brand, SizedBox(height: .7.em), Expanded(child: media)] else ...[const Spacer(), brand, const Spacer()],
+            if (hasMedia) ...[
+              brand,
+              SizedBox(height: .7.em),
+              Expanded(child: media),
+            ] else
+              // In a short window the brand shrinks rather than push the order buttons under the language switch.
+              Expanded(
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: brand),
+                ),
+              ),
             SizedBox(height: .8.em),
             types,
             SizedBox(height: .8.em),
