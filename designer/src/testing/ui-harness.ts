@@ -196,12 +196,12 @@ export class MemoryStore extends DesignStore {
   }
 }
 
-/** TestBed with the store, a router (the routes given, if any), the designer's language and the screen's width. Returns the store. */
+/** TestBed with the store, a router (the routes given, if any), the designer's language and the screen's size. Returns the store. */
 export function setupUi(
-  opts: { lang?: 'ar' | 'en'; store?: MemoryStore; providers?: Provider[]; routes?: Routes; width?: number } = {},
+  opts: { lang?: 'ar' | 'en'; store?: MemoryStore; providers?: Provider[]; routes?: Routes; width?: number; height?: number } = {},
 ): MemoryStore {
   const store = opts.store ?? new MemoryStore();
-  (globalThis as { mediaWidth?: number }).mediaWidth = opts.width ?? 1280;
+  (globalThis as { mediaSize?: [number, number] }).mediaSize = [opts.width ?? 1280, opts.height ?? 800];
   TestBed.configureTestingModule({
     providers: [
       { provide: DesignStore, useValue: store },
@@ -335,11 +335,11 @@ export function recordScrolls(): Element[] {
  * The whole designer at an address (the app's own routes), with the store's designs (one restaurant design "d1",
  * "Corner", unless given); waits for the design to load. `el()` is the open page, `clickOn` clicks and redraws.
  */
-export async function openApp(url: string, opts: { lang?: 'ar' | 'en'; store?: MemoryStore; width?: number } = {}) {
+export async function openApp(url: string, opts: { lang?: 'ar' | 'en'; store?: MemoryStore; width?: number; height?: number } = {}) {
   const { routes } = await import('../app/app.routes');
   const { RouterTestingHarness } = await import('@angular/router/testing');
   const store = opts.store ?? new MemoryStore(testDesign('d1', 'demo', {}, 'Corner'));
-  setupUi({ lang: opts.lang, store, routes, width: opts.width });
+  setupUi({ lang: opts.lang, store, routes, width: opts.width, height: opts.height });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
   await settle(harness.fixture, 6);

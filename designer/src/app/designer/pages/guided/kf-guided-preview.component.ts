@@ -9,6 +9,7 @@ import { playHint } from '../../simulator/sim-demo';
 import { STATE_GROUPS, SimStateId, stateShownOn, statesFor } from '../../simulator/sim-states';
 import { KfWords } from '../../core/models';
 import { KfIconComponent } from '../../shared/kf-icon.component';
+import { KfLargeDirective } from '../../shared/kf-large.directive';
 import { KfSheetComponent } from '../../shared/kf-sheet.component';
 
 /** The kiosk screens the preview offers. */
@@ -28,11 +29,11 @@ const ZOOM_MIN = 0.5,
 @Component({
   selector: 'aside[kfGuidedPreview]',
   imports: [KfSimulatorComponent, KfIconComponent, KfSheetComponent],
-  host: { '[class.kg-preview-full]': 'full()' },
+  hostDirectives: [KfLargeDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="kg-tools">
-      <button type="button" class="ui-btn ui-btn-light kg-back-edit" (click)="full.set(false)"><span aria-hidden="true">{{ s.arabic() ? '→' : '←' }}</span> {{ s.t('العودة للتعديل', 'Back to editing') }}</button>
+      <button type="button" class="ui-btn ui-btn-light kg-back-edit" (click)="large.close()"><span aria-hidden="true">{{ s.arabic() ? '→' : '←' }}</span> {{ s.t('العودة للتعديل', 'Back to editing') }}</button>
       <!-- Narrow layouts: the kiosk screen to look at, from a sheet (the chips under the device on a wide one). -->
       <span class="kg-screen-pick">
         <button type="button" class="ui-btn ui-btn-light" aria-haspopup="dialog" [attr.aria-expanded]="screens()" (click)="screens.set(!screens())"
@@ -79,11 +80,11 @@ const ZOOM_MIN = 0.5,
           }
         </span>
       }
-      <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="full.set(true)" [attr.aria-label]="s.t('تكبير المعاينة', 'Enlarge the preview')"
+      <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="large.open()" [attr.aria-label]="s.t('تكبير المعاينة', 'Enlarge the preview')"
         ><span aria-hidden="true">⛶</span> <span class="kg-expand-text">{{ s.t('تكبير المعاينة', 'Enlarge the preview') }}</span></button>
     </div>
-    <div class="kg-stage">
-      <kf-simulator [zoom]="zoom()" [pretend]="shownState()" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [focus]="focus()"
+    <div class="kg-stage" [inert]="large.small()">
+      <kf-simulator [margin]="large.margin()" [zoom]="zoom()" [pretend]="shownState()" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [focus]="focus()"
         [en]="en()" [screen]="screen()" [mode]="mode()" [pickable]="pickAll() ? null : pickable" (pick)="picked($event)" (screenChange)="screenChange.emit($event)" />
     </div>
     @if (mode() === 'play') {
@@ -116,8 +117,8 @@ export class KfGuidedPreviewComponent {
   readonly chips = CHIPS;
   readonly zoomMin = ZOOM_MIN;
   readonly zoomMax = ZOOM_MAX;
-  /** The preview over the whole window (portrait only). */
-  readonly full = signal(false);
+  /** The preview over the whole window. */
+  readonly large = inject(KfLargeDirective);
   readonly zoom = signal(1);
   /** The open menus: the kiosk screens, the states. */
   readonly screens = signal(false);
@@ -165,13 +166,13 @@ export class KfGuidedPreviewComponent {
 
   /** A part tapped: back to the fields, which show it. */
   picked(key: string) {
-    this.full.set(false);
+    this.large.full.set(false);
     this.pick.emit(key);
   }
 
   @HostListener('document:keydown.escape') close() {
     if (this.screens() || this.states()) return;
-    this.full.set(false);
+    this.large.close();
   }
 
   choose(value: string) {

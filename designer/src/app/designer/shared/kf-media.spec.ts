@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PHONE_QUERY } from './kf-media';
+import { PHONE_LANDSCAPE_QUERY, PHONE_QUERY } from './kf-media';
 
 // The breakpoints live in styles/designer/_breakpoints.scss (CSS variables can't go in media
 // queries); the TypeScript that follows a breakpoint must say the same thing.
@@ -20,6 +20,7 @@ describe('the breakpoints', () => {
 
   it('a phone on its side: landscape, 600–1023 wide, under 500 tall, never also the phone layout', () => {
     const q = mixinQuery('phone-landscape');
+    expect(PHONE_LANDSCAPE_QUERY).toBe(q);
     expect(q).toContain('(orientation: landscape)');
     expect(q).toContain('(min-width: 600px)');
     expect(q).toContain('(max-width: 1023.98px)');
@@ -46,7 +47,7 @@ describe('phone-landscape scrolling', () => {
 
   it('the editor row keeps a minimum height and the shell scrolls when it does not fit', () => {
     expect(landscape).toMatch(/\.kg-shell \{\s*overflow-y: auto;\s*overscroll-behavior: contain;/);
-    const rows = [...landscape.matchAll(/grid-template-rows: ([^;]+);/g)].map((m) => m[1]);
+    const rows = [...landscape.matchAll(/grid-template-rows: (auto [^;]+);/g)].map((m) => m[1]);
     expect(rows).toEqual(['auto auto auto minmax(120px, 1fr) auto', 'auto auto auto minmax(120px, 1fr)']);
   });
 

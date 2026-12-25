@@ -24,9 +24,6 @@ import { KfSimCustomerComponent } from './sim-customer.component';
 import { KfSimReceiptComponent } from './sim-receipt.component';
 import { KfSimStaffComponent } from './sim-staff.component';
 
-/** The room kept around the device (its bezel and a margin). */
-const STAGE_MARGIN = 48;
-
 /**
  * The live kiosk preview: one kiosk screen built from the draft being edited,
  * sized to the .kg-stage around it (the page draws the controls). It reads the
@@ -79,6 +76,8 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
   @HostBinding('class.kf-sim-fill') get fillClass() {
     return this.fill;
   }
+  /** The room kept around the device (its bezel and a margin). */
+  @Input() margin = 48;
   /** The device's size against its fit; view only. */
   @Input() zoom = 1;
   /** Which parts react to a tap (the guided editor's rule); unset, every part does. */
@@ -156,7 +155,7 @@ export class KfSimulatorComponent implements OnInit, OnChanges, OnDestroy, After
     const stage = el.closest('.kg-stage')?.getBoundingClientRect();
     // A hidden stage (the phone's other tab) has no size: keep the last fit.
     if (!stage || !stage.width || !stage.height) return;
-    const margin = this.fill ? 0 : STAGE_MARGIN;
+    const margin = this.fill ? 0 : this.margin;
     const width = Math.round(stage.width) - margin,
       height = Math.round(stage.height) - margin;
     if (Math.abs(width - this.fitW()) >= 2)

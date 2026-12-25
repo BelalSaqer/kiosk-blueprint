@@ -1,9 +1,10 @@
-import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { setPath } from '../../core/catalog';
 import { KfDevicePartId, devicePart, ledColor, partOn, receiptOut } from '../../core/device';
 import { KfDeviceView } from '../../state/device-view';
 import { KfEditorSession } from '../../state/session';
+import { KfLargeDirective } from '../../shared/kf-large.directive';
 import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
 
 /**
@@ -14,9 +15,15 @@ import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
 @Component({
   selector: 'aside[kgDevicePreview]',
   imports: [KfSimulatorComponent],
+  hostDirectives: [KfLargeDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <div class="kg-dev-stage">
+    <!-- A phone on its side: the small drawing's cover, and the way back from the large one. -->
+    <div class="kg-tools kg-dev-tools">
+      <button type="button" class="ui-btn ui-btn-light kg-back-edit" (click)="large.close()"><span aria-hidden="true">{{ s.arabic() ? '→' : '←' }}</span> {{ s.t('العودة للتعديل', 'Back to editing') }}</button>
+      <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="large.open()" [attr.aria-label]="s.t('تكبير المعاينة', 'Enlarge the preview')"><span aria-hidden="true">⛶</span></button>
+    </div>
+    <div class="kg-dev-stage" [inert]="large.small()">
       <!-- The prototype's drawing: a 300×560 kiosk, every part placed in percentages of it. -->
       <div class="kg-dev-kiosk" [attr.aria-label]="s.t('جهاز الكشك', 'The kiosk')" role="group">
         <button type="button" class="kg-dev-part kg-dev-light" [class.kg-dev-off]="!on('light')" [class.kg-dev-sel]="sel('light')"
@@ -49,6 +56,7 @@ export class KfGuidedDevicePreviewComponent {
   readonly session = inject(KfEditorSession);
   readonly s = inject(Lang);
   readonly view = inject(KfDeviceView);
+  readonly large = inject(KfLargeDirective);
   /** The screen the demo shows; the page keeps it, as in Review. */
   readonly screen = input.required<string>();
   readonly screenChange = output<string>();
@@ -61,6 +69,10 @@ export class KfGuidedDevicePreviewComponent {
   /** The chip's state shows on the screen too, while the light is on. */
   readonly ledState = computed(() => (this.on('light') ? this.view.led() : null));
   readonly printing = computed(() => receiptOut(this.draft(), this.screen()));
+
+  @HostListener('document:keydown.escape') close() {
+    this.large.close();
+  }
 
   on(id: KfDevicePartId) {
     return partOn(this.draft(), devicePart(id));

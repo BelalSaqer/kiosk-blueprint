@@ -1,6 +1,7 @@
 // A phone on its side (phone-landscape: landscape, 600–1023 wide, under 500 tall).
-// The kiosk preview keeps the start column at the full height under the app bar; the
-// step's editor, its stepper and Previous / Next take the end column. The app bar,
+// The start column is a small live kiosk at the full height under the app bar; a tap on it
+// opens it large, with its tools (KfLargeDirective). The step's editor, its stepper and
+// Previous / Next take the end column. The app bar,
 // the stepper's sheet, the Check panel, dialogs and All settings' Page ▾ come from the
 // phone (phone-sheets in _phone.scss); here they are made a row shorter.
 // Loaded last: these widths also match stacked and one-column, whose rules this overrides.
@@ -21,7 +22,7 @@
       overscroll-behavior: contain;
     }
     .kg-shell:not(.kg-all) {
-      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+      grid-template-columns: 156px minmax(0, 1fr);
       grid-template-rows: auto auto auto minmax(120px, 1fr) auto;
       grid-template-areas: 'head head' 'preview steps' 'preview alert' 'preview body' 'preview foot';
     }
@@ -57,30 +58,120 @@
       display: none;
     }
 
-    // The preview's tools on one row over a tighter stage.
-    .kg-tools {
-      padding: var(--sp-2) var(--sp-2) 0;
-    }
-    // Screen ▾ gives way with an ellipsis, never under a tap wide; the preview needs no Enlarge here.
-    .kg-screen-pick {
-      flex: 1 1 auto;
-      > .ui-btn {
-        display: block;
-        width: 100%;
-        min-width: 44px;
-        padding-inline: 10px;
-        text-align: start;
-        text-overflow: ellipsis;
-        > kf-ic {
-          vertical-align: middle;
+    // The small kiosk: nothing but the live screen, under a button the size of the column.
+    .kg-preview:not(.kg-preview-full) {
+      grid-template-rows: minmax(0, 1fr);
+      > .kg-tools {
+        display: contents;
+        > :not(.kg-expand) {
+          display: none;
+        }
+        > .kg-expand {
+          position: absolute;
+          inset: 0;
+          z-index: 4;
+          display: flex;
+          align-items: flex-end;
+          justify-content: flex-end;
+          width: 100%;
+          height: 100%;
+          margin: 0;
+          padding: 6px;
+          border: 0;
+          background: transparent;
+          > span:first-child {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--ui-surface);
+            box-shadow: var(--ui-shadow-pop);
+          }
+          > .kg-expand-text {
+            display: none;
+          }
         }
       }
-    }
-    .kg-shell .kg-expand {
-      display: none;
+      > .kg-demo,
+      .kg-dev-restart {
+        display: none;
+      }
+      .kg-dev-stage {
+        padding: 0;
+      }
+      .kg-dev-kiosk {
+        width: 132px;
+        height: auto;
+      }
     }
     .kg-stage {
-      padding: var(--sp-2);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    // Large: the tools in a column of their own, the kiosk at the full height beside them.
+    .kg-shell .kg-preview.kg-preview-full {
+      grid-template-columns: 196px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      border: 0;
+      > .kg-tools {
+        grid-row: 1 / -1;
+        flex-flow: column nowrap;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: var(--sp-2);
+        overflow-y: auto;
+        border-block-end: 0;
+        border-inline-end: 1px solid var(--ui-line-soft);
+        > * {
+          flex: none;
+          margin-inline: 0;
+        }
+      }
+      > .kg-dev-tools {
+        width: 196px;
+      }
+      // "From the start" beside the drawing, which takes the height.
+      .kg-dev-stage {
+        flex-direction: row;
+        padding: var(--sp-2);
+      }
+      .kg-dev-kiosk {
+        height: min(520px, 100%);
+      }
+      .kg-seg > button {
+        flex: 1;
+      }
+      .kg-screen-pick > .ui-btn,
+      .kg-state-btn {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        width: 100%;
+        padding-inline: 10px;
+        text-align: start;
+      }
+      .kg-state-btn > .kg-state-text {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: normal;
+      }
+      .kg-state-btn > kf-ic:last-child {
+        display: inline-flex;
+      }
+      .kf-sheet-anchored .kf-sheet {
+        position: fixed;
+        inset-block: 8px auto;
+        inset-inline: 204px auto;
+        width: min(280px, calc(100vw - 212px));
+        max-height: calc(100dvh - 16px);
+      }
+      > .kg-chips {
+        display: none;
+      }
     }
 
     .kg-body {
@@ -94,13 +185,6 @@
       .kg-sec > .kf-fields {
         grid-template-columns: minmax(0, 1fr);
       }
-    }
-    // Screen ▾ opens towards the editor, inside the window.
-    // Preview a state ▾ too: from the preview's start edge, never past the window's.
-    .kg-screen-pick .kf-sheet-anchored .kf-sheet,
-    .kg-state-pick .kf-sheet-anchored .kf-sheet {
-      inset-inline: 0 auto;
-      width: min(280px, calc(100vw - 24px));
     }
     .kf-sheet-anchored .kf-sheet {
       max-height: min(60dvh, 480px);
@@ -133,7 +217,7 @@
 
     // ── All settings: the preview at the start, Page ▾ and the fields at the end ──
     .kg-shell.kg-all {
-      grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+      grid-template-columns: 156px minmax(0, 1fr);
       grid-template-rows: auto auto auto minmax(120px, 1fr);
       grid-template-areas: 'head head' 'preview side' 'preview alert' 'preview body';
     }

@@ -6,6 +6,12 @@
   .kg-preview.kg-dev-col {
     display: flex;
   }
+  .kg-dev-tools {
+    display: none;
+  }
+  .kg-preview-full > .kg-dev-tools {
+    display: flex;
+  }
   .kg-dev-stage {
     display: flex;
     flex: 1;

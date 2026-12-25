@@ -72,4 +72,32 @@ describe('KfGuidedPreviewComponent (the preview beside the steps)', () => {
     const h = await openApp('/designs/d1/guided/review');
     expect(textOf(h.el().querySelector('.kg-demo'))).toMatch(/^Demo./);
   });
+
+  describe('on a phone on its side', () => {
+    const sideways = { width: 844, height: 390 };
+
+    it('is a picture that a tap opens large, and Back or Escape closes, with the focus on the way', async () => {
+      const h = await openApp('/designs/d1/guided/brand', sideways);
+      const pane = h.el().querySelector('.kg-preview')!;
+      expect(pane.querySelector<HTMLElement>('.kg-stage')!.inert).toBe(true);
+      await h.clickOn(byLabel(h.el(), 'Enlarge the preview'));
+      expect(pane.classList).toContain('kg-preview-full');
+      expect(pane.querySelector<HTMLElement>('.kg-stage')!.inert).toBe(false);
+      expect(document.activeElement?.className).toContain('kg-back-edit');
+      await h.clickOn(byText(pane, 'button', 'Back to editing'));
+      expect(pane.classList).not.toContain('kg-preview-full');
+      expect(document.activeElement?.className).toContain('kg-expand');
+    });
+
+    it('works the same on the device step', async () => {
+      const h = await openApp('/designs/d1/guided/device', sideways);
+      const pane = h.el().querySelector('.kg-preview')!;
+      expect(pane.querySelector<HTMLElement>('.kg-dev-stage')!.inert).toBe(true);
+      await h.clickOn(byLabel(h.el(), 'Enlarge the preview'));
+      expect(pane.querySelector<HTMLElement>('.kg-dev-stage')!.inert).toBe(false);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await settle(h.f);
+      expect(pane.classList).not.toContain('kg-preview-full');
+    });
+  });
 });

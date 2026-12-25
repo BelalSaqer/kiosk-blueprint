@@ -41,13 +41,19 @@ Element.prototype.scrollIntoView = function (this: Element) {
   (globalThis as { scrolledTo?: Element[] }).scrolledTo?.push(this);
 };
 
-// jsdom has no media queries: every query answers `mediaWidth` (a wide screen unless a test sets a phone's).
-(globalThis as { mediaWidth?: number }).mediaWidth = 1280;
+// jsdom has no media queries: every query answers for `mediaSize` (a wide screen unless a test sets a phone's).
+(globalThis as { mediaSize?: [number, number] }).mediaSize = [1280, 800];
 window.matchMedia = (query: string) => {
   const max = /max-width:\s*([\d.]+)px/.exec(query);
   const min = /min-width:\s*([\d.]+)px/.exec(query);
-  const width = (globalThis as { mediaWidth?: number }).mediaWidth ?? 1280;
-  const matches = (!max || width <= Number(max[1])) && (!min || width >= Number(min[1]));
+  const tall = /max-height:\s*([\d.]+)px/.exec(query);
+  const turn = /orientation:\s*(\w+)/.exec(query);
+  const [width, height] = (globalThis as { mediaSize?: [number, number] }).mediaSize ?? [1280, 800];
+  const matches =
+    (!max || width <= Number(max[1])) &&
+    (!min || width >= Number(min[1])) &&
+    (!tall || height <= Number(tall[1])) &&
+    (!turn || turn[1] === (height >= width ? 'portrait' : 'landscape'));
   return {
     matches,
     media: query,
