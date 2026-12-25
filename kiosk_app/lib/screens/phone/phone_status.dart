@@ -1,4 +1,4 @@
-// The kiosk status on the phone (the mockup's KStaff): a header in the
+// The kiosk status on the phone: a header in the
 // secondary colour ("Kiosk status", "Staff only", a "Ready" pill: there is no network check), a row
 // per section the design shows (art, name, what the design sets, a state
 // pill), and the buttons stacked at the bottom. The same facts as the

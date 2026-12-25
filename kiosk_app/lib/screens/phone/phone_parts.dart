@@ -1,6 +1,6 @@
 // Parts the phone's screens share (table ordering: see KioskFlow.tableOrdering).
-// Sizes are the mockups' em values: the phone canvas is 15 em wide, so 1 em of
-// a 390 px mockup is 1 em here. Colours come from the design's palette, text
+// Sizes are in em: the phone canvas is 15 em wide, so 1 em is 26 px on a
+// 390 px phone. Colours come from the design's palette, text
 // from its faces; every tappable is at least kTap (48 real px).
 // Long because it is the phone's shared kit: buttons, links, sheets, the cart bars and the header pills.
 
@@ -17,7 +17,7 @@ import '../common/count_words.dart';
 import '../kiosk_layout.dart';
 import 'phone_icons.dart';
 
-/// A text style for the phone: [Kx.f] with titles kept at the mockup's size.
+/// A text style for the phone: [Kx.f] with titles kept at the size given.
 TextStyle pf(Kx kx, double size, {FontWeight w = FontWeight.w400, Color? c, KFont font = KFont.main, double? height}) =>
     kx.f(size, w: w, c: c, font: font, height: height, stepTitles: false);
 
@@ -367,7 +367,7 @@ class ConfirmCancelSheet extends StatelessWidget {
   }
 }
 
-/// The cart bar (the mockup's footer): the bag with its count, the total and
+/// The cart bar: the bag with its count, the total and
 /// "Review order". Part of the layout, below the list, never over it.
 class PhoneCartBar extends StatelessWidget {
   const PhoneCartBar({super.key, required this.flow});
@@ -545,7 +545,7 @@ class PhoneLangSwitch extends StatelessWidget {
   }
 }
 
-/// The café's bar (the mockup's KCafeMenu footer): how many drinks, the total and
+/// The café's bar: how many drinks, the total and
 /// "View order", in the secondary colour. Part of the layout, below the list.
 class PhoneCafeBar extends StatelessWidget {
   const PhoneCafeBar({super.key, required this.flow});

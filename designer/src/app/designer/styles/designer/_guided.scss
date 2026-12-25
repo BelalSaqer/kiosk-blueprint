@@ -2,7 +2,7 @@
 
 .ui-root {
   // ── The guided editor (kf-guided) ─────────────────────────────────────────
-  // BC v3: inside BC's own screens the soft red tint and the red focus ring turn neutral (the old editor keeps them).
+  // On these pages the soft tint and the focus ring of the primary colour turn neutral.
   .kg-shell,
   kf-designs {
     --ui-primary-soft: var(--ui-neutral-soft);
@@ -23,7 +23,7 @@
       color: var(--ui-text);
     }
   }
-  // The header's Save is dark: red is for the step's main action.
+  // The header's Save is dark: the primary colour is for the step's main action.
   .kg-head .kg-save {
     background: var(--ui-select);
     &:hover:not(:disabled) {

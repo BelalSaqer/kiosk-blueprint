@@ -6,11 +6,10 @@ import { KfEditorSession } from '../state/session';
 import { guidedField } from '../core/fields';
 import { mediaBoxesFor, welcomeMediaNote } from '../core/media';
 import { localNumber } from '../core/numbers';
-import { CATALOG_LATER, isTaxInvoiceOnly, shownInStep } from '../core/steps';
+import { isTaxInvoiceOnly, shownInStep } from '../core/steps';
 import { wantsTaxInvoice } from '../core/receipt-kind';
 import { isSaudiVat } from '../core/validator';
 import { KfFieldComponent } from './kf-field.component';
-import { KfGuidedLaterComponent } from './kf-guided-later.component';
 
 /**
  * A list of settings in the guided looks, as a step shows them and as All
@@ -19,7 +18,7 @@ import { KfGuidedLaterComponent } from './kf-guided-later.component';
  */
 @Component({
   selector: 'div[kgFields]',
-  imports: [KfFieldComponent, KfGuidedLaterComponent],
+  imports: [KfFieldComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @for (pr of props(); track pr.path) {
@@ -40,10 +39,6 @@ import { KfGuidedLaterComponent } from './kf-guided-later.component';
         @if (pr.path === 'receipts.seller.vatNumber' && vatOk()) { <p class="kg-ok"><span aria-hidden="true">✓</span> {{ s.t('صيغة صحيحة', 'Valid format') }}</p> }
       }
       @if (pr.path === 'userScreens.welcome.mediaMode' && modeNote(); as n) { <p class="kg-note">{{ n }}</p> }
-      @if (later && pr.path === 'userScreens.welcome.title') {
-        @if (tipAt('welcome:orderTypes'); as t) { <p class="kg-tipb" role="note"><i>{{ number(t.n) }}</i>{{ s.t(t.words.ar, t.words.en) }}</p> }
-        <kf-guided-later />
-      }
     }
   `,
 })
@@ -54,9 +49,6 @@ export class KfGuidedFieldsComponent {
   readonly props = input.required<KfProperty[]>();
   /** The lamp's tips (guided steps only). */
   readonly tips = input<{ at: string; words: KfWords; n: number }[]>([]);
-  /** The order-type cards, until the catalog supports them. */
-  readonly later = CATALOG_LATER;
-
   /** An order receipt hides the tax details: one note stands where the first of them would be. */
   readonly receiptNoteAt = computed(() => this.props().find((p) => isTaxInvoiceOnly(p.path))?.path ?? null);
   readonly taxInvoice = computed(() => {

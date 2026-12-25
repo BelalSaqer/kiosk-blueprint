@@ -39,7 +39,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  // BC v2 (guided editor, All settings, tablet styles) grew the initial bundle just past 800 kB.
+                  // The guided editor, All settings and the tablet styles grew the initial bundle just past 800 kB.
                   "maximumWarning": "850kB",
                   "maximumError": "1.5MB"
                 },

@@ -1,4 +1,4 @@
-// The phone's confirmation (the mockup's KConfirm): the top half in the
+// The phone's confirmation: the top half in the
 // secondary colour with the success check, "Order confirmed" and a thanks; the
 // bottom half with the order number, "Your receipt is ready" with "View
 // receipt", and "New order". Nothing runs out on a phone (see

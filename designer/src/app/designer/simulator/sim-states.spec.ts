@@ -10,12 +10,18 @@ import {
   isExtra,
   isPay,
   pretendState,
-  stateOn,
   stateShownOn,
   statesFor,
 } from './sim-states';
 
 const ALL: SimStateId[] = STATE_GROUPS.flatMap((g) => g.states.map((s) => s.id));
+
+/** Whether a state holds. */
+function stateOn(st: SimState, id: SimStateId): boolean {
+  if (isPay(id)) return st.payment === id.slice(4);
+  if (isExtra(id)) return st.extra[id] === true;
+  return st[id];
+}
 
 describe('the states the preview offers', () => {
   it('are every flag, every payment result and every status-light condition, each once', () => {

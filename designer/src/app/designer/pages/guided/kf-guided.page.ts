@@ -20,7 +20,7 @@ import { KfEditorSession, KfLeaveChoice, leavesAfter, needsLeaveDialog, saveStat
 import { movedLine, movedSettings, reviewItems } from '../../core/check';
 import { fieldTitle } from '../../core/fields';
 import { localNumber } from '../../core/numbers';
-import { CATALOG_LATER, KfStepId, STEPS, inStepMain, mainOfStep, shownInStep, stepOfPath } from '../../core/steps';
+import { KfStepId, STEPS, inStepMain, mainOfStep, shownInStep, stepOfPath } from '../../core/steps';
 import { stepTips } from '../../core/tips';
 import { KfTapBar } from '../../state/tap-bar';
 import { KfTipsChoice } from '../../state/tips-choice';
@@ -236,8 +236,6 @@ export class KfGuidedPage {
     const c = this.session.catalog();
     return c ? mainOfStep(c, this.current().id) : [];
   });
-  /** The order-type cards, until the catalog supports them. */
-  readonly later = CATALOG_LATER;
 
   // ── Tips (the 💡 lamp) ──
   readonly tipsChoice = inject(KfTipsChoice);
@@ -253,7 +251,6 @@ export class KfGuidedPage {
         : this.main()
             .filter((p) => this.shown(p))
             .map((p) => p.path),
-      this.later,
     );
   });
   readonly colorTips = computed(() => {
@@ -452,8 +449,6 @@ export class KfGuidedPage {
     const c = this.session.catalog();
     return c ? propertyOf(c, key) : undefined;
   }
-
-  // ── The two-way key (data-k) ──
 
   // ── A kiosk tap on a setting edited in All settings: a bar that offers it ──
   readonly tapMovedText = tapMovedText;

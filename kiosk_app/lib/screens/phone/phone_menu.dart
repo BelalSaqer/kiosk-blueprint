@@ -1,4 +1,4 @@
-// The restaurant's menu on the phone (the mockup's KMenu): one scrolling list
+// The restaurant's menu on the phone: one scrolling list
 // of every category, under a header that shrinks to a bar and a category row
 // that stays pinned. Tapping a category scrolls to it; scrolling moves the
 // active one. The cart bar sits below the list, never over it.
@@ -234,7 +234,7 @@ final _nameLine = .5.em * 1.25;
 final _chipH = .46.em * 1.25 + .08.em;
 
 /// A card's height with [lines] of name: the art, the name, the calories, the
-/// price row (the mockup's spacing), and the border.
+/// price row, and the border.
 double _cardHeight(Kx kx, double tap, int lines, double artH) {
   final kcal = kx.b('userScreens.menu.showCalories') ? .15.em + _chipH : 0.0;
   return artH + .35.em + lines * _nameLine + kcal + .3.em + math.max(tap, 1.2.em) + .4.em + .1.em;
@@ -258,7 +258,7 @@ int _nameLines(Kx kx, List<Product> items, double width) {
   return 1;
 }
 
-/// The header: expanded, the mockup's (brand, slogan, featured meal); scrolled,
+/// The header: expanded, the brand, the slogan and the featured meal; scrolled,
 /// a bar with the brand, the language switch and "Cancel order".
 class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   _HeaderDelegate({required this.flow, required this.kx, required this.min, required this.max});
@@ -590,7 +590,7 @@ class _Card extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              // The mockup's "3.2em" is set on the art's 1.6em font: 5.12 em.
+              // 3.2 em on the art's 1.6 em font: 5.12 em.
               height: artH,
               color: p.surface,
               child: Stack(
@@ -631,7 +631,7 @@ class _Card extends StatelessWidget {
                     SizedBox(height: .15.em),
                     SizedBox(height: _chipH, child: KcalChip(product.kcal)),
                   ],
-                  // The mockup: .15 em gap and .15 em margin above the price row.
+                  // .15 em gap and .15 em margin above the price row.
                   SizedBox(height: .3.em),
                   SizedBox(
                     height: math.max(tap, 1.2.em),

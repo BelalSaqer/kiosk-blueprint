@@ -134,30 +134,9 @@ class CCustomise extends StatelessWidget {
                     style: kx.f(KType.caption.em, c: p.textMuted),
                   ),
                 ),
-                Container(
-                  width: 4.em,
-                  height: 4.em,
-                  margin: EdgeInsets.only(bottom: .5.em),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(center: const Alignment(0, -.4), colors: [p.accentSoft, p.accent]),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_title(kx, step), maxLines: 1, overflow: TextOverflow.ellipsis, style: kx.f(KType.micro.em)),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: .2.em),
-                        child: Text(
-                          gaugeValue,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: kx.f(KType.body.em, w: FontWeight.w800, height: 1.1),
-                        ),
-                      ),
-                    ],
-                  ),
+                Padding(
+                  padding: EdgeInsets.only(bottom: .5.em),
+                  child: _Gauge(title: _title(kx, step), value: gaugeValue),
                 ),
                 if (choices.isNotEmpty)
                   SizedBox(

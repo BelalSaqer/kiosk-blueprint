@@ -12,6 +12,7 @@ import 'package:kiosk_app/design/catalog.dart';
 import 'package:kiosk_app/design/kiosk_design.dart';
 import 'package:kiosk_app/design/kiosk_look.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
+import 'package:kiosk_app/order/receipt_kind.dart';
 import 'package:kiosk_app/screens/common/receipt_preview.dart';
 
 import 'support/flow_harness.dart';
@@ -127,7 +128,7 @@ void main() {
         kx: Kx(design: flow.design, catalog: c, isEnglish: true),
         order: flow.paid!,
       );
-      return [...first, addOns, flow.paid!.total, flow.confirmLeft, flow.receiptOpen, r.wantsTax, r.taxInvoice];
+      return [...first, addOns, flow.paid!.total, flow.confirmLeft, flow.receiptOpen, wantsTaxInvoice(r.kx.config), r.taxInvoice];
     }
 
     for (final preset in Preset.all) {

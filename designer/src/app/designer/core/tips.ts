@@ -26,10 +26,6 @@ export const GUIDED_TIPS: Record<KfStepId, { at: string; words: KfWords }[]> = {
   welcome: [
     { at: 'userScreens.welcome.title', words: { ar: 'أول عبارة يقرؤها الزبون.', en: 'The first line a customer reads.' } },
     {
-      at: 'welcome:orderTypes',
-      words: { ar: 'طرق الطلب المتاحة. يمكن اختيار أكثر من طريقة.', en: 'The ways to order. You can choose more than one.' },
-    },
-    {
       at: 'userScreens.welcome.mediaMode',
       words: {
         ar: 'ما يظهر أعلى الشاشة. عند اختيار صور أو فيديو يظهر مكان الرفع.',
@@ -102,11 +98,10 @@ export function initialTips(stored: string | null | undefined, memory: boolean |
   return stored !== 'off';
 }
 
-/** The tips a step shows for what it shows now: its shown settings (the colours step: its rows and banner), and the later cards. */
-export function stepTips(step: KfStepId, shownPaths: readonly string[], later: boolean): { at: string; words: KfWords; n: number }[] {
+/** The tips a step shows for what it shows now: its shown settings (the colours and device steps: their own parts). */
+export function stepTips(step: KfStepId, shownPaths: readonly string[]): { at: string; words: KfWords; n: number }[] {
   const shown = new Set<string>(
     step === 'colors' ? ['colors:rows', 'colors:banner'] : step === 'device' ? ['device:intro', 'device:parts'] : shownPaths,
   );
-  if (later) shown.add('welcome:orderTypes');
   return tipsFor(step, shown);
 }

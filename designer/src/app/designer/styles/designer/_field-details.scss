@@ -13,18 +13,23 @@
     }
   }
 
+  // The designs page's title, and the actions beside it.
   .kf-page-head {
     display: flex;
     align-items: center;
     gap: var(--sp-2);
+    flex-wrap: wrap;
     min-height: 48px;
     padding: 8px 18px 6px;
     border-bottom: 1px solid var(--ui-line-soft);
     margin-bottom: var(--sp-2);
-    > h2 {
-      margin: 0;
-      font-size: var(--ui-fs-lead);
+    h1 {
+      font-size: var(--ui-fs-h1);
       font-weight: var(--ui-fw-bold);
+      margin: 0;
+    }
+    .kf-grow {
+      flex: 1;
     }
   }
 
@@ -37,6 +42,15 @@
     > code {
       font-size: var(--ui-fs-micro);
       color: var(--ui-muted);
+    }
+    input[type='color'] {
+      width: 44px;
+      height: 40px;
+      padding: 2px;
+      border: 1px solid var(--ui-line);
+      border-radius: var(--ui-radius-field);
+      background: #fff;
+      cursor: pointer;
     }
   }
   .kf-swatch-pick {

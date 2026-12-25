@@ -5,7 +5,6 @@ import { normalize } from './design';
 import { ALL_PAGES, pageSections } from './all-settings';
 import { isSaudiVat, validateDesign } from './validator';
 import {
-  CATALOG_LATER,
   HIDDEN_GROUPS,
   KfStepId,
   STEPS,
@@ -200,8 +199,6 @@ describe('step contents', () => {
     expect(shown('simplified-tax-invoice')).toEqual([true, true, true, true]);
     expect(isTaxInvoiceOnly('receipts.showLogo')).toBe(false);
   });
-
-  it('keeps the order-type cards hidden until the catalog has them', () => expect(CATALOG_LATER).toBe(false));
 });
 
 describe('the tax invoice warning', () => {

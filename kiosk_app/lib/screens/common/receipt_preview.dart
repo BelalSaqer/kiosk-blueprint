@@ -201,9 +201,6 @@ class ReceiptPaper extends StatelessWidget {
     return ar.isEmpty && en.isEmpty ? null : Words(ar, en);
   }
 
-  /// The design asks for a simplified tax invoice (see receiptKind).
-  bool get wantsTax => wantsTaxInvoice(kx.config);
-
   /// This paper is a simplified tax invoice: asked for, and the seller details are complete.
   bool get taxInvoice => receiptKind(kx.config) == ReceiptKind.simplifiedTaxInvoice;
   bool get narrow => kx.s('hardware.printer.headDots', 'auto') == '384';

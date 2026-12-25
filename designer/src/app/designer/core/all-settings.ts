@@ -202,13 +202,13 @@ export interface KfAllSection {
   link?: KfAllPageId;
 }
 
+/** Shown in their guided step, but kept in their own card here (the Brand page's «اللغات»). */
+const OWN_CARD: ReadonlySet<string> = new Set(['localization.languages', 'localization.defaultLanguage']);
+
 /**
  * A page's cards: first the fields its guided step shows, in the step's order;
  * then the rest of each group, in catalog order, under the group's name.
  */
-/** Shown in their guided step, but kept in their own card here (the Brand page's «اللغات»). */
-const OWN_CARD: ReadonlySet<string> = new Set(['localization.languages', 'localization.defaultLanguage']);
-
 export function pageSections(catalog: KfCatalog, id: KfAllPageId): KfAllSection[] {
   const page = allPage(id);
   if (!page) return [];

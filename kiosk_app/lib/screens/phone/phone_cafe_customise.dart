@@ -1,4 +1,4 @@
-// The café's drink steps on the phone (the mockup's KCafeCustomise): back, the
+// The café's drink steps on the phone: back, the
 // step and close across the top, a progress bar, the drink with what is chosen
 // so far, the step's title, one row per choice, and at the bottom the total
 // with "Continue" (or "Add to order" on the last step).
@@ -70,7 +70,7 @@ class PhoneCafeCustomise extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            // The mockup's 3.2em on the art's 1.8em font (sideways, smaller).
+            // 3.2 em on the art's 1.8 em font (sideways, smaller).
             width: art,
             height: art,
             alignment: Alignment.center,

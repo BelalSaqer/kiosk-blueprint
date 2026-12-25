@@ -11,7 +11,7 @@ export function normalize(catalog: KfCatalog, draft: KfObject, preset: KfPreset)
   const o: KfObject = { schemaVersion: catalog.schemaVersion };
   for (const p of catalog.properties) {
     const own = getPath(draft, p.path);
-    // A saved font the catalog no longer offers (fonts are hidden in BC) takes the default, leaving no error nobody can see.
+    // A saved font the catalog no longer offers (the designer hides fonts) takes the default, leaving no error nobody can see.
     const badFont = p.group === 'fonts' && own !== undefined && own !== null && !(p.options ?? []).some((x) => x.value === own);
     const v = own === undefined || own === null || badFont ? presetValue(p, preset) : own;
     if (v !== undefined && v !== null) setPath(o, p.path, JSON.parse(JSON.stringify(v)) as KfJson);

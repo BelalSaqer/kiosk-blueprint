@@ -264,10 +264,6 @@
     color: var(--ui-ok);
     font-size: var(--ui-fs-small);
   }
-  .kg-mcard > small {
-    font-size: var(--ui-fs-caption);
-    color: var(--ui-muted);
-  }
   // Portrait: a tablet, a narrow window, or the kiosk itself.
   @include one-column {
     .kg-shell {

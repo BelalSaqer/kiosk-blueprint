@@ -1,4 +1,4 @@
-// The café's menu on the phone (the mockup's KCafeMenu): one scrolling list of
+// The café's menu on the phone: one scrolling list of
 // every category under a light header that shrinks to a bar, and one row of
 // chips that stays pinned and scrolls sideways (five chips would take two rows
 // at 360). Tapping a chip scrolls to its section; scrolling moves the active
@@ -230,10 +230,10 @@ class _PhoneCafeMenuState extends State<PhoneCafeMenu> with TickerProviderStateM
   }
 }
 
-/// The art box: the mockup's "3.4em" on the art's 1.7 em font.
+/// The art box: 3.4 em on the art's 1.7 em font.
 final _artH = 3.4 * 1.7.em;
 
-/// The name: two lines of .5 em at 1.2 (the mockup's min-height 2.4em on it).
+/// The name: two lines of .5 em at 1.2.
 final _nameH = 2 * .5.em * 1.2;
 
 /// A card: the art, the padding (.35 / .45), the name, a .2 em gap, the price row and the border.

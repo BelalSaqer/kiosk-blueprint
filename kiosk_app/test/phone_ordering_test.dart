@@ -295,7 +295,7 @@ void main() {
       expect(activeCategory(tester), last);
     });
 
-    testWidgets("a card is the mockup's height (240 px at 390, within 10 px)", (tester) async {
+    testWidgets('a card is 240 px tall at 390, within 10 px', (tester) async {
       await phoneKiosk(tester);
       await tapKey(tester, 'type-dineIn');
       final h = tester.getRect(find.byKey(const ValueKey('tile-classic'))).height;

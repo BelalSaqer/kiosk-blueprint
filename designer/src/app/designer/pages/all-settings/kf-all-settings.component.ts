@@ -189,6 +189,4 @@ export class KfAllSettingsComponent {
     const four = page === 'colors' ? fourKeyOf(p.path) : null;
     flashField(this.host.nativeElement as HTMLElement, '.kg-form', four ? FOUR_PATHS[four] : p.path, this.session.en());
   }
-
-  // ── The two-way key (data-k) ──
 }

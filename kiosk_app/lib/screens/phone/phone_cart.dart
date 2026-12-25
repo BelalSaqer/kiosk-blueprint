@@ -1,4 +1,4 @@
-// The phone's cart (the mockup's KCart): a band in the secondary colour with a
+// The phone's cart: a band in the secondary colour with a
 // round chevron to close it, and a white panel: "My order", how many items, a
 // row per line (art, name, category, Remove, − qty +, price), and on a band
 // attached to the panel's bottom the total with "VAT included", "Continue to

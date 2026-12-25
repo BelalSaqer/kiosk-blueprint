@@ -23,7 +23,7 @@ describe('tips', () => {
     ]);
   });
   it('gives the colours step two tips', () => expect(tipsFor('colors', all('colors')).length).toBe(2));
-  it('leaves out the later cards while CATALOG_LATER is off', () => {
+  it('gives the welcome step a tip for its title, its media mode and its media', () => {
     const shown = new Set(mainOfStep(catalog, 'welcome').map((p) => p.path));
     expect(tipsFor('welcome', shown).map((t) => t.at)).toEqual([
       'userScreens.welcome.title',
@@ -58,19 +58,14 @@ describe('initialTips', () => {
 
 describe('stepTips', () => {
   it('shows the colours step its two tips, whatever settings are given', () =>
-    expect(stepTips('colors', [], false).map((t) => t.at)).toEqual(['colors:rows', 'colors:banner']));
+    expect(stepTips('colors', []).map((t) => t.at)).toEqual(['colors:rows', 'colors:banner']));
   it('numbers only the shown settings', () =>
-    expect(stepTips('brand', ['branding.brandName'], false).map((t) => [t.at, t.n])).toEqual([['branding.brandName', 1]]));
-  it('adds the later cards only when they show', () => {
-    expect(stepTips('welcome', [], false).map((t) => t.at)).not.toContain('welcome:orderTypes');
-    expect(stepTips('welcome', [], true).map((t) => t.at)).toContain('welcome:orderTypes');
-    expect(stepTips('menu', [], true).map((t) => t.at)).not.toContain('menu:perRow');
-  });
+    expect(stepTips('brand', ['branding.brandName']).map((t) => [t.at, t.n])).toEqual([['branding.brandName', 1]]));
 });
 
 describe('the kiosk device step’s tips', () => {
   it('numbers its two tips, whatever settings are given', () =>
-    expect(stepTips('device', [], false).map((x) => [x.at, x.n])).toEqual([
+    expect(stepTips('device', []).map((x) => [x.at, x.n])).toEqual([
       ['device:intro', 1],
       ['device:parts', 2],
     ]));

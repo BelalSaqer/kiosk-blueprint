@@ -1,4 +1,4 @@
-// The phone's welcome (the mockup's KWelcome): the campaign on the top 46 %,
+// The phone's welcome: the campaign on the top 46 %,
 // and a panel lifted over it with the brand badge, the question and the two
 // order types side by side; at the bottom the language switch and a quiet
 // "Staff (demo)" link. The restaurant and the café share it, each in its own

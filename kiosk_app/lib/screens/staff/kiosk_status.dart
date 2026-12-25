@@ -30,7 +30,7 @@ class KioskStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // On a phone: the mockup's status rows (the same facts).
+    // On a phone: its own status rows (the same facts).
     if (KFrameScope.of(context).compact) return PhoneStatus(flow: flow);
     final kx = KxScope.of(context);
     final d = flow.design;

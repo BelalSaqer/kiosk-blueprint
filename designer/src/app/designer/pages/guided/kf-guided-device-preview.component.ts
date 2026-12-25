@@ -24,7 +24,7 @@ import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
       <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="large.open()" [attr.aria-label]="s.t('تكبير المعاينة', 'Enlarge the preview')"><span aria-hidden="true">⛶</span></button>
     </div>
     <div class="kg-dev-stage" [inert]="large.small()">
-      <!-- The prototype's drawing: a 300×560 kiosk, every part placed in percentages of it. -->
+      <!-- The drawing: a 300×560 kiosk, every part placed in percentages of it. -->
       <div class="kg-dev-kiosk" [attr.aria-label]="s.t('جهاز الكشك', 'The kiosk')" role="group">
         <button type="button" class="kg-dev-part kg-dev-light" [class.kg-dev-off]="!on('light')" [class.kg-dev-sel]="sel('light')"
           [style.--kg-led]="light() ?? null" (click)="tap('light')" [attr.aria-pressed]="on('light')" [attr.aria-label]="name('light')" [attr.title]="name('light')"></button>

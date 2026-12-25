@@ -124,10 +124,6 @@ export const HIDDEN_SETTINGS: readonly string[] = ['userScreens.welcome.delivery
 /** Settings shown only in "All settings"; "section.*" takes a whole section. */
 const STAFF_GROUPS: readonly string[] = ['userScreens.behavior', 'userScreens.idle', 'supervisorScreens.*', 'hardware.*'];
 
-// The order-type cards the screens show have no catalog setting yet:
-// until the catalog has one, they stay hidden and write nothing to the design.
-export const CATALOG_LATER = false;
-
 // The editor a design opens in, one switch for the whole designer.
 export const DEFAULT_MODE: 'guided' | 'all' = 'guided';
 
@@ -137,7 +133,7 @@ function inGroups(p: KfProperty, groups: readonly string[]): boolean {
   return groups.some((g) => g === key || (g.endsWith('.*') && key.startsWith(g.slice(0, -1))));
 }
 
-/** Whether a setting is one BC never shows. */
+/** Whether a setting is one the designer never shows. */
 export function isHiddenSetting(p: KfProperty): boolean {
   return inGroups(p, HIDDEN_GROUPS) || HIDDEN_SETTINGS.includes(p.path);
 }

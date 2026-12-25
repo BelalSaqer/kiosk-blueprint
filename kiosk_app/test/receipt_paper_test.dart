@@ -10,6 +10,7 @@ import 'package:kiosk_app/design/kiosk_design.dart';
 import 'package:kiosk_app/design/kiosk_look.dart';
 import 'package:kiosk_app/flow/kiosk_flow.dart';
 import 'package:kiosk_app/order/cart.dart';
+import 'package:kiosk_app/order/receipt_kind.dart';
 import 'package:kiosk_app/screens/common/receipt_preview.dart';
 
 import 'support/flow_harness.dart';
@@ -77,7 +78,7 @@ void main() {
       ('a VAT number that is not checked here', {...seller, 'seller.vatNumber': '12'}, true, true),
     ]) {
       final r = paper(receipts);
-      expect((r.wantsTax, r.taxInvoice), (wants, tax), reason: name);
+      expect((wantsTaxInvoice(r.kx.config), r.taxInvoice), (wants, tax), reason: name);
     }
   });
 
@@ -87,7 +88,7 @@ void main() {
         kx: Kx(design: KioskDesign.builtIn(_catalog, preset), catalog: _catalog, isEnglish: true),
         order: _order,
       );
-      expect((r.wantsTax, r.taxInvoice), (true, false), reason: preset);
+      expect((wantsTaxInvoice(r.kx.config), r.taxInvoice), (true, false), reason: preset);
     }
   });
 

@@ -1,4 +1,4 @@
-// The phone's payment (the mockup's KPayment): on the surface colour, a back
+// The phone's payment: on the surface colour, a back
 // circle and "Payment", the order summary card, the one way to pay the kiosk
 // offers (card or the cashier), a plain note in place of the card reader (a
 // guest's phone has none) and "Pay now". The card pop-up and "Payment not

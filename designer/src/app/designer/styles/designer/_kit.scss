@@ -62,11 +62,6 @@
     box-shadow: 0 8px 24px rgba(17, 24, 39, 0.18);
     pointer-events: none;
   }
-  [data-tip].kf-tip-up:hover::after,
-  [data-tip].kf-tip-up:focus-visible::after {
-    top: auto;
-    bottom: calc(100% + 6px);
-  }
   .kf-ic {
     display: inline-flex;
     align-items: center;
@@ -168,22 +163,6 @@
     }
   }
 
-  // A page title with its help behind an ⓘ, and the actions beside it.
-  .kf-page-head {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    flex-wrap: wrap;
-    margin-bottom: var(--sp-4);
-    h1 {
-      font-size: var(--ui-fs-h1);
-      font-weight: var(--ui-fw-bold);
-      margin: 0;
-    }
-    .kf-grow {
-      flex: 1;
-    }
-  }
   .kf-toast {
     position: fixed;
     z-index: 80;
@@ -324,9 +303,6 @@
       min-width: 0;
     }
   }
-  .kf-flabel {
-    min-height: 22px;
-  }
 
   // ── One setting ──
   .kf-field {
@@ -335,6 +311,7 @@
     border-radius: var(--ui-radius-field);
   }
   .kf-flabel {
+    min-height: 22px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -343,20 +320,6 @@
   .kf-bool {
     margin: var(--sp-2) 0 var(--sp-0);
     flex-wrap: wrap;
-  }
-  .kf-color {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    input[type='color'] {
-      width: 44px;
-      height: 40px;
-      padding: 2px;
-      border: 1px solid var(--ui-line);
-      border-radius: var(--ui-radius-field);
-      background: #fff;
-      cursor: pointer;
-    }
   }
   .kf-plat-win {
     background: #e8f0fe;

@@ -20,13 +20,6 @@ export type SimStateId = SimFlag | `pay:${PayResult}` | ExtraCondition;
 export const isPay = (id: SimStateId): id is `pay:${PayResult}` => id.startsWith('pay:');
 export const isExtra = (id: SimStateId): id is ExtraCondition => (EXTRA_CONDITIONS as readonly string[]).includes(id);
 
-/** Whether a state holds. */
-export function stateOn(st: SimState, id: SimStateId): boolean {
-  if (isPay(id)) return st.payment === id.slice(4);
-  if (isExtra(id)) return st.extra[id] === true;
-  return st[id];
-}
-
 /** Every pretended state off: the kiosk as it normally is. */
 export function clearStates(st: SimState): void {
   for (const f of SIM_FLAGS) st[f] = false;

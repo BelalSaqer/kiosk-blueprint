@@ -1,4 +1,4 @@
-// The phone's add-ons sheet (the mockup's KCustomise): from 6 % of the height,
+// The phone's add-ons sheet: from 6 % of the height,
 // the handle, 🔥, "Complete your order?", that the item is already in the order,
 // a row per add-on (art strip, name, calories, price, + / ✓) and the two
 // buttons stacked at the bottom. No countdown: nothing runs out on a phone
@@ -175,7 +175,7 @@ class _Row extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: .2.em),
-                      // "+ ⃁ 9.00": the plus before the sign, as the mockup.
+                      // "+ ⃁ 9.00": the plus before the sign.
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         textDirection: TextDirection.ltr,

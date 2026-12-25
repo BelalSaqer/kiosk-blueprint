@@ -22,7 +22,7 @@
     min-height: 0;
     padding: 16px;
   }
-  // The prototype's 300×560 kiosk: every part is placed in percentages of it (x / 300, y / 560).
+  // A 300×560 kiosk: every part is placed in percentages of it (x / 300, y / 560).
   .kg-dev-kiosk {
     position: relative;
     flex: none;

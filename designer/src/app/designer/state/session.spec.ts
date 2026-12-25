@@ -61,7 +61,7 @@ describe('needsLeaveDialog', () => {
     expect(needsLeaveDialog(true, '/designs/abc/all/colors', id)).toBe(false);
     expect(needsLeaveDialog(true, '/designs/abc/all/devices?x=1', id)).toBe(false);
   });
-  it('asks before the designs list, the old editor, or another design', () => {
+  it('asks before the designs list, an address that is no editor, or another design', () => {
     expect(needsLeaveDialog(true, '/designs', id)).toBe(true);
     expect(needsLeaveDialog(true, '/designs/abc/userScreens', id)).toBe(true);
     expect(needsLeaveDialog(true, '/designs/xyz/guided/brand', id)).toBe(true);

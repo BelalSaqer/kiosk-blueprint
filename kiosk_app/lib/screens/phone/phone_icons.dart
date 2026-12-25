@@ -1,4 +1,4 @@
-// The phone's line icons, drawn from the mockups' SVG paths (a 24 × 24 grid,
+// The phone's line icons, drawn from SVG paths (a 24 × 24 grid,
 // round caps). On the phone the interface uses these, never emoji; emoji stay
 // for the menu's food art only.
 

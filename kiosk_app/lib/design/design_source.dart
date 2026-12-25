@@ -114,7 +114,7 @@ class DesignServer {
   final String base;
   final http.Client _client;
 
-  /// "host:5080" → "http://host:5080"; no trailing slash.
+  /// "host:5100" → "http://host:5100"; no trailing slash.
   static String normalizeServerUrl(String url) {
     var u = url.trim();
     if (u.isEmpty) return u;

@@ -109,7 +109,7 @@ export class SimCtx {
   on(...keys: string[]): boolean {
     return !this.play && this.focus !== null && keys.includes(this.focus);
   }
-  /** Which parts react to a tap; null (the full editor) means every part. */
+  /** Which parts react to a tap; null means every part. */
   pickable: ((key: string) => boolean) | null = null;
   can(key: string): boolean {
     return !this.play && (!this.pickable || this.pickable(key));
