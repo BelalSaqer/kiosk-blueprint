@@ -46,16 +46,6 @@
         color: var(--ui-text);
         box-shadow: var(--ui-shadow);
       }
-      // A change not seen yet (red means an error, yellow a warning).
-      .kg-dot {
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        margin-inline-start: 6px;
-        border-radius: 50%;
-        background: var(--ui-primary);
-        vertical-align: middle;
-      }
     }
   }
 }
@@ -63,6 +53,17 @@
 // A phone either way up: the app bar, the stepper and its sheet, the preview's tools, the footer.
 @include phone-sheets {
   .ui-root {
+    // A change the preview has not shown yet (red means an error, yellow a warning).
+    .kg-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-inline-start: 6px;
+      border-radius: 50%;
+      background: var(--ui-primary);
+      vertical-align: middle;
+    }
+
     // The app bar: back, the name and save state, Check, Save, ⋯ (the mode switch and tips move to the steps sheet).
     .kg-head {
       gap: var(--sp-2);

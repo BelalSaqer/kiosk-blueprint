@@ -91,6 +91,14 @@
           > .kg-expand-text {
             display: none;
           }
+          > .kg-dot {
+            position: absolute;
+            inset-block-end: 30px;
+            inset-inline-end: 6px;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--ui-surface);
+          }
         }
       }
       > .kg-demo,

@@ -40,7 +40,7 @@ import { KfGuidedPublishedComponent } from './kf-guided-published.component';
 import { KfGuidedReviewComponent } from './kf-guided-review.component';
 import { KfGuidedStepsComponent } from './kf-guided-steps.component';
 import { KfIconComponent } from '../../shared/kf-icon.component';
-import { PHONE_QUERY, mediaSignal } from '../../shared/kf-media';
+import { PHONE_LANDSCAPE_QUERY, PHONE_QUERY, mediaSignal } from '../../shared/kf-media';
 import { KfPhoneTab, changedScreens, phoneTabOnStep } from '../../core/phone-tab';
 
 /**
@@ -290,6 +290,7 @@ export class KfGuidedPage {
 
   // ── The phone: Edit · Preview tabs, the steps sheet, the "see it" toast ──
   readonly phone = mediaSignal(PHONE_QUERY);
+  private readonly sideways = mediaSignal(PHONE_LANDSCAPE_QUERY);
   /** The pane a phone shows; a new step opens on its fields. */
   readonly phoneTab = signal<KfPhoneTab>('edit');
   readonly stepsSheet = signal(false);
@@ -378,9 +379,12 @@ export class KfGuidedPage {
         this.seeTimer = setTimeout(() => this.seeHint.set(false), 4000);
       });
     });
-    // Everywhere but on the phone's Edit tab the preview is in view.
+    // On the phone's Edit tab the preview is hidden. On a phone on its side one kiosk screen is in view (All settings
+    // follows its own), and the device step's drawing shows every part. Anywhere else the preview has its tools at hand.
     effect(() => {
-      if (!this.phone() || this.isAll() || this.phoneTab() === 'preview') this.unseen.clear();
+      if (this.sideways() && this.isAll()) return;
+      if (this.sideways() && this.current().id !== 'device') this.unseen.see(this.screen());
+      else if (!this.phone() || this.isAll() || this.phoneTab() === 'preview') this.unseen.clear();
     });
   }
 

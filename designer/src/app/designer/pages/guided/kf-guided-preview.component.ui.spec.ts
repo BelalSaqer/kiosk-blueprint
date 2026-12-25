@@ -1,4 +1,8 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { setPath } from '../../core/catalog';
+import { KfJson } from '../../core/models';
+import { KfEditorSession } from '../../state/session';
 import { allByText, byLabel, byText, openApp, settle, textOf } from '../../../../testing/ui-harness';
 
 describe('KfGuidedPreviewComponent (the preview beside the steps)', () => {
@@ -98,6 +102,33 @@ describe('KfGuidedPreviewComponent (the preview beside the steps)', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       await settle(h.f);
       expect(pane.classList).not.toContain('kg-preview-full');
+    });
+
+    it('has a dot only when the change shows on another screen; the tap opens that screen', async () => {
+      for (const url of ['/designs/d1/guided/brand', '/designs/d1/all/brand']) {
+        const h = await openApp(url, sideways);
+        const dot = () => h.el().querySelector('.kg-expand .kg-dot');
+        const session = h.f.debugElement.query((d) => d.nativeElement?.classList?.contains('kg-preview')).injector.get(KfEditorSession);
+        const change = async (path: string, value: KfJson) => {
+          setPath(session.draft, path, value);
+          session.changed();
+          await settle(h.f, 6);
+        };
+        await change('userScreens.welcome.dineInLine', { ar: 'أ', en: 'A' });
+        expect(dot(), url).toBeNull();
+        await change('receipts.collectLine', { ar: 'ب', en: 'B' });
+        expect(dot(), url).not.toBeNull();
+        await h.clickOn(byLabel(h.el(), 'Enlarge the preview, new change'));
+        expect(textOf(h.el().querySelector('.kg-screen-pick > button'))).toBe('Receipt');
+        expect(dot(), url).toBeNull();
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('never has the dot on the device step', async () => {
+      const h = await openApp('/designs/d1/guided/device', sideways);
+      await h.clickOn(h.el().querySelector('.kg-dev-reader')!);
+      expect(h.el().querySelector('.kg-dot')).toBeNull();
     });
   });
 });

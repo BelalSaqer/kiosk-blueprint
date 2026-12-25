@@ -6,6 +6,7 @@ import { issueOwner, propertyOf } from '../../core/catalog';
 import { KfIssue } from '../../core/models';
 import { FOUR_PATHS, fourKeyOf } from '../../core/palettes';
 import { KfEditorSession } from '../../state/session';
+import { KfUnseen } from '../../state/unseen';
 import { KfPreviewLink, flashField } from '../../fields/field-dom';
 import { KfGuidedColorsComponent } from '../guided/kf-guided-colors.component';
 import { KfGuidedFieldsComponent } from '../../fields/kf-guided-fields.component';
@@ -107,6 +108,7 @@ export class KfAllSettingsComponent {
   readonly session = inject(KfEditorSession);
   readonly s = inject(Lang);
   private readonly router = inject(Router);
+  private readonly unseen = inject(KfUnseen);
   private readonly host = inject(ElementRef<HTMLElement>);
 
   readonly designId = input.required<string>();
@@ -147,6 +149,7 @@ export class KfAllSettingsComponent {
         this.focus.set(null);
       });
     });
+    effect(() => this.unseen.see(this.screen()));
     effect(() => {
       const f = this.flash();
       if (f) untracked(() => this.show(f.path));

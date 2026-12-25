@@ -2,6 +2,7 @@ import { Component, HostListener, computed, inject, input, output, signal, Chang
 import { Lang } from '../../state/lang';
 import { getPath } from '../../core/catalog';
 import { KfEditorSession } from '../../state/session';
+import { KfUnseen } from '../../state/unseen';
 import { guidedPickable } from '../../core/all-settings';
 import { localNumber } from '../../core/numbers';
 import { KfSimulatorComponent } from '../../simulator/kf-simulator.component';
@@ -80,8 +81,8 @@ const ZOOM_MIN = 0.5,
           }
         </span>
       }
-      <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="large.open()" [attr.aria-label]="s.t('تكبير المعاينة', 'Enlarge the preview')"
-        ><span aria-hidden="true">⛶</span> <span class="kg-expand-text">{{ s.t('تكبير المعاينة', 'Enlarge the preview') }}</span></button>
+      <button type="button" class="ui-btn ui-btn-light kg-expand" (click)="enlarge()" [attr.aria-label]="s.t('تكبير المعاينة', 'Enlarge the preview') + (dot() ? s.t('، فيها تغيير جديد', ', new change') : '')"
+        ><span aria-hidden="true">⛶</span> <span class="kg-expand-text">{{ s.t('تكبير المعاينة', 'Enlarge the preview') }}</span>@if (dot()) {<i class="kg-dot"></i>}</button>
     </div>
     <div class="kg-stage" [inert]="large.small()">
       <kf-simulator [margin]="large.margin()" [zoom]="zoom()" [pretend]="shownState()" [catalog]="session.catalog()" [draft]="session.draft" [media]="session.media" [focus]="focus()"
@@ -119,6 +120,9 @@ export class KfGuidedPreviewComponent {
   readonly zoomMax = ZOOM_MAX;
   /** The preview over the whole window. */
   readonly large = inject(KfLargeDirective);
+  private readonly unseen = inject(KfUnseen);
+  /** The small preview: a change shows on another screen than this one. */
+  readonly dot = computed(() => this.large.small() && this.unseen.any());
   readonly zoom = signal(1);
   /** The open menus: the kiosk screens, the states. */
   readonly screens = signal(false);
@@ -163,6 +167,13 @@ export class KfGuidedPreviewComponent {
     return playHint(layout, this.screen(), this.s.arabic(), getPath(this.session.draft, 'hardware.payment.enabled') !== false);
   });
   readonly zoomLabel = computed(() => localNumber(this.zoom() * 100, this.s.arabic()) + this.s.t('٪', '%'));
+
+  /** Opened with the dot on: on a screen that shows the change. */
+  enlarge() {
+    const screen = this.dot() ? this.unseen.next() : null;
+    this.large.open();
+    if (screen) this.chip.emit(screen);
+  }
 
   /** A part tapped: back to the fields, which show it. */
   picked(key: string) {
