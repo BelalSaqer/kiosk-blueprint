@@ -80,7 +80,7 @@ import { KfPhoneTab, changedScreens, phoneTabOnStep } from '../../core/phone-tab
         <header class="kg-head">
           <a class="ui-btn ui-btn-light kg-square" routerLink="/designs" [attr.aria-label]="s.t('كل التصاميم', 'All designs')">{{ s.arabic() ? '→' : '←' }}</a>
           <span class="kg-logo"><kf-ic name="userScreens" /></span>
-          <span class="kg-title"><h1>{{ d.name }}</h1>
+          <span class="kg-title"><h1 dir="auto">{{ d.name }}</h1>
             @let st = session.saveState();
             <span class="kg-state" [class.kg-state-off]="st === 'dirty' || st === 'saving'" [class.kg-state-failed]="st === 'failed'" role="status">{{ s.t(stateText(st).ar, stateText(st).en) }}</span></span>
           <span class="kf-grow"></span>

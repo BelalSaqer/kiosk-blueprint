@@ -487,6 +487,11 @@
       opacity: 0.35;
     }
   }
+  // A name in the other script starts at the page's side, and is cut at its own end.
+  .kd-card-text > b,
+  .kg-head h1 {
+    text-align: match-parent;
+  }
   .kd-card-text {
     display: flex;
     flex-direction: column;
@@ -661,6 +666,13 @@
   @include phone {
     .kg-four {
       grid-template-columns: minmax(0, 1fr);
+    }
+    // The colour's name keeps its room; its code goes under it when both don't fit.
+    .kg-four-words {
+      flex: 1 1 100px;
+    }
+    .kg-four-row .kg-hex {
+      width: max(104px, calc(8ch + 28px));
     }
   }
   .kg-hex {

@@ -71,7 +71,7 @@ type Dialog =
           <article class="kf-dcard">
             <button type="button" class="kd-card-open" (click)="open(r)" [attr.aria-label]="openLabel(r)">
               <span class="kd-card-art" [style.background]="art(r)"><i></i></span>
-              <span class="kd-card-text"><b>{{ r.name }}</b><small>{{ edited(r) }}</small></span>
+              <span class="kd-card-text"><b dir="auto">{{ r.name }}</b><small>{{ edited(r) }}</small></span>
               <span class="kd-card-go" aria-hidden="true">{{ s.t('فتح', 'Open') }}</span>
             </button>
             <details class="kf-more kd-card-more" kfMenu>

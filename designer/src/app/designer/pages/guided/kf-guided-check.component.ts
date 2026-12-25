@@ -16,8 +16,8 @@ import { STEPS, inStepMain } from '../../core/steps';
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button class="ui-btn ui-btn-light kg-tall kg-check" type="button" aria-haspopup="true" [attr.aria-expanded]="open()" (click)="toggle()">
-      {{ session.validating() ? s.t('جارٍ الفحص…', 'Checking…') : s.t('فحص', 'Check') }}
-      @if (count(); as n) { <b class="kg-badge" [class.kg-badge-warn]="!errors()">{{ number(n) }}</b> }</button>
+      <span class="kg-check-word">{{ session.validating() ? s.t('جارٍ الفحص…', 'Checking…') : s.t('فحص', 'Check') }}</span>
+      @if (count(); as n) { <b class="kg-badge" [class.kg-badge-warn]="!errors()">{{ number(n) }}</b> } @else { <i class="kg-check-ok" aria-hidden="true">✓</i> }</button>
     @if (open()) {
       <div class="kg-check-panel" role="region" [attr.aria-label]="s.t('نتيجة الفحص', 'Check result')">
         <p class="kg-check-sum">{{ summary() }}</p>

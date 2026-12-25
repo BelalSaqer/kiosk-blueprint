@@ -1,6 +1,7 @@
 // The designer's breakpoints, one place for every partial (CSS variables can't go in media queries).
 //
 //   phone       0–599                      Edit · Preview tabs, compact stepper, bottom sheets
+//   phone-narrow  0–374                 the same, tighter
 //   stacked     600–1023, or portrait ≥600 one column: steps, preview strip, editor
 //   two-pane    1024–1279 landscape        two panes, preview 40 %
 //   desktop     1280+ landscape            two panes, 41 / 59
@@ -14,6 +15,11 @@
 
 @mixin phone {
   @media (max-width: 599.98px) {
+    @content;
+  }
+}
+@mixin phone-narrow {
+  @media (max-width: 374.98px) {
     @content;
   }
 }

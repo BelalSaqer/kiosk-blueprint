@@ -28,6 +28,11 @@
     background: var(--ui-tip);
     color: var(--ui-text);
   }
+  // Only the narrowest phones show it, in the word's place.
+  .kg-check-ok {
+    display: none;
+    font-style: normal;
+  }
   .kg-check-panel {
     position: absolute;
     z-index: 40;

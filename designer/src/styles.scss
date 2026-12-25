@@ -88,6 +88,14 @@ html[dir='rtl'] body {
   flex: 1;
   min-height: 0;
 }
+@media (max-width: 599.98px) {
+  // Large text may take a second line.
+  .kd-top {
+    height: auto;
+    min-height: 64px;
+    flex: 0 0 auto;
+  }
+}
 @media (max-width: 960px) {
   .kd-top {
     padding: 0 12px;
