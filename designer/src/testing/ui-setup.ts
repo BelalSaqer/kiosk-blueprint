@@ -15,6 +15,10 @@ URL.createObjectURL = (b: Blob | MediaSource) => {
 URL.revokeObjectURL = (url: string) => void blobs.delete(url);
 (globalThis as { blobOfUrl?: (url: string) => Blob | undefined }).blobOfUrl = (url) => blobs.get(url);
 
+// Test files share the browser's storage: each starts without what another one kept (a language, a design).
+localStorage.clear();
+sessionStorage.clear();
+
 // jsdom does not download: a download link's click is recorded instead of logging "not implemented". Other links
 // (the router's) are clicked as usual.
 const linkClick = HTMLAnchorElement.prototype.click;

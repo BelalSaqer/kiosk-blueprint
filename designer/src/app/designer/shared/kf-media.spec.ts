@@ -18,13 +18,13 @@ describe('the breakpoints', () => {
     expect(PHONE_QUERY).toBe(mixinQuery('phone'));
   });
 
-  it('a phone on its side: landscape, 600–1023 wide, under 500 tall, never also the phone layout', () => {
+  it('a phone on its side: landscape, 600–1023 wide, under 760 tall, never also the phone layout', () => {
     const q = mixinQuery('phone-landscape');
     expect(PHONE_LANDSCAPE_QUERY).toBe(q);
     expect(q).toContain('(orientation: landscape)');
     expect(q).toContain('(min-width: 600px)');
     expect(q).toContain('(max-width: 1023.98px)');
-    expect(q).toContain('(max-height: 499.98px)');
+    expect(q).toContain('(max-height: 759.98px)');
   });
 
   it('phone-sheets is exactly phone or phone-landscape', () => {

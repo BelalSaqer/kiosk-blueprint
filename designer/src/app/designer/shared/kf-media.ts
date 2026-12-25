@@ -4,7 +4,7 @@ import { DestroyRef, Signal, inject, signal } from '@angular/core';
 export const PHONE_QUERY = '(max-width: 599.98px)';
 /** A phone on its side, as the same file has it. */
 export const PHONE_LANDSCAPE_QUERY =
-  '(orientation: landscape) and (min-width: 600px) and (max-width: 1023.98px) and (max-height: 499.98px)';
+  '(orientation: landscape) and (min-width: 600px) and (max-width: 1023.98px) and (max-height: 759.98px)';
 
 /** Whether a media query matches now, as a signal (call it in an injection context). */
 export function mediaSignal(query: string): Signal<boolean> {
