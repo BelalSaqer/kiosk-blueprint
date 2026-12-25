@@ -24,8 +24,8 @@ enum KFont {
   plain,
 }
 
-/// Faces the system has for symbols and emoji (✓, ↻, ♿, 🔊…), tried last.
-const kSymbolFaces = ['Segoe UI Symbol', 'Segoe UI Emoji', 'Noto Sans Symbols 2', 'Noto Color Emoji', 'Apple Color Emoji'];
+/// Faces the system has for symbols and emoji (✓, ↻, 🔊…), tried last: the colour one first, so an icon is not black.
+const kSymbolFaces = ['Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', 'Apple Color Emoji', 'Noto Sans Symbols 2'];
 
 /// Fonts from Google Fonts (downloaded once, then kept on the device);
 /// without them (tests, or offline on the first run) the system's.

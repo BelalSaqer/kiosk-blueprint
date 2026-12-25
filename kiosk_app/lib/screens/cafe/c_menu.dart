@@ -106,8 +106,7 @@ class CMenu extends StatelessWidget {
   }
 }
 
-/// The category rail: a button for each category, then the scanner's when
-/// the scanner is on.
+/// The category rail: a button for each category.
 Widget _cafeRail(Kx kx, KioskFlow flow) => Column(
   children: [
     for (var i = 0; i < cafeCategories.length; i++) ...[
@@ -119,7 +118,6 @@ Widget _cafeRail(Kx kx, KioskFlow flow) => Column(
       ),
       SizedBox(height: .3.em),
     ],
-    if (kx.b('hardware.scanner.enabled')) _Cat(label: '▦ ${kx.L('امسح', 'Scan')}', on: false, onTap: null),
   ],
 );
 
@@ -483,7 +481,7 @@ class CCartBar extends StatelessWidget {
                 Container(
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x29FFFFFF)),
-                  child: Emoji('🛍', bagFs),
+                  child: Emoji('🛍️', bagFs),
                 ),
                 PositionedDirectional(
                   top: -.35 * countFs,

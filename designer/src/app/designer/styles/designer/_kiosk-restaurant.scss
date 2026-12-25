@@ -318,19 +318,6 @@
     padding: 0.6em 1.2em;
     color: var(--k-text-faint);
   }
-  .kb-a11y {
-    position: absolute;
-    inset-inline-end: 0.8em;
-    width: 1.55em;
-    height: 1.55em;
-    border-radius: 50%;
-    background: linear-gradient(180deg, var(--k-primary), var(--k-primary-shade));
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--kt-body-large);
-  }
   .kb-sensors {
     position: absolute;
     inset-inline-start: 0.8em;
@@ -515,11 +502,6 @@
       color: var(--k-on-primary);
       font-weight: 700;
     }
-  }
-  .kb-scan > i {
-    background: transparent;
-    box-shadow: inset 0 0 0 0.05em var(--k-border);
-    border: 0.05em dashed var(--k-border);
   }
   .kb-stage {
     flex: 1;

@@ -229,7 +229,7 @@ const SUGAR = [
           <span class="kc-type" [class.kf-part]="c.can('userScreens.welcome.dineInLine')" [class.kf-still]="!c.can('userScreens.welcome.dineInLine')" [class.kf-hl]="c.on('userScreens.welcome.dineInLine', 'branding.colors.surface')" (click)="c.go($event, 'userScreens.welcome.dineInLine', 'start')">
             <i class="kc-type-ic">🏪</i><b>{{ c.L('تناول هنا', 'Dine In') }}</b><small>{{ c.L('Dine In', 'تناول هنا') }}</small></span>
           <span class="kc-type" [class.kf-part]="c.can('userScreens.welcome.pickUpLine')" [class.kf-still]="!c.can('userScreens.welcome.pickUpLine')" [class.kf-hl]="c.on('userScreens.welcome.pickUpLine', 'branding.colors.surface')" (click)="c.go($event, 'userScreens.welcome.pickUpLine', 'start')">
-            <i class="kc-type-ic">🛍</i><b>{{ c.L('سفري', 'Take Away') }}</b><small>{{ c.L('Take Away', 'سفري') }}</small></span>
+            <i class="kc-type-ic">🛍️</i><b>{{ c.L('سفري', 'Take Away') }}</b><small>{{ c.L('Take Away', 'سفري') }}</small></span>
         </div>
         <span class="kc-begin" [class.kf-part]="c.can('userScreens.welcome.title')" [class.kf-still]="!c.can('userScreens.welcome.title')" [class.kf-hl]="c.on('userScreens.welcome.title')" (click)="c.go($event, 'userScreens.welcome.title')">
           <b>{{ c.t('userScreens.welcome.title') }}</b><small>{{ other('userScreens.welcome.title') }}</small></span>
@@ -259,9 +259,6 @@ const SUGAR = [
         </div>
         <div class="kc-rail" [class.kf-part]="c.can('branding.colors.surface')" [class.kf-still]="!c.can('branding.colors.surface')" [class.kf-hl]="c.on('branding.colors.surface')" (click)="c.go($event, 'branding.colors.surface')">
           @for (k of categories; track k.en; let first = $first) { <span class="kc-cat" [class.on]="c.play ? $index === c.demo.category : first" (click)="c.act($event, 'cat:' + $index)">{{ c.L(k.ar, k.en) }}</span> }
-          @if (c.b('hardware.scanner.enabled')) {
-            <span class="kc-cat" [class.kf-part]="c.can('hardware.scanner.enabled')" [class.kf-still]="!c.can('hardware.scanner.enabled')" [class.kf-hl]="c.on('hardware.scanner.enabled')" (click)="c.go($event, 'hardware.scanner.enabled')">▦ {{ c.L('امسح', 'Scan') }}</span>
-          }
         </div>
         <div class="kc-stage" [class.kf-part]="c.can('branding.advancedColors.menuGround')" [class.kf-still]="!c.can('branding.advancedColors.menuGround')" [class.kf-hl]="c.on('branding.colors.background', 'branding.advancedColors.menuGround')" (click)="c.go($event, 'branding.advancedColors.menuGround')">
           <div class="kc-stage-head">
@@ -287,7 +284,7 @@ const SUGAR = [
           <span class="kc-review" [class.kf-part]="c.can('userScreens.menu.reviewOrder')" [class.kf-still]="!c.can('userScreens.menu.reviewOrder')" [class.kf-hl]="c.on('userScreens.menu.reviewOrder')" (click)="c.go($event, 'userScreens.menu.reviewOrder', 'cart')">
             <b>{{ c.t('userScreens.menu.reviewOrder') }}</b><i>{{ c.en ? '›' : '‹' }}</i></span>
           <span class="kc-cartbar-sum"><small [class.kf-part]="c.can('userScreens.menu.inCart')" [class.kf-still]="!c.can('userScreens.menu.inCart')" [class.kf-hl]="c.on('userScreens.menu.inCart')" (click)="c.go($event, 'userScreens.menu.inCart')">{{ c.t('userScreens.menu.inCart') }}</small><b class="kc-num"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b></span>
-          <span class="kc-bag">🛍<em>{{ c.num(c.count(fixedCount)) }}</em></span>
+          <span class="kc-bag">🛍️<em>{{ c.num(c.count(fixedCount)) }}</em></span>
         </div>
       </div>
     </ng-template>

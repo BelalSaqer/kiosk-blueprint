@@ -96,7 +96,7 @@ class RWelcome extends StatelessWidget {
           right: 0,
           child: Center(child: _logo(kx, flow)),
         ),
-        // The tools bar: the language switch, accessibility, the sensors.
+        // The tools bar: the language switch and the sensors.
         Positioned(
           bottom: 0,
           left: 0,
@@ -111,16 +111,6 @@ class RWelcome extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 if (flow.showsLanguageSwitch) _LangSwitch(flow: flow, tap: kTap(context)),
-                PositionedDirectional(
-                  end: .8 * .75.em,
-                  child: Container(
-                    width: 1.55 * .75.em,
-                    height: 1.55 * .75.em,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: kbRed(kx)),
-                    child: Text('♿', style: kx.f(.75.em * .8, c: const Color(0xFFFFFFFF), height: 1)),
-                  ),
-                ),
                 PositionedDirectional(
                   start: .8 * .7.em,
                   child: Row(
@@ -195,13 +185,6 @@ class _RWelcomeFlex extends StatelessWidget {
       ),
     );
     final langSwitch = flow.showsLanguageSwitch ? _LangSwitch(flow: flow, tap: tap) : null;
-    final access = Container(
-      width: 1.55 * .75.em,
-      height: 1.55 * .75.em,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, gradient: kbRed(kx)),
-      child: Text('♿', style: kx.f(.75.em * .8, c: const Color(0xFFFFFFFF), height: 1)),
-    );
     final sensors = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -210,11 +193,14 @@ class _RWelcomeFlex extends StatelessWidget {
         if (kx.b('hardware.camera.enabled')) Emoji('📷', .7.em),
       ],
     );
+    // The switch stays in the middle, whatever the sensors take.
     final tools = Row(
       children: [
-        sensors,
-        Expanded(child: Center(child: langSwitch)),
-        access,
+        Expanded(
+          child: Align(alignment: AlignmentDirectional.centerStart, child: sensors),
+        ),
+        ?langSwitch,
+        const Spacer(),
       ],
     );
 
@@ -590,7 +576,7 @@ Widget _subtitle(Kx kx, String subtitle) {
 _TypeCard _typeCard(Kx kx, KioskFlow flow, OrderType type, {bool fluid = false}) => type == OrderType.dineIn
     ? _TypeCard(
         key: const ValueKey('type-dineIn'),
-        art: '🍽',
+        art: '🍽️',
         title: kx.L('تناول هنا', 'Dine in'),
         line: kx.t('userScreens.welcome.dineInLine'),
         onTap: () => flow.start(OrderType.dineIn),
@@ -598,7 +584,7 @@ _TypeCard _typeCard(Kx kx, KioskFlow flow, OrderType type, {bool fluid = false})
       )
     : _TypeCard(
         key: const ValueKey('type-takeAway'),
-        art: '🛍',
+        art: '🛍️',
         title: kx.L('سفري', 'Take away'),
         line: kx.t('userScreens.welcome.pickUpLine'),
         onTap: () => flow.start(OrderType.takeAway),

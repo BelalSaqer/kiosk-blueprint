@@ -356,9 +356,8 @@ class _WideBand extends StatelessWidget {
   }
 }
 
-/// The design's logo in the band, or its name on a light plate.
-/// The category rail: a card for each category, then the scanner's card when
-/// the scanner is on. The kiosk, the tablet and wide differ only in the gap.
+/// The category rail: a card for each category. The kiosk, the tablet and wide
+/// differ only in the gap.
 Widget _categoryRail(Kx kx, KioskFlow flow, double gap) => Column(
   children: [
     for (var i = 0; i < restaurantCategories.length; i++) ...[
@@ -371,7 +370,6 @@ Widget _categoryRail(Kx kx, KioskFlow flow, double gap) => Column(
       ),
       SizedBox(height: gap),
     ],
-    if (kx.b('hardware.scanner.enabled')) _Category(art: '▦', label: kx.L('امسح', 'Scan'), on: false, scan: true, onTap: null),
   ],
 );
 
@@ -499,11 +497,10 @@ Widget _featuredArt(Kx kx, Product featured, double side, double art) => Animate
 );
 
 class _Category extends StatelessWidget {
-  const _Category({super.key, required this.art, required this.label, required this.on, required this.onTap, this.scan = false});
+  const _Category({super.key, required this.art, required this.label, required this.on, required this.onTap});
   final String art;
   final String label;
   final bool on;
-  final bool scan;
   final VoidCallback? onTap;
 
   @override
@@ -528,10 +525,10 @@ class _Category extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: on ? const Color(0xFFFFFFFF) : (scan ? null : p.surface),
+                color: on ? const Color(0xFFFFFFFF) : p.surface,
                 border: on ? null : Border.all(width: .05.em, color: p.border),
               ),
-              child: scan ? Text(art, style: kx.f(KType.title.em, c: p.textMuted, height: 1)) : Emoji(art, 1.05.em),
+              child: Emoji(art, 1.05.em),
             ),
             SizedBox(height: .3.em),
             Text(
@@ -702,7 +699,7 @@ class RCartBar extends StatelessWidget {
                 Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(shape: BoxShape.circle, gradient: kbRed(kx)),
-                  child: Emoji('🛍', .9.em),
+                  child: Emoji('🛍️', .9.em),
                 ),
                 PositionedDirectional(
                   top: -.15 * badgeFs,

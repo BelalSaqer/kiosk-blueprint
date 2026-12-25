@@ -501,7 +501,7 @@ class RCartPanel extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Emoji('🛍', 1.4.em),
+                        Emoji('🛍️', 1.4.em),
                         SizedBox(height: .3.em),
                         Text(
                           kx.L('السلة فارغة', 'Your cart is empty'),

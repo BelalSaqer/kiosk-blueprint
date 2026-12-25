@@ -376,8 +376,6 @@ void main() {
     await _tap(tester, 'status-back');
     expect(emoji('👋'), findsNothing);
     expect(emoji('📷'), findsOneWidget);
-    await _tap(tester, 'type-dineIn');
-    expect(find.text('Scan'), findsNothing);
     await _stop(tester);
   });
 
@@ -385,7 +383,7 @@ void main() {
     await _start(tester, 'demo');
     _set(tester, 'hardware.printer.autoPrint', 'onRequest');
     await _tap(tester, 'type-takeAway');
-    expect(find.text('Scan'), findsOneWidget);
+    expect(find.text('Scan'), findsNothing); // no card that does nothing
     for (final k in ['tile-classic', 'addons-skip', 'review-order', 'checkout', 'pay-now', 'demo-card']) {
       await _tap(tester, k);
     }

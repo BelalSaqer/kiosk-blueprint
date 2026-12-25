@@ -101,7 +101,7 @@ class CWelcome extends StatelessWidget {
               Expanded(
                 child: _Type(
                   key: const ValueKey('type-takeAway'),
-                  icon: '🛍',
+                  icon: '🛍️',
                   title: kx.L('سفري', 'Take Away'),
                   sub: kx.L('Take Away', 'سفري'),
                   onTap: () => flow.start(OrderType.takeAway),
@@ -316,7 +316,7 @@ class _CWelcomeFlex extends StatelessWidget {
           )
         : _Type(
             key: const ValueKey('type-takeAway'),
-            icon: '🛍',
+            icon: '🛍️',
             title: kx.L('سفري', 'Take Away'),
             sub: kx.L('Take Away', 'سفري'),
             onTap: () => flow.start(OrderType.takeAway),

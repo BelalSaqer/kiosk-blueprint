@@ -227,9 +227,9 @@ const CATEGORIES = [
           }
           <div class="kb-types">
             <div class="kb-type" [class.kf-part]="c.can('userScreens.welcome.dineInLine')" [class.kf-still]="!c.can('userScreens.welcome.dineInLine')" [class.kf-hl]="c.on('userScreens.welcome.dineInLine')" (click)="c.go($event, 'userScreens.welcome.dineInLine', 'start')">
-              <i class="kb-type-art"><span>🍽</span></i><b>{{ c.L('تناول هنا', 'Dine in') }}</b><small>{{ c.t('userScreens.welcome.dineInLine') }}</small></div>
+              <i class="kb-type-art"><span>🍽️</span></i><b>{{ c.L('تناول هنا', 'Dine in') }}</b><small>{{ c.t('userScreens.welcome.dineInLine') }}</small></div>
             <div class="kb-type" [class.kf-part]="c.can('userScreens.welcome.pickUpLine')" [class.kf-still]="!c.can('userScreens.welcome.pickUpLine')" [class.kf-hl]="c.on('userScreens.welcome.pickUpLine')" (click)="c.go($event, 'userScreens.welcome.pickUpLine', 'start')">
-              <i class="kb-type-art"><span>🛍</span></i><b>{{ c.L('سفري', 'Take away') }}</b><small>{{ c.t('userScreens.welcome.pickUpLine') }}</small></div>
+              <i class="kb-type-art"><span>🛍️</span></i><b>{{ c.L('سفري', 'Take away') }}</b><small>{{ c.t('userScreens.welcome.pickUpLine') }}</small></div>
           </div>
         </div>
         <div class="kb-utils">
@@ -241,7 +241,6 @@ const CATEGORIES = [
             <span class="kb-lang kb-lang-off" [class.kf-part]="c.can('localization.languages')" [class.kf-still]="!c.can('localization.languages')" [class.kf-hl]="c.on('userScreens.welcome.showLanguageSwitch', 'localization.languages')" (click)="c.go($event, 'localization.languages')">
               {{ c.L('بلا زر لغة', 'No language switch') }}</span>
           }
-          <span class="kb-a11y">♿</span>
           <span class="kb-sensors">
             @if (c.b('hardware.presenceSensor.enabled')) { <i [class.kf-part]="c.can('hardware.presenceSensor.enabled')" [class.kf-still]="!c.can('hardware.presenceSensor.enabled')" [class.kf-hl]="c.on('hardware.presenceSensor.enabled')" (click)="c.go($event, 'hardware.presenceSensor.enabled')" [title]="c.L('حساس الحضور', 'Presence sensor')">👋</i> }
             @if (c.b('hardware.camera.enabled')) { <i [class.kf-part]="c.can('hardware.camera.enabled')" [class.kf-still]="!c.can('hardware.camera.enabled')" [class.kf-hl]="c.on('hardware.camera.enabled')" (click)="c.go($event, 'hardware.camera.enabled')" [title]="c.L('كاميرا الجمهور', 'Audience camera')">📷</i> }
@@ -273,9 +272,6 @@ const CATEGORIES = [
             @for (k of categories; track k.en; let first = $first) {
               <span class="kb-cat" [class.on]="c.play ? $index === c.demo.category : first" (click)="c.act($event, 'cat:' + $index)"><i><span>{{ k.art }}</span></i><small>{{ c.L(k.ar, k.en) }}</small></span>
             }
-            @if (c.b('hardware.scanner.enabled')) {
-              <span class="kb-cat kb-scan" [class.kf-part]="c.can('hardware.scanner.enabled')" [class.kf-still]="!c.can('hardware.scanner.enabled')" [class.kf-hl]="c.on('hardware.scanner.enabled')" (click)="c.go($event, 'hardware.scanner.enabled')"><i><span>▦</span></i><small>{{ c.L('امسح', 'Scan') }}</small></span>
-            }
           </div>
           <div class="kb-stage">
             <h3>{{ c.L(categories[cat()].ar, categories[cat()].en) }}</h3>
@@ -302,7 +298,7 @@ const CATEGORIES = [
           <i [class.kf-part]="c.can('kioskBehavior.idleSeconds')" [class.kf-still]="!c.can('kioskBehavior.idleSeconds')" [class.kf-hl]="c.on('kioskBehavior.idleSeconds')" (click)="c.go($event, 'kioskBehavior.idleSeconds')">⏱ <span dir="ltr">{{ c.num(c.seconds('kioskBehavior.idleSeconds', 30)) }}s</span></i>
         </div>
         <div class="kb-cartbar" [class.kf-part]="c.can('branding.colors.background')" [class.kf-still]="!c.can('branding.colors.background')" [class.kf-hl]="c.on('branding.colors.background')" (click)="c.go($event, 'branding.colors.background')">
-          <span class="kb-bag"><span>🛍</span><em>{{ c.num(c.count(fixedCount)) }}</em></span>
+          <span class="kb-bag"><span>🛍️</span><em>{{ c.num(c.count(fixedCount)) }}</em></span>
           <b class="kb-big"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
           <span class="kb-review" [class.kf-part]="c.can('userScreens.menu.reviewOrder')" [class.kf-still]="!c.can('userScreens.menu.reviewOrder')" [class.kf-hl]="c.on('userScreens.menu.reviewOrder', 'branding.colors.primary', 'branding.colors.onPrimary', 'branding.advancedColors.primaryShade')" (click)="c.go($event, 'userScreens.menu.reviewOrder', 'cart')">
             <b>{{ c.t('userScreens.menu.reviewOrder') }}</b><i>{{ c.en ? '→' : '←' }}</i></span>

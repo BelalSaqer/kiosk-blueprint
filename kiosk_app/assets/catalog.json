@@ -2345,7 +2345,7 @@
    "section": "hardware",
    "group": "scanner",
    "screens": [
-    "menu"
+    "cart"
    ],
    "label": {
     "ar": "ماسح الباركود والكوبونات",
