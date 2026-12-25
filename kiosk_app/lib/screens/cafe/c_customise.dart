@@ -11,6 +11,7 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/drink_art.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_cafe_customise.dart';
 import 'c_parts.dart';
@@ -118,7 +119,7 @@ class CCustomise extends StatelessWidget {
                     ],
                   ),
                 ),
-                Cup(width: 3.6.em, height: 4.6.em, ringed: true),
+                Cup(drinkArt(c.drink), width: 3.6.em, height: 4.6.em, ringed: true),
                 SizedBox(height: .6 * .6.em),
                 Text(
                   c.drink.name.pick(kx.isEnglish),
@@ -349,7 +350,7 @@ class _CCustomiseFlex extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Cup(width: 3.6.em, height: 4.6.em, ringed: true),
+                Cup(drinkArt(c.drink), width: 3.6.em, height: 4.6.em, ringed: true),
                 SizedBox(height: .6 * .6.em),
                 name,
                 Padding(
@@ -392,7 +393,7 @@ class _CCustomiseFlex extends StatelessWidget {
           ),
           Row(
             children: [
-              Cup(width: 1.8.em, height: 2.3.em, ringed: true),
+              Cup(drinkArt(c.drink), width: 1.8.em, height: 2.3.em, ringed: true),
               SizedBox(width: .6.em),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, summaryText]),

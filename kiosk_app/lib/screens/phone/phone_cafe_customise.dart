@@ -11,8 +11,8 @@ import '../../demo/menu_data.dart';
 import '../../design/kiosk_look.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/drink_art.dart';
 import '../kiosk_layout.dart';
-import 'phone_art.dart';
 import 'phone_icons.dart';
 import 'phone_parts.dart';
 

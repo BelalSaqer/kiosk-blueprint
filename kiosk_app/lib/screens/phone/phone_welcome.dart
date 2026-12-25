@@ -14,9 +14,9 @@ import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../common/cafe_brand.dart';
+import '../common/drink_art.dart';
 import '../common/welcome_media.dart';
 import '../kiosk_layout.dart';
-import 'phone_art.dart';
 import 'phone_parts.dart';
 
 class PhoneWelcome extends StatelessWidget {

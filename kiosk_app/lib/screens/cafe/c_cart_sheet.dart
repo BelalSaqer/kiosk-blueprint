@@ -9,6 +9,7 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/drink_art.dart';
 import '../kiosk_layout.dart';
 import 'c_parts.dart';
 
@@ -226,7 +227,7 @@ class _Line extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Cup(width: 2.em, height: 2.3.em),
+          Cup(lineArt(l), width: 2.em, height: 2.3.em),
           SizedBox(width: .6.em),
           Expanded(
             child: Column(
@@ -317,7 +318,7 @@ class _Line extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Cup(width: wrap ? 1.4.em : 2.em, height: wrap ? 1.6.em : 2.3.em),
+          Cup(lineArt(l), width: wrap ? 1.4.em : 2.em, height: wrap ? 1.6.em : 2.3.em),
           SizedBox(width: wrap ? .35.em : .6.em),
           Expanded(
             child: Column(

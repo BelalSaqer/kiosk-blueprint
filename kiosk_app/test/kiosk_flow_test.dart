@@ -128,6 +128,10 @@ void main() {
     await _tap(tester, 'type-takeAway');
     expect(find.text('Brown Sugar Milk Tea with Pearls'), findsOneWidget);
 
+    // Each drink with its own picture.
+    for (final art in ['🧋', '🍮', '🥜', '🍠', '🍵']) {
+      expect(find.byWidgetPredicate((w) => w is Emoji && w.art == art), findsWidgets, reason: art);
+    }
     await _tap(tester, 'tile-brown-sugar');
     expect(find.text('Choose your size'), findsWidgets);
     expect(find.text('Choose an option to continue'), findsOneWidget);

@@ -52,7 +52,7 @@ const SUGAR = [
               <span class="kc-round" (click)="c.act($event, 'customise:close')">{{ c.en ? '←' : '→' }}</span>
             </div>
             <span class="kc-progress" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')"><i class="on"></i><i class="on"></i><i></i><i></i></span>
-            <i class="kc-cup kc-cup-lg"><span>☕</span></i>
+            <i class="kc-cup kc-cup-lg"><span>{{ sheetDrink().art }}</span></i>
             <b class="kc-sheet-name">{{ c.L(sheetDrink().ar, sheetDrink().en) }}</b>
             <small class="kc-sheet-sum">{{ c.play ? c.L(sugarNow().ar, sugarNow().en) : c.L('كبير · كامل · ثلج كامل', 'Large · Full · Full ice') }}</small>
             <span class="kc-gauge" [class.kf-part]="c.can('branding.colors.accent')" [class.kf-still]="!c.can('branding.colors.accent')" [class.kf-hl]="c.on('branding.colors.accent', 'branding.advancedColors.accentSoft')" (click)="c.go($event, 'branding.colors.accent')">
@@ -77,7 +77,7 @@ const SUGAR = [
           </div>
           @for (l of cartLines(); track $index; let i = $index) {
             <div class="kc-line">
-              <i class="kc-cup kc-cup-sm"><span>☕</span></i>
+              <i class="kc-cup kc-cup-sm"><span>{{ l.art }}</span></i>
               <span class="kc-line-text"><b>{{ c.L(l.ar, l.en) }}</b>
                 @if (l.note) { <small>{{ c.L(l.note.ar, l.note.en) }}</small> }
                 <span class="kc-qty"><i (click)="c.act($event, 'qty:' + i + ':-1')">−</i><b>{{ c.num(l.qty) }}</b><i (click)="c.act($event, 'qty:' + i + ':1')">+</i></span>
@@ -211,7 +211,7 @@ const SUGAR = [
         <div class="kc-media" [class.kf-part]="c.can(mediaKey())" [class.kf-still]="!c.can(mediaKey())" [class.kf-hl]="c.on('userScreens.welcome.mediaMode', 'userScreens.welcome.media', 'userScreens.welcome.mediaEn', 'userScreens.welcome.slideSeconds')" (click)="c.go($event, mediaKey())">
           @switch (mediaMode()) {
             @case ('posters') {
-              <span class="kc-poster"><i class="kc-cup"><span>☕</span></i><b>{{ c.L(drinks[slide() % 2].ar, drinks[slide() % 2].en) }}</b><em class="kc-num"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(drinks[slide() % 2].price) }}</span></em></span>
+              <span class="kc-poster"><i class="kc-cup"><span>{{ drinks[slide() % 2].art }}</span></i><b>{{ c.L(drinks[slide() % 2].ar, drinks[slide() % 2].en) }}</b><em class="kc-num"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(drinks[slide() % 2].price) }}</span></em></span>
             }
             @case ('none') {}
             @default {
@@ -269,7 +269,7 @@ const SUGAR = [
             @for (d of grid(); track d.en; let i = $index) {
               <div class="kc-tile" [class.kf-part]="c.can('branding.advancedColors.edge')" [class.kf-still]="!c.can('branding.advancedColors.edge')" [class.on]="!c.play && i === 1" [class.kf-hl]="c.on('branding.advancedColors.edge', 'branding.colors.border')" (click)="c.go($event, 'branding.advancedColors.edge', 'drink:' + d.id)">
                 @if (c.play ? c.inCart(d.id) : i === 1) { <em class="kc-badge" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary')" (click)="c.go($event, 'branding.colors.primary')">{{ c.num(c.play ? c.inCart(d.id) : 1) }}</em> }
-                <i class="kc-cup"><span>☕</span></i>
+                <i class="kc-cup"><span>{{ d.art }}</span></i>
                 <b [class.kf-part]="c.can('branding.colors.text')" [class.kf-still]="!c.can('branding.colors.text')" [class.kf-hl]="c.on('branding.colors.text')" (click)="c.go($event, 'branding.colors.text')">{{ c.L(d.ar, d.en) }}</b>
                 <small [class.kf-part]="c.can('branding.colors.textMuted')" [class.kf-still]="!c.can('branding.colors.textMuted')" [class.kf-hl]="c.on('branding.colors.textMuted')" (click)="c.go($event, 'branding.colors.textMuted')">{{ c.L(d.en, d.ar) }}</small>
                 @if (c.b('userScreens.menu.showCalories')) {

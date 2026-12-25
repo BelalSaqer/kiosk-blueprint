@@ -11,6 +11,7 @@ import '../../design/kiosk_type.dart';
 import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
+import '../common/drink_art.dart';
 import '../common/welcome_media.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_welcome.dart';
@@ -496,7 +497,7 @@ class _Media extends StatelessWidget {
           final poster = Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Cup(width: 4.6.em, height: 5.6.em),
+              Cup(drinkArt(d), width: 4.6.em, height: 5.6.em),
               SizedBox(height: .35.em),
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: 14 * .9.em),

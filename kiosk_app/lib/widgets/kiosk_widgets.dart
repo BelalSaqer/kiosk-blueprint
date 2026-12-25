@@ -84,35 +84,23 @@ class KeepSpace extends StatelessWidget {
       Visibility(visible: visible, maintainSize: true, maintainAnimation: true, maintainState: true, child: child);
 }
 
-/// An emoji picture (the demo menu's art), optionally grey and faded.
+/// An emoji picture (the demo menu's art).
 class Emoji extends StatelessWidget {
-  const Emoji(this.art, this.size, {super.key, this.grey = false, this.opacity = 1});
+  const Emoji(this.art, this.size, {super.key});
   final String art;
   final double size;
-  final bool grey;
-  final double opacity;
 
   /// The system's colour emoji faces (Windows, Android, Apple).
   static const _emojiFaces = ['Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', 'Apple Color Emoji'];
 
-  static const _greyMatrix = <double>[
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0.2126, 0.7152, 0.0722, 0, 0, //
-    0, 0, 0, 1, 0,
-  ];
-
   @override
   Widget build(BuildContext context) {
-    Widget w = Text(
+    return Text(
       art,
       textAlign: TextAlign.center,
       textDirection: TextDirection.ltr,
       style: TextStyle(fontSize: size, height: 1.1, color: const Color(0xFF000000), fontFamilyFallback: _emojiFaces),
     );
-    if (grey) w = ColorFiltered(colorFilter: const ColorFilter.matrix(_greyMatrix), child: w);
-    if (opacity < 1) w = Opacity(opacity: opacity, child: w);
-    return w;
   }
 }
 
@@ -156,12 +144,19 @@ class MediaImage extends StatelessWidget {
   final BoxFit fit;
   final bool grey;
 
+  static const _greyMatrix = <double>[
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 1, 0,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final m = media;
     if (m == null || !m.isImage) return fallback;
     Widget img = Image.memory(m.bytes, fit: fit, gaplessPlayback: true, errorBuilder: (_, _, _) => fallback);
-    if (grey) img = ColorFiltered(colorFilter: const ColorFilter.matrix(Emoji._greyMatrix), child: img);
+    if (grey) img = ColorFiltered(colorFilter: const ColorFilter.matrix(_greyMatrix), child: img);
     return img;
   }
 }

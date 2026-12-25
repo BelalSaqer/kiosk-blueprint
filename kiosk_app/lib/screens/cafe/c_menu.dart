@@ -12,6 +12,7 @@ import '../../design/palette.dart';
 import '../../flow/kiosk_flow.dart';
 import '../../widgets/kiosk_widgets.dart';
 import '../common/count_words.dart';
+import '../common/drink_art.dart';
 import '../kiosk_layout.dart';
 import '../phone/phone_cafe_menu.dart';
 import 'c_cart_sheet.dart' show CCartPanel;
@@ -389,7 +390,7 @@ class _Tile extends StatelessWidget {
                 child: Column(
                   children: [
                     SizedBox(height: .4.em),
-                    const Cup(),
+                    Cup(drinkArt(drink)),
                     SizedBox(height: .5.em),
                     Text(
                       drink.name.pick(kx.isEnglish),

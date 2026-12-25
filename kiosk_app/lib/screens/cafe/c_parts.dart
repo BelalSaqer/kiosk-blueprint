@@ -136,9 +136,10 @@ class CBtn extends StatelessWidget {
   }
 }
 
-/// A cup, narrower at the bottom, with a faded drink in it (`.kc-cup`).
+/// A cup, narrower at the bottom, with the drink's picture in it (`.kc-cup`).
 class Cup extends StatelessWidget {
-  const Cup({super.key, this.width = 3.6 * kEm, this.height = 4.2 * kEm, this.ringed = false});
+  const Cup(this.art, {super.key, this.width = 3.6 * kEm, this.height = 4.2 * kEm, this.ringed = false});
+  final String art;
   final double width;
   final double height;
   final bool ringed;
@@ -156,7 +157,7 @@ class Cup extends StatelessWidget {
           edge: ringed ? p.border : const Color(0x00000000),
           edgeWidth: ringed ? .08.em : 0,
         ),
-        child: Center(child: Emoji('☕', 1.6.em, grey: true, opacity: .45)),
+        child: Center(child: Emoji(art, width * .55)),
       ),
     );
   }
