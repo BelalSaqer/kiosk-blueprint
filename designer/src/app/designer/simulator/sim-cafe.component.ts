@@ -87,7 +87,7 @@ const SUGAR = [
           }
           <div class="kc-cart-foot">
             <div class="kc-cart-total"><span>{{ c.L('إجمالي الطلب', 'Order total') }}</span><b class="kc-price"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b></div>
-            <small>{{ c.L('تُحتسب الضريبة والعروض عند الدفع.', 'Tax and offers are worked out at payment.') }}</small>
+            <small>{{ c.L('شامل الضريبة', 'VAT included') }}</small>
             @if (c.b('hardware.scanner.enabled')) {
               <span class="kc-coupon" [class.kf-part]="c.can('userScreens.cart.couponPrompt')" [class.kf-still]="!c.can('userScreens.cart.couponPrompt')" [class.kf-hl]="c.on('userScreens.cart.couponPrompt', 'hardware.scanner.enabled')" (click)="c.go($event, 'userScreens.cart.couponPrompt')">▦ {{ c.t('userScreens.cart.couponPrompt') }}</span>
             }
@@ -115,6 +115,11 @@ const SUGAR = [
             <b class="kc-price"><span dir="ltr"><i class="kb-sar kc-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
             <span class="kx-ring">{{ c.num(c.countdown(60)) }}</span>
           </div>
+          @if (!c.state.processing) {
+            <small>{{ c.L('عرض تجريبي: لا تُخصم أي بطاقة.', 'Demo: no card is charged.') }}</small>
+            <span class="kc-btn kc-btn-red kc-btn-block">{{ c.L('ادفع بالبطاقة التجريبية', 'Pay with the demo card') }}</span>
+            <span class="kc-btn kc-btn-cream kc-btn-block" (click)="c.act($event, 'cart')">{{ c.L('إلغاء', 'Cancel') }}</span>
+          }
         </div>
         }
       }
@@ -195,7 +200,7 @@ const SUGAR = [
       <div class="kc-field kc-wel" [class.kf-part]="c.can('branding.colors.primary')" [class.kf-still]="!c.can('branding.colors.primary')" [class.kf-hl]="c.on('branding.colors.primary', 'branding.colors.highlightAccent', 'branding.colors.secondary')" (click)="c.go($event, 'branding.colors.primary')">
         <i class="kc-frame"></i>
         @if (c.b('supervisorScreens.staffButton')) {
-          <span class="kc-round kc-staff" [class.kf-part]="c.can('supervisorScreens.staffButton')" [class.kf-still]="!c.can('supervisorScreens.staffButton')" [class.kf-hl]="c.on('supervisorScreens.staffButton')" (click)="c.go($event, 'supervisorScreens.staffButton')">{{ c.en ? '→' : '←' }}</span>
+          <span class="kc-staff" [class.kf-part]="c.can('supervisorScreens.staffButton')" [class.kf-still]="!c.can('supervisorScreens.staffButton')" [class.kf-hl]="c.on('supervisorScreens.staffButton')" (click)="c.go($event, 'supervisorScreens.staffButton')">{{ c.L('للموظفين (تجريبي)', 'Staff (demo)') }}</span>
         }
         <span class="kc-brand" [class.kf-part]="c.can('branding.logo')" [class.kf-still]="!c.can('branding.logo')" [class.kf-hl]="c.on('branding.logo', 'branding.brandName', 'supervisorScreens.diagnosticsGesture')" (click)="c.go($event, 'branding.logo')">
           @if (logo(); as u) { <img [src]="u" alt="" /> } @else { <b>{{ c.brandName() }}</b> }</span>

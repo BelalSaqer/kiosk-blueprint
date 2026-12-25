@@ -375,8 +375,8 @@ class _Terminal extends StatelessWidget {
   }
 }
 
-/// "Present your card": the demo's card reader. A touch on the card picture
-/// approves after about two seconds; when the time runs out it is not completed.
+/// "Present your card": the demo's card reader. "Pay with the demo card" approves
+/// after about two seconds; when the time runs out it is not completed.
 class RPayModal extends StatelessWidget {
   const RPayModal({super.key, required this.flow});
   final KioskFlow flow;
@@ -387,6 +387,7 @@ class RPayModal extends StatelessWidget {
     final p = kx.p;
     final processing = flow.pay == PayStage.processing;
     final f = KFrameScope.of(context);
+    final btnH = f.layout == KLayout.kiosk ? null : math.max(.62 * 2.6.em, kTap(context));
     final card = Container(
       padding: EdgeInsets.fromLTRB(1.2.em, 1.3.em, 1.2.em, 1.1.em),
       decoration: BoxDecoration(
@@ -397,26 +398,22 @@ class RPayModal extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Tap(
-            key: const ValueKey('demo-card'),
-            onTap: processing ? null : flow.presentCard,
+          Container(
+            padding: EdgeInsets.all(.25.em),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: cmix(p.primary, .12, const Color(0xFFFFFFFF))),
             child: Container(
-              padding: EdgeInsets.all(.25.em),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: cmix(p.primary, .12, const Color(0xFFFFFFFF))),
+              width: 4.25.em,
+              height: 4.25.em,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, gradient: kbRed(kx)),
               child: Container(
-                width: 4.25.em,
-                height: 4.25.em,
+                width: 1.75.em,
+                height: 1.75.em,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: kbRed(kx)),
-                child: Container(
-                  width: 1.75.em,
-                  height: 1.75.em,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFFFFFF)),
-                  child: Text(
-                    ')))',
-                    style: kx.f(KType.body.em, w: FontWeight.w800, c: p.primary, font: KFont.latin, height: 1),
-                  ),
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFFFFFFF)),
+                child: Text(
+                  ')))',
+                  style: kx.f(KType.body.em, w: FontWeight.w800, c: p.primary, font: KFont.latin, height: 1),
                 ),
               ),
             ),
@@ -451,14 +448,34 @@ class RPayModal extends StatelessWidget {
               ],
             ),
           ),
-          if (!processing) ...[
-            SizedBox(height: .5.em),
-            Text(
-              kx.L('عرض تجريبي: المس صورة البطاقة للدفع. لا يُخصم أي مبلغ.', 'Demo: touch the card picture to pay. No money is taken.'),
-              textAlign: TextAlign.center,
-              style: kx.f(KType.caption.em, c: p.textFaint),
+          SizedBox(height: .5.em),
+          KeepSpace(
+            visible: !processing,
+            child: Column(
+              children: [
+                Text(
+                  kx.L('عرض تجريبي: لا تُخصم أي بطاقة.', 'Demo: no card is charged.'),
+                  textAlign: TextAlign.center,
+                  style: kx.f(KType.caption.em, c: p.textMuted),
+                ),
+                SizedBox(height: .5.em),
+                RBtn(
+                  key: const ValueKey('demo-card'),
+                  label: kx.L('ادفع بالبطاقة التجريبية', 'Pay with the demo card'),
+                  height: btnH,
+                  onTap: flow.presentCard,
+                ),
+                SizedBox(height: .3.em + .62 * .4.em),
+                RBtn(
+                  key: const ValueKey('pay-cancel'),
+                  label: kx.L('إلغاء', 'Cancel'),
+                  kind: RBtnKind.cream,
+                  height: btnH,
+                  onTap: flow.cancelCardWait,
+                ),
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );

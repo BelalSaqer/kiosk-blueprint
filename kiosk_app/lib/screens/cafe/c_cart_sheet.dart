@@ -45,10 +45,7 @@ class CCartSheet extends StatelessWidget {
         CPrice(cart.total, size: .75.em * 1.3),
       ],
     );
-    final note = Text(
-      kx.L('تُحتسب الضريبة والعروض عند الدفع.', 'Tax and offers are worked out at payment.'),
-      style: kx.f(KType.caption.em, c: p.textMuted),
-    );
+    final note = Text(kx.L('شامل الضريبة', 'VAT included'), style: kx.f(KType.caption.em, c: p.textMuted));
     final coupon = kx.b('hardware.scanner.enabled')
         ? Text('▦ ${kx.t('userScreens.cart.couponPrompt')}', style: kx.f(KType.small.em, c: p.textMuted))
         : null;

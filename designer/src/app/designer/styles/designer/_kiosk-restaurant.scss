@@ -167,16 +167,15 @@
     z-index: 3;
     top: 1.4em;
     inset-inline-start: 1.4em;
-    width: 1.95em;
-    height: 1.95em;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 0 0 0.03em rgba(255, 255, 255, 0.28);
-    color: rgba(255, 255, 255, 0.75);
+    height: 2.4em;
+    padding: 0 1.05em;
+    border-radius: 1.2em;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: var(--kt-body-large);
+    font-size: var(--kt-small);
+    font-weight: 700;
   }
   .kb-sheet {
     position: absolute;

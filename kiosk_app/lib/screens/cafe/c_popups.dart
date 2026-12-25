@@ -70,7 +70,7 @@ class CModal extends StatelessWidget {
   }
 }
 
-/// "Present your card" (demo): a touch on the card picture approves.
+/// "Present your card" (demo): "Pay with the demo card" approves, or cancel.
 class CPayModal extends StatelessWidget {
   const CPayModal({super.key, required this.flow});
   final KioskFlow flow;
@@ -80,22 +80,19 @@ class CPayModal extends StatelessWidget {
     final kx = KxScope.of(context);
     final p = kx.p;
     final processing = flow.pay == PayStage.processing;
+    final btnH = KFrameScope.of(context).layout == KLayout.kiosk ? null : math.max(2.6 * .7.em, kTap(context));
     return CModal(
       children: [
-        Tap(
-          key: const ValueKey('demo-card'),
-          onTap: processing ? null : flow.presentCard,
-          child: Container(
-            width: 3.em,
-            height: 3.em,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: cmix(p.primary, .1, _white)),
-            child: RotatedBox(
-              quarterTurns: 1,
-              child: Text(
-                ')))',
-                style: kx.f(KType.subtitle.em, w: FontWeight.w800, c: p.primary, font: KFont.latin, height: 1),
-              ),
+        Container(
+          width: 3.em,
+          height: 3.em,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: cmix(p.primary, .1, _white)),
+          child: RotatedBox(
+            quarterTurns: 1,
+            child: Text(
+              ')))',
+              style: kx.f(KType.subtitle.em, w: FontWeight.w800, c: p.primary, font: KFont.latin, height: 1),
             ),
           ),
         ),
@@ -126,12 +123,34 @@ class CPayModal extends StatelessWidget {
             ],
           ),
         ),
-        if (!processing)
-          Text(
-            kx.L('عرض تجريبي: المس صورة البطاقة للدفع. لا يُخصم أي مبلغ.', 'Demo: touch the card picture to pay. No money is taken.'),
-            textAlign: TextAlign.center,
-            style: kx.f(KType.caption.em, c: p.textFaint),
+        KeepSpace(
+          visible: !processing,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                kx.L('عرض تجريبي: لا تُخصم أي بطاقة.', 'Demo: no card is charged.'),
+                textAlign: TextAlign.center,
+                style: kx.f(KType.caption.em, c: p.textMuted),
+              ),
+              SizedBox(height: .45.em),
+              CBtn(
+                key: const ValueKey('demo-card'),
+                label: kx.L('ادفع بالبطاقة التجريبية', 'Pay with the demo card'),
+                height: btnH,
+                onTap: flow.presentCard,
+              ),
+              SizedBox(height: .45.em),
+              CBtn(
+                key: const ValueKey('pay-cancel'),
+                label: kx.L('إلغاء', 'Cancel'),
+                kind: CBtnKind.cream,
+                height: btnH,
+                onTap: flow.cancelCardWait,
+              ),
+            ],
           ),
+        ),
       ],
     );
   }

@@ -299,7 +299,7 @@ export function playHint(layout: DemoLayout, screen: string, arabic: boolean, ca
       return t('غيّر الكميات أو كمّل للدفع', 'Change the quantities, or go on to pay');
     case 'payment':
       return card
-        ? t('اضغط على الجهاز كأنك تقرّب البطاقة', 'Tap the reader as if presenting a card')
+        ? t('اختر «ادفع بالبطاقة التجريبية»', 'Choose "Pay with the demo card"')
         : t('اضغط «ادفع عند الكاشير»', 'Tap "Pay at the cashier"');
     case 'confirmation':
       return t('اضغط «العودة للبداية» عشان تبدأ من جديد', 'Tap "Back to the start" to begin again');

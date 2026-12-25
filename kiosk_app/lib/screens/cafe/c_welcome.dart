@@ -41,7 +41,7 @@ class CWelcome extends StatelessWidget {
           PositionedDirectional(
             top: 1.4 * roundFs,
             end: 1.9 * roundFs,
-            child: CRound(key: const ValueKey('staff-button'), label: kx.isEnglish ? '→' : '←', onTap: flow.openStaffPin),
+            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: _staffPill(kx)),
           ),
         PositionedDirectional(
           top: 5.2.em,
@@ -270,11 +270,7 @@ class _CWelcomeFlex extends StatelessWidget {
         ? PositionedDirectional(
             top: .5 * roundFs,
             end: .6 * roundFs,
-            child: Tap(
-              key: const ValueKey('staff-button'),
-              onTap: flow.openStaffPin,
-              child: tapBox(tap, CRound(label: kx.isEnglish ? '→' : '←')),
-            ),
+            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: tapBox(tap, _staffPill(kx))),
           )
         : null;
     // With nothing to show in the media box (no posters, pictures or videos), the
@@ -536,3 +532,22 @@ class _Media extends StatelessWidget {
     return WelcomeMedia(items: items, slideSeconds: each);
   }
 }
+
+/// The staff button, on the coloured field.
+Widget _staffPill(Kx kx) => Container(
+  height: 1.9 * .9.em,
+  padding: EdgeInsets.symmetric(horizontal: .7.em),
+  decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(.9.em),
+    color: const Color(0x29FFFFFF),
+    border: Border.all(width: 1.5, color: const Color(0x4DFFFFFF)),
+  ),
+  child: Center(
+    widthFactor: 1,
+    child: Text(
+      kx.L('للموظفين (تجريبي)', 'Staff (demo)'),
+      maxLines: 1,
+      style: kx.f(KType.small.em, w: FontWeight.w700, c: _white, height: 1),
+    ),
+  ),
+);

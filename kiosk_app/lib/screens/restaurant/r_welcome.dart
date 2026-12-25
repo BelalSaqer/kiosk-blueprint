@@ -43,7 +43,7 @@ class RWelcome extends StatelessWidget {
           PositionedDirectional(
             top: 1.4 * .8.em,
             start: 1.4 * .8.em,
-            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: _staffCircle(kx)),
+            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: _staffPill(kx)),
           ),
         // The order-type sheet on its curve.
         Positioned(
@@ -162,7 +162,7 @@ class _RWelcomeFlex extends StatelessWidget {
         ? PositionedDirectional(
             top: .6.em,
             start: .6.em,
-            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: tapBox(tap, _staffCircle(kx))),
+            child: Tap(key: const ValueKey('staff-button'), onTap: flow.openStaffPin, child: tapBox(tap, _staffPill(kx))),
           )
         : null;
     final promo = Stack(
@@ -520,17 +520,19 @@ class _Dots extends StatelessWidget {
   );
 }
 
-/// The staff button's circle, on the campaign.
-Widget _staffCircle(Kx kx) => Container(
-  width: 1.95 * .8.em,
+/// The staff button, on the campaign: a dark plate, so it reads on any picture.
+Widget _staffPill(Kx kx) => Container(
   height: 1.95 * .8.em,
-  alignment: Alignment.center,
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    color: const Color(0x29FFFFFF),
-    border: Border.all(width: 1.2, color: const Color(0x47FFFFFF)),
+  padding: EdgeInsets.symmetric(horizontal: .7.em),
+  decoration: BoxDecoration(borderRadius: BorderRadius.circular(.8.em), color: const Color(0x8C000000)),
+  child: Center(
+    widthFactor: 1,
+    child: Text(
+      kx.L('للموظفين (تجريبي)', 'Staff (demo)'),
+      maxLines: 1,
+      style: kx.f(KType.small.em, w: FontWeight.w700, c: const Color(0xFFFFFFFF), height: 1),
+    ),
   ),
-  child: Text(backward(kx), style: kx.f(KType.bodyLarge.em, c: const Color(0xBFFFFFFF), height: 1)),
 );
 
 /// The logo (the brand word when there is none); a long press opens the

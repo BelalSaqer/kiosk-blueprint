@@ -90,6 +90,11 @@ void main() {
     await _tap(tester, 'pay-now');
     expect(find.text('Paying…'), findsOneWidget);
     expect(find.text('Present your card on the reader'), findsOneWidget);
+    // Cancel goes back to the payment page, and paying starts again from there.
+    await _tap(tester, 'pay-cancel');
+    expect(find.text('Paying…'), findsNothing);
+    await _tap(tester, 'pay-now');
+    expect(find.text('Pay with the demo card'), findsOneWidget);
 
     await _tap(tester, 'demo-card');
     expect(find.text('Completing the payment…'), findsOneWidget);

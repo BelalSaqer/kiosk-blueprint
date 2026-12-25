@@ -111,6 +111,11 @@ const CATEGORIES = [
             <b class="kb-price"><span dir="ltr"><i class="kb-sar"></i>{{ c.price(c.total(fixedTotal)) }}</span></b>
             <span class="kx-ring">{{ c.num(c.countdown(60)) }}</span>
           </div>
+          @if (!c.state.processing) {
+            <small>{{ c.L('عرض تجريبي: لا تُخصم أي بطاقة.', 'Demo: no card is charged.') }}</small>
+            <span class="kb-btn kb-btn-red kb-btn-block">{{ c.L('ادفع بالبطاقة التجريبية', 'Pay with the demo card') }}</span>
+            <span class="kb-btn kb-btn-cream kb-btn-block" (click)="c.act($event, 'cart')">{{ c.L('إلغاء', 'Cancel') }}</span>
+          }
         </div>
         }
       }
@@ -211,7 +216,7 @@ const CATEGORIES = [
           }
         </div>
         @if (c.b('supervisorScreens.staffButton')) {
-          <span class="kb-staff" [class.kf-part]="c.can('supervisorScreens.staffButton')" [class.kf-still]="!c.can('supervisorScreens.staffButton')" [class.kf-hl]="c.on('supervisorScreens.staffButton')" (click)="c.go($event, 'supervisorScreens.staffButton')">{{ c.en ? '←' : '→' }}</span>
+          <span class="kb-staff" [class.kf-part]="c.can('supervisorScreens.staffButton')" [class.kf-still]="!c.can('supervisorScreens.staffButton')" [class.kf-hl]="c.on('supervisorScreens.staffButton')" (click)="c.go($event, 'supervisorScreens.staffButton')">{{ c.L('للموظفين (تجريبي)', 'Staff (demo)') }}</span>
         }
         <div class="kb-sheet" [class.kf-part]="c.can('branding.colors.surface')" [class.kf-still]="!c.can('branding.colors.surface')" [class.kf-hl]="c.on('branding.colors.surface', 'branding.advancedColors.surface2')" (click)="c.go($event, 'branding.colors.surface')">
           <span class="kb-logo" [class.kf-part]="c.can('branding.logo')" [class.kf-still]="!c.can('branding.logo')" [class.kf-hl]="c.on('branding.logo', 'branding.brandName', 'supervisorScreens.diagnosticsGesture')" (click)="c.go($event, 'branding.logo')">

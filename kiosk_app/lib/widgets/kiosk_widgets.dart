@@ -73,6 +73,17 @@ class _TapState extends State<Tap> {
   }
 }
 
+/// Its child, or the same room left empty: what is around it stays where it is.
+class KeepSpace extends StatelessWidget {
+  const KeepSpace({super.key, required this.visible, required this.child});
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Visibility(visible: visible, maintainSize: true, maintainAnimation: true, maintainState: true, child: child);
+}
+
 /// An emoji picture (the demo menu's art), optionally grey and faded.
 class Emoji extends StatelessWidget {
   const Emoji(this.art, this.size, {super.key, this.grey = false, this.opacity = 1});

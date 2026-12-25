@@ -140,6 +140,16 @@
     top: 1.4em;
     inset-inline-end: 1.9em;
     z-index: 2;
+    display: flex;
+    align-items: center;
+    height: 2.6em;
+    padding: 0 1.05em;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 1.3em;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: var(--kt-small);
+    font-weight: 700;
   }
   .kc-brand {
     position: absolute;
