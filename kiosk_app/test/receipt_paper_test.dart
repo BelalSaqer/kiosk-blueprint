@@ -107,10 +107,15 @@ void main() {
     expect(find.text('SIMPLIFIED TAX INVOICE'), findsOneWidget);
     expect(find.text('فاتورة ضريبية مبسطة'), findsOneWidget);
     expect(find.text('VAT No. 300000000000003'), findsOneWidget);
+    // The code is a sample, and says so.
+    expect(find.text('QR CODE (SAMPLE)'), findsOneWidget);
+    expect(find.text('رمز الاستجابة السريعة (نموذج)'), findsOneWidget);
+    expect(find.text('QR'), findsOneWidget);
 
     await show(paper({}));
     expect(find.text('ORDER RECEIPT'), findsOneWidget);
     expect(find.text('إيصال الطلب'), findsOneWidget);
     expect(find.text('SIMPLIFIED TAX INVOICE'), findsNothing);
+    expect(find.textContaining('QR'), findsNothing);
   });
 }

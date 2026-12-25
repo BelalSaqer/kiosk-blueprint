@@ -199,12 +199,11 @@
     display: flex !important;
     align-items: center;
     justify-content: center;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    font-size: 14px;
     font-weight: 700;
-    color: #666;
-    background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 10px 10px;
-    outline: 6px solid #fff;
-    outline-offset: -6px;
-    font-size: 0;
   }
   .kx-r-foot {
     display: flex;

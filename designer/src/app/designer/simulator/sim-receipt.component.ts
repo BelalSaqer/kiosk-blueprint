@@ -112,7 +112,7 @@ const ITEMS: Item[] = [
         </div>
         @if (taxInvoice()) {
           <hr />
-          <div class="kx-r-qr"><b>رمز الاستجابة السريعة</b><i dir="ltr">E-INVOICE QR CODE</i><span class="kx-qr">QR</span></div>
+          <div class="kx-r-qr"><b>رمز الاستجابة السريعة (نموذج)</b><i dir="ltr">QR CODE (SAMPLE)</i><span class="kx-qr">QR</span></div>
         }
         <div class="kx-r-foot">
           <span [class.kf-part]="c.can('receipts.collectLine')" [class.kf-still]="!c.can('receipts.collectLine')" [class.kf-hl]="c.on('receipts.collectLine')" (click)="c.go($event, 'receipts.collectLine')">

@@ -362,10 +362,20 @@ class ReceiptPaper extends StatelessWidget {
           amounts('الباقي', 'Change', '0.00'),
           if (taxInvoice) ...[
             hr(),
-            pair('رمز الاستجابة السريعة', 'E-INVOICE QR CODE'),
+            pair('رمز الاستجابة السريعة (نموذج)', 'QR CODE (SAMPLE)'),
             SizedBox(height: 3 * s),
+            // Only shows where the e-invoice code goes: there is nothing to scan.
             Center(
-              child: CustomPaint(size: Size(70 * s, 70 * s), painter: _CheckerPainter(5 * s, 6 * s)),
+              child: Container(
+                width: 70 * s,
+                height: 70 * s,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFFFF),
+                  border: Border.all(width: s),
+                ),
+                child: Text('QR', style: st(14 * s, w: FontWeight.w700)),
+              ),
             ),
           ],
           SizedBox(height: 8 * s),
@@ -405,28 +415,4 @@ class _DashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashPainter old) => false;
-}
-
-/// A checked square standing for the e-invoice code (a sample, not a code).
-class _CheckerPainter extends CustomPainter {
-  _CheckerPainter(this.cell, this.margin);
-  final double cell;
-  final double margin;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final black = Paint()..color = const Color(0xFF000000);
-    final inner = Rect.fromLTWH(margin, margin, size.width - margin * 2, size.height - margin * 2);
-    canvas.save();
-    canvas.clipRect(inner);
-    for (var y = 0; y * cell < size.height; y++) {
-      for (var x = 0; x * cell < size.width; x++) {
-        if ((x + y).isEven) canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), black);
-      }
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_CheckerPainter old) => false;
 }

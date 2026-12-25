@@ -132,6 +132,15 @@ describe('KfSimulatorComponent (the live kiosk preview)', () => {
     expect((await sim({ screen: 'confirmation', pretend: 'printerError' })).text()).not.toContain('Receipt printed');
   });
 
+  it('marks the QR code of a tax invoice as a sample; an order receipt has none', async () => {
+    const words = { ar: 'مطعم', en: 'Restaurant' };
+    const seller = { name: words, address: words, vatNumber: '300000000000003' };
+    const invoice = await sim({ screen: 'receipt', draft: testDesign('d', 'demo', { receipts: { seller } }).draft });
+    expect(textOf(invoice.el.querySelector('.kx-r-qr'))).toBe('رمز الاستجابة السريعة (نموذج)QR CODE (SAMPLE)QR');
+    TestBed.resetTestingModule();
+    expect((await sim({ screen: 'receipt' })).el.querySelector('.kx-r-qr')).toBeNull();
+  });
+
   it.each(['posters', 'images', 'video', 'mixed', 'none'])('draws the welcome screen with "%s" on top, in both layouts', async (mode) => {
     for (const preset of ['demo', 'cafe'] as const) {
       TestBed.resetTestingModule();
