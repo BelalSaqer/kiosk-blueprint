@@ -118,7 +118,11 @@ export class DemoDesignStore extends DesignStore implements KfDemoControls {
           keep.push({ id: m.id, fileName: m.fileName, blob });
         }
       }
-      for (const m of keep) await media.add({ id: m.id, blob: m.blob, fileName: m.fileName, type: m.blob.type });
+      for (const m of keep) {
+        // A file already kept under this id stays, as on the server: other designs may show it.
+        if (await media.get(m.id.toLowerCase())) continue;
+        await media.add({ id: m.id, blob: m.blob, fileName: m.fileName, type: m.blob.type });
+      }
       return this.local.add(name, f.description, f.basePreset, f.config);
     });
   }

@@ -114,6 +114,20 @@ describe('DemoDesignStore (this browser: localStorage and IndexedDB)', () => {
     expect((await s.mediaInfo(back.draft)).get(up.mediaId)?.fileName).toBe('logo.png');
   });
 
+  it('keeps the picture it already has when an opened file brings another under the same id', async () => {
+    const s = store();
+    const mine = await s.uploadMedia(png('mine.png'));
+    const base64 = btoa(String.fromCharCode(...new Uint8Array(await png().arrayBuffer())));
+    const file = {
+      format: 'kiosk-design',
+      name: 'From someone else',
+      config: { branding: { logo: { mediaId: mine.mediaId } } },
+      media: { [mine.mediaId]: { fileName: 'other.png', contentType: 'image/png', data: `data:image/png;base64,${base64}` } },
+    };
+    const id = await s.open(new File([JSON.stringify(file)], 'other.kiosk.json'));
+    expect((await s.mediaInfo((await s.design(id)).draft)).get(mine.mediaId)?.fileName).toBe('mine.png');
+  });
+
   it('refuses a design file without a name, and keeps none of its pictures', async () => {
     const s = store();
     const picture = '0f8fad5b-d9cb-469f-a165-70867728950e';
