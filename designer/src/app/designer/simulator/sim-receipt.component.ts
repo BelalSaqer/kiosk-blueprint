@@ -1,6 +1,7 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SimCtx } from './sim-context';
 import { money, vatIncluded } from './sim-demo';
+import { textIn } from '../core/catalog';
 import { printsTaxInvoice, wantsTaxInvoice } from '../core/receipt-kind';
 
 interface Line {
@@ -169,15 +170,15 @@ export class KfSimReceiptComponent {
   both(path: string): Line {
     const v = this.c.v(path) as Partial<Line> | undefined;
     const d = this.c.prop(path)?.default as Partial<Line> | undefined;
-    return { ar: (v?.ar || d?.ar || '').trim(), en: (v?.en || d?.en || '').trim() };
+    return { ar: textIn(v?.ar || d?.ar), en: textIn(v?.en || d?.en) };
   }
   brand(): Line {
     return this.both('branding.brandName');
   }
   seller(k: 'name' | 'address'): Line | null {
     const v = this.c.v(`receipts.seller.${k}`) as Partial<Line> | undefined;
-    const ar = (v?.ar ?? '').trim(),
-      en = (v?.en ?? '').trim();
+    const ar = textIn(v?.ar),
+      en = textIn(v?.en);
     return ar || en ? { ar, en } : null;
   }
   wantsTax() {

@@ -91,6 +91,35 @@ describe('KfGuidedPage (the guided editor)', () => {
     expect(router.url).toBe('/designs/d1/guided/device');
   });
 
+  it('opens a damaged design whole, with something else than a text wherever a text belongs', async () => {
+    const odd = [7, true, [], { a: 1 }];
+    for (const layout of ['restaurant', 'cafe']) {
+      TestBed.resetTestingModule();
+      const design = testDesign('d1', layout === 'cafe' ? 'cafe' : 'demo', {}, 'Damaged');
+      let n = 0;
+      const damage = (o: KfObject) => {
+        for (const k of Object.keys(o)) {
+          const v = o[k];
+          if (v && typeof v === 'object' && !Array.isArray(v)) damage(v);
+          else if (typeof v === 'string') o[k] = odd[n++ % odd.length];
+        }
+      };
+      damage(design.draft);
+      (design.draft['branding'] as KfObject)['layout'] = layout;
+      const { el, go } = await app('/designs/d1/guided/brand', { store: new MemoryStore(design) });
+      for (const st of STEPS) {
+        await go(`/designs/d1/guided/${st.id}`);
+        expect(textOf(el().querySelector('.kg-form h2'))).toBe(st.title.en);
+        expect(el().querySelector('.kg-foot .kg-go')).not.toBeNull();
+      }
+      for (const chip of ['Welcome', 'Menu', 'Add-ons', 'Cart', 'Payment', 'Receipt']) {
+        await go('/designs/d1/guided/brand');
+        (byText(el(), '.kg-chips button', chip) as HTMLElement).click();
+        await go('/designs/d1/guided/brand');
+      }
+    }
+  });
+
   it('goes back to Brand from an unknown step', async () => {
     const { router } = await app('/designs/d1/guided/nowhere');
     expect(router.url).toBe('/designs/d1/guided/brand');

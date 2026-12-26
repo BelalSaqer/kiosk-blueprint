@@ -121,12 +121,15 @@ export function groupLabel(section: string, group: string): KfWords & { hintAr?:
 
 // ── Texts as the kiosk picks them ──────────────────────────────────────────
 
+/** A value where a text belongs, trimmed; anything that is not a text counts as empty (a damaged design file). */
+export const textIn = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+
 /** {ar, en}: the shown language, else the other one. */
 export function pickWords(v: unknown, en: boolean): string {
   if (!v || typeof v !== 'object') return typeof v === 'string' ? v : '';
   const w = v as Partial<KfWords>;
-  const a = (w.ar ?? '').trim();
-  const e = (w.en ?? '').trim();
+  const a = textIn(w.ar);
+  const e = textIn(w.en);
   return en ? e || a : a || e;
 }
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { catalogSeconds, getPath, isVisible, safeColor, setPath } from './catalog';
+import { catalogSeconds, getPath, isVisible, pickWords, safeColor, setPath } from './catalog';
 import { KfCatalog, KfObject, KfProperty } from './models';
 
 /** A setting with only what isVisible reads. */
@@ -13,6 +13,18 @@ describe('getPath', () => {
 
   it('gives undefined for a path that is not there', () => {
     expect(getPath({ a: { b: 1 } }, 'a.x.c')).toBeUndefined();
+  });
+});
+
+describe('pickWords', () => {
+  it('gives the shown language, else the other one', () => {
+    expect(pickWords({ ar: ' أ ', en: 'A' }, false)).toBe('أ');
+    expect(pickWords({ ar: 'أ', en: ' ' }, true)).toBe('أ');
+  });
+
+  it('counts anything that is not a text as empty', () => {
+    expect(pickWords({ ar: 7, en: 'A' }, false)).toBe('A');
+    expect(pickWords({ ar: [], en: { a: 1 } }, true)).toBe('');
   });
 });
 

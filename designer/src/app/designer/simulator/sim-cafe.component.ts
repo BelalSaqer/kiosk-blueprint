@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { SimCtx } from './sim-context';
+import { textIn } from '../core/catalog';
 import { DEMO_DRINKS, DEMO_SUGAR, DemoLine, FIXED_CAFE_CART, cartCount, cartTotal, demoItem, demoMenu } from './sim-demo';
 import { previewCart, previewCategory, printKey, printStep, welcomeMediaKey, welcomeMediaNow, welcomeSlide } from './sim-screens';
 
@@ -358,14 +359,14 @@ export class KfSimCafeComponent {
   /** A text in one language: the café prints its tagline in English (a Latin serif) over the Arabic. */
   word(path: string, lang: 'ar' | 'en'): string {
     const v = this.c.v(path) as { ar?: string; en?: string } | null;
-    return v && typeof v === 'object' ? (v[lang] ?? '').trim() : '';
+    return v && typeof v === 'object' ? textIn(v[lang]) : '';
   }
 
   /** A text in the other language, as the café screens print it smaller under the first. */
   other(path: string): string {
     const v = this.c.v(path) as { ar?: string; en?: string } | null;
     if (!v || typeof v !== 'object') return '';
-    return ((this.c.en ? v.ar : v.en) ?? '').trim();
+    return textIn(this.c.en ? v.ar : v.en);
   }
 
   mediaMode() {
