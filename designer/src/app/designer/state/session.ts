@@ -7,6 +7,7 @@ import { KfCatalog, KfDesign, KfIssue, KfMediaInfo, KfObject, KfWords } from '..
 import { deviceLang } from '../core/start-lang';
 import { KfStepId, issuesByStep, parseVisited, stepStatuses } from '../core/steps';
 import { KfHttpError, mediaIdsOf } from '../core/design';
+import { imageSizeAt } from './media-measure';
 import { DesignStore } from './store';
 import { validateDesign } from '../core/validator';
 
@@ -229,12 +230,27 @@ export class KfEditorSession {
     this.validating.set(true);
     this.error.set('');
     try {
-      this.setIssues(validateDesign(c, this.draft, await this.store.mediaInfo(this.draft)));
+      this.setIssues(validateDesign(c, this.draft, await this.measuredMedia()));
     } catch (e) {
       this.error.set(errorText(e, this.s.t('حدث خطأ.', 'Something went wrong.')));
     } finally {
       this.validating.set(false);
     }
+  }
+
+  /** What the design's files are. A design file does not say its pictures' sizes: the browser measures those here. */
+  private async measuredMedia(): Promise<Map<string, KfMediaInfo>> {
+    const media = this.media;
+    const info = new Map(await this.store.mediaInfo(this.draft));
+    await Promise.all(
+      [...info].map(async ([id, m]) => {
+        const url = media.url(id);
+        if (m.kind !== 'image' || (m.width !== null && m.height !== null) || !url) return;
+        const size = await imageSizeAt(url);
+        if (size) info.set(id, { ...m, ...size });
+      }),
+    );
+    return info;
   }
 
   // ── The live check ──
@@ -252,7 +268,7 @@ export class KfEditorSession {
     const ids = [...mediaIdsOf(this.draft)].sort().join();
     try {
       if (!this.liveMedia || ids !== this.liveMediaIds) {
-        const media = await this.store.mediaInfo(this.draft);
+        const media = await this.measuredMedia();
         if (run !== this.liveRun) return;
         this.liveMedia = media;
         this.liveMediaIds = ids;

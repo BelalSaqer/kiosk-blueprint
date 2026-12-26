@@ -17,6 +17,41 @@ describe('KfEditorSession (one open design)', () => {
   afterEach(() => {
     localStorage.clear();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('measures a picture kept without its size (from a design file), and still refuses one that is no picture', async () => {
+    const ids = { good: 'aaaaaaaa-0000-4000-8000-000000000001', bad: 'aaaaaaaa-0000-4000-8000-000000000002' };
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+        naturalWidth = 640;
+        naturalHeight = 320;
+        decode = () => (this.src.includes(ids.bad) ? Promise.reject(new Error('not a picture')) : Promise.resolve());
+      },
+    );
+    const logoIssues = async (id: string) => {
+      TestBed.resetTestingModule();
+      const { s, store } = session({ designs: [testDesign('d1', 'demo', { branding: { logo: { mediaId: id } } })] });
+      const file = { fileName: 'logo.png', contentType: 'image/png', size: 900, kind: 'image' as const };
+      store.media.set(id, { id, ...file, width: null, height: null, durationSeconds: null });
+      await s.load('d1');
+      const live = s
+        .issues()!
+        .filter((i) => i.path === 'branding.logo')
+        .map((i) => i.code);
+      await s.validate();
+      expect(
+        s
+          .issues()!
+          .filter((i) => i.path === 'branding.logo')
+          .map((i) => i.code),
+      ).toEqual(live);
+      return live;
+    };
+    expect(await logoIssues(ids.good)).toEqual([]);
+    expect(await logoIssues(ids.bad)).toEqual(['format']);
   });
 
   it('loads a design with the catalog: an own copy of its draft, saved, and checked at once', async () => {

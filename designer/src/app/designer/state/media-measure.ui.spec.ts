@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { imageSize, videoSize } from './media-measure';
+import { imageSize, imageSizeAt, videoSize } from './media-measure';
 
 describe('media-measure (sizes the browser measures)', () => {
   afterEach(() => {
@@ -16,6 +16,22 @@ describe('media-measure (sizes the browser measures)', () => {
       throw new Error('not a picture');
     });
     expect(await imageSize(new Blob())).toEqual({ width: null, height: null, duration: null });
+  });
+
+  it('reads the size of a kept picture at its address, and gives none when the browser cannot show it', async () => {
+    let shown = true;
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+        naturalWidth = 640;
+        naturalHeight = 480;
+        decode = () => (shown ? Promise.resolve() : Promise.reject(new Error('not a picture')));
+      },
+    );
+    expect(await imageSizeAt('blob:a')).toEqual({ width: 640, height: 480 });
+    shown = false;
+    expect(await imageSizeAt('blob:a')).toBeNull();
   });
 
   it('reads a video’s size and length from its metadata', async () => {

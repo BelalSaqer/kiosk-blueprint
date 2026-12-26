@@ -11,6 +11,18 @@ export async function imageSize(file: Blob): Promise<{ width: number | null; hei
   }
 }
 
+/** The size of a picture already kept, at its address; null when the browser cannot show it. */
+export async function imageSizeAt(url: string): Promise<{ width: number; height: number } | null> {
+  const img = new Image();
+  img.src = url;
+  try {
+    await img.decode();
+  } catch {
+    return null;
+  }
+  return img.naturalWidth && img.naturalHeight ? { width: img.naturalWidth, height: img.naturalHeight } : null;
+}
+
 export function videoSize(file: Blob): Promise<{ width: number | null; height: number | null; duration: number | null }> {
   return new Promise((resolve) => {
     const v = document.createElement('video');
