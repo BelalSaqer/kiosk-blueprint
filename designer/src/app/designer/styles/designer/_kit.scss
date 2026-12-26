@@ -449,5 +449,9 @@
         }
       }
     }
+    // The kiosk screen's button is first in its row: its list opens towards the middle, not off the window.
+    .kg-screen-pick .kf-sheet-anchored .kf-sheet {
+      inset-inline: 0 auto;
+    }
   }
 }

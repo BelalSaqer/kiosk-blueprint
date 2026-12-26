@@ -55,3 +55,11 @@ describe('phone-landscape scrolling', () => {
     expect(landscape).not.toMatch(/\d(vh)\b/);
   });
 });
+
+describe('the preview’s tools', () => {
+  const partial = (name: string) => readFileSync(new URL(`../styles/designer/_${name}.scss`, import.meta.url), 'utf8');
+
+  it('the list of kiosk screens opens towards the middle of the window', () => {
+    expect(partial('kit')).toMatch(/\.kg-screen-pick \.kf-sheet-anchored \.kf-sheet \{\s*inset-inline: 0 auto;/);
+  });
+});
