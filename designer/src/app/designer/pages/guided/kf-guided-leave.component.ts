@@ -11,14 +11,16 @@ import {
 } from '@angular/core';
 import { Lang } from '../../state/lang';
 import { KfLeaveChoice } from '../../state/session';
+import { KfDialogDirective } from '../../shared/kf-dialog.directive';
 
 /** Asked before the guided editor is left with unsaved changes: save and go, go without saving, or stay. */
 @Component({
   selector: 'kf-guided-leave',
+  imports: [KfDialogDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-modal-backdrop" (click)="saving() || choose.emit('stay')">
-      <div class="kg-leave" role="dialog" aria-modal="true" aria-labelledby="kg-leave-title" (click)="$event.stopPropagation()">
+      <div class="kg-leave" kfDialog aria-labelledby="kg-leave-title" (click)="$event.stopPropagation()">
         <i class="kg-leave-icon" aria-hidden="true">!</i>
         <h2 id="kg-leave-title">{{ s.t('توجد تعديلات غير محفوظة', 'There are unsaved changes') }}</h2>
         <p>{{ s.t('ستُفقد التعديلات على «' + name() + '» إذا خرجت دون حفظ.', 'The changes to "' + name() + '" will be lost if you leave without saving.') }}</p>

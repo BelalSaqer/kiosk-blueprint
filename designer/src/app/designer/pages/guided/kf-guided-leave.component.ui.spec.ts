@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { KfGuidedLeaveComponent } from './kf-guided-leave.component';
 import { KfLeaveChoice } from '../../state/session';
 import { byText, click, setupUi, textOf } from '../../../../testing/ui-harness';
@@ -37,6 +37,21 @@ describe('KfGuidedLeaveComponent (unsaved changes)', () => {
     await click(f, el.querySelector('.ui-modal-backdrop')!);
     await click(f, el.querySelector('h2')!);
     expect(chosen).toEqual(['stay', 'stay']);
+  });
+
+  it('is a dialog that keeps Tab inside, both ways', () => {
+    const { el } = open('en');
+    // jsdom lays nothing out: every button counts as visible.
+    vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+    expect(el.querySelector('.kg-leave')!.getAttribute('role')).toBe('dialog');
+    expect(el.querySelector('.kg-leave')!.getAttribute('aria-modal')).toBe('true');
+    const tab = (shiftKey = false) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true }));
+    tab(true); // back from the first button
+    expect(textOf(document.activeElement)).toBe('Keep editing');
+    tab(); // on from the last one
+    expect(textOf(document.activeElement)).toBe('Save and leave');
+    vi.restoreAllMocks();
   });
 
   it('waits while a save is in flight: the buttons are off and Escape does nothing', async () => {
