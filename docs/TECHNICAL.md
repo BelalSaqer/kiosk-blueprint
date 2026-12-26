@@ -222,7 +222,7 @@ The designer is split into layers, and each layer may import only the layers bel
 | `simulator/` | `core`, `state` (the language service only), `shared` |
 | `pages/` | everything |
 
-**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 618 logic tests are on `core/`.
+**Why:** everything that decides something (what a step contains, which colours follow which, whether text is readable, what the validator reports, how the test cart adds up) lives in `core/` as plain functions over plain JSON. That makes it testable without a browser, and it keeps Angular code thin. Most of the designer's 622 logic tests are on `core/`.
 
 ### 3.3 The guided seven steps
 
@@ -950,11 +950,11 @@ CI builds the web target in the kiosk job so it can't break unnoticed.
 
 | Suite | Tests | Command |
 | --- | --- | --- |
-| Designer logic (Vitest, Node) | 618 in 29 files | `cd designer && npm run test:node` |
-| Designer components (Angular's Vitest runner, TestBed in jsdom) | 224 in 22 files | `cd designer && npm run test:ui` (`npm test` runs both) |
+| Designer logic (Vitest, Node) | 622 in 29 files | `cd designer && npm run test:node` |
+| Designer components (Angular's Vitest runner, TestBed in jsdom) | 229 in 22 files | `cd designer && npm run test:ui` (`npm test` runs both) |
 | Designer layers | 80 files, 0 crossing imports, 0 cycles | `cd designer && npm run check:layers` |
 | Designer format and lint | Prettier clean; 0 ESLint findings | `cd designer && npm run format:check && npm run lint` |
-| Kiosk app (flutter_test) | 401 in 26 files | `cd kiosk_app && flutter test --exclude-tags golden` |
+| Kiosk app (flutter_test) | 403 in 26 files | `cd kiosk_app && flutter test --exclude-tags golden` |
 | Kiosk app goldens | 36 images in 33 tests | `cd kiosk_app && flutter test --tags golden` (local only) |
 | Kiosk app (analyzer, format) | no issues; formatted | `cd kiosk_app && flutter analyze && dart format --set-exit-if-changed lib test` |
 | Server (xUnit) | 75 in 3 files | `dotnet test server.Tests` |
@@ -1109,7 +1109,7 @@ The kiosk draws the canvas its layout picks (1080×1920 on a portrait kiosk), sc
    - **Why:** a restaurant owner picks four colours, not 25. The derived shades keep the screens consistent, and a colour chosen by hand is never overwritten.
    - **Trade-off:** fine control over a single shade is in All settings, not in the guided step.
 5. **A pure core layer, checked by a script.**
-   - **Why:** logic in plain functions is fast to test (the designer's 618 logic tests run in seconds), and the components stay thin. The layer check keeps it that way.
+   - **Why:** logic in plain functions is fast to test (the designer's 622 logic tests run in seconds), and the components stay thin. The layer check keeps it that way.
    - **Trade-off:** some logic is passed through the session rather than called from where it is shown.
 6. **One mutable draft per open design.**
    - **Why:** fields write in place and the preview reads in place, with one change signal. There is no copying between components and no state library.

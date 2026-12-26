@@ -4,7 +4,7 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 
 ## Unreleased
 
-1,351 tests in all parts (618 + 224 designer, 401 kiosk and 33 goldens, 75 server).
+1,362 tests in all parts (622 + 229 designer, 403 kiosk and 33 goldens, 75 server).
 
 ### Added
 
@@ -34,6 +34,12 @@ Changes to Kiosk Blueprint: the designer, the server and the kiosk app.
 - Designer: the steps list closes when the window widens, and "Saved." shows at once instead of waiting behind "Change made".
 - Designer: the first change after a save now shows its "Change made" message.
 - Designer: the "New design" window has a name for screen readers, takes the keyboard focus and keeps it until it closes. Every button uses the site's font, and the tab's title follows the language.
+- Designer: a logo or picture that came in a design file no longer counts as "not a picture", which kept the design from being published. Designs opened before are right too, and a file the browser cannot show is still refused.
+- Designer: on tablets and in windows of 1024 to 1279 px, the list of kiosk screens no longer opens half off the screen.
+- Designer: "Enlarge the preview" fills the window in All settings too, and in the device step after turning a tablet upright.
+- Designer: the "unsaved changes" window keeps the keyboard inside, and "See it in Preview" no longer follows into All settings.
+- Designer: a damaged design file opens in a whole editor instead of a half-empty one.
+- Kiosk: a key held down presses a button once. Holding Enter on "+" added a meal with every repeat.
 
 ### Security
 
