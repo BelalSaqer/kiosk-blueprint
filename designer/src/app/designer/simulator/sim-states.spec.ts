@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newSimState } from './sim-context';
+import { SimState, newSimState } from './sim-context';
 import {
   EXTRA_CONDITIONS,
   SIM_FLAGS,
