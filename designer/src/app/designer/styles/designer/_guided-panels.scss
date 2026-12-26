@@ -360,7 +360,8 @@
       position: fixed;
       inset: 0;
       z-index: 5;
-      height: auto;
+      // Over the small preview's own heights (All settings, the device step), or it would not fill the window.
+      height: auto !important;
       grid-template-rows: auto minmax(0, 1fr) auto;
       .kg-tools {
         position: static;

@@ -62,4 +62,8 @@ describe('the preview’s tools', () => {
   it('the list of kiosk screens opens towards the middle of the window', () => {
     expect(partial('kit')).toMatch(/\.kg-screen-pick \.kf-sheet-anchored \.kf-sheet \{\s*inset-inline: 0 auto;/);
   });
+
+  it('a large preview fills the window, whatever height the small one has on that page', () => {
+    expect(partial('guided-panels')).toMatch(/\.kg-preview-full \{\s*position: fixed;\s*inset: 0;[^}]*?height: auto !important;/);
+  });
 });
