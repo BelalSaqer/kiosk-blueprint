@@ -228,6 +228,14 @@ describe('KfGuidedPage (the guided editor)', () => {
       expect(el().querySelectorAll('.kf-toast')).toHaveLength(1);
     });
 
+    it('does not take "See it in Preview" along to All settings', async () => {
+      const { el, go, harness } = await app('/designs/d1/guided/brand', { width: 390 });
+      await type(harness.fixture, byLabel(el(), 'Restaurant name in English'), 'Hint');
+      expect(el().querySelector('.kg-see-hint')).not.toBeNull();
+      await go('/designs/d1/all/brand');
+      expect(el().querySelector('.kg-see-hint')).toBeNull();
+    });
+
     it('is named in Arabic, and never set by opening a design or on a wide screen', async () => {
       const { el, harness } = await app('/designs/d1/guided/brand', { width: 390, lang: 'ar' });
       expect(dot(el())).toBeNull();

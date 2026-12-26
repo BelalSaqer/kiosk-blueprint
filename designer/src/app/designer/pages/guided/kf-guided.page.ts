@@ -126,7 +126,7 @@ import { KfPhoneTab, changedScreens, phoneTabOnStep } from '../../core/phone-tab
             <button type="button" class="kg-tapbar-x" (click)="tapBar.close()" [attr.aria-label]="s.t('إغلاق', 'Close')">✕</button></div>
         }
         @if (session.info(); as i) { <div class="kf-toast" role="status">✓ <span>{{ i }}</span><button type="button" (click)="session.info.set('')" [attr.aria-label]="s.t('إغلاق', 'Close')">✕</button></div> }
-        @if (seeHint()) {
+        @if (seeHint() && !isAll()) {
           <div class="kf-toast kg-see-hint" role="status"><span>{{ s.t('تم التغيير', 'Change made') }} ·</span>
             <button type="button" class="kg-see-go" (click)="showTab('preview')">{{ s.t('شاهده في المعاينة', 'See it in Preview') }}</button></div>
         }
