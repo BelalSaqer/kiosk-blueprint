@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/kiosk_look.dart';
@@ -126,6 +127,7 @@ class _KioskShellState extends State<KioskShell> {
 }
 
 /// Tells when someone uses the kiosk, by touch, mouse or keyboard (it goes back to the start when nobody does).
+/// Enter or Space held down presses a button once: its repeats stop here. A text field still gets them.
 class KioskActivity extends StatelessWidget {
   const KioskActivity({super.key, required this.onActivity, required this.child});
   final VoidCallback onActivity;
@@ -136,9 +138,11 @@ class KioskActivity extends StatelessWidget {
     canRequestFocus: false,
     skipTraversal: true,
     includeSemantics: false,
-    onKeyEvent: (_, _) {
+    onKeyEvent: (_, event) {
       onActivity();
-      return KeyEventResult.ignored;
+      final presses = event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey == LogicalKeyboardKey.space;
+      final typing = primaryFocus?.context?.findAncestorWidgetOfExactType<EditableText>() != null;
+      return event is KeyRepeatEvent && presses && !typing ? KeyEventResult.handled : KeyEventResult.ignored;
     },
     child: Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => onActivity(), child: child),
   );

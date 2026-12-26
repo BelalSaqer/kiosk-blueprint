@@ -63,6 +63,46 @@ void main() {
     });
   }
 
+  testWidgets('a key held down presses once; separate presses each count, also on the PIN pad', (tester) async {
+    Future<void> hold(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(key);
+      for (var i = 0; i < 20; i++) {
+        await tester.sendKeyRepeatEvent(key);
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      await tester.sendKeyUpEvent(key);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    final flow = await showKiosk(tester, Preset.restaurant);
+    flow.openStaffPin();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(await tabTo(tester, 'pin-1'), isTrue);
+    await hold(LogicalKeyboardKey.enter);
+    expect(flow.pinEntry, '1');
+    await hold(LogicalKeyboardKey.space);
+    expect(flow.pinEntry, '11');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(flow.pinEntry, '1111');
+  });
+
+  testWidgets('a text field still gets a key held down', (tester) async {
+    final flow = await showKiosk(tester, Preset.restaurant);
+    flow.openStaff(KScreen.loadDesign);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.showKeyboard(find.byKey(const ValueKey('server-url')));
+    await tester.pump();
+    for (final key in [LogicalKeyboardKey.space, LogicalKeyboardKey.keyA]) {
+      await tester.sendKeyDownEvent(key);
+      expect(await tester.sendKeyRepeatEvent(key), isFalse, reason: 'left to the field, which types it');
+      await tester.sendKeyUpEvent(key);
+    }
+    tester.testTextInput.enterText('a  b');
+    await tester.pump();
+    expect(find.text('a  b'), findsOneWidget);
+  });
+
   testWidgets('keys keep the kiosk awake', (tester) async {
     final flow = await showKiosk(tester, Preset.restaurant, {'kioskBehavior.idleSeconds': 10});
     flow.start(OrderType.dineIn);
